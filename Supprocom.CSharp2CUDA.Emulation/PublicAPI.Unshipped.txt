@@ -1,4 +1,194 @@
 #nullable enable
+override Supprocom.CSharp2CUDA.Emulation.char1.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.char2.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.char3.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.char4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.dim3.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.double1.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.double2.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.double3.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.double4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.float1.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.float2.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.float3.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.float4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.int1.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.int2.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.int3.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.int4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.longlong1.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.longlong2.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.longlong3.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.longlong4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.short1.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.short2.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.short3.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.short4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.uchar1.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.uchar2.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.uchar3.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.uchar4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.uint1.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.uint2.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.uint3.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.uint4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.ulonglong1.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.ulonglong2.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.ulonglong3.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.ulonglong4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.ushort1.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.ushort2.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.ushort3.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Emulation.ushort4.GetHashCode() -> int
+static Supprocom.CSharp2CUDA.Emulation.char1.operator !=(Supprocom.CSharp2CUDA.Emulation.char1 left, Supprocom.CSharp2CUDA.Emulation.char1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.char1.operator ==(Supprocom.CSharp2CUDA.Emulation.char1 left, Supprocom.CSharp2CUDA.Emulation.char1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.char2.operator !=(Supprocom.CSharp2CUDA.Emulation.char2 left, Supprocom.CSharp2CUDA.Emulation.char2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.char2.operator ==(Supprocom.CSharp2CUDA.Emulation.char2 left, Supprocom.CSharp2CUDA.Emulation.char2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.char3.operator !=(Supprocom.CSharp2CUDA.Emulation.char3 left, Supprocom.CSharp2CUDA.Emulation.char3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.char3.operator ==(Supprocom.CSharp2CUDA.Emulation.char3 left, Supprocom.CSharp2CUDA.Emulation.char3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.char4.operator !=(Supprocom.CSharp2CUDA.Emulation.char4 left, Supprocom.CSharp2CUDA.Emulation.char4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.char4.operator ==(Supprocom.CSharp2CUDA.Emulation.char4 left, Supprocom.CSharp2CUDA.Emulation.char4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_char1(sbyte x) -> Supprocom.CSharp2CUDA.Emulation.char1
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_char2(sbyte x, sbyte y) -> Supprocom.CSharp2CUDA.Emulation.char2
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_char3(sbyte x, sbyte y, sbyte z) -> Supprocom.CSharp2CUDA.Emulation.char3
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_char4(sbyte x, sbyte y, sbyte z, sbyte w) -> Supprocom.CSharp2CUDA.Emulation.char4
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_double1(double x) -> Supprocom.CSharp2CUDA.Emulation.double1
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_double2(double x, double y) -> Supprocom.CSharp2CUDA.Emulation.double2
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_double3(double x, double y, double z) -> Supprocom.CSharp2CUDA.Emulation.double3
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_double4(double x, double y, double z, double w) -> Supprocom.CSharp2CUDA.Emulation.double4
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_float1(float x) -> Supprocom.CSharp2CUDA.Emulation.float1
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_float2(float x, float y) -> Supprocom.CSharp2CUDA.Emulation.float2
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_float3(float x, float y, float z) -> Supprocom.CSharp2CUDA.Emulation.float3
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_float4(float x, float y, float z, float w) -> Supprocom.CSharp2CUDA.Emulation.float4
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_int1(int x) -> Supprocom.CSharp2CUDA.Emulation.int1
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_int2(int x, int y) -> Supprocom.CSharp2CUDA.Emulation.int2
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_int3(int x, int y, int z) -> Supprocom.CSharp2CUDA.Emulation.int3
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_int4(int x, int y, int z, int w) -> Supprocom.CSharp2CUDA.Emulation.int4
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_longlong1(long x) -> Supprocom.CSharp2CUDA.Emulation.longlong1
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_longlong2(long x, long y) -> Supprocom.CSharp2CUDA.Emulation.longlong2
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_longlong3(long x, long y, long z) -> Supprocom.CSharp2CUDA.Emulation.longlong3
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_longlong4(long x, long y, long z, long w) -> Supprocom.CSharp2CUDA.Emulation.longlong4
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_short1(short x) -> Supprocom.CSharp2CUDA.Emulation.short1
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_short2(short x, short y) -> Supprocom.CSharp2CUDA.Emulation.short2
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_short3(short x, short y, short z) -> Supprocom.CSharp2CUDA.Emulation.short3
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_short4(short x, short y, short z, short w) -> Supprocom.CSharp2CUDA.Emulation.short4
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_uchar1(byte x) -> Supprocom.CSharp2CUDA.Emulation.uchar1
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_uchar2(byte x, byte y) -> Supprocom.CSharp2CUDA.Emulation.uchar2
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_uchar3(byte x, byte y, byte z) -> Supprocom.CSharp2CUDA.Emulation.uchar3
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_uchar4(byte x, byte y, byte z, byte w) -> Supprocom.CSharp2CUDA.Emulation.uchar4
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_uint1(uint x) -> Supprocom.CSharp2CUDA.Emulation.uint1
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_uint2(uint x, uint y) -> Supprocom.CSharp2CUDA.Emulation.uint2
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_uint3(uint x, uint y, uint z) -> Supprocom.CSharp2CUDA.Emulation.uint3
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_uint4(uint x, uint y, uint z, uint w) -> Supprocom.CSharp2CUDA.Emulation.uint4
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_ulonglong1(ulong x) -> Supprocom.CSharp2CUDA.Emulation.ulonglong1
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_ulonglong2(ulong x, ulong y) -> Supprocom.CSharp2CUDA.Emulation.ulonglong2
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_ulonglong3(ulong x, ulong y, ulong z) -> Supprocom.CSharp2CUDA.Emulation.ulonglong3
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_ulonglong4(ulong x, ulong y, ulong z, ulong w) -> Supprocom.CSharp2CUDA.Emulation.ulonglong4
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_ushort1(ushort x) -> Supprocom.CSharp2CUDA.Emulation.ushort1
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_ushort2(ushort x, ushort y) -> Supprocom.CSharp2CUDA.Emulation.ushort2
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_ushort3(ushort x, ushort y, ushort z) -> Supprocom.CSharp2CUDA.Emulation.ushort3
+static Supprocom.CSharp2CUDA.Emulation.Cuda.make_ushort4(ushort x, ushort y, ushort z, ushort w) -> Supprocom.CSharp2CUDA.Emulation.ushort4
+static Supprocom.CSharp2CUDA.Emulation.dim3.Fromuint3(Supprocom.CSharp2CUDA.Emulation.uint3 v) -> Supprocom.CSharp2CUDA.Emulation.dim3
+static Supprocom.CSharp2CUDA.Emulation.dim3.FromUInt32(uint x) -> Supprocom.CSharp2CUDA.Emulation.dim3
+static Supprocom.CSharp2CUDA.Emulation.dim3.implicit operator Supprocom.CSharp2CUDA.Emulation.dim3(Supprocom.CSharp2CUDA.Emulation.uint3 v) -> Supprocom.CSharp2CUDA.Emulation.dim3
+static Supprocom.CSharp2CUDA.Emulation.dim3.implicit operator Supprocom.CSharp2CUDA.Emulation.dim3(uint x) -> Supprocom.CSharp2CUDA.Emulation.dim3
+static Supprocom.CSharp2CUDA.Emulation.dim3.implicit operator Supprocom.CSharp2CUDA.Emulation.uint3(Supprocom.CSharp2CUDA.Emulation.dim3 v) -> Supprocom.CSharp2CUDA.Emulation.uint3
+static Supprocom.CSharp2CUDA.Emulation.dim3.operator !=(Supprocom.CSharp2CUDA.Emulation.dim3 left, Supprocom.CSharp2CUDA.Emulation.dim3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.dim3.operator ==(Supprocom.CSharp2CUDA.Emulation.dim3 left, Supprocom.CSharp2CUDA.Emulation.dim3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.double1.operator !=(Supprocom.CSharp2CUDA.Emulation.double1 left, Supprocom.CSharp2CUDA.Emulation.double1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.double1.operator ==(Supprocom.CSharp2CUDA.Emulation.double1 left, Supprocom.CSharp2CUDA.Emulation.double1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.double2.operator !=(Supprocom.CSharp2CUDA.Emulation.double2 left, Supprocom.CSharp2CUDA.Emulation.double2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.double2.operator ==(Supprocom.CSharp2CUDA.Emulation.double2 left, Supprocom.CSharp2CUDA.Emulation.double2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.double3.operator !=(Supprocom.CSharp2CUDA.Emulation.double3 left, Supprocom.CSharp2CUDA.Emulation.double3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.double3.operator ==(Supprocom.CSharp2CUDA.Emulation.double3 left, Supprocom.CSharp2CUDA.Emulation.double3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.double4.operator !=(Supprocom.CSharp2CUDA.Emulation.double4 left, Supprocom.CSharp2CUDA.Emulation.double4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.double4.operator ==(Supprocom.CSharp2CUDA.Emulation.double4 left, Supprocom.CSharp2CUDA.Emulation.double4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.float1.operator !=(Supprocom.CSharp2CUDA.Emulation.float1 left, Supprocom.CSharp2CUDA.Emulation.float1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.float1.operator ==(Supprocom.CSharp2CUDA.Emulation.float1 left, Supprocom.CSharp2CUDA.Emulation.float1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.float2.operator !=(Supprocom.CSharp2CUDA.Emulation.float2 left, Supprocom.CSharp2CUDA.Emulation.float2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.float2.operator ==(Supprocom.CSharp2CUDA.Emulation.float2 left, Supprocom.CSharp2CUDA.Emulation.float2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.float3.operator !=(Supprocom.CSharp2CUDA.Emulation.float3 left, Supprocom.CSharp2CUDA.Emulation.float3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.float3.operator ==(Supprocom.CSharp2CUDA.Emulation.float3 left, Supprocom.CSharp2CUDA.Emulation.float3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.float4.operator !=(Supprocom.CSharp2CUDA.Emulation.float4 left, Supprocom.CSharp2CUDA.Emulation.float4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.float4.operator ==(Supprocom.CSharp2CUDA.Emulation.float4 left, Supprocom.CSharp2CUDA.Emulation.float4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.int1.operator !=(Supprocom.CSharp2CUDA.Emulation.int1 left, Supprocom.CSharp2CUDA.Emulation.int1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.int1.operator ==(Supprocom.CSharp2CUDA.Emulation.int1 left, Supprocom.CSharp2CUDA.Emulation.int1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.int2.operator !=(Supprocom.CSharp2CUDA.Emulation.int2 left, Supprocom.CSharp2CUDA.Emulation.int2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.int2.operator ==(Supprocom.CSharp2CUDA.Emulation.int2 left, Supprocom.CSharp2CUDA.Emulation.int2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.int3.operator !=(Supprocom.CSharp2CUDA.Emulation.int3 left, Supprocom.CSharp2CUDA.Emulation.int3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.int3.operator ==(Supprocom.CSharp2CUDA.Emulation.int3 left, Supprocom.CSharp2CUDA.Emulation.int3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.int4.operator !=(Supprocom.CSharp2CUDA.Emulation.int4 left, Supprocom.CSharp2CUDA.Emulation.int4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.int4.operator ==(Supprocom.CSharp2CUDA.Emulation.int4 left, Supprocom.CSharp2CUDA.Emulation.int4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.longlong1.operator !=(Supprocom.CSharp2CUDA.Emulation.longlong1 left, Supprocom.CSharp2CUDA.Emulation.longlong1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.longlong1.operator ==(Supprocom.CSharp2CUDA.Emulation.longlong1 left, Supprocom.CSharp2CUDA.Emulation.longlong1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.longlong2.operator !=(Supprocom.CSharp2CUDA.Emulation.longlong2 left, Supprocom.CSharp2CUDA.Emulation.longlong2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.longlong2.operator ==(Supprocom.CSharp2CUDA.Emulation.longlong2 left, Supprocom.CSharp2CUDA.Emulation.longlong2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.longlong3.operator !=(Supprocom.CSharp2CUDA.Emulation.longlong3 left, Supprocom.CSharp2CUDA.Emulation.longlong3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.longlong3.operator ==(Supprocom.CSharp2CUDA.Emulation.longlong3 left, Supprocom.CSharp2CUDA.Emulation.longlong3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.longlong4.operator !=(Supprocom.CSharp2CUDA.Emulation.longlong4 left, Supprocom.CSharp2CUDA.Emulation.longlong4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.longlong4.operator ==(Supprocom.CSharp2CUDA.Emulation.longlong4 left, Supprocom.CSharp2CUDA.Emulation.longlong4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.short1.operator !=(Supprocom.CSharp2CUDA.Emulation.short1 left, Supprocom.CSharp2CUDA.Emulation.short1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.short1.operator ==(Supprocom.CSharp2CUDA.Emulation.short1 left, Supprocom.CSharp2CUDA.Emulation.short1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.short2.operator !=(Supprocom.CSharp2CUDA.Emulation.short2 left, Supprocom.CSharp2CUDA.Emulation.short2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.short2.operator ==(Supprocom.CSharp2CUDA.Emulation.short2 left, Supprocom.CSharp2CUDA.Emulation.short2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.short3.operator !=(Supprocom.CSharp2CUDA.Emulation.short3 left, Supprocom.CSharp2CUDA.Emulation.short3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.short3.operator ==(Supprocom.CSharp2CUDA.Emulation.short3 left, Supprocom.CSharp2CUDA.Emulation.short3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.short4.operator !=(Supprocom.CSharp2CUDA.Emulation.short4 left, Supprocom.CSharp2CUDA.Emulation.short4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.short4.operator ==(Supprocom.CSharp2CUDA.Emulation.short4 left, Supprocom.CSharp2CUDA.Emulation.short4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uchar1.operator !=(Supprocom.CSharp2CUDA.Emulation.uchar1 left, Supprocom.CSharp2CUDA.Emulation.uchar1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uchar1.operator ==(Supprocom.CSharp2CUDA.Emulation.uchar1 left, Supprocom.CSharp2CUDA.Emulation.uchar1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uchar2.operator !=(Supprocom.CSharp2CUDA.Emulation.uchar2 left, Supprocom.CSharp2CUDA.Emulation.uchar2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uchar2.operator ==(Supprocom.CSharp2CUDA.Emulation.uchar2 left, Supprocom.CSharp2CUDA.Emulation.uchar2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uchar3.operator !=(Supprocom.CSharp2CUDA.Emulation.uchar3 left, Supprocom.CSharp2CUDA.Emulation.uchar3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uchar3.operator ==(Supprocom.CSharp2CUDA.Emulation.uchar3 left, Supprocom.CSharp2CUDA.Emulation.uchar3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uchar4.operator !=(Supprocom.CSharp2CUDA.Emulation.uchar4 left, Supprocom.CSharp2CUDA.Emulation.uchar4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uchar4.operator ==(Supprocom.CSharp2CUDA.Emulation.uchar4 left, Supprocom.CSharp2CUDA.Emulation.uchar4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uint1.operator !=(Supprocom.CSharp2CUDA.Emulation.uint1 left, Supprocom.CSharp2CUDA.Emulation.uint1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uint1.operator ==(Supprocom.CSharp2CUDA.Emulation.uint1 left, Supprocom.CSharp2CUDA.Emulation.uint1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uint2.operator !=(Supprocom.CSharp2CUDA.Emulation.uint2 left, Supprocom.CSharp2CUDA.Emulation.uint2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uint2.operator ==(Supprocom.CSharp2CUDA.Emulation.uint2 left, Supprocom.CSharp2CUDA.Emulation.uint2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uint3.operator !=(Supprocom.CSharp2CUDA.Emulation.uint3 left, Supprocom.CSharp2CUDA.Emulation.uint3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uint3.operator ==(Supprocom.CSharp2CUDA.Emulation.uint3 left, Supprocom.CSharp2CUDA.Emulation.uint3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uint4.operator !=(Supprocom.CSharp2CUDA.Emulation.uint4 left, Supprocom.CSharp2CUDA.Emulation.uint4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.uint4.operator ==(Supprocom.CSharp2CUDA.Emulation.uint4 left, Supprocom.CSharp2CUDA.Emulation.uint4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ulonglong1.operator !=(Supprocom.CSharp2CUDA.Emulation.ulonglong1 left, Supprocom.CSharp2CUDA.Emulation.ulonglong1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ulonglong1.operator ==(Supprocom.CSharp2CUDA.Emulation.ulonglong1 left, Supprocom.CSharp2CUDA.Emulation.ulonglong1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ulonglong2.operator !=(Supprocom.CSharp2CUDA.Emulation.ulonglong2 left, Supprocom.CSharp2CUDA.Emulation.ulonglong2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ulonglong2.operator ==(Supprocom.CSharp2CUDA.Emulation.ulonglong2 left, Supprocom.CSharp2CUDA.Emulation.ulonglong2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ulonglong3.operator !=(Supprocom.CSharp2CUDA.Emulation.ulonglong3 left, Supprocom.CSharp2CUDA.Emulation.ulonglong3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ulonglong3.operator ==(Supprocom.CSharp2CUDA.Emulation.ulonglong3 left, Supprocom.CSharp2CUDA.Emulation.ulonglong3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ulonglong4.operator !=(Supprocom.CSharp2CUDA.Emulation.ulonglong4 left, Supprocom.CSharp2CUDA.Emulation.ulonglong4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ulonglong4.operator ==(Supprocom.CSharp2CUDA.Emulation.ulonglong4 left, Supprocom.CSharp2CUDA.Emulation.ulonglong4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ushort1.operator !=(Supprocom.CSharp2CUDA.Emulation.ushort1 left, Supprocom.CSharp2CUDA.Emulation.ushort1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ushort1.operator ==(Supprocom.CSharp2CUDA.Emulation.ushort1 left, Supprocom.CSharp2CUDA.Emulation.ushort1 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ushort2.operator !=(Supprocom.CSharp2CUDA.Emulation.ushort2 left, Supprocom.CSharp2CUDA.Emulation.ushort2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ushort2.operator ==(Supprocom.CSharp2CUDA.Emulation.ushort2 left, Supprocom.CSharp2CUDA.Emulation.ushort2 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ushort3.operator !=(Supprocom.CSharp2CUDA.Emulation.ushort3 left, Supprocom.CSharp2CUDA.Emulation.ushort3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ushort3.operator ==(Supprocom.CSharp2CUDA.Emulation.ushort3 left, Supprocom.CSharp2CUDA.Emulation.ushort3 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ushort4.operator !=(Supprocom.CSharp2CUDA.Emulation.ushort4 left, Supprocom.CSharp2CUDA.Emulation.ushort4 right) -> bool
+static Supprocom.CSharp2CUDA.Emulation.ushort4.operator ==(Supprocom.CSharp2CUDA.Emulation.ushort4 left, Supprocom.CSharp2CUDA.Emulation.ushort4 right) -> bool
+Supprocom.CSharp2CUDA.Emulation.char1
+Supprocom.CSharp2CUDA.Emulation.char1.char1() -> void
+Supprocom.CSharp2CUDA.Emulation.char1.Equals(Supprocom.CSharp2CUDA.Emulation.char1 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.char1.x -> sbyte
+Supprocom.CSharp2CUDA.Emulation.char2
+Supprocom.CSharp2CUDA.Emulation.char2.char2() -> void
+Supprocom.CSharp2CUDA.Emulation.char2.Equals(Supprocom.CSharp2CUDA.Emulation.char2 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.char2.x -> sbyte
+Supprocom.CSharp2CUDA.Emulation.char2.y -> sbyte
+Supprocom.CSharp2CUDA.Emulation.char3
+Supprocom.CSharp2CUDA.Emulation.char3.char3() -> void
+Supprocom.CSharp2CUDA.Emulation.char3.Equals(Supprocom.CSharp2CUDA.Emulation.char3 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.char3.x -> sbyte
+Supprocom.CSharp2CUDA.Emulation.char3.y -> sbyte
+Supprocom.CSharp2CUDA.Emulation.char3.z -> sbyte
+Supprocom.CSharp2CUDA.Emulation.char4
+Supprocom.CSharp2CUDA.Emulation.char4.char4() -> void
+Supprocom.CSharp2CUDA.Emulation.char4.Equals(Supprocom.CSharp2CUDA.Emulation.char4 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.char4.w -> sbyte
+Supprocom.CSharp2CUDA.Emulation.char4.x -> sbyte
+Supprocom.CSharp2CUDA.Emulation.char4.y -> sbyte
+Supprocom.CSharp2CUDA.Emulation.char4.z -> sbyte
 Supprocom.CSharp2CUDA.Emulation.CudaNameAttribute
 Supprocom.CSharp2CUDA.Emulation.CudaNameAttribute.CudaNameAttribute(string! name) -> void
 Supprocom.CSharp2CUDA.Emulation.CudaNameAttribute.Name.get -> string!
@@ -63,3 +253,294 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.__umul64hi(ulong x, ulong y) -> ulon
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__umulhi(uint x, uint y) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__urhadd(uint x, uint y) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__usad(uint x, uint y, uint z) -> uint
+Supprocom.CSharp2CUDA.Emulation.dim3
+Supprocom.CSharp2CUDA.Emulation.dim3.dim3() -> void
+Supprocom.CSharp2CUDA.Emulation.dim3.dim3(Supprocom.CSharp2CUDA.Emulation.uint3 v) -> void
+Supprocom.CSharp2CUDA.Emulation.dim3.dim3(uint x) -> void
+Supprocom.CSharp2CUDA.Emulation.dim3.dim3(uint x, uint y) -> void
+Supprocom.CSharp2CUDA.Emulation.dim3.dim3(uint x, uint y, uint z) -> void
+Supprocom.CSharp2CUDA.Emulation.dim3.Equals(Supprocom.CSharp2CUDA.Emulation.dim3 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.dim3.Touint3() -> Supprocom.CSharp2CUDA.Emulation.uint3
+Supprocom.CSharp2CUDA.Emulation.dim3.x -> uint
+Supprocom.CSharp2CUDA.Emulation.dim3.y -> uint
+Supprocom.CSharp2CUDA.Emulation.dim3.z -> uint
+Supprocom.CSharp2CUDA.Emulation.double1
+Supprocom.CSharp2CUDA.Emulation.double1.double1() -> void
+Supprocom.CSharp2CUDA.Emulation.double1.Equals(Supprocom.CSharp2CUDA.Emulation.double1 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.double1.x -> double
+Supprocom.CSharp2CUDA.Emulation.double2
+Supprocom.CSharp2CUDA.Emulation.double2.double2() -> void
+Supprocom.CSharp2CUDA.Emulation.double2.Equals(Supprocom.CSharp2CUDA.Emulation.double2 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.double2.x -> double
+Supprocom.CSharp2CUDA.Emulation.double2.y -> double
+Supprocom.CSharp2CUDA.Emulation.double3
+Supprocom.CSharp2CUDA.Emulation.double3.double3() -> void
+Supprocom.CSharp2CUDA.Emulation.double3.Equals(Supprocom.CSharp2CUDA.Emulation.double3 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.double3.x -> double
+Supprocom.CSharp2CUDA.Emulation.double3.y -> double
+Supprocom.CSharp2CUDA.Emulation.double3.z -> double
+Supprocom.CSharp2CUDA.Emulation.double4
+Supprocom.CSharp2CUDA.Emulation.double4.double4() -> void
+Supprocom.CSharp2CUDA.Emulation.double4.Equals(Supprocom.CSharp2CUDA.Emulation.double4 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.double4.w -> double
+Supprocom.CSharp2CUDA.Emulation.double4.x -> double
+Supprocom.CSharp2CUDA.Emulation.double4.y -> double
+Supprocom.CSharp2CUDA.Emulation.double4.z -> double
+Supprocom.CSharp2CUDA.Emulation.float1
+Supprocom.CSharp2CUDA.Emulation.float1.Equals(Supprocom.CSharp2CUDA.Emulation.float1 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.float1.float1() -> void
+Supprocom.CSharp2CUDA.Emulation.float1.x -> float
+Supprocom.CSharp2CUDA.Emulation.float2
+Supprocom.CSharp2CUDA.Emulation.float2.Equals(Supprocom.CSharp2CUDA.Emulation.float2 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.float2.float2() -> void
+Supprocom.CSharp2CUDA.Emulation.float2.x -> float
+Supprocom.CSharp2CUDA.Emulation.float2.y -> float
+Supprocom.CSharp2CUDA.Emulation.float3
+Supprocom.CSharp2CUDA.Emulation.float3.Equals(Supprocom.CSharp2CUDA.Emulation.float3 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.float3.float3() -> void
+Supprocom.CSharp2CUDA.Emulation.float3.x -> float
+Supprocom.CSharp2CUDA.Emulation.float3.y -> float
+Supprocom.CSharp2CUDA.Emulation.float3.z -> float
+Supprocom.CSharp2CUDA.Emulation.float4
+Supprocom.CSharp2CUDA.Emulation.float4.Equals(Supprocom.CSharp2CUDA.Emulation.float4 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.float4.float4() -> void
+Supprocom.CSharp2CUDA.Emulation.float4.w -> float
+Supprocom.CSharp2CUDA.Emulation.float4.x -> float
+Supprocom.CSharp2CUDA.Emulation.float4.y -> float
+Supprocom.CSharp2CUDA.Emulation.float4.z -> float
+Supprocom.CSharp2CUDA.Emulation.int1
+Supprocom.CSharp2CUDA.Emulation.int1.Equals(Supprocom.CSharp2CUDA.Emulation.int1 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.int1.int1() -> void
+Supprocom.CSharp2CUDA.Emulation.int1.x -> int
+Supprocom.CSharp2CUDA.Emulation.int2
+Supprocom.CSharp2CUDA.Emulation.int2.Equals(Supprocom.CSharp2CUDA.Emulation.int2 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.int2.int2() -> void
+Supprocom.CSharp2CUDA.Emulation.int2.x -> int
+Supprocom.CSharp2CUDA.Emulation.int2.y -> int
+Supprocom.CSharp2CUDA.Emulation.int3
+Supprocom.CSharp2CUDA.Emulation.int3.Equals(Supprocom.CSharp2CUDA.Emulation.int3 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.int3.int3() -> void
+Supprocom.CSharp2CUDA.Emulation.int3.x -> int
+Supprocom.CSharp2CUDA.Emulation.int3.y -> int
+Supprocom.CSharp2CUDA.Emulation.int3.z -> int
+Supprocom.CSharp2CUDA.Emulation.int4
+Supprocom.CSharp2CUDA.Emulation.int4.Equals(Supprocom.CSharp2CUDA.Emulation.int4 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.int4.int4() -> void
+Supprocom.CSharp2CUDA.Emulation.int4.w -> int
+Supprocom.CSharp2CUDA.Emulation.int4.x -> int
+Supprocom.CSharp2CUDA.Emulation.int4.y -> int
+Supprocom.CSharp2CUDA.Emulation.int4.z -> int
+Supprocom.CSharp2CUDA.Emulation.longlong1
+Supprocom.CSharp2CUDA.Emulation.longlong1.Equals(Supprocom.CSharp2CUDA.Emulation.longlong1 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.longlong1.longlong1() -> void
+Supprocom.CSharp2CUDA.Emulation.longlong1.x -> long
+Supprocom.CSharp2CUDA.Emulation.longlong2
+Supprocom.CSharp2CUDA.Emulation.longlong2.Equals(Supprocom.CSharp2CUDA.Emulation.longlong2 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.longlong2.longlong2() -> void
+Supprocom.CSharp2CUDA.Emulation.longlong2.x -> long
+Supprocom.CSharp2CUDA.Emulation.longlong2.y -> long
+Supprocom.CSharp2CUDA.Emulation.longlong3
+Supprocom.CSharp2CUDA.Emulation.longlong3.Equals(Supprocom.CSharp2CUDA.Emulation.longlong3 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.longlong3.longlong3() -> void
+Supprocom.CSharp2CUDA.Emulation.longlong3.x -> long
+Supprocom.CSharp2CUDA.Emulation.longlong3.y -> long
+Supprocom.CSharp2CUDA.Emulation.longlong3.z -> long
+Supprocom.CSharp2CUDA.Emulation.longlong4
+Supprocom.CSharp2CUDA.Emulation.longlong4.Equals(Supprocom.CSharp2CUDA.Emulation.longlong4 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.longlong4.longlong4() -> void
+Supprocom.CSharp2CUDA.Emulation.longlong4.w -> long
+Supprocom.CSharp2CUDA.Emulation.longlong4.x -> long
+Supprocom.CSharp2CUDA.Emulation.longlong4.y -> long
+Supprocom.CSharp2CUDA.Emulation.longlong4.z -> long
+Supprocom.CSharp2CUDA.Emulation.short1
+Supprocom.CSharp2CUDA.Emulation.short1.Equals(Supprocom.CSharp2CUDA.Emulation.short1 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.short1.short1() -> void
+Supprocom.CSharp2CUDA.Emulation.short1.x -> short
+Supprocom.CSharp2CUDA.Emulation.short2
+Supprocom.CSharp2CUDA.Emulation.short2.Equals(Supprocom.CSharp2CUDA.Emulation.short2 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.short2.short2() -> void
+Supprocom.CSharp2CUDA.Emulation.short2.x -> short
+Supprocom.CSharp2CUDA.Emulation.short2.y -> short
+Supprocom.CSharp2CUDA.Emulation.short3
+Supprocom.CSharp2CUDA.Emulation.short3.Equals(Supprocom.CSharp2CUDA.Emulation.short3 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.short3.short3() -> void
+Supprocom.CSharp2CUDA.Emulation.short3.x -> short
+Supprocom.CSharp2CUDA.Emulation.short3.y -> short
+Supprocom.CSharp2CUDA.Emulation.short3.z -> short
+Supprocom.CSharp2CUDA.Emulation.short4
+Supprocom.CSharp2CUDA.Emulation.short4.Equals(Supprocom.CSharp2CUDA.Emulation.short4 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.short4.short4() -> void
+Supprocom.CSharp2CUDA.Emulation.short4.w -> short
+Supprocom.CSharp2CUDA.Emulation.short4.x -> short
+Supprocom.CSharp2CUDA.Emulation.short4.y -> short
+Supprocom.CSharp2CUDA.Emulation.short4.z -> short
+Supprocom.CSharp2CUDA.Emulation.uchar1
+Supprocom.CSharp2CUDA.Emulation.uchar1.Equals(Supprocom.CSharp2CUDA.Emulation.uchar1 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.uchar1.uchar1() -> void
+Supprocom.CSharp2CUDA.Emulation.uchar1.x -> byte
+Supprocom.CSharp2CUDA.Emulation.uchar2
+Supprocom.CSharp2CUDA.Emulation.uchar2.Equals(Supprocom.CSharp2CUDA.Emulation.uchar2 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.uchar2.uchar2() -> void
+Supprocom.CSharp2CUDA.Emulation.uchar2.x -> byte
+Supprocom.CSharp2CUDA.Emulation.uchar2.y -> byte
+Supprocom.CSharp2CUDA.Emulation.uchar3
+Supprocom.CSharp2CUDA.Emulation.uchar3.Equals(Supprocom.CSharp2CUDA.Emulation.uchar3 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.uchar3.uchar3() -> void
+Supprocom.CSharp2CUDA.Emulation.uchar3.x -> byte
+Supprocom.CSharp2CUDA.Emulation.uchar3.y -> byte
+Supprocom.CSharp2CUDA.Emulation.uchar3.z -> byte
+Supprocom.CSharp2CUDA.Emulation.uchar4
+Supprocom.CSharp2CUDA.Emulation.uchar4.Equals(Supprocom.CSharp2CUDA.Emulation.uchar4 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.uchar4.uchar4() -> void
+Supprocom.CSharp2CUDA.Emulation.uchar4.w -> byte
+Supprocom.CSharp2CUDA.Emulation.uchar4.x -> byte
+Supprocom.CSharp2CUDA.Emulation.uchar4.y -> byte
+Supprocom.CSharp2CUDA.Emulation.uchar4.z -> byte
+Supprocom.CSharp2CUDA.Emulation.uint1
+Supprocom.CSharp2CUDA.Emulation.uint1.Equals(Supprocom.CSharp2CUDA.Emulation.uint1 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.uint1.uint1() -> void
+Supprocom.CSharp2CUDA.Emulation.uint1.x -> uint
+Supprocom.CSharp2CUDA.Emulation.uint2
+Supprocom.CSharp2CUDA.Emulation.uint2.Equals(Supprocom.CSharp2CUDA.Emulation.uint2 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.uint2.uint2() -> void
+Supprocom.CSharp2CUDA.Emulation.uint2.x -> uint
+Supprocom.CSharp2CUDA.Emulation.uint2.y -> uint
+Supprocom.CSharp2CUDA.Emulation.uint3
+Supprocom.CSharp2CUDA.Emulation.uint3.Equals(Supprocom.CSharp2CUDA.Emulation.uint3 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.uint3.uint3() -> void
+Supprocom.CSharp2CUDA.Emulation.uint3.x -> uint
+Supprocom.CSharp2CUDA.Emulation.uint3.y -> uint
+Supprocom.CSharp2CUDA.Emulation.uint3.z -> uint
+Supprocom.CSharp2CUDA.Emulation.uint4
+Supprocom.CSharp2CUDA.Emulation.uint4.Equals(Supprocom.CSharp2CUDA.Emulation.uint4 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.uint4.uint4() -> void
+Supprocom.CSharp2CUDA.Emulation.uint4.w -> uint
+Supprocom.CSharp2CUDA.Emulation.uint4.x -> uint
+Supprocom.CSharp2CUDA.Emulation.uint4.y -> uint
+Supprocom.CSharp2CUDA.Emulation.uint4.z -> uint
+Supprocom.CSharp2CUDA.Emulation.ulonglong1
+Supprocom.CSharp2CUDA.Emulation.ulonglong1.Equals(Supprocom.CSharp2CUDA.Emulation.ulonglong1 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.ulonglong1.ulonglong1() -> void
+Supprocom.CSharp2CUDA.Emulation.ulonglong1.x -> ulong
+Supprocom.CSharp2CUDA.Emulation.ulonglong2
+Supprocom.CSharp2CUDA.Emulation.ulonglong2.Equals(Supprocom.CSharp2CUDA.Emulation.ulonglong2 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.ulonglong2.ulonglong2() -> void
+Supprocom.CSharp2CUDA.Emulation.ulonglong2.x -> ulong
+Supprocom.CSharp2CUDA.Emulation.ulonglong2.y -> ulong
+Supprocom.CSharp2CUDA.Emulation.ulonglong3
+Supprocom.CSharp2CUDA.Emulation.ulonglong3.Equals(Supprocom.CSharp2CUDA.Emulation.ulonglong3 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.ulonglong3.ulonglong3() -> void
+Supprocom.CSharp2CUDA.Emulation.ulonglong3.x -> ulong
+Supprocom.CSharp2CUDA.Emulation.ulonglong3.y -> ulong
+Supprocom.CSharp2CUDA.Emulation.ulonglong3.z -> ulong
+Supprocom.CSharp2CUDA.Emulation.ulonglong4
+Supprocom.CSharp2CUDA.Emulation.ulonglong4.Equals(Supprocom.CSharp2CUDA.Emulation.ulonglong4 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.ulonglong4.ulonglong4() -> void
+Supprocom.CSharp2CUDA.Emulation.ulonglong4.w -> ulong
+Supprocom.CSharp2CUDA.Emulation.ulonglong4.x -> ulong
+Supprocom.CSharp2CUDA.Emulation.ulonglong4.y -> ulong
+Supprocom.CSharp2CUDA.Emulation.ulonglong4.z -> ulong
+Supprocom.CSharp2CUDA.Emulation.ushort1
+Supprocom.CSharp2CUDA.Emulation.ushort1.Equals(Supprocom.CSharp2CUDA.Emulation.ushort1 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.ushort1.ushort1() -> void
+Supprocom.CSharp2CUDA.Emulation.ushort1.x -> ushort
+Supprocom.CSharp2CUDA.Emulation.ushort2
+Supprocom.CSharp2CUDA.Emulation.ushort2.Equals(Supprocom.CSharp2CUDA.Emulation.ushort2 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.ushort2.ushort2() -> void
+Supprocom.CSharp2CUDA.Emulation.ushort2.x -> ushort
+Supprocom.CSharp2CUDA.Emulation.ushort2.y -> ushort
+Supprocom.CSharp2CUDA.Emulation.ushort3
+Supprocom.CSharp2CUDA.Emulation.ushort3.Equals(Supprocom.CSharp2CUDA.Emulation.ushort3 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.ushort3.ushort3() -> void
+Supprocom.CSharp2CUDA.Emulation.ushort3.x -> ushort
+Supprocom.CSharp2CUDA.Emulation.ushort3.y -> ushort
+Supprocom.CSharp2CUDA.Emulation.ushort3.z -> ushort
+Supprocom.CSharp2CUDA.Emulation.ushort4
+Supprocom.CSharp2CUDA.Emulation.ushort4.Equals(Supprocom.CSharp2CUDA.Emulation.ushort4 other) -> bool
+Supprocom.CSharp2CUDA.Emulation.ushort4.ushort4() -> void
+Supprocom.CSharp2CUDA.Emulation.ushort4.w -> ushort
+Supprocom.CSharp2CUDA.Emulation.ushort4.x -> ushort
+Supprocom.CSharp2CUDA.Emulation.ushort4.y -> ushort
+Supprocom.CSharp2CUDA.Emulation.ushort4.z -> ushort
+~override Supprocom.CSharp2CUDA.Emulation.char1.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.char1.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.char2.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.char2.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.char3.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.char3.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.char4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.char4.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.dim3.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.dim3.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.double1.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.double1.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.double2.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.double2.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.double3.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.double3.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.double4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.double4.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.float1.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.float1.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.float2.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.float2.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.float3.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.float3.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.float4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.float4.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.int1.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.int1.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.int2.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.int2.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.int3.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.int3.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.int4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.int4.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.longlong1.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.longlong1.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.longlong2.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.longlong2.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.longlong3.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.longlong3.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.longlong4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.longlong4.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.short1.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.short1.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.short2.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.short2.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.short3.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.short3.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.short4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.short4.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.uchar1.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.uchar1.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.uchar2.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.uchar2.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.uchar3.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.uchar3.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.uchar4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.uchar4.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.uint1.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.uint1.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.uint2.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.uint2.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.uint3.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.uint3.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.uint4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.uint4.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.ulonglong1.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.ulonglong1.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.ulonglong2.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.ulonglong2.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.ulonglong3.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.ulonglong3.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.ulonglong4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.ulonglong4.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.ushort1.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.ushort1.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.ushort2.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.ushort2.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.ushort3.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.ushort3.ToString() -> string
+~override Supprocom.CSharp2CUDA.Emulation.ushort4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Emulation.ushort4.ToString() -> string
