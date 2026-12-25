@@ -29,7 +29,6 @@ Supprocom.CSharp2CUDA.Emulation.char4.y -> sbyte
 Supprocom.CSharp2CUDA.Emulation.char4.z -> sbyte
 Supprocom.CSharp2CUDA.Emulation.dim3
 Supprocom.CSharp2CUDA.Emulation.dim3.Equals(Supprocom.CSharp2CUDA.Emulation.dim3 other) -> bool
-Supprocom.CSharp2CUDA.Emulation.dim3.Touint3() -> Supprocom.CSharp2CUDA.Emulation.uint3
 Supprocom.CSharp2CUDA.Emulation.dim3.dim3() -> void
 Supprocom.CSharp2CUDA.Emulation.dim3.dim3(Supprocom.CSharp2CUDA.Emulation.uint3 v) -> void
 Supprocom.CSharp2CUDA.Emulation.dim3.dim3(uint x) -> void
@@ -1125,8 +1124,6 @@ static Supprocom.CSharp2CUDA.Emulation.char3.operator !=(Supprocom.CSharp2CUDA.E
 static Supprocom.CSharp2CUDA.Emulation.char3.operator ==(Supprocom.CSharp2CUDA.Emulation.char3 left, Supprocom.CSharp2CUDA.Emulation.char3 right) -> bool
 static Supprocom.CSharp2CUDA.Emulation.char4.operator !=(Supprocom.CSharp2CUDA.Emulation.char4 left, Supprocom.CSharp2CUDA.Emulation.char4 right) -> bool
 static Supprocom.CSharp2CUDA.Emulation.char4.operator ==(Supprocom.CSharp2CUDA.Emulation.char4 left, Supprocom.CSharp2CUDA.Emulation.char4 right) -> bool
-static Supprocom.CSharp2CUDA.Emulation.dim3.FromUInt32(uint x) -> Supprocom.CSharp2CUDA.Emulation.dim3
-static Supprocom.CSharp2CUDA.Emulation.dim3.Fromuint3(Supprocom.CSharp2CUDA.Emulation.uint3 v) -> Supprocom.CSharp2CUDA.Emulation.dim3
 static Supprocom.CSharp2CUDA.Emulation.dim3.implicit operator Supprocom.CSharp2CUDA.Emulation.dim3(Supprocom.CSharp2CUDA.Emulation.uint3 v) -> Supprocom.CSharp2CUDA.Emulation.dim3
 static Supprocom.CSharp2CUDA.Emulation.dim3.implicit operator Supprocom.CSharp2CUDA.Emulation.dim3(uint x) -> Supprocom.CSharp2CUDA.Emulation.dim3
 static Supprocom.CSharp2CUDA.Emulation.dim3.implicit operator Supprocom.CSharp2CUDA.Emulation.uint3(Supprocom.CSharp2CUDA.Emulation.dim3 v) -> Supprocom.CSharp2CUDA.Emulation.uint3

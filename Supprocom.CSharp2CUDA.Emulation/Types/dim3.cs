@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Emulation;
@@ -13,6 +14,10 @@ namespace Supprocom.CSharp2CUDA.Emulation;
 /// </remarks>
 [CudaName("dim3")]
 [StructLayout(LayoutKind.Sequential)]
+[SuppressMessage(
+    "Usage",
+    "CA2225:Operator overloads have named alternates",
+    Justification = "The constructors and the operators do the same, and nobody looks for these names.")]
 public record struct dim3
 {
     /// <summary>The x component.</summary>
@@ -117,31 +122,5 @@ public record struct dim3
     /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Variables".</para>
     /// </remarks>
     [CudaName("operator uint3")]
-    public static implicit operator uint3(dim3 v) => v.Touint3();
-
-    /// <summary>Makes (x, 1, 1), as the conversion from <see cref="uint"/> does.</summary>
-    /// <param name="x">The x component.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Variables".</para>
-    /// </remarks>
-    [CudaName("dim3")]
-    public static dim3 FromUInt32(uint x) => new(x);
-
-    /// <summary>Makes a size from a <see cref="uint3"/>, as the conversion does.</summary>
-    /// <param name="v">The components.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Variables".</para>
-    /// </remarks>
-    [CudaName("dim3")]
-    public static dim3 Fromuint3(uint3 v) => new(v);
-
-    /// <summary>The components as a <see cref="uint3"/>, as the conversion gives them.</summary>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Variables".</para>
-    /// </remarks>
-    [CudaName("operator uint3")]
-    public readonly uint3 Touint3() => new() { x = x, y = y, z = z };
+    public static implicit operator uint3(dim3 v) => new() { x = v.x, y = v.y, z = v.z };
 }

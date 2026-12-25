@@ -134,10 +134,7 @@ public sealed class VectorTests
         Assert.Equal((2u, 3u, 4u), Parts(size));
         Assert.Equal(parts, back);
         Assert.Equal((2u, 3u, 4u), Parts(new dim3(parts)));
-        Assert.Equal((2u, 3u, 4u), Parts(dim3.Fromuint3(parts)));
-        Assert.Equal(parts, size.Touint3());
         Assert.Equal((9u, 1u, 1u), Parts(fromNumber));
-        Assert.Equal((9u, 1u, 1u), Parts(dim3.FromUInt32(9)));
     }
 
     private static (uint X, uint Y, uint Z) Parts(dim3 size) => (size.x, size.y, size.z);
