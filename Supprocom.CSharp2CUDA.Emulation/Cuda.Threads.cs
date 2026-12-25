@@ -60,8 +60,9 @@ public static partial class Cuda
     /// <param name="kernel">What each thread does.</param>
     /// <remarks>
     /// <para>
-    /// Every thread of a block is a thread of the operating system with a stack of 256 KiB. Blocks run one after
-    /// another, x fastest. A grid or block with a component of 0 throws <see cref="ArgumentException"/>. An exception in one thread stops
+    /// Every thread of a block is a thread of the operating system with .NET's default stack size, which the
+    /// environment variable DOTNET_Thread_DefaultStackSize sets. Blocks run one after another, x fastest. A grid
+    /// or block with a component of 0 throws <see cref="ArgumentException"/>. An exception in one thread stops
     /// the others at their next barrier, warp call, atomic, fence, volatileLoad or __nanosleep and is thrown here. So is an
     /// <see cref="InvalidOperationException"/> when every unfinished thread of a block waits in a barrier or warp
     /// call and none can complete.

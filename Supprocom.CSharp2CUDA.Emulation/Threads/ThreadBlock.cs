@@ -11,9 +11,6 @@ internal sealed class ThreadBlock : IDisposable
     // A warp has a thread for every bit of a mask.
     public const int WarpSize = sizeof(uint) * 8;
 
-    /// <summary>The stack of each CUDA thread. Cards give a thread a few kilobytes.</summary>
-    private const int StackBytes = 256 * 1024;
-
     private readonly Lock _gate = new();
     private readonly Action _kernel;
     private readonly CudaThread[] _threads;
@@ -177,7 +174,7 @@ internal sealed class ThreadBlock : IDisposable
         {
             foreach (var thread in _threads)
             {
-                var runner = new Thread(() => RunBlocks(thread), StackBytes) { IsBackground = true };
+                var runner = new Thread(() => RunBlocks(thread)) { IsBackground = true };
                 runner.Start();
                 running.Add(runner);
             }

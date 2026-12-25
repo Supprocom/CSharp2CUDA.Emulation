@@ -416,6 +416,35 @@ public sealed class ThreadTests
         Assert.InRange(unchecked(low - (int)first), 0, unchecked((int)(later - first)));
     }
 
+    [Fact]
+    public void AThreadHasRoomForHalfAMebibyteOnItsStack()
+    {
+        const int Bytes = 512 * 1024;
+        var sums = new long[4];
+
+        launch(1, 4, () =>
+        {
+            Span<byte> data = stackalloc byte[Bytes];
+            for (var i = 0; i < data.Length; i++)
+            {
+                data[i] = (byte)(i + (int)threadIdx.x);
+            }
+
+            __syncthreads();
+
+            var sum = 0L;
+            foreach (ref readonly var value in data)
+            {
+                sum += value;
+            }
+
+            sums[threadIdx.x] = sum;
+        });
+
+        // Every 256 bytes in a row hold each byte value once, whatever the first of them is.
+        Assert.All(sums, sum => Assert.Equal(Bytes / 256 * (255 * 256 / 2), sum));
+    }
+
     private delegate void Store<T>(ref T location, T value);
 
     private delegate T Load<T>(ref T location);
