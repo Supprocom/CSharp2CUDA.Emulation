@@ -130,6 +130,6 @@ internal static class CoreMathAcosf
             double s = Math.CopySign(Math.Sqrt(z), xs);
             r = o[(int)(t.Bits >> 31)] + s * Poly12(z, c);
         }
-        return (float)(r);
+        return (float)r;
     }
 }

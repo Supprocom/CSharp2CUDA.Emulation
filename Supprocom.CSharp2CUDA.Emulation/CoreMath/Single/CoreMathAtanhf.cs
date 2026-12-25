@@ -150,21 +150,21 @@ internal static class CoreMathAtanhf
         uint jn = mn >> 26, jd = md >> 26;
         Bits64 tn = new() { Bits = (ulong)(((long)mn << 20) | ((long)1023 << 52)) },
                  td = new() { Bits = (ulong)(((long)md << 20) | ((long)1023 << 52)) };
-        double zn = tn.Value * tr[(int)(jn)] - 1, zd = td.Value * tr[(int)(jd)] - 1, zn2 = zn * zn, zd2 = zd * zd;
-        double rn = ((tl[(int)(jn)] - ln2n[nz - 1]) + zn * b[0]) + zn2 * (b[1] + zn * b[2]);
-        double rd = (tl[(int)(jd)] + zd * b[0]) + zd2 * (b[1] + zd * b[2]);
+        double zn = tn.Value * tr[(int)jn] - 1, zd = td.Value * tr[(int)jd] - 1, zn2 = zn * zn, zd2 = zd * zd;
+        double rn = ((tl[(int)jn] - ln2n[nz - 1]) + zn * b[0]) + zn2 * (b[1] + zn * b[2]);
+        double rd = (tl[(int)jd] + zd * b[0]) + zd2 * (b[1] + zd * b[2]);
         double r = sgn * (rd - rn);
-        float ub = (float)(r), lb = (float)(r + sgn * 0.226e-9);
+        float ub = (float)r, lb = (float)(r + sgn * 0.226e-9);
         if (ub != lb)
         {
             ReadOnlySpan<double> c = CTable2;
             double zn4 = zn2 * zn2, zd4 = zd2 * zd2;
             double fn = zn * (((c[0] + zn * c[1]) + zn2 * (c[2] + zn * c[3])) + zn4 * ((c[4] + zn * c[5]) + zn2 * c[6]));
             fn += 9.320943368621517e-16 * nz;
-            fn += tl[(int)(jn)];
+            fn += tl[(int)jn];
             double en = nz * 0.3465735902799736;
             double fd = zd * (((c[0] + zd * c[1]) + zd2 * (c[2] + zd * c[3])) + zd4 * ((c[4] + zd * c[5]) + zd2 * c[6]));
-            fd += tl[(int)(jd)];
+            fd += tl[(int)jd];
             r = fd - fn + en;
             ub = (float)(sgn * r);
         }

@@ -168,7 +168,7 @@ internal static class CoreMathAcoshf
             double z2 = z * z, z4 = z2 * z2;
             double f = ((c[0] + z * c[1]) + z2 * (c[2] + z * c[3])) + z4 * ((c[4] + z * c[5]) + z2 * (c[6] + z * c[7]));
             double r = a + (a * z) * f;
-            return (float)(r);
+            return (float)r;
         }
         else if (t.Bits < InfinityBits)
         {

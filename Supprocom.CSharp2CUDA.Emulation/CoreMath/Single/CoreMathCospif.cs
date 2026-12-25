@@ -129,8 +129,8 @@ internal static class CoreMathCospif
         double fc = cn[0] + z2 * (cn[1] + z2 * cn[2]);
         uint ij = (uint)(m >> s); ij = (ij + 1) >> 1;
         uint isn = ij & 127, ic = (ij + 32) & 127;
-        double ts = S[(int)(ic)], tc = S[(int)(isn)];
+        double ts = S[(int)ic], tc = S[(int)isn];
         double r = ts + (ts * z2) * fc - (tc * z) * fs;
-        return (float)(r);
+        return (float)r;
     }
 }

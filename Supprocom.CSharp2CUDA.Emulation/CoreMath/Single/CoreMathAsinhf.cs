@@ -161,7 +161,7 @@ internal static class CoreMathAsinhf
             double x2 = xs * xs, x4 = x2 * x2, x8 = x4 * x4;
             double f = x2 * (((c[0] + x2 * c[1]) + x4 * (c[2] + x2 * c[3])) + x8 * ((c[4] + x2 * c[5]) + x4 * (c[6] + x2 * c[7])));
             double r = xs - xs * f;
-            return (float)(r);
+            return (float)r;
         }
         else
         {

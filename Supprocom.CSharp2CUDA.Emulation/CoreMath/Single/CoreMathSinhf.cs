@@ -132,7 +132,7 @@ internal static class CoreMathSinhf
         Bits64 sp = new() { Bits = tb[(int)(jp & 31)] + ((ulong)(jp >> 5) << 52) }, sm = new() { Bits = tb[(int)(jm & 31)] + ((ulong)(jm >> 5) << 52) };
         double te = c[0] + h2 * c[2], to = (c[1] + h2 * c[3]);
         double rp = sp.Value * (te + h * to), rm = sm.Value * (te - h * to), r = rp - rm;
-        float ub = (float)(r), lb = (float)(r - 1.52e-10 * r);
+        float ub = (float)r, lb = (float)(r - 1.52e-10 * r);
         if (ub != lb)
         {
 
@@ -141,7 +141,7 @@ internal static class CoreMathSinhf
             te = ch[0] + h2 * ch[2] + (h2 * h2) * (ch[4] + h2 * ch[6]);
             to = ch[1] + h2 * (ch[3] + h2 * ch[5]);
             r = sp.Value * (te + h * to) - sm.Value * (te - h * to);
-            ub = (float)(r);
+            ub = (float)r;
         }
         return ub;
     }

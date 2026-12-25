@@ -36,7 +36,7 @@ internal static class CoreMathCoshf
         OverflowShiftedBits = 0x8565a9f8u, // |x| above 89.416: the result is infinite (bits shifted left by one)
         PolynomialShiftedBits = 0x7c000000u, // |x| below 0.125 takes the even polynomial
         SquareShiftedBits = 0x74000000u, // |x| below 0.000488281: the result is 1 + x^2/2
-        TinyShiftedBits = 0x66000000u; // |x| below 2.98023e-08: the result is 1 rounded away from zero
+        TinyShiftedBits = 0x66000000u; // |x| below 2.98023e-08: the result is 1
 
     // UGG override: UGG7001
     // Why: these are thresholds and step constants of CORE-MATH's cosh; with other values, its result is no longer correctly rounded.
@@ -105,7 +105,7 @@ internal static class CoreMathCoshf
         Bits64 sp = new() { Bits = tb[(int)(jp & 31)] + ((ulong)(jp >> 5) << 52) }, sm = new() { Bits = tb[(int)(jm & 31)] + ((ulong)(jm >> 5) << 52) };
         double te = c[0] + h2 * c[2], to = (c[1] + h2 * c[3]);
         double rp = sp.Value * (te + h * to), rm = sm.Value * (te - h * to), r = rp + rm;
-        float ub = (float)(r), lb = (float)(r - 1.45e-10 * r);
+        float ub = (float)r, lb = (float)(r - 1.45e-10 * r);
         if (ub != lb)
         {
 
@@ -114,7 +114,7 @@ internal static class CoreMathCoshf
             te = ch[0] + h2 * ch[2] + (h2 * h2) * (ch[4] + h2 * ch[6]);
             to = ch[1] + h2 * (ch[3] + h2 * ch[5]);
             r = sp.Value * (te + h * to) + sm.Value * (te - h * to);
-            ub = (float)(r);
+            ub = (float)r;
         }
         return ub;
     }

@@ -126,11 +126,11 @@ internal static class CoreMathLog1pf
         ulong m52 = tp.Bits & (~0UL >> 12);
         uint j = (uint)((tp.Bits >> (52 - 5)) & 31);
         Bits64 xd = new() { Bits = m52 | ((ulong)0x3ff << 52) };
-        z = xd.Value * X0Table[(int)(j)] - 1;
+        z = xd.Value * X0Table[(int)j] - 1;
 
-        double z2 = z * z, r = (Ln2 * e + LixTable[(int)(j)]) + z * ((CTable[0] + z * CTable[1]) + z2 * (CTable[2] + z * CTable[3]));
+        double z2 = z * z, r = (Ln2 * e + LixTable[(int)j]) + z * ((CTable[0] + z * CTable[1]) + z2 * (CTable[2] + z * CTable[3]));
         const double eps = 2.1555e-11;
-        float ub = (float)(r), lb = (float)(r - eps);
+        float ub = (float)r, lb = (float)(r - eps);
         if (ub != lb)
         {
             ub = Log1pAccurate(z, z2, e, (int)j);
@@ -141,14 +141,14 @@ internal static class CoreMathLog1pf
     private static float Log1pAccurate(double z, double z2, int e, int j)
     {
         double z4 = z2 * z2, f = z2 * ((BTable[1] + z * BTable[2]) + z2 * (BTable[3] + z * BTable[4]) + z4 * (BTable[5] + z * (BTable[6] + z * BTable[7])));
-        double lj = LixTable[(int)(j)] - 1.063904520037795e-11;
+        double lj = LixTable[(int)j] - 1.063904520037795e-11;
 
         double Lh = Ln2High * e, Ll = Ln2Low * e;
         Ll += z;
         double rh = Lh + lj, rl = ((Lh - rh) + lj) + (Ll + f);
         float fh = (float)(rh + rl);
         double Fl = (rh - (double)fh) + rl;
-        float fl = (float)(Fl), tfl = fl * 2.0f;
+        float fl = (float)Fl, tfl = fl * 2.0f;
         if ((fh + tfl) - fh == tfl)
             fl += MathF.CopySign(0.5f, (float)(Fl - (double)fl)) * MathF.Abs(fl);
         return fh + fl;

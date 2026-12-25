@@ -112,7 +112,7 @@ internal static class CoreMathCosf
         }
         else if (s == WordBits)
         {
-            i = (int)(p3l);
+            i = (int)p3l;
             a = (long)(p2l);
         }
         else
@@ -120,7 +120,7 @@ internal static class CoreMathCosf
             i = (int)(p3l << (s - 64) | p2l >> (128 - s));
             a = (long)(p2l << (s - 64) | p1l >> (128 - s));
         }
-        int sgn = (int)(u); sgn >>= 31;
+        int sgn = (int)u; sgn >>= 31;
         long sm = a >> 63;
         i -= (int)sm;
         double z = (a ^ sgn) * 5.421010862427522e-20;
@@ -147,7 +147,7 @@ internal static class CoreMathCosf
         uint ax = t.Bits & (~0u >> 1);
         for (int i = 0; i < StArgument.Length; i++)
             if (StArgument[i] == ax) return StHigh[i] + StLow[i];
-        return (float)(r);
+        return (float)r;
     }
 
     private static float CosfBig(float x)
@@ -168,7 +168,7 @@ internal static class CoreMathCosf
         double r = c0 + z * (aa * s0 - bb * (z * c0));
         Bits64 tr = new() { Value = r }; ulong tail = (tr.Bits + 6) & (~(ulong)0 >> 36);
         if (tail <= HardCaseWindow) return CosfDatabase(x, r);
-        return (float)(r);
+        return (float)r;
     }
     internal static float Cos(float x)
     {
@@ -196,6 +196,6 @@ internal static class CoreMathCosf
         double bb = (BTable[0] + z2 * BTable[1]) + z4 * (BTable[2] + z2 * BTable[3]);
         double c0 = TbTable[ia & 31], s0 = TbTable[(ia + 8) & 31];
         double r = c0 + aa * (z * s0) - bb * (z2 * c0);
-        return (float)(r);
+        return (float)r;
     }
 }

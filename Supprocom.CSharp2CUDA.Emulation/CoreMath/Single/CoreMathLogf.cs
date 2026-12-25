@@ -125,9 +125,9 @@ internal static class CoreMathLogf
         uint m = ux & ((1 << 23) - 1), j = (m + (1 << (23 - 7))) >> (23 - 6);
         int e = ((int)ux >> 23) - 127;
         Bits64 tz = new() { Bits = ((ulong)m | ((long)1023 << 23)) << (52 - 23) };
-        double z = tz.Value * tr[(int)(j)] - 1, z2 = z * z;
-        double r = ((e * 0.6931471805599453 + tl[(int)(j)]) + z * b[0]) + z2 * (b[1] + z * b[2]);
-        float ub = (float)(r), lb = (float)(r + 2.2572521629626863e-10);
+        double z = tz.Value * tr[(int)j] - 1, z2 = z * z;
+        double r = ((e * 0.6931471805599453 + tl[(int)j]) + z * b[0]) + z2 * (b[1] + z * b[2]);
+        float ub = (float)r, lb = (float)(r + 2.2572521629626863e-10);
         if (ub != lb)
         {
             double f = z2 * ((c[0] + z * c[1]) + z2 * ((c[2] + z * c[3]) + z2 * (c[4] + z * c[5] + z2 * c[6])));
@@ -137,16 +137,16 @@ internal static class CoreMathLogf
             }
             f -= 1.8641886737243033e-15 * e;
             f += z;
-            f += tl[(int)(j)] - tl[0];
+            f += tl[(int)j] - tl[0];
             double el = e * 0.6931471805599472;
             r = el + f;
-            ub = (float)(r);
+            ub = (float)r;
             tz.Value = r;
             if ((tz.Bits & ((1u << 28) - 1u)) == 0)
             {
                 double dr = (el - r) + f;
                 r += dr * 64.0;
-                ub = (float)(r);
+                ub = (float)r;
             }
         }
         return ub;

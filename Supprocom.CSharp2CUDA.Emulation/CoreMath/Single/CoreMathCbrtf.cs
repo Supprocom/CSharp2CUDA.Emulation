@@ -82,7 +82,7 @@ internal static class CoreMathCbrtf
         double z = cvt1.Value, r0 = -0.024975246527242426 / z, z2 = z * z, z4 = z2 * z2;
         double f = ((c[0] + z * c[1]) + z2 * (c[2] + z * c[3])) + z4 * ((c[4] + z * c[5]) + z2 * (c[6] + z * c[7])) + r0;
         double r = f * cvt2.Value;
-        float ub = (float)(r), lb = (float)(r - cvt2.Value * 1.4182e-9);
+        float ub = (float)r, lb = (float)(r - cvt2.Value * 1.4182e-9);
         if (ub == lb)
         {
             cvt2.Value = r;
@@ -93,7 +93,7 @@ internal static class CoreMathCbrtf
         f -= (f * r0 * NewtonStep) * h;
         r = f * cvt2.Value;
         cvt1.Value = r;
-        ub = (float)(r);
+        ub = (float)r;
         long m0 = (long)(cvt1.Bits << 19), m1 = m0 >> 63;
         if ((m0 ^ m1) < (MidpointWindow))
         {

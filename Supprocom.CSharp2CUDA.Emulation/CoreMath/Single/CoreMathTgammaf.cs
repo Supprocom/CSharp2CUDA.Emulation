@@ -119,7 +119,7 @@ internal static class CoreMathTgammaf
         }
         else
         {
-            k = (int)(fx);
+            k = (int)fx;
         }
         if (fx == x)
         {
@@ -139,7 +139,7 @@ internal static class CoreMathTgammaf
         if (i <= ReciprocalLimit) w = 1 / w;
         f *= w;
         Bits64 rt = new() { Value = f };
-        float r = (float)(f);
+        float r = (float)f;
         if (((rt.Bits + RoundingTestOffset) & RoundingTestMask) < RoundingTestWidth)
         {
             for (int j = 0; j < TbArgument.Length; j++)
@@ -156,7 +156,7 @@ internal static class CoreMathTgammaf
         uint bits = BitConverter.SingleToUInt32Bits(x);
         double d0 = (0.9890559953279725 - 0.9074790760808863 * z) * z - 0.5772156649015329;
         double f0 = 1.0 / z + d0;
-        float r0 = (float)(f0);
+        float r0 = (float)f0;
         Bits64 rt0 = new() { Value = f0 };
         if (((rt0.Bits + RoundingTestOffset) & RoundingTestMask) < TinyRoundingTestWidth)
         {
@@ -178,7 +178,7 @@ internal static class CoreMathTgammaf
         }
         double t0 = 1, x0 = 1;
         for (int n = 1; n < k; n++, x0 += FactorStep) t0 *= x0;
-        return (float)(t0);
+        return (float)t0;
     }
 
     private static double Product(double z, double i, double step)

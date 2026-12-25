@@ -57,7 +57,7 @@ internal static class CoreMathHypotf
         }
         double r = Math.Sqrt(r2);
         Bits64 t = new() { Value = r };
-        c = (float)(r);
+        c = (float)r;
         if (t.Bits > (ulong)OverflowBits)
         {
             return c;

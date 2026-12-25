@@ -95,6 +95,6 @@ internal static class CoreMathTanhf
         d4 += z4 * d6;
         d0 += z8 * d4;
         double r = z * n0 / d0;
-        return (float)(r);
+        return (float)r;
     }
 }

@@ -155,7 +155,7 @@ internal static class CoreMathErfcf
             {
                 if (at == 0) return 1.0f;
                 ReadOnlySpan<float> tiny = DTable;
-                return 1.0f + tiny[(int)(sgn)];
+                return 1.0f + tiny[(int)sgn];
             }
             ReadOnlySpan<double> p = CTable;
             double f0 = (double)x * (p[0] + x2 * (p[1] + x2 * (p[2] + x2 * (p[3] + x2 * (p[4])))));
@@ -182,6 +182,6 @@ internal static class CoreMathErfcf
         ReadOnlySpan<double> off = OffTable;
         double r = (S.Value * (e0 - f * e0)) * s;
         double y = off[sgn] + r;
-        return (float)(y);
+        return (float)y;
     }
 }

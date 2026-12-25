@@ -112,7 +112,7 @@ internal static class CoreMathExpm1f
         double c2 = c[2] + h * c[3], c0 = c[0] + h * c[1];
         Bits64 sv = new() { Bits = BitConverter.DoubleToUInt64Bits(td[(int)(u.Bits & 0x1f)]) + ((u.Bits >> 5) << 52) };
         double r = (c0 + h2 * c2) * sv.Value - 1.0;
-        float ub = (float)(r), lb = (float)(r - sv.Value * 1.433306806575274e-10);
+        float ub = (float)r, lb = (float)(r - sv.Value * 1.433306806575274e-10);
         if (ub != lb)
         {
             if (ux > MinusOneBits)
@@ -123,7 +123,7 @@ internal static class CoreMathExpm1f
             h2 = h * h;
             double w = s * h;
             r = (s - 1) + w * ((ch[0] + h * ch[1]) + h2 * ((ch[2] + h * ch[3]) + h2 * (ch[4] + h * ch[5])));
-            ub = (float)(r);
+            ub = (float)r;
         }
         return ub;
     }

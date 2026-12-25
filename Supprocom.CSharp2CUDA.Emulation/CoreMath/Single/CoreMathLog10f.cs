@@ -145,23 +145,23 @@ internal static class CoreMathLog10f
         int e = ((int)ux >> 23) - 127;
         long m = ux & ((1 << 23) - 1), j = (m + (1 << (23 - 7))) >> (23 - 6);
         Bits64 tz = new() { Bits = ((ulong)m << (52 - 23)) | (0x3ffUL << 52) };
-        double z = tz.Value * tr[(int)(j)] - 1, z2 = z * z;
-        double r = ((e * Log10Of2 + tl[(int)(j)]) + z * b[0]) + z2 * (b[1] + z * b[2]);
-        float ub = (float)(r), lb = (float)(r + 9.802997302799099e-11);
+        double z = tz.Value * tr[(int)j] - 1, z2 = z * z;
+        double r = ((e * Log10Of2 + tl[(int)j]) + z * b[0]) + z2 * (b[1] + z * b[2]);
+        float ub = (float)r, lb = (float)(r + 9.802997302799099e-11);
         if (ub != lb)
         {
             double f = z * ((c[0] + z * c[1]) + z2 * ((c[2] + z * c[3]) + z2 * (c[4] + z * c[5] + z2 * c[6])));
             f += Log10Of2Low * e;
-            f += tl[(int)(j)] - tl[0];
+            f += tl[(int)j] - tl[0];
             double el = e * Log10Of2High;
             r = el + f;
-            ub = (float)(r);
+            ub = (float)r;
             tz.Value = r;
             if ((tz.Bits & ((1u << 28) - 1u)) == 0)
             {
                 double dr = (el - r) + f;
                 r += dr * 32;
-                ub = (float)(r);
+                ub = (float)r;
             }
         }
         return ub;

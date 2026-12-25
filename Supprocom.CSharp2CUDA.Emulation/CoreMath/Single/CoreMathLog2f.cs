@@ -124,7 +124,7 @@ internal static class CoreMathLog2f
         Bits64 xd = new() { Bits = (ulong)m << (52 - 23) | 0x3ffUL << 52 };
         double z = xd.Value * ix[j] - 1.0, z2 = z * z, el = e - lix[j];
         double f = (el + z * b[0]) + z2 * (b[1] + z * b[2]);
-        float lb = (float)(f), ub = (float)(f + 3.256559466535691e-10);
+        float lb = (float)f, ub = (float)(f + 3.256559466535691e-10);
         if (lb == ub) return lb;
         double c0 = c[0] + z * c[1];
         double c2 = c[2] + z * c[3];

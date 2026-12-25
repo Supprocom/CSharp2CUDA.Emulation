@@ -131,7 +131,7 @@ internal static class CoreMathSincosf
         }
         else if (s == WordBits)
         {
-            i = (int)(p3l);
+            i = (int)p3l;
             a = (long)(p2l);
         }
         else
@@ -139,7 +139,7 @@ internal static class CoreMathSincosf
             i = (int)(p3l << (s - 64) | p2l >> (128 - s));
             a = (long)(p2l << (s - 64) | p1l >> (128 - s));
         }
-        int sgn = (int)(u); sgn >>= 31;
+        int sgn = (int)u; sgn >>= 31;
         long sm = a >> 63;
         i -= (int)sm;
         double z = (a ^ sgn) * 5.421010862427522e-20;
@@ -202,8 +202,8 @@ internal static class CoreMathSincosf
         double s0 = TbTable[ia & 31], c0 = TbTable[(int)((ia + 8u) & 31)];
         double s = s0 + z * (aa * c0 - bb * s0);
         double c = c0 - z * (aa * s0 + bb * c0);
-        sout = (float)(s);
-        cout = (float)(c);
+        sout = (float)s;
+        cout = (float)c;
         Bits64 tr = new() { Value = c }; ulong tail = (tr.Bits + 6) & (~(ulong)0 >> 36);
         if (tail <= HardCaseWindow) { SincosfDatabase(x, ref sout, ref cout); return; }
     }
@@ -254,7 +254,7 @@ internal static class CoreMathSincosf
         double s0 = TbTable[ia & 31], c0 = TbTable[(ia + 8) & 31];
         double rs = s0 + (aa * c0 - bb * s0);
         double rc = c0 - (aa * s0 + bb * c0);
-        sout = (float)(rs);
-        cout = (float)(rc);
+        sout = (float)rs;
+        cout = (float)rc;
     }
 }

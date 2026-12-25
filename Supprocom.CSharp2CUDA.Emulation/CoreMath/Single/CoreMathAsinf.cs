@@ -101,7 +101,7 @@ internal static class CoreMathAsinf
             double z = xs, z2 = z * z, z4 = z2 * z2, z8 = z4 * z4, z16 = z8 * z8;
             r = z * ((((b[0] + z2 * b[1]) + z4 * (b[2] + z2 * b[3])) + z8 * ((b[4] + z2 * b[5]) + z4 * (b[6] + z2 * b[7]))) +
                   z16 * (((b[8] + z2 * b[9]) + z4 * (b[10] + z2 * b[11])) + z8 * ((b[12] + z2 * b[13]) + z4 * (b[14] + z2 * b[15]))));
-            float ub = (float)(r), lb = (float)(r - z * 9.015999891115456e-10);
+            float ub = (float)r, lb = (float)(r - z * 9.015999891115456e-10);
             if (ub == lb) return ub;
         }
         if (ax < (HalfShiftedBits))
@@ -121,6 +121,6 @@ internal static class CoreMathAsinf
             r = pi2 - s * Poly12(z, c);
             r = Math.CopySign(r, xs);
         }
-        return (float)(r);
+        return (float)r;
     }
 }

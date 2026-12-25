@@ -146,7 +146,7 @@ internal static class CoreMathExp2f
         sv.Bits += (ulong)(u.Bits >> 6) << 52;
         ReadOnlySpan<double> b = BTable;
         double r = sv.Value * ((b[0] + h * b[1]) + h2 * (b[2] + h * b[3])), eps = 1.4438228390645236e-10;
-        float ub = (float)(r), lb = (float)(r - r * eps);
+        float ub = (float)r, lb = (float)(r - r * eps);
         if (ub != lb)
         {
             if (ux <= SmallShiftedBits)
@@ -157,7 +157,7 @@ internal static class CoreMathExp2f
             }
             ReadOnlySpan<double> c = CTable;
             r = sv.Value + (sv.Value * h) * ((c[0] + h * c[1]) + h2 * ((c[2] + h * c[3]) + h2 * (c[4] + h * c[5])));
-            ub = (float)(r);
+            ub = (float)r;
         }
         return ub;
     }

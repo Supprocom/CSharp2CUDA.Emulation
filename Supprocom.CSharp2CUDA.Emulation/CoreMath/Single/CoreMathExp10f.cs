@@ -126,7 +126,7 @@ internal static class CoreMathExp10f
         long ja = (long)(ia);
         Bits64 sv = new() { Bits = tb[(int)(ja & 0x1f)] + ((ulong)(ja >> 5) << 52) };
         double h2 = h * h, r = ((b[0] + h * b[1]) + h2 * (b[2] + h * (b[3]))) * (sv.Value);
-        float ub = (float)(r), lb = (float)(r - r * 1.45e-10);
+        float ub = (float)r, lb = (float)(r - r * 1.45e-10);
         if (ub != lb)
         {
             h = (Log10Of2InverseHigh * z - ia * 0.03125) + Log10Of2InverseLow * z;
@@ -134,7 +134,7 @@ internal static class CoreMathExp10f
             h2 = h * h;
             double w = s * h;
             r = s + w * ((c[0] + h * c[1]) + h2 * ((c[2] + h * c[3]) + h2 * (c[4] + h * c[5])));
-            ub = (float)(r);
+            ub = (float)r;
         }
         return ub;
     }

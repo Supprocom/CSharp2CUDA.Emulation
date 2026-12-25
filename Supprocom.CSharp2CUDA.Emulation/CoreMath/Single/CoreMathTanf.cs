@@ -107,7 +107,7 @@ internal static class CoreMathTanf
         }
         else if (s == WordBits)
         {
-            i = (int)(p3l);
+            i = (int)p3l;
             a = (long)(p2l);
         }
         else
@@ -115,7 +115,7 @@ internal static class CoreMathTanf
             i = (int)(p3l << (s - 64) | p2l >> (128 - s));
             a = (long)(p2l << (s - 64) | p1l >> (128 - s));
         }
-        int sgn = (int)(u); sgn >>= 31;
+        int sgn = (int)u; sgn >>= 31;
         long sm = a >> 63;
         i -= (int)sm;
         double z = (a ^ sgn) * 5.421010862427522e-20;
@@ -175,6 +175,6 @@ internal static class CoreMathTanf
                 }
             }
         }
-        return (float)(r1);
+        return (float)r1;
     }
 }

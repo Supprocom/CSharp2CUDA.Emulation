@@ -263,7 +263,7 @@ internal static class CoreMathLgammaf
         }
         Bits64 rt = new() { Value = f };
         ulong tl = (rt.Bits + RoundingTestOffset) & RoundingTestMask;
-        float r = (float)(f);
+        float r = (float)f;
         if (tl <= RoundingTestWidth)
         {
             int a = FindHardCase(x);

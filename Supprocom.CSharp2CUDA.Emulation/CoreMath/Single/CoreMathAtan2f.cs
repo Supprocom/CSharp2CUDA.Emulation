@@ -173,7 +173,7 @@ internal static class CoreMathAtan2f
         if (ay == 0 && (ax == 0 || (ux >> 31) == 0)) return Atan2OfZero(ux, uy);
         uint gt = ay > ax ? 1u : 0u, i = (uy >> 31) * 4 + (ux >> 31) * 2 + gt;
         double zx = x, zy = y;
-        double z = (m[(int)(gt)] * zx + m[(int)(1 - gt)] * zy) / (m[(int)(gt)] * zy + m[(int)(1 - gt)] * zx);
+        double z = (m[(int)gt] * zx + m[(int)(1 - gt)] * zy) / (m[(int)gt] * zy + m[(int)(1 - gt)] * zx);
         double r;
         int d = (int)ax - (int)ay;
         if (d < (FarApartExponents) && d > (-(FarApartExponents)))
@@ -184,8 +184,8 @@ internal static class CoreMathAtan2f
         {
             r = 1;
         }
-        z *= sgn[(int)(gt)];
-        r = z * r + off[(int)(i)];
+        z *= sgn[(int)gt];
+        r = z * r + off[(int)i];
         Bits64 res = new() { Value = r };
         if (((res.Bits + RoundingTestOffset) & RoundingTestMask) <= RoundingTestWidth)
         {
@@ -193,7 +193,7 @@ internal static class CoreMathAtan2f
                 return Atan2fTiny(y, x);
             r = Atan2Accurate(y, x, gt, (int)i);
         }
-        float rf = (float)(r);
+        float rf = (float)r;
         return rf;
     }
 
@@ -268,8 +268,8 @@ internal static class CoreMathAtan2f
         double z2l, z2h = Muldd(zh, zl, zh, zl, out z2l);
 
         double pl, ph = Polydd(z2h, z2l, 40, CTable, out pl);
-        zh *= SgnTable[(int)(gt)];
-        zl *= SgnTable[(int)(gt)];
+        zh *= SgnTable[(int)gt];
+        zl *= SgnTable[(int)gt];
         ph = Muldd(zh, zl, ph, pl, out pl);
         double sh = ph + OffTable[i], sl = ((OffTable[i] - sh) + ph) + pl + OfflTable[i];
         sh = Fasttwosum(sh, sl, out sl);

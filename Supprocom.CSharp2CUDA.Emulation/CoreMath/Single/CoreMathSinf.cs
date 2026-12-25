@@ -43,7 +43,7 @@ internal static class CoreMathSinf
         TinyShiftedBits = 0x66000000u, // |x| below 2.98023e-08: the result is x rounded toward zero
         ShortReductionShiftedBits = 0x822d97c8u, // |x| below 9.42478 takes the short reduction
         FirstHardCaseShiftedBits = 0x7e75b8a2u, // |x| = 0.729924, an input the polynomial misrounds
-        SecondHardCaseShiftedBits = 0x7f4f0654u, // |x| = 1.30906, an input the polynomial misrounds
+        SecondHardCaseShiftedBits = 0x7f4f0654u, // |x| = 1.30869, an input the polynomial misrounds
         ThirdHardCaseShiftedBits = 0x8c333330u; // |x| = 9830.4, an input the polynomial misrounds
 
     private static ReadOnlySpan<uint> StArgument =>
@@ -107,7 +107,7 @@ internal static class CoreMathSinf
         }
         else if (s == WordBits)
         {
-            i = (int)(p3l);
+            i = (int)p3l;
             a = (long)(p2l);
         }
         else
@@ -115,7 +115,7 @@ internal static class CoreMathSinf
             i = (int)(p3l << (s - 64) | p2l >> (128 - s));
             a = (long)(p2l << (s - 64) | p1l >> (128 - s));
         }
-        int sgn = (int)(u); sgn >>= 31;
+        int sgn = (int)u; sgn >>= 31;
         long sm = a >> 63;
         i -= (int)sm;
         double z = (a ^ sgn) * 5.421010862427522e-20;
@@ -147,7 +147,7 @@ internal static class CoreMathSinf
         uint ax = t.Bits & (~0u >> 1);
         for (int i = 0; i < StArgument.Length; i++)
             if (StArgument[i] == ax) return AddSign(x, StHigh[i], StLow[i]);
-        return (float)(r);
+        return (float)r;
     }
 
     private static float SinfBig(float x)
@@ -166,7 +166,7 @@ internal static class CoreMathSinf
         double bb = (BTable[0] + z2 * BTable[1]) + z4 * (BTable[2] + z2 * BTable[3]);
         double s0 = TbTable[ia & 31], c0 = TbTable[(int)((ia + 8u) & 31)];
         double r = s0 + z * (aa * c0 - bb * (z * s0));
-        return (float)(r);
+        return (float)r;
     }
     internal static float Sin(float x)
     {
@@ -204,6 +204,6 @@ internal static class CoreMathSinf
         double bb = (BTable[0] + z2 * BTable[1]) + z4 * (BTable[2] + z2 * BTable[3]);
         double s0 = TbTable[ia & 31], c0 = TbTable[(ia + 8) & 31];
         double r = s0 + aa * (z * c0) - bb * (z2 * s0);
-        return (float)(r);
+        return (float)r;
     }
 }

@@ -82,9 +82,9 @@ internal static class CoreMathAtanf
         if (gt) z = 1 / z;
         double z2 = z * z, z4 = z2 * z2, z8 = z4 * z4;
         double r = Quotient(z, z2, z4, z8);
-        if (!gt) return (float)(r);
+        if (!gt) return (float)r;
         r = (Math.CopySign(PiOver2Low, z) - r) + Math.CopySign(PiOver2High, z);
-        return (float)(r);
+        return (float)r;
     }
 
     private static double Quotient(double z, double z2, double z4, double z8)
