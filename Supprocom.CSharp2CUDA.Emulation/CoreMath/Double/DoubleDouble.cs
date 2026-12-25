@@ -141,4 +141,81 @@ internal static class DoubleDouble
         low = cl;
         return ch;
     }
+
+    // FastTwoSum with the operands put in order of magnitude first.
+    internal static double OrderedTwoSum(double x, double y, out double error) =>
+        Math.Abs(x) > Math.Abs(y) ? FastTwoSum(x, y, out error) : FastTwoSum(y, x, out error);
+
+    // (xh + xl) + (yh + yl) with the high parts in either order of size.
+    internal static double OrderedSum(double xh, double xl, double yh, double yl, out double low)
+    {
+        var sh = OrderedTwoSum(xh, yh, out var sl);
+        low = (xl + yl) + sl;
+        return sh;
+    }
+
+    // (xh + xl) * (yh + yl) with all four products, renormalized.
+    internal static double MultiplyFull(double xh, double xl, double yh, double yl, out double low)
+    {
+        var ch = xh * yh;
+        var cl1 = Math.FusedMultiplyAdd(xh, yh, -ch);
+        var tl0 = xl * yl;
+        var tl1 = tl0 + xh * yl;
+        var cl2 = tl1 + xl * yh;
+        var cl3 = cl1 + cl2;
+        return FastTwoSum(ch, cl3, out low);
+    }
+
+    // x * (ch + cl)
+    internal static double MultiplyDouble(double x, double ch, double cl, out double low)
+    {
+        var product = ch * x;
+        low = cl * x + Math.FusedMultiplyAdd(ch, x, -product);
+        return product;
+    }
+
+    // Horner's rule in the double x with the cheaper sum; coefficients as in PolynomialFast.
+    internal static double PolynomialByDouble(double x, ReadOnlySpan<double> coefficients, ref double low)
+    {
+        var i = coefficients.Length - Pair;
+        var ch = FastTwoSum(coefficients[i], low, out var cl);
+        cl += coefficients[i + 1];
+        for (i -= Pair; i >= 0; i -= Pair)
+        {
+            ch = MultiplyDouble(x, ch, cl, out cl);
+            ch = FastSum(coefficients[i], coefficients[i + 1], ch, cl, out cl);
+        }
+
+        low = cl;
+        return ch;
+    }
+
+    // The same with the sum that takes its operands in either order of size.
+    internal static double PolynomialByDoubleOrdered(double x, ReadOnlySpan<double> coefficients, ref double low)
+    {
+        var i = coefficients.Length - Pair;
+        var ch = FastTwoSum(coefficients[i], low, out var cl);
+        cl += coefficients[i + 1];
+        for (i -= Pair; i >= 0; i -= Pair)
+        {
+            ch = MultiplyDouble(x, ch, cl, out cl);
+            ch = OrderedSum(coefficients[i], coefficients[i + 1], ch, cl, out cl);
+        }
+
+        low = cl;
+        return ch;
+    }
+
+    // Horner's rule in double over the high parts of (high, low) pairs.
+    internal static double PolynomialOfHighParts(double x, ReadOnlySpan<double> coefficients)
+    {
+        var i = coefficients.Length - Pair;
+        var ch = coefficients[i];
+        for (i -= Pair; i >= 0; i -= Pair)
+        {
+            ch = coefficients[i] + x * ch;
+        }
+
+        return ch;
+    }
 }
