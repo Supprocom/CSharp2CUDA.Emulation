@@ -317,10 +317,16 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.__double2ull_rn(double x) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__double2ull_ru(double x) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__double2ull_rz(double x) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__double_as_longlong(double x) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_hi(Supprocom.CSharp2CUDA.Emulation.short2 srcA, Supprocom.CSharp2CUDA.Emulation.char4 srcB, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_hi(Supprocom.CSharp2CUDA.Emulation.ushort2 srcA, Supprocom.CSharp2CUDA.Emulation.uchar4 srcB, uint c) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_hi(int srcA, int srcB, int c) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_hi(uint srcA, uint srcB, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_lo(Supprocom.CSharp2CUDA.Emulation.short2 srcA, Supprocom.CSharp2CUDA.Emulation.char4 srcB, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_lo(Supprocom.CSharp2CUDA.Emulation.ushort2 srcA, Supprocom.CSharp2CUDA.Emulation.uchar4 srcB, uint c) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_lo(int srcA, int srcB, int c) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_lo(uint srcA, uint srcB, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp4a(Supprocom.CSharp2CUDA.Emulation.char4 srcA, Supprocom.CSharp2CUDA.Emulation.char4 srcB, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp4a(Supprocom.CSharp2CUDA.Emulation.uchar4 srcA, Supprocom.CSharp2CUDA.Emulation.uchar4 srcB, uint c) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp4a(int srcA, int srcB, int c) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp4a(uint srcA, uint srcB, uint c) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__drcp_rd(double x) -> double

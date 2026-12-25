@@ -323,6 +323,62 @@ public static partial class Cuda
         c + (uint)((byte)srcA * (byte)srcB) + (uint)((byte)(srcA >> 8) * (byte)(srcB >> 8))
         + (uint)((byte)(srcA >> 16) * (byte)(srcB >> 16)) + (uint)((byte)(srcA >> 24) * (byte)(srcB >> 24));
 
+    /// <summary>Adds to c the products of the two signed members of srcA with members x and y of srcB, wrapped to 32 bits.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA Math API, Integer Intrinsics; PTX ISA, dp2a.
+    /// </remarks>
+    [CudaName("__dp2a_lo")]
+    public static int __dp2a_lo(short2 srcA, char4 srcB, int c) =>
+        c + (srcA.x * srcB.x) + (srcA.y * srcB.y);
+
+    /// <summary>Adds to c the products of the two unsigned members of srcA with members x and y of srcB, wrapped to 32 bits.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA Math API, Integer Intrinsics; PTX ISA, dp2a.
+    /// </remarks>
+    [CudaName("__dp2a_lo")]
+    public static uint __dp2a_lo(ushort2 srcA, uchar4 srcB, uint c) =>
+        c + (uint)(srcA.x * srcB.x) + (uint)(srcA.y * srcB.y);
+
+    /// <summary>Adds to c the products of the two signed members of srcA with members z and w of srcB, wrapped to 32 bits.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA Math API, Integer Intrinsics; PTX ISA, dp2a.
+    /// </remarks>
+    [CudaName("__dp2a_hi")]
+    public static int __dp2a_hi(short2 srcA, char4 srcB, int c) =>
+        c + (srcA.x * srcB.z) + (srcA.y * srcB.w);
+
+    /// <summary>Adds to c the products of the two unsigned members of srcA with members z and w of srcB, wrapped to 32 bits.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA Math API, Integer Intrinsics; PTX ISA, dp2a.
+    /// </remarks>
+    [CudaName("__dp2a_hi")]
+    public static uint __dp2a_hi(ushort2 srcA, uchar4 srcB, uint c) =>
+        c + (uint)(srcA.x * srcB.z) + (uint)(srcA.y * srcB.w);
+
+    /// <summary>Adds to c the four products of the signed members of srcA and srcB, wrapped to 32 bits.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA Math API, Integer Intrinsics; PTX ISA, dp4a.
+    /// </remarks>
+    [CudaName("__dp4a")]
+    public static int __dp4a(char4 srcA, char4 srcB, int c) =>
+        c + (srcA.x * srcB.x) + (srcA.y * srcB.y)
+        + (srcA.z * srcB.z) + (srcA.w * srcB.w);
+
+    /// <summary>Adds to c the four products of the unsigned members of srcA and srcB, wrapped to 32 bits.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA Math API, Integer Intrinsics; PTX ISA, dp4a.
+    /// </remarks>
+    [CudaName("__dp4a")]
+    public static uint __dp4a(uchar4 srcA, uchar4 srcB, uint c) =>
+        c + (uint)(srcA.x * srcB.x) + (uint)(srcA.y * srcB.y)
+        + (uint)(srcA.z * srcB.z) + (uint)(srcA.w * srcB.w);
+
     /// <summary>Reverses the order of the bytes of a 16-bit integer.</summary>
     /// <remarks>
     /// Result: exact.

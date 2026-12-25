@@ -191,6 +191,34 @@ public sealed class IntegerTests
     }
 
     [Fact]
+    public void DotProductsOfVectorsTakeTheSameParts()
+    {
+        var bytes = Cuda.make_char4(5, 6, 7, 8);
+        var halves = Cuda.make_short2(2, -3);
+        Assert.Equal(1 + (2 * 5) - (3 * 6), Cuda.__dp2a_lo(halves, bytes, 1));
+        Assert.Equal(1 + (2 * 7) - (3 * 8), Cuda.__dp2a_hi(halves, bytes, 1));
+        foreach (var random in Inputs.Random(6, 20000).Append(ulong.MaxValue).Append(0x8000800080808080))
+        {
+            var (a, b) = ((uint)random, (uint)(random >> 32));
+            var signedA = Cuda.make_short2((short)a, (short)(a >> 16));
+            var unsignedA = Cuda.make_ushort2((ushort)a, (ushort)(a >> 16));
+            var signed4 = Cuda.make_char4((sbyte)a, (sbyte)(a >> 8), (sbyte)(a >> 16), (sbyte)(a >> 24));
+            var unsigned4 = Cuda.make_uchar4((byte)a, (byte)(a >> 8), (byte)(a >> 16), (byte)(a >> 24));
+            var signedB = Cuda.make_char4((sbyte)b, (sbyte)(b >> 8), (sbyte)(b >> 16), (sbyte)(b >> 24));
+            var unsignedB = Cuda.make_uchar4((byte)b, (byte)(b >> 8), (byte)(b >> 16), (byte)(b >> 24));
+            foreach (var c in (uint[])[0, 0x7FFFFFFF, 0xFFFFFFFF])
+            {
+                Assert.Equal(Cuda.__dp2a_lo((int)a, (int)b, (int)c), Cuda.__dp2a_lo(signedA, signedB, (int)c));
+                Assert.Equal(Cuda.__dp2a_hi((int)a, (int)b, (int)c), Cuda.__dp2a_hi(signedA, signedB, (int)c));
+                Assert.Equal(Cuda.__dp2a_lo(a, b, c), Cuda.__dp2a_lo(unsignedA, unsignedB, c));
+                Assert.Equal(Cuda.__dp2a_hi(a, b, c), Cuda.__dp2a_hi(unsignedA, unsignedB, c));
+                Assert.Equal(Cuda.__dp4a((int)a, (int)b, (int)c), Cuda.__dp4a(signed4, signedB, (int)c));
+                Assert.Equal(Cuda.__dp4a(a, b, c), Cuda.__dp4a(unsigned4, unsignedB, c));
+            }
+        }
+    }
+
+    [Fact]
     public void ByteSwapsReverseTheBytes()
     {
         Assert.Equal((ushort)0x3412, Cuda.__nv_bswap16(0x1234));
