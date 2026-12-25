@@ -1,4 +1,3 @@
-using System.Globalization;
 using Supprocom.CSharp2CUDA.Emulation.CoreMath.Double;
 using Xunit;
 
@@ -21,30 +20,8 @@ public sealed class CoreMathTrigonometricTests
     [InlineData("atan")]
     [InlineData("atan2")]
     [InlineData("tan")]
-    public void GivesTheResultsOfTheCSource(string name)
-    {
-        var wrong = new List<string>();
-        var count = 0;
-        var path = Path.Combine(AppContext.BaseDirectory, "CoreMath", "Double", "Data", name + ".txt");
-        foreach (var line in File.ReadLines(path))
-        {
-            var values = line.Split(' ').Select(Parse).ToArray();
-            var arguments = string.Equals(name, "atan2", StringComparison.Ordinal) ? 2 : 1;
-            var results = Call(name, values[0], arguments == 2 ? values[1] : 0);
-            for (var i = 0; i < results.Length; i++)
-            {
-                if (!Same(values[arguments + i], results[i]))
-                {
-                    wrong.Add($"{line}: got {BitConverter.DoubleToUInt64Bits(results[i]):x16}");
-                }
-            }
-
-            count++;
-        }
-
-        Assert.Empty(wrong);
-        Assert.InRange(count, 1000, int.MaxValue);
-    }
+    public void GivesTheResultsOfTheCSource(string name) =>
+        CoreMathTestData.AssertFileResults(name, string.Equals(name, "atan2", StringComparison.Ordinal) ? 2 : 1, Call);
 
     // The "Returns" lists of CUDA's Math API, group__CUDA__MATH__DOUBLE: function, x, y (0 if unused), results (the second one only where there are two).
     public static TheoryData<string, double, double, double, double> SpecialValues => new()
@@ -138,7 +115,7 @@ public sealed class CoreMathTrigonometricTests
         double[] expected = [first, second];
         for (var i = 0; i < results.Length; i++)
         {
-            Assert.True(Same(expected[i], results[i]), $"{name}({x:R}, {y:R}): {results[i]:R}");
+            Assert.True(CoreMathTestData.Same(expected[i], results[i]), $"{name}({x:R}, {y:R}): {results[i]:R}");
         }
     }
 
@@ -163,7 +140,7 @@ public sealed class CoreMathTrigonometricTests
             var results = Call(name, x, y);
             for (var i = 0; i < results.Length; i++)
             {
-                worst = Math.Max(worst, Math.Abs(Ordinal(expected[i]) - Ordinal(results[i])));
+                worst = Math.Max(worst, Math.Abs(CoreMathTestData.Ordinal(expected[i]) - CoreMathTestData.Ordinal(results[i])));
             }
         }
 
@@ -221,47 +198,19 @@ public sealed class CoreMathTrigonometricTests
         using var random = Inputs.Random(4, 2 * count).GetEnumerator();
         for (var i = 0; i < count; i++)
         {
-            ulong a = Next(random), b = Next(random);
+            ulong a = CoreMathTestData.Next(random), b = CoreMathTestData.Next(random);
             var even = (i & 1) == 0;
             yield return name switch
             {
-                "sin" or "cos" or "sincos" => (even ? Uniform(a, -100, 100) : Magnitude(a, b, -30, 1023), 0),
-                "sinpi" or "cospi" => (even ? Uniform(a, -4, 4) : Magnitude(a, b, -60, 40), 0),
-                "asin" => (even ? Uniform(a, -1, 1) : Magnitude(a, b, -60, 0), 0),
-                "acos" => (even ? Uniform(a, -1, 1) : Magnitude(a, b, -60, 0), 0),
-                "atan" => (even ? Uniform(a, -100, 100) : Magnitude(a, b, -40, 60), 0),
-                "atan2" => (Magnitude(a, b, -30, 30), Magnitude(b, a, -30, 30)),
-                "tan" => (even ? Uniform(a, -100, 100) : Magnitude(a, b, -30, 1023), 0),
+                "sin" or "cos" or "sincos" => (even ? CoreMathTestData.Uniform(a, -100, 100) : CoreMathTestData.Magnitude(a, b, -30, 1023), 0),
+                "sinpi" or "cospi" => (even ? CoreMathTestData.Uniform(a, -4, 4) : CoreMathTestData.Magnitude(a, b, -60, 40), 0),
+                "asin" => (even ? CoreMathTestData.Uniform(a, -1, 1) : CoreMathTestData.Magnitude(a, b, -60, 0), 0),
+                "acos" => (even ? CoreMathTestData.Uniform(a, -1, 1) : CoreMathTestData.Magnitude(a, b, -60, 0), 0),
+                "atan" => (even ? CoreMathTestData.Uniform(a, -100, 100) : CoreMathTestData.Magnitude(a, b, -40, 60), 0),
+                "atan2" => (CoreMathTestData.Magnitude(a, b, -30, 30), CoreMathTestData.Magnitude(b, a, -30, 30)),
+                "tan" => (even ? CoreMathTestData.Uniform(a, -100, 100) : CoreMathTestData.Magnitude(a, b, -30, 1023), 0),
                 _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No such function."),
             };
         }
     }
-
-    private static ulong Next(IEnumerator<ulong> random) =>
-        random.MoveNext() ? random.Current : throw new InvalidOperationException("Too few random numbers.");
-
-    private static double Uniform(ulong random, double low, double high) =>
-        low + ((high - low) * (random >> 11) / (1UL << 53));
-
-    // A signed magnitude between 2^low and 2^high, spread evenly over the binary exponents.
-    private static double Magnitude(ulong random, ulong other, int low, int high)
-    {
-        var value = Math.ScaleB(1 + ((double)(random >> 12) / (1UL << 52)), low + (int)(other % (ulong)(high - low)));
-        return (random & 1) == 0 ? value : -value;
-    }
-
-    private static double Parse(string hex) =>
-        BitConverter.UInt64BitsToDouble(ulong.Parse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
-
-    // Adjacent doubles have adjacent ordinals.
-    private static long Ordinal(double value)
-    {
-        var bits = BitConverter.DoubleToInt64Bits(value);
-        return bits >= 0 ? bits : -(bits & long.MaxValue);
-    }
-
-    private static bool Same(double expected, double result) =>
-        double.IsNaN(expected)
-            ? double.IsNaN(result)
-            : BitConverter.DoubleToInt64Bits(expected) == BitConverter.DoubleToInt64Bits(result);
 }
