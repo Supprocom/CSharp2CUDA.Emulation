@@ -512,6 +512,7 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.__usad(uint x, uint y, uint z) -> ui
 static Supprocom.CSharp2CUDA.Emulation.Cuda.abs(int a) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.abs(long a) -> long
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref double address, double val) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref float address, float val) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref int address, int val) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref uint address, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref ulong address, ulong val) -> ulong
