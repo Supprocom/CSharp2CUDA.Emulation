@@ -3,6 +3,9 @@
 Copyright (c) 2022-2025 INRIA and CERN.
 Authors: Paul Zimmermann and Tom Hubrecht.
 
+Copyright (c) 2022 CERN.
+Author: Tom Hubrecht
+
 This file is part of the CORE-MATH project
 (https://core-math.gitlabpages.inria.fr/).
 
@@ -25,6 +28,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 // ported to C# from src/binary64/log10/log10.c at commit 441f0ee.
+// ported to C# from src/binary64/log10/dint.h at commit 441f0ee.
 
 namespace Supprocom.CSharp2CUDA.Emulation.CoreMath.Double;
 

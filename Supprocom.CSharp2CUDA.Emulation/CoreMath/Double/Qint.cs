@@ -1,6 +1,6 @@
 /* Correctly-rounded power function for two binary64 values.
 
-Copyright (c) 2022-2025 CERN and Inria
+Copyright (c) 2022, 2023 CERN and Inria
 Authors: Tom Hubrecht and Paul Zimmermann
 
 This file is part of the CORE-MATH project
@@ -24,7 +24,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// ported to C# from src/binary64/pow/pow.c at commit 441f0ee.
+// ported to C# from src/binary64/pow/qint.h at commit 441f0ee.
 
 using System.Numerics;
 using System.Runtime.InteropServices;

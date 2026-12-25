@@ -1,7 +1,7 @@
-/* Correctly rounded logarithm of binary64 values.
+/* Correctly-rounded power function for two binary64 values.
 
-Copyright (c) 2022-2026 INRIA and CERN.
-Authors: Paul Zimmermann and Tom Hubrecht.
+Copyright (c) 2022 CERN.
+Author: Tom Hubrecht
 
 This file is part of the CORE-MATH project
 (https://core-math.gitlabpages.inria.fr/).
@@ -24,7 +24,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// ported to C# from src/binary64/log/log.c at commit 441f0ee.
+// ported to C# from src/binary64/log/dint.h at commit 441f0ee.
 
 namespace Supprocom.CSharp2CUDA.Emulation.CoreMath.Double;
 

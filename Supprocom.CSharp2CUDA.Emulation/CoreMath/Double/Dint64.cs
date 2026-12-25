@@ -3,6 +3,9 @@
 Copyright (c) 2022-2026 INRIA and CERN.
 Authors: Paul Zimmermann and Tom Hubrecht.
 
+Copyright (c) 2022 CERN.
+Author: Tom Hubrecht
+
 This file is part of the CORE-MATH project
 (https://core-math.gitlabpages.inria.fr/).
 
@@ -25,6 +28,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 // ported to C# from src/binary64/log/log.c at commit 441f0ee.
+// ported to C# from src/binary64/log/dint.h at commit 441f0ee.
 
 using System.Numerics;
 using System.Runtime.InteropServices;

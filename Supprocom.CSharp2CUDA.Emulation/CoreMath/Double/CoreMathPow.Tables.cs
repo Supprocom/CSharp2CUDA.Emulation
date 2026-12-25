@@ -24,6 +24,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+// ported to C# from src/binary64/pow/pow.h at commit 441f0ee.
 // ported to C# from src/binary64/pow/pow.c at commit 441f0ee.
 
 namespace Supprocom.CSharp2CUDA.Emulation.CoreMath.Double;

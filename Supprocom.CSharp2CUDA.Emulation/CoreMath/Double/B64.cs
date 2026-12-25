@@ -2,6 +2,8 @@
 
 Copyright (c) 2022-2026 Alexei Sibidanov <sibid@uvic.ca>.
 
+Copyright (c) 2023-2025 Alexei Sibidanov <sibid@uvic.ca>.
+
 This file is part of the CORE-MATH project
 (https://core-math.gitlabpages.inria.fr/).
 
@@ -24,6 +26,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 // ported to C# from src/binary64/exp/exp.c at commit 441f0ee.
+// ported to C# from src/binary64/asinh/asinh.c at commit 441f0ee.
 
 using System.Runtime.InteropServices;
 

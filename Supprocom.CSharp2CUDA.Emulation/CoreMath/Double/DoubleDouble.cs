@@ -2,6 +2,18 @@
 
 Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
 
+Copyright (c) 2023-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+Copyright (c) 2022-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+Copyright (c) 2024-2025 Alexei Sibidanov.
+
+Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
+
+Copyright (c) 2025 Alexei Sibidanov <sibid@uvic.ca>
+
+Copyright (c) 2023-2025 Alexei Sibidanov <sibid@uvic.ca>.
+
 This file is part of the CORE-MATH project
 (https://core-math.gitlabpages.inria.fr/).
 
@@ -23,7 +35,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// Ported to C# from src/binary64/sin/sin.c at commit 441f0ee.
+// ported to C# from src/binary64/sin/sin.c at commit 441f0ee.
+// ported to C# from src/binary64/sinpi/sinpi.c at commit 441f0ee.
+// ported to C# from src/binary64/asin/asin.c at commit 441f0ee.
+// ported to C# from src/binary64/acos/acos.c at commit 441f0ee.
+// ported to C# from src/binary64/tgamma/tgamma.c at commit 441f0ee.
+// ported to C# from src/binary64/lgamma/lgamma.c at commit 441f0ee.
+// ported to C# from src/binary64/atanh/atanh.c at commit 441f0ee.
 
 namespace Supprocom.CSharp2CUDA.Emulation.CoreMath.Double;
 
