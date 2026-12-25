@@ -218,4 +218,13 @@ internal static class DoubleDouble
 
         return ch;
     }
+
+    // The rounded x - y and what the rounding lost.
+    internal static double FastTwoSubtract(double x, double y, out double error)
+    {
+        var s = x - y;
+        var z = x - s;
+        error = z - y;
+        return s;
+    }
 }
