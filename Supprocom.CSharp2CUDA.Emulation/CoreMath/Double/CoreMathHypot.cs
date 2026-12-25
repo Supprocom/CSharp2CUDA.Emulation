@@ -24,6 +24,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 // ported to C# from src/binary64/hypot/hypot.c at commit 441f0ee.
+// Changed from CORE-MATH: an infinite argument gives +infinity beside a signaling NaN too, as CUDA lists it.
 
 using System.Numerics;
 
@@ -40,7 +41,6 @@ internal static partial class CoreMathHypot
         NextBinade = 1ul << 53, // the first mantissa of the next binade
         MidpointWindow = 0, // the reduced low part is this when it's next to a midpoint
         LowestSafeTail = 0x39b0000000000000ul, // a smaller low part is too close to zero for the fast path
-        QuietNanTop = 0xfff, // the sign-less top twelve bits of a quiet NaN after the shift
         HighestSafeTail = 0x3c9fffffffffff80ul; // a larger low part is too close to half an ulp
 
     // UGG override: UGG7001
@@ -57,7 +57,7 @@ internal static partial class CoreMathHypot
         x = Math.Abs(x);
         y = Math.Abs(y);
         if (ex == ExponentMask || ey == ExponentMask)
-            return NotFinite(xi, yi, x, y);
+            return NotFinite(x, y);
         double u = x > y ? x : y, v = x > y ? y : x;
         ulong xd = BitConverter.DoubleToUInt64Bits(u), yd = BitConverter.DoubleToUInt64Bits(v);
         ey = yd;
@@ -79,16 +79,8 @@ internal static partial class CoreMathHypot
         return Scaled(xd, yd);
     }
 
-    private static double NotFinite(ulong xi, ulong yi, double x, double y)
-    {
-        ulong wx = xi << 1, wy = yi << 1, wm = ExponentMask << 1;
-        bool ninf = (wx == wm) ^ (wy == wm);
-        bool nqnn = ((wx >> 52) == QuietNanTop) ^ ((wy >> 52) == QuietNanTop);
-        // ninf is true when only one of x and y is infinite; nqnn is false only when the other one is a quiet NaN
-        if (ninf && nqnn)
-            return wx == wm ? x * x : y * y;
-        return x + y; // inf, nan
-    }
+    private static double NotFinite(double x, double y) =>
+        double.IsInfinity(x) || double.IsInfinity(y) ? double.PositiveInfinity : x + y;
 
     private static double Scaled(ulong xd, ulong yd)
     {

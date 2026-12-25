@@ -10,6 +10,7 @@ public sealed class CoreMathDoubleTests
 
     // Each line of Data/<name>.txt: the arguments and the result of CORE-MATH's C function, as the bits in hex.
     // The first lines are edge values and the neighbours of the port's thresholds, the rest are CORE-MATH's hard cases.
+    // Where a port departs from the C function, its file's header says so, MathTests covers it and the line isn't here.
     [Theory]
     [InlineData("exp")]
     [InlineData("exp2")]

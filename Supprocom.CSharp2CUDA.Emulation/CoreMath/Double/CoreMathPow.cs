@@ -30,6 +30,7 @@ SOFTWARE.
 // ported to C# from src/binary64/pow/pow.c at commit 441f0ee.
 // ported to C# from src/binary64/pow/pow.h at commit 441f0ee.
 // ported to C# from src/binary64/pow/dint.h at commit 441f0ee.
+// Changed from CORE-MATH: pow(x, 0) and pow(1, y) are 1 for a signaling NaN too, as CUDA lists them.
 
 using System.Diagnostics;
 using System.Numerics;
@@ -130,13 +131,11 @@ internal static partial class CoreMathPow
 
     private static bool IsInteger(double x) => x == B64.RoundEven(x);
 
-    private static bool IsSignaling(double x) => (B64.Bits(x) & (1UL << 51)) == 0;
-
     private static double Nan(double x, double y)
     {
         if (double.IsNaN(x))
-            return y == 0.0 && !IsSignaling(x) ? 1.0 : x + y;
-        return x == 1.0 && !IsSignaling(y) ? 1.0 : y + y;
+            return y == 0.0 ? 1.0 : x + y;
+        return x == 1.0 ? 1.0 : y + y;
     }
 
     // x is +inf or -inf, y is not a NaN

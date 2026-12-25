@@ -1172,3 +1172,21 @@ static Supprocom.CSharp2CUDA.Emulation.ushort4.operator ==(Supprocom.CSharp2CUDA
 ~override Supprocom.CSharp2CUDA.Emulation.ushort3.ToString() -> string
 ~override Supprocom.CSharp2CUDA.Emulation.ushort4.Equals(object obj) -> bool
 ~override Supprocom.CSharp2CUDA.Emulation.ushort4.ToString() -> string
+static Supprocom.CSharp2CUDA.Emulation.Cuda.acosh(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.asinh(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atanh(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.cbrt(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.cosh(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.exp10(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.exp2(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.exp(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.expm1(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.hypot(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.log10(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.log1p(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.log2(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.log(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.pow(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.rsqrt(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.sinh(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.tanh(double x) -> double

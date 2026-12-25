@@ -4,6 +4,105 @@ namespace Supprocom.CSharp2CUDA.Emulation;
 
 public static partial class Cuda
 {
+    /// <summary>e to the power x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
+    /// Source: CORE-MATH src/binary64/exp.
+    /// </remarks>
+    [CudaName("exp")]
+    public static double exp(double x) =>
+        CoreMathExp.Exp(x);
+
+    /// <summary>2 to the power x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
+    /// Source: CORE-MATH src/binary64/exp2.
+    /// </remarks>
+    [CudaName("exp2")]
+    public static double exp2(double x) =>
+        CoreMathExp2.Exp2(x);
+
+    /// <summary>10 to the power x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
+    /// Source: CORE-MATH src/binary64/exp10.
+    /// </remarks>
+    [CudaName("exp10")]
+    public static double exp10(double x) =>
+        CoreMathExp10.Exp10(x);
+
+    /// <summary>e to the power x, minus 1. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
+    /// Source: CORE-MATH src/binary64/expm1.
+    /// </remarks>
+    [CudaName("expm1")]
+    public static double expm1(double x) =>
+        CoreMathExpm1.Expm1(x);
+
+    /// <summary>The natural logarithm of x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
+    /// Source: CORE-MATH src/binary64/log.
+    /// </remarks>
+    [CudaName("log")]
+    public static double log(double x) =>
+        CoreMathLog.Log(x);
+
+    /// <summary>The base 2 logarithm of x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
+    /// Source: CORE-MATH src/binary64/log2.
+    /// </remarks>
+    [CudaName("log2")]
+    public static double log2(double x) =>
+        CoreMathLog2.Log2(x);
+
+    /// <summary>The base 10 logarithm of x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
+    /// Source: CORE-MATH src/binary64/log10.
+    /// </remarks>
+    [CudaName("log10")]
+    public static double log10(double x) =>
+        CoreMathLog10.Log10(x);
+
+    /// <summary>The natural logarithm of 1 + x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
+    /// Source: CORE-MATH src/binary64/log1p.
+    /// </remarks>
+    [CudaName("log1p")]
+    public static double log1p(double x) =>
+        CoreMathLog1P.Log1P(x);
+
+    /// <summary>x to the power y. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
+    /// Source: CORE-MATH src/binary64/pow.
+    /// </remarks>
+    [CudaName("pow")]
+    public static double pow(double x, double y) =>
+        CoreMathPow.Pow(x, y);
+
+    /// <summary>The cube root of x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
+    /// Source: CORE-MATH src/binary64/cbrt.
+    /// </remarks>
+    [CudaName("cbrt")]
+    public static double cbrt(double x) =>
+        CoreMathCbrt.Cbrt(x);
+
+    /// <summary>The square root of x * x + y * y. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
+    /// Source: CORE-MATH src/binary64/hypot.
+    /// </remarks>
+    [CudaName("hypot")]
+    public static double hypot(double x, double y) =>
+        CoreMathHypot.Hypot(x, y);
+
     /// <summary>The sine of x, x in radians. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
@@ -67,6 +166,60 @@ public static partial class Cuda
     public static double atan2(double y, double x) =>
         CoreMathAtan2.Atan2(y, x);
 
+    /// <summary>The hyperbolic sine of x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
+    /// Source: CORE-MATH src/binary64/sinh.
+    /// </remarks>
+    [CudaName("sinh")]
+    public static double sinh(double x) =>
+        CoreMathSinh.Sinh(x);
+
+    /// <summary>The hyperbolic cosine of x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
+    /// Source: CORE-MATH src/binary64/cosh.
+    /// </remarks>
+    [CudaName("cosh")]
+    public static double cosh(double x) =>
+        CoreMathCosh.Cosh(x);
+
+    /// <summary>The hyperbolic tangent of x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
+    /// Source: CORE-MATH src/binary64/tanh.
+    /// </remarks>
+    [CudaName("tanh")]
+    public static double tanh(double x) =>
+        CoreMathTanh.Tanh(x);
+
+    /// <summary>The inverse hyperbolic sine of x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 3 ulp.
+    /// Source: CORE-MATH src/binary64/asinh.
+    /// </remarks>
+    [CudaName("asinh")]
+    public static double asinh(double x) =>
+        CoreMathAsinh.Asinh(x);
+
+    /// <summary>The inverse hyperbolic cosine of x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 3 ulp.
+    /// Source: CORE-MATH src/binary64/acosh.
+    /// </remarks>
+    [CudaName("acosh")]
+    public static double acosh(double x) =>
+        CoreMathAcosh.Acosh(x);
+
+    /// <summary>The inverse hyperbolic tangent of x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
+    /// Source: CORE-MATH src/binary64/atanh.
+    /// </remarks>
+    [CudaName("atanh")]
+    public static double atanh(double x) =>
+        CoreMathAtanh.Atanh(x);
+
     /// <summary>The error function of x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
@@ -103,6 +256,15 @@ public static partial class Cuda
     [CudaName("lgamma")]
     public static double lgamma(double x) =>
         CoreMathLgamma.Lgamma(x);
+
+    /// <summary>1 divided by the square root of x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
+    /// Source: CORE-MATH src/binary64/rsqrt.
+    /// </remarks>
+    [CudaName("rsqrt")]
+    public static double rsqrt(double x) =>
+        CoreMathRsqrt.Rsqrt(x);
 
     /// <summary>The sine of pi times x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>

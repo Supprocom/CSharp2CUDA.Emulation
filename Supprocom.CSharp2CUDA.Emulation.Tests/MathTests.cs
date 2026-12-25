@@ -12,6 +12,9 @@ public sealed class MathTests
     private const double Inf = double.PositiveInfinity;
     private const double NaN = double.NaN;
 
+    private static readonly double[] QuietAndSignaling =
+        [double.NaN, BitConverter.UInt64BitsToDouble(0x7FF0000000000001)];
+
     [Fact]
     public void EachMemberCallsItsOwnFunction()
     {
@@ -38,6 +41,128 @@ public sealed class MathTests
         Assert.Equal((Cuda.sin(x), Cuda.cos(x)), (sine, cosine));
         Cuda.sincospi(x, out sine, out cosine);
         Assert.Equal((Cuda.sinpi(x), Cuda.cospi(x)), (sine, cosine));
+    }
+
+    [Fact]
+    public void EachExponentialLogarithmRootAndHyperbolicCallsItsOwnFunction()
+    {
+        const double x = 0.3;
+        Near(Math.Exp(x), Cuda.exp(x));
+        Near(Math.Pow(2, x), Cuda.exp2(x));
+        Near(Math.Pow(10, x), Cuda.exp10(x));
+        Near(Math.Exp(1) - 1, Cuda.expm1(1));
+        Near(Math.Log(x), Cuda.log(x));
+        Near(Math.Log2(x), Cuda.log2(x));
+        Near(Math.Log10(x), Cuda.log10(x));
+        Near(Math.Log(2), Cuda.log1p(1));
+        Near(Math.Pow(x, 0.7), Cuda.pow(x, 0.7));
+        Near(Math.Cbrt(x), Cuda.cbrt(x));
+        Near(double.Hypot(x, 0.7), Cuda.hypot(x, 0.7));
+        Near(1 / Math.Sqrt(x), Cuda.rsqrt(x));
+        Near(Math.Sinh(x), Cuda.sinh(x));
+        Near(Math.Cosh(x), Cuda.cosh(x));
+        Near(Math.Tanh(x), Cuda.tanh(x));
+        Near(Math.Asinh(x), Cuda.asinh(x));
+        Near(Math.Acosh(1.5), Cuda.acosh(1.5));
+        Near(Math.Atanh(x), Cuda.atanh(x));
+    }
+
+    [Fact]
+    public void Exponentials()
+    {
+        foreach (var function in (Func<double, double>[])[Cuda.exp, Cuda.exp2, Cuda.exp10])
+        {
+            Returns(function, (0.0, 1.0), (-0.0, 1.0), (-Inf, 0.0), (Inf, Inf), (NaN, NaN));
+        }
+
+        Returns(Cuda.expm1, (0.0, 0.0), (-0.0, -0.0), (-Inf, -1.0), (Inf, Inf), (NaN, NaN));
+    }
+
+    [Fact]
+    public void Logarithms()
+    {
+        foreach (var function in (Func<double, double>[])[Cuda.log, Cuda.log2, Cuda.log10])
+        {
+            Returns(function, (0.0, -Inf), (-0.0, -Inf), (1.0, 0.0), (-1.0, NaN), (-double.Epsilon, NaN), (-Inf, NaN), (Inf, Inf), (NaN, NaN));
+        }
+
+        Returns(Cuda.log1p, (0.0, 0.0), (-0.0, -0.0), (-1.0, -Inf), (Math.BitDecrement(-1.0), NaN), (-Inf, NaN), (Inf, Inf), (NaN, NaN));
+    }
+
+    [Fact]
+    public void Powers()
+    {
+        // (x, y, result), in the order of the list. -3 and 3 are odd integers; -2, 2 and 0.5 aren't.
+        (double X, double Y, double Result)[] lines =
+        [
+            (0.0, -3.0, Inf), (-0.0, -3.0, -Inf),
+            (0.0, -2.0, Inf), (-0.0, -2.0, Inf), (-0.0, -0.5, Inf),
+            (0.0, 3.0, 0.0), (-0.0, 3.0, -0.0),
+            (0.0, 2.0, 0.0), (-0.0, 2.0, 0.0), (-0.0, 0.5, 0.0),
+            (-1.0, Inf, 1.0), (-1.0, -Inf, 1.0),
+            (1.0, 7.5, 1.0), (1.0, -Inf, 1.0),
+            (7.5, 0.0, 1.0), (-Inf, -0.0, 1.0),
+            (-2.0, 0.5, NaN),
+            (0.5, -Inf, Inf), (-0.5, -Inf, Inf),
+            (2.0, -Inf, 0.0), (-2.0, -Inf, 0.0),
+            (0.5, Inf, 0.0), (-0.5, Inf, 0.0),
+            (2.0, Inf, Inf), (-2.0, Inf, Inf),
+            (-Inf, -3.0, -0.0), (-Inf, -2.0, 0.0),
+            (-Inf, 3.0, -Inf), (-Inf, 2.0, Inf),
+            (Inf, -2.0, 0.0), (Inf, 2.0, Inf),
+            (NaN, 1.0, NaN), (2.0, NaN, NaN), (NaN, NaN, NaN),
+        ];
+        foreach (var (x, y, expected) in lines)
+        {
+            Same(expected, Cuda.pow(x, y), $"pow({x:R}, {y:R})");
+        }
+
+        // "Even a NaN": a quiet one and a signaling one.
+        foreach (var nan in QuietAndSignaling)
+        {
+            Same(1.0, Cuda.pow(1.0, nan), "pow(1, NaN)");
+            Same(1.0, Cuda.pow(nan, 0.0), "pow(NaN, 0)");
+            Same(1.0, Cuda.pow(nan, -0.0), "pow(NaN, -0)");
+            Same(NaN, Cuda.pow(2.0, nan), "pow(2, NaN)");
+            Same(NaN, Cuda.pow(nan, 2.0), "pow(NaN, 2)");
+        }
+    }
+
+    [Fact]
+    public void Roots()
+    {
+        Returns(Cuda.cbrt, (0.0, 0.0), (-0.0, -0.0), (Inf, Inf), (-Inf, -Inf), (NaN, NaN), (-8.0, -2.0));
+        Returns(Cuda.rsqrt, (Inf, 0.0), (0.0, Inf), (-0.0, -Inf), (-1.0, NaN), (-Inf, NaN), (NaN, NaN), (0.25, 2.0));
+
+        foreach (var (x, y) in ((double X, double Y)[])[(3.0, 4.0), (1e300, 3e-300), (0.1, 0.7)])
+        {
+            var length = Cuda.hypot(x, y);
+            Assert.Equal((length, length), (Cuda.hypot(y, x), Cuda.hypot(x, -y)));
+        }
+
+        Same(2.5, Cuda.hypot(-2.5, 0.0), "hypot(-2.5, 0)");
+        Same(2.5, Cuda.hypot(-2.5, -0.0), "hypot(-2.5, -0)");
+        foreach (var nan in QuietAndSignaling)
+        {
+            foreach (var infinity in (double[])[Inf, -Inf])
+            {
+                Same(Inf, Cuda.hypot(infinity, nan), "hypot(inf, NaN)");
+                Same(Inf, Cuda.hypot(nan, infinity), "hypot(NaN, inf)");
+            }
+
+            Same(NaN, Cuda.hypot(nan, 1.0), "hypot(NaN, 1)");
+        }
+    }
+
+    [Fact]
+    public void Hyperbolics()
+    {
+        Returns(Cuda.sinh, (0.0, 0.0), (-0.0, -0.0), (Inf, Inf), (-Inf, -Inf), (NaN, NaN));
+        Returns(Cuda.cosh, (0.0, 1.0), (-0.0, 1.0), (Inf, Inf), (-Inf, Inf), (NaN, NaN));
+        Returns(Cuda.tanh, (0.0, 0.0), (-0.0, -0.0), (Inf, 1.0), (-Inf, -1.0), (NaN, NaN));
+        Returns(Cuda.asinh, (0.0, 0.0), (-0.0, -0.0), (Inf, Inf), (-Inf, -Inf), (NaN, NaN));
+        Returns(Cuda.acosh, (1.0, 0.0), (Math.BitDecrement(1.0), NaN), (0.0, NaN), (-Inf, NaN), (Inf, Inf), (NaN, NaN));
+        Returns(Cuda.atanh, (0.0, 0.0), (-0.0, -0.0), (1.0, Inf), (-1.0, -Inf), (Math.BitIncrement(1.0), NaN), (-2.0, NaN), (Inf, NaN), (NaN, NaN));
     }
 
     [Fact]
