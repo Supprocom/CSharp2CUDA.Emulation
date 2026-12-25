@@ -107,6 +107,40 @@ public class BesselTests(ITestOutputHelper output)
             .Ulps(CudaFloat.ynf(p.N, (float)p.X), 23, -126, 127));
     }
 
+    // Of all floats from 25 up, these are where |value| is smallest against sqrt(2 / (pi x)), found by a
+    // search over every one of them: the hardest inputs for the float forms.
+    [Fact]
+    public void FloatsNearestTheZeros()
+    {
+        Check("j0f", [21390802f], x => SpecialReference.BesselFirst(0, x).Ulps(CudaFloat.j0f(x), 23, -126, 127));
+        Check("y0f", [154708.52f], x => SpecialReference.BesselSecond(0, x).Ulps(CudaFloat.y0f(x), 23, -126, 127));
+        Check("j1f", [3.8645895e28f], x => SpecialReference.BesselFirst(1, x).Ulps(CudaFloat.j1f(x), 23, -126, 127));
+        Check("y1f", [7.613945e11f], x => SpecialReference.BesselSecond(1, x).Ulps(CudaFloat.y1f(x), 23, -126, 127));
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(10)]
+    [InlineData(30)]
+    [InlineData(64)]
+    [InlineData(128)]
+    public void ZerosOfHigherOrders(int n)
+    {
+        CheckHigherZeros($"j{n}", x => SpecialReference.BesselFirst(n, x), x => Cuda.jn(n, x), n);
+        CheckHigherZeros($"y{n}", x => SpecialReference.BesselSecond(n, x), x => Cuda.yn(n, x), n);
+    }
+
+    // The first zeros of an order n lie above n. Next to them the recurrence keeps an absolute error only.
+    private void CheckHigherZeros(string name, Func<double, BigFloat> exact, Func<double, double> call, int n)
+    {
+        var zeros = NearZeros(exact, n + 0.5, n + 22);
+        var (absolute, at) = Samples.Worst(
+            zeros, x => Math.Abs((exact(x) - BigFloat.Of(call(x), 200)).ToDouble()));
+        var (ulps, where) = Samples.Worst(zeros, x => exact(x).Ulps(call(x)));
+        output.WriteLine($"{name} at its zeros: {absolute:E2} absolute at {at:R}, {ulps:F1} ulp at {where:R}");
+        Assert.True(absolute <= 1e-20, $"{name}: {absolute} at {at:R}");
+    }
+
     [Fact]
     public void ModifiedOrders()
     {

@@ -125,7 +125,7 @@ public static partial class Cuda
 
     /// <summary>The Bessel function of the first kind of order 0.</summary>
     /// <remarks>
-    /// Result: within 1 ulp of the exact value; CUDA's own result can differ from the exact value by up to 7 ulp for |x| &lt; 8 and by up to 5 * 10^-12 absolute otherwise.
+    /// Result: within 1 ulp of the exact value for |x| &lt; 25; beyond, next to a zero of the function, the absolute error is below 10^-20; CUDA's own result can differ from the exact value by up to 7 ulp for |x| &lt; 8 and by up to 5 * 10^-12 absolute otherwise.
     /// Source: DLMF 10.2.2, 10.17.3; CUDA Math API, group__CUDA__MATH__DOUBLE.html.
     /// </remarks>
     [CudaName("j0")]
@@ -133,15 +133,15 @@ public static partial class Cuda
 
     /// <summary>The Bessel function of the first kind of order 1.</summary>
     /// <remarks>
-    /// Result: within 1 ulp of the exact value; CUDA's own result can differ from the exact value by up to 7 ulp for |x| &lt; 8 and by up to 5 * 10^-12 absolute otherwise.
+    /// Result: within 1 ulp of the exact value for |x| &lt; 25; beyond, next to a zero of the function, the absolute error is below 10^-20; CUDA's own result can differ from the exact value by up to 7 ulp for |x| &lt; 8 and by up to 5 * 10^-12 absolute otherwise.
     /// Source: DLMF 10.2.2, 10.17.3; CUDA Math API, group__CUDA__MATH__DOUBLE.html.
     /// </remarks>
     [CudaName("j1")]
     public static double j1(double x) => Special.BesselRecurrence.First(1, x);
 
-    /// <summary>The Bessel function of the first kind of order n; NaN for n &lt; 0. The time grows with n.</summary>
+    /// <summary>The Bessel function of the first kind of order n; NaN for n &lt; 0. The time grows in proportion to n.</summary>
     /// <remarks>
-    /// Result: within 1 ulp of the exact value; for n = 128 CUDA's own result can differ from the exact value by up to 5 * 10^-12 absolute.
+    /// Result: within 1 ulp of the exact value, except next to a zero of the function, where the absolute error is below 10^-20 (tested for n &lt;= 128); for n = 128 CUDA's own result can differ from the exact value by up to 5 * 10^-12 absolute.
     /// Source: DLMF 10.6.1, 10.12.4; CUDA Math API, group__CUDA__MATH__DOUBLE.html.
     /// </remarks>
     [CudaName("jn")]
@@ -149,7 +149,7 @@ public static partial class Cuda
 
     /// <summary>The Bessel function of the second kind of order 0; NaN for x &lt; 0.</summary>
     /// <remarks>
-    /// Result: within 1 ulp of the exact value; CUDA's own result can differ from the exact value by up to 7 ulp for |x| &lt; 8 and by up to 5 * 10^-12 absolute otherwise.
+    /// Result: within 1 ulp of the exact value for |x| &lt; 25; beyond, next to a zero of the function, the absolute error is below 10^-20; CUDA's own result can differ from the exact value by up to 7 ulp for |x| &lt; 8 and by up to 5 * 10^-12 absolute otherwise.
     /// Source: DLMF 10.8.1, 10.17.4; CUDA Math API, group__CUDA__MATH__DOUBLE.html.
     /// </remarks>
     [CudaName("y0")]
@@ -157,15 +157,15 @@ public static partial class Cuda
 
     /// <summary>The Bessel function of the second kind of order 1; NaN for x &lt; 0.</summary>
     /// <remarks>
-    /// Result: within 1 ulp of the exact value; CUDA's own result can differ from the exact value by up to 7 ulp for |x| &lt; 8 and by up to 5 * 10^-12 absolute otherwise.
+    /// Result: within 1 ulp of the exact value for |x| &lt; 25; beyond, next to a zero of the function, the absolute error is below 10^-20; CUDA's own result can differ from the exact value by up to 7 ulp for |x| &lt; 8 and by up to 5 * 10^-12 absolute otherwise.
     /// Source: DLMF 10.8.1, 10.17.4; CUDA Math API, group__CUDA__MATH__DOUBLE.html.
     /// </remarks>
     [CudaName("y1")]
     public static double y1(double x) => Special.BesselRecurrence.Second(1, x);
 
-    /// <summary>The Bessel function of the second kind of order n; NaN for n &lt; 0 and for x &lt; 0. The time grows with n.</summary>
+    /// <summary>The Bessel function of the second kind of order n; NaN for n &lt; 0 and for x &lt; 0. The time grows in proportion to n.</summary>
     /// <remarks>
-    /// Result: within 1 ulp of the exact value; CUDA's own result can differ from the exact value by up to 5 * 10^-12 absolute for |x| &gt; 1.5 n.
+    /// Result: within 1 ulp of the exact value, except next to a zero of the function, where the absolute error is below 10^-20 (tested for n &lt;= 128); CUDA's own result can differ from the exact value by up to 5 * 10^-12 absolute for |x| &gt; 1.5 n.
     /// Source: DLMF 10.6.1, 10.8.1, 10.17.4; CUDA Math API, group__CUDA__MATH__DOUBLE.html.
     /// </remarks>
     [CudaName("yn")]

@@ -160,9 +160,9 @@ public static partial class CudaFloatFtz
     [CudaName("j1f")]
     public static float j1f(float x) => Flush((float)Special.BesselRecurrence.First(1, Flush(x)));
 
-    /// <summary>The Bessel function of the first kind of order n; NaN for n &lt; 0. The time grows with n.</summary>
+    /// <summary>The Bessel function of the first kind of order n; NaN for n &lt; 0. The time grows in proportion to n.</summary>
     /// <remarks>
-    /// Result: within 1 ulp of the exact value; for n = 128 CUDA's own result can differ from the exact value by up to 2.2 * 10^-6 absolute.
+    /// Result: within 1 ulp of the exact value, except next to a zero of the function beyond |x| = 25, where it is within 1 ulp plus 10^-20 absolute (tested for n &lt;= 128); for n = 128 CUDA's own result can differ from the exact value by up to 2.2 * 10^-6 absolute.
     /// Source: DLMF 10.6.1, 10.12.4; CUDA Math API, group__CUDA__MATH__SINGLE.html.
     /// With -ftz=true: denormal inputs and results become zeros with their signs.
     /// </remarks>
@@ -187,9 +187,9 @@ public static partial class CudaFloatFtz
     [CudaName("y1f")]
     public static float y1f(float x) => Flush((float)Special.BesselRecurrence.Second(1, Flush(x)));
 
-    /// <summary>The Bessel function of the second kind of order n; NaN for n &lt; 0 and for x &lt; 0. The time grows with n.</summary>
+    /// <summary>The Bessel function of the second kind of order n; NaN for n &lt; 0 and for x &lt; 0. The time grows in proportion to n.</summary>
     /// <remarks>
-    /// Result: within 1 ulp of the exact value; CUDA's own result can differ from the exact value by up to ceil(2 + 2.5 n) ulp for |x| &lt; n and by up to 2.2 * 10^-6 absolute otherwise.
+    /// Result: within 1 ulp of the exact value, except next to a zero of the function beyond |x| = 25, where it is within 1 ulp plus 10^-20 absolute (tested for n &lt;= 128); CUDA's own result can differ from the exact value by up to ceil(2 + 2.5 n) ulp for |x| &lt; n and by up to 2.2 * 10^-6 absolute otherwise.
     /// Source: DLMF 10.6.1, 10.8.1, 10.17.4; CUDA Math API, group__CUDA__MATH__SINGLE.html.
     /// With -ftz=true: denormal inputs and results become zeros with their signs.
     /// </remarks>
