@@ -47,7 +47,7 @@ public sealed class CoreMathErrorFunctionTests
     {
         var worst = 0L;
         var at = 0.0;
-        foreach (var x in Arguments(low, high, 4000))
+        foreach (var x in Arguments(low, high, 20_000))
         {
             var expected = string.Equals(name, "erf", StringComparison.Ordinal)
                 ? CoreMathReference.Erf(x)
