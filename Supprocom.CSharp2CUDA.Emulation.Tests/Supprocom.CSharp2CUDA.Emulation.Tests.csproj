@@ -19,4 +19,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Supprocom.CSharp2CUDA.Emulation\Supprocom.CSharp2CUDA.Emulation.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Include="CoreMath/Double/Data/*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

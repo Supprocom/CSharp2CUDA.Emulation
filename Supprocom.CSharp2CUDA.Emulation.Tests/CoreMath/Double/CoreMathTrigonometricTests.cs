@@ -1,0 +1,162 @@
+using System.Globalization;
+using Supprocom.CSharp2CUDA.Emulation.CoreMath.Double;
+using Xunit;
+
+namespace Supprocom.CSharp2CUDA.Emulation.Tests.CoreMath;
+
+public sealed class CoreMathTrigonometricTests
+{
+    private const double NaN = double.NaN, Infinity = double.PositiveInfinity, NegativeInfinity = double.NegativeInfinity;
+
+    // Each line of Data/<name>.txt: the arguments and the results of CORE-MATH's C function, as the bits in hex.
+    // The first lines are edge values and the neighbours of the port's thresholds, the rest are CORE-MATH's hard cases.
+    [Theory]
+    [InlineData("sin")]
+    [InlineData("cos")]
+    [InlineData("sincos")]
+    public void GivesTheResultsOfTheCSource(string name)
+    {
+        var wrong = new List<string>();
+        var count = 0;
+        var path = Path.Combine(AppContext.BaseDirectory, "CoreMath", "Double", "Data", name + ".txt");
+        foreach (var line in File.ReadLines(path))
+        {
+            var values = line.Split(' ').Select(Parse).ToArray();
+            var arguments = string.Equals(name, "atan2", StringComparison.Ordinal) ? 2 : 1;
+            var results = Call(name, values[0], arguments == 2 ? values[1] : 0);
+            for (var i = 0; i < results.Length; i++)
+            {
+                if (!Same(values[arguments + i], results[i]))
+                {
+                    wrong.Add($"{line}: got {BitConverter.DoubleToUInt64Bits(results[i]):x16}");
+                }
+            }
+
+            count++;
+        }
+
+        Assert.Empty(wrong);
+        Assert.InRange(count, 1000, int.MaxValue);
+    }
+
+    // The "Returns" lists of CUDA's Math API, group__CUDA__MATH__DOUBLE: function, x, y (0 if unused), results (the second one only where there are two).
+    public static TheoryData<string, double, double, double, double> SpecialValues => new()
+    {
+        { "sin", 0.0, 0, 0.0, 0 },
+        { "sin", -0.0, 0, -0.0, 0 },
+        { "sin", Infinity, 0, NaN, 0 },
+        { "sin", NegativeInfinity, 0, NaN, 0 },
+        { "sin", NaN, 0, NaN, 0 },
+        { "cos", 0.0, 0, 1.0, 0 },
+        { "cos", -0.0, 0, 1.0, 0 },
+        { "cos", Infinity, 0, NaN, 0 },
+        { "cos", NegativeInfinity, 0, NaN, 0 },
+        { "cos", NaN, 0, NaN, 0 },
+        { "sincos", 0.0, 0, 0.0, 1.0 },
+        { "sincos", -0.0, 0, -0.0, 1.0 },
+        { "sincos", Infinity, 0, NaN, NaN },
+        { "sincos", NegativeInfinity, 0, NaN, NaN },
+        { "sincos", NaN, 0, NaN, NaN },
+    };
+
+    [Theory]
+    [MemberData(nameof(SpecialValues))]
+    public void GivesCudasSpecialValues(string name, double x, double y, double first, double second)
+    {
+        var results = Call(name, x, y);
+        double[] expected = [first, second];
+        for (var i = 0; i < results.Length; i++)
+        {
+            Assert.True(Same(expected[i], results[i]), $"{name}({x:R}, {y:R}): {results[i]:R}");
+        }
+    }
+
+    // .NET's functions come from another implementation, so they show that the results are those of the right function.
+    [Theory]
+    [InlineData("sin", 3)]
+    [InlineData("cos", 3)]
+    [InlineData("sincos", 3)]
+    public void IsCloseToDotNet(string name, long ulps)
+    {
+        var worst = 0L;
+        foreach (var (x, y) in Arguments(name, 100_000))
+        {
+            var expected = Reference(name, x, y);
+            var results = Call(name, x, y);
+            for (var i = 0; i < results.Length; i++)
+            {
+                worst = Math.Max(worst, Math.Abs(Ordinal(expected[i]) - Ordinal(results[i])));
+            }
+        }
+
+        Assert.InRange(worst, 0, ulps);
+    }
+
+    private static double[] Call(string name, double x, double y)
+    {
+        switch (name)
+        {
+            case "sin":
+                return [CoreMathSin.Sin(x)];
+            case "cos":
+                return [CoreMathCos.Cos(x)];
+            case "sincos":
+                CoreMathSinCos.SinCos(x, out var sine, out var cosine);
+                return [sine, cosine];
+            default:
+                throw new ArgumentOutOfRangeException(nameof(name), name, "No such function.");
+        }
+    }
+
+    private static double[] Reference(string name, double x, double y) => name switch
+    {
+        "sin" => [Math.Sin(x)],
+        "cos" => [Math.Cos(x)],
+        "sincos" => [Math.Sin(x), Math.Cos(x)],
+        _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No such function."),
+    };
+
+    // Half of the arguments are spread evenly over [-100, 100], half over the binary exponents of the domain.
+    private static IEnumerable<(double X, double Y)> Arguments(string name, int count)
+    {
+        using var random = Inputs.Random(4, 2 * count).GetEnumerator();
+        for (var i = 0; i < count; i++)
+        {
+            ulong a = Next(random), b = Next(random);
+            var even = (i & 1) == 0;
+            yield return name switch
+            {
+                "sin" or "cos" or "sincos" => (even ? Uniform(a, -100, 100) : Magnitude(a, b, -30, 1023), 0),
+                _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No such function."),
+            };
+        }
+    }
+
+    private static ulong Next(IEnumerator<ulong> random) =>
+        random.MoveNext() ? random.Current : throw new InvalidOperationException("Too few random numbers.");
+
+    private static double Uniform(ulong random, double low, double high) =>
+        low + ((high - low) * (random >> 11) / (1UL << 53));
+
+    // A signed magnitude between 2^low and 2^high, spread evenly over the binary exponents.
+    private static double Magnitude(ulong random, ulong other, int low, int high)
+    {
+        var value = Math.ScaleB(1 + ((double)(random >> 12) / (1UL << 52)), low + (int)(other % (ulong)(high - low)));
+        return (random & 1) == 0 ? value : -value;
+    }
+
+    private static double Parse(string hex) =>
+        BitConverter.UInt64BitsToDouble(ulong.Parse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+
+    // Adjacent doubles have adjacent ordinals.
+    private static long Ordinal(double value)
+    {
+        var bits = BitConverter.DoubleToInt64Bits(value);
+        return bits >= 0 ? bits : -(bits & long.MaxValue);
+    }
+
+    private static bool Same(double expected, double result) =>
+        double.IsNaN(expected)
+            ? double.IsNaN(result)
+            : BitConverter.DoubleToInt64Bits(expected) == BitConverter.DoubleToInt64Bits(result);
+}
