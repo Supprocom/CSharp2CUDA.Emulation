@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Supprocom.CSharp2CUDA.Emulation/Supprocom.CSharp2CUDA.Emulation.csproj" />
+  <Project Path="Supprocom.CSharp2CUDA.Emulation.Tests/Supprocom.CSharp2CUDA.Emulation.Tests.csproj" />
+</Solution>

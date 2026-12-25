@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Supprocom.CSharp2CUDA.Emulation</AssemblyName>
+    <RootNamespace>Supprocom.CSharp2CUDA.Emulation</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>
