@@ -6,6 +6,9 @@ public static partial class Cuda
 {
     /// <summary>Waits until every unfinished lane of the warp that the mask names has made this call.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Synchronization Function"; PTX ISA, bar.warp.sync.</para>
     /// </remarks>
@@ -18,6 +21,7 @@ public static partial class Cuda
 
     /// <summary>The lanes of the calling thread's warp whose threads haven't finished, one bit each.</summary>
     /// <remarks>
+    /// <para>It is a snapshot: another lane may exit right after it.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Active Mask"; PTX ISA, activemask.</para>
     /// </remarks>
@@ -30,6 +34,9 @@ public static partial class Cuda
 
     /// <summary>1 if the predicate isn't 0 in every lane that takes part, else 0.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Vote Functions"; PTX ISA, vote.sync.</para>
     /// </remarks>
@@ -42,6 +49,9 @@ public static partial class Cuda
 
     /// <summary>1 if the predicate isn't 0 in some lane that takes part, else 0.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Vote Functions"; PTX ISA, vote.sync.</para>
     /// </remarks>
@@ -51,6 +61,9 @@ public static partial class Cuda
 
     /// <summary>The lanes that take part and whose predicate isn't 0, one bit each.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Vote Functions"; PTX ISA, vote.sync.</para>
     /// </remarks>
@@ -61,6 +74,9 @@ public static partial class Cuda
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -71,6 +87,9 @@ public static partial class Cuda
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -81,6 +100,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -91,6 +113,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -101,6 +126,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -111,6 +139,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -121,6 +152,9 @@ public static partial class Cuda
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -131,6 +165,9 @@ public static partial class Cuda
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -141,6 +178,9 @@ public static partial class Cuda
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -151,6 +191,9 @@ public static partial class Cuda
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -161,6 +204,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -171,6 +217,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -181,6 +230,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -191,6 +243,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -201,6 +256,9 @@ public static partial class Cuda
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -211,6 +269,9 @@ public static partial class Cuda
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -221,6 +282,9 @@ public static partial class Cuda
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -231,6 +295,9 @@ public static partial class Cuda
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -241,6 +308,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -251,6 +321,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -261,6 +334,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -271,6 +347,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -281,6 +360,9 @@ public static partial class Cuda
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -291,6 +373,9 @@ public static partial class Cuda
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -301,6 +386,9 @@ public static partial class Cuda
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -311,6 +399,9 @@ public static partial class Cuda
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -321,6 +412,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -331,6 +425,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -341,6 +438,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -351,6 +451,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -361,6 +464,9 @@ public static partial class Cuda
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -371,6 +477,9 @@ public static partial class Cuda
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -381,6 +490,9 @@ public static partial class Cuda
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -391,6 +503,9 @@ public static partial class Cuda
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -401,6 +516,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -411,6 +529,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -421,6 +542,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -431,6 +555,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -441,6 +568,9 @@ public static partial class Cuda
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -451,6 +581,9 @@ public static partial class Cuda
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -461,6 +594,9 @@ public static partial class Cuda
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -471,6 +607,9 @@ public static partial class Cuda
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -481,6 +620,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -491,6 +633,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -501,6 +646,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -511,6 +659,9 @@ public static partial class Cuda
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -521,6 +672,9 @@ public static partial class Cuda
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -531,6 +685,9 @@ public static partial class Cuda
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
     /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Shuffle Functions"; PTX ISA, shfl.sync.</para>
     /// </remarks>
@@ -540,6 +697,9 @@ public static partial class Cuda
 
     /// <summary>The lanes that take part and whose value has the same bits as the caller's, one bit each.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Match Functions"; PTX ISA, match.sync.</para>
     /// </remarks>
@@ -550,6 +710,9 @@ public static partial class Cuda
     /// <summary>The lanes that take part, one bit each, if all their values have the same bits, else 0.</summary>
     /// <remarks>
     /// <para>pred becomes 1 if all values have the same bits, else 0.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Match Functions"; PTX ISA, match.sync.</para>
     /// </remarks>
@@ -559,6 +722,9 @@ public static partial class Cuda
 
     /// <summary>The lanes that take part and whose value has the same bits as the caller's, one bit each.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Match Functions"; PTX ISA, match.sync.</para>
     /// </remarks>
@@ -569,6 +735,9 @@ public static partial class Cuda
     /// <summary>The lanes that take part, one bit each, if all their values have the same bits, else 0.</summary>
     /// <remarks>
     /// <para>pred becomes 1 if all values have the same bits, else 0.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Match Functions"; PTX ISA, match.sync.</para>
     /// </remarks>
@@ -578,6 +747,9 @@ public static partial class Cuda
 
     /// <summary>The lanes that take part and whose value has the same bits as the caller's, one bit each.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Match Functions"; PTX ISA, match.sync.</para>
     /// </remarks>
@@ -588,6 +760,9 @@ public static partial class Cuda
     /// <summary>The lanes that take part, one bit each, if all their values have the same bits, else 0.</summary>
     /// <remarks>
     /// <para>pred becomes 1 if all values have the same bits, else 0.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Match Functions"; PTX ISA, match.sync.</para>
     /// </remarks>
@@ -597,6 +772,9 @@ public static partial class Cuda
 
     /// <summary>The lanes that take part and whose value has the same bits as the caller's, one bit each.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Match Functions"; PTX ISA, match.sync.</para>
     /// </remarks>
@@ -607,6 +785,9 @@ public static partial class Cuda
     /// <summary>The lanes that take part, one bit each, if all their values have the same bits, else 0.</summary>
     /// <remarks>
     /// <para>pred becomes 1 if all values have the same bits, else 0.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Match Functions"; PTX ISA, match.sync.</para>
     /// </remarks>
@@ -616,6 +797,9 @@ public static partial class Cuda
 
     /// <summary>The lanes that take part and whose value has the same bits as the caller's, one bit each.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Match Functions"; PTX ISA, match.sync.</para>
     /// </remarks>
@@ -626,6 +810,9 @@ public static partial class Cuda
     /// <summary>The lanes that take part, one bit each, if all their values have the same bits, else 0.</summary>
     /// <remarks>
     /// <para>pred becomes 1 if all values have the same bits, else 0.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Match Functions"; PTX ISA, match.sync.</para>
     /// </remarks>
@@ -635,6 +822,9 @@ public static partial class Cuda
 
     /// <summary>The lanes that take part and whose value has the same bits as the caller's, one bit each.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Match Functions"; PTX ISA, match.sync.</para>
     /// </remarks>
@@ -645,6 +835,9 @@ public static partial class Cuda
     /// <summary>The lanes that take part, one bit each, if all their values have the same bits, else 0.</summary>
     /// <remarks>
     /// <para>pred becomes 1 if all values have the same bits, else 0.</para>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Match Functions"; PTX ISA, match.sync.</para>
     /// </remarks>
@@ -654,6 +847,9 @@ public static partial class Cuda
 
     /// <summary>The sum of the values of the lanes that take part. It wraps on overflow.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -663,6 +859,9 @@ public static partial class Cuda
 
     /// <summary>The smallest of the values of the lanes that take part.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -672,6 +871,9 @@ public static partial class Cuda
 
     /// <summary>The largest of the values of the lanes that take part.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -681,6 +883,9 @@ public static partial class Cuda
 
     /// <summary>The sum of the values of the lanes that take part. It wraps on overflow.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -690,6 +895,9 @@ public static partial class Cuda
 
     /// <summary>The smallest of the values of the lanes that take part.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -699,6 +907,9 @@ public static partial class Cuda
 
     /// <summary>The largest of the values of the lanes that take part.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -708,6 +919,9 @@ public static partial class Cuda
 
     /// <summary>The sum of the values of the lanes that take part. It wraps on overflow.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -717,6 +931,9 @@ public static partial class Cuda
 
     /// <summary>The smallest of the values of the lanes that take part.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -726,6 +943,9 @@ public static partial class Cuda
 
     /// <summary>The largest of the values of the lanes that take part.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -735,6 +955,9 @@ public static partial class Cuda
 
     /// <summary>The sum of the values of the lanes that take part. It wraps on overflow.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -744,6 +967,9 @@ public static partial class Cuda
 
     /// <summary>The smallest of the values of the lanes that take part.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -753,6 +979,9 @@ public static partial class Cuda
 
     /// <summary>The largest of the values of the lanes that take part.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -762,6 +991,9 @@ public static partial class Cuda
 
     /// <summary>The bitwise AND of the values of the lanes that take part.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -771,6 +1003,9 @@ public static partial class Cuda
 
     /// <summary>The bitwise OR of the values of the lanes that take part.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
@@ -780,6 +1015,9 @@ public static partial class Cuda
 
     /// <summary>The bitwise XOR of the values of the lanes that take part.</summary>
     /// <remarks>
+    /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
+    /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
+    /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, "Warp Reduce Functions"; PTX ISA, redux.sync.</para>
     /// </remarks>
