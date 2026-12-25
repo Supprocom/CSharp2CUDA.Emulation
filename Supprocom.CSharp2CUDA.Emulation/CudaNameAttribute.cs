@@ -1,0 +1,12 @@
+namespace Supprocom.CSharp2CUDA.Emulation;
+
+/// <summary>The CUDA spelling that a use of this member stands for.</summary>
+/// <param name="name">The CUDA spelling.</param>
+[AttributeUsage(
+    AttributeTargets.Method | AttributeTargets.Property | AttributeTargets.Struct | AttributeTargets.Class,
+    Inherited = false)]
+public sealed class CudaNameAttribute(string name) : Attribute
+{
+    /// <summary>Gets the CUDA spelling.</summary>
+    public string Name { get; } = name;
+}

@@ -34,8 +34,10 @@ jobs:
           dotnet build Supprocom.CSharp2CUDA.Emulation.slnx
           --configuration Release --no-restore
 
+      # The runs over all 2^32 inputs are done on our machine before each merge into main.
       - name: Test
         run: >-
           dotnet test Supprocom.CSharp2CUDA.Emulation.slnx
           --configuration Release --no-build
+          --filter "Category!=EveryInput"
           --logger "console;verbosity=minimal"

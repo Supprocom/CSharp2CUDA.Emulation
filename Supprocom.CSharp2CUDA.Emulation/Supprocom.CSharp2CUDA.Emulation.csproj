@@ -3,5 +3,11 @@
     <AssemblyName>Supprocom.CSharp2CUDA.Emulation</AssemblyName>
     <RootNamespace>Supprocom.CSharp2CUDA.Emulation</RootNamespace>
     <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Supprocom.CSharp2CUDA.Emulation.Tests" />
+  </ItemGroup>
 </Project>

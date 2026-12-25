@@ -1,1 +1,5 @@
 #nullable enable
+Supprocom.CSharp2CUDA.Emulation.CudaNameAttribute
+Supprocom.CSharp2CUDA.Emulation.CudaNameAttribute.CudaNameAttribute(string! name) -> void
+Supprocom.CSharp2CUDA.Emulation.CudaNameAttribute.Name.get -> string!
+Supprocom.CSharp2CUDA.Emulation.Cuda

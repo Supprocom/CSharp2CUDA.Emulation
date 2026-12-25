@@ -1,4 +1,4 @@
-CSharp2CUDA: strict Roslyn-based C# to CUDA source transpilation
+CSharp2CUDA.Emulation: CUDA calls, types and options in C#
 Copyright (C) 2026 mkn8rn
 Contact: supprocom@mkn8rn.com
 
@@ -26,6 +26,6 @@ third-party works retain their respective copyrights and licensing terms.
 WRITTEN OFFER
 
 The source files for this project can be freely obtained at:
-https://github.com/Supprocom/CSharp2CUDA
+https://github.com/Supprocom/CSharp2CUDA.Emulation
 
 =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
