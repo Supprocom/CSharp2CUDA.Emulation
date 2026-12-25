@@ -25,7 +25,7 @@ public class InverseCubeRootTests(ITestOutputHelper output)
             .. Samples.Around(1), .. Samples.Around(2), .. Samples.Around(4), .. Samples.Around(8),
             .. Samples.Around(0.125), double.Epsilon, double.MaxValue,
         ];
-        var (ulps, at) = Samples.Worst(inputs.BothSigns(), x => Ulps(x, Cuda.rcbrt(x), 52, -1022));
+        var (ulps, at) = Samples.Worst(inputs.BothSigns(), x => Ulps(x, CudaCalls.rcbrt(x), 52, -1022));
         output.WriteLine($"rcbrt: {ulps:F4} ulp at {at:R}");
         var (single, atSingle) = Samples.Worst(
             inputs.Select(x => (float)x).Where(x => x != 0 && float.IsFinite(x)),
@@ -37,13 +37,13 @@ public class InverseCubeRootTests(ITestOutputHelper output)
     [Fact]
     public void SpecialValues()
     {
-        Assert.Equal(double.PositiveInfinity, Cuda.rcbrt(0));
-        Assert.Equal(double.NegativeInfinity, Cuda.rcbrt(-0.0));
-        Assert.Equal(0L, BitConverter.DoubleToInt64Bits(Cuda.rcbrt(double.PositiveInfinity)));
-        Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(Cuda.rcbrt(double.NegativeInfinity)));
-        Assert.True(double.IsNaN(Cuda.rcbrt(double.NaN)));
-        Assert.Equal(0.5, Cuda.rcbrt(8));
-        Assert.Equal(-2, Cuda.rcbrt(-0.125));
+        Assert.Equal(double.PositiveInfinity, CudaCalls.rcbrt(0));
+        Assert.Equal(double.NegativeInfinity, CudaCalls.rcbrt(-0.0));
+        Assert.Equal(0L, BitConverter.DoubleToInt64Bits(CudaCalls.rcbrt(double.PositiveInfinity)));
+        Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(CudaCalls.rcbrt(double.NegativeInfinity)));
+        Assert.True(double.IsNaN(CudaCalls.rcbrt(double.NaN)));
+        Assert.Equal(0.5, CudaCalls.rcbrt(8));
+        Assert.Equal(-2, CudaCalls.rcbrt(-0.125));
         Assert.Equal(float.NegativeInfinity, CudaFloat.rcbrtf(-0f));
         Assert.Equal(float.PositiveInfinity, CudaFloatFtz.rcbrtf(float.Epsilon));
         Assert.Equal(float.NegativeInfinity, CudaFloatFtz.rcbrtf(-float.Epsilon));

@@ -114,21 +114,21 @@ public class ErrorFunctionTests(ITestOutputHelper output)
     [Fact]
     public void ScaledComplement()
     {
-        Check("erfcx", ErfcxInputs(), Cuda.erfcx, (x, _) => Erfcx(x));
+        Check("erfcx", ErfcxInputs(), CudaCalls.erfcx, (x, _) => Erfcx(x));
         CheckSingle("erfcxf", [.. ErfcxInputs().Where(x => x > -9.3)], CudaFloat.erfcxf, (x, _) => Erfcx(x));
     }
 
     [Fact]
     public void NormalDistribution()
     {
-        Check("normcdf", CdfInputs(), Cuda.normcdf, (x, _) => Cdf(x));
+        Check("normcdf", CdfInputs(), CudaCalls.normcdf, (x, _) => Cdf(x));
         CheckSingle("normcdff", [.. CdfInputs().Where(x => x > -14.2)], CudaFloat.normcdff, (x, _) => Cdf(x));
     }
 
     [Fact]
     public void InverseError()
     {
-        Check("erfinv", ErfInvInputs(), Cuda.erfinv, InverseErf);
+        Check("erfinv", ErfInvInputs(), CudaCalls.erfinv, InverseErf);
         CheckSingle(
             "erfinvf",
             [.. ErfInvInputs().Where(x => Math.Abs((float)x) is < 1 and > 1e-40f)],
@@ -139,7 +139,7 @@ public class ErrorFunctionTests(ITestOutputHelper output)
     [Fact]
     public void InverseComplement()
     {
-        Check("erfcinv", ErfcInvInputs(), Cuda.erfcinv, (t, y) => InverseErfc(Of(t), y));
+        Check("erfcinv", ErfcInvInputs(), CudaCalls.erfcinv, (t, y) => InverseErfc(Of(t), y));
         CheckSingle(
             "erfcinvf",
             [.. ErfcInvInputs().Where(x => (float)x is > 0 and < 2)],
@@ -150,7 +150,7 @@ public class ErrorFunctionTests(ITestOutputHelper output)
     [Fact]
     public void InverseNormalDistribution()
     {
-        Check("normcdfinv", ProbabilityInputs(), Cuda.normcdfinv, InverseCdf);
+        Check("normcdfinv", ProbabilityInputs(), CudaCalls.normcdfinv, InverseCdf);
         CheckSingle(
             "normcdfinvf",
             [.. ProbabilityInputs().Where(x => (float)x is > 0 and < 1)],
@@ -173,33 +173,33 @@ public class ErrorFunctionTests(ITestOutputHelper output)
     public void SpecialValues()
     {
         var infinity = double.PositiveInfinity;
-        Assert.Equal(1, Cuda.normcdf(infinity));
-        AssertBits(0.0, Cuda.normcdf(-infinity));
-        Assert.Equal(1, Cuda.normcdf(1e300));
-        AssertBits(0.0, Cuda.normcdf(-1e300));
-        Assert.Equal(0.5, Cuda.normcdf(-0.0));
-        Assert.Equal(-infinity, Cuda.normcdfinv(0));
-        Assert.Equal(-infinity, Cuda.normcdfinv(-0.0));
-        Assert.Equal(infinity, Cuda.normcdfinv(1));
-        AssertBits(0.0, Cuda.normcdfinv(0.5));
-        AssertNaN(Cuda.normcdfinv(Math.BitIncrement(1.0)), Cuda.normcdfinv(-double.Epsilon), Cuda.normcdfinv(infinity));
-        AssertBits(0.0, Cuda.erfinv(0.0));
-        AssertBits(-0.0, Cuda.erfinv(-0.0));
-        Assert.Equal(infinity, Cuda.erfinv(1));
-        Assert.Equal(-infinity, Cuda.erfinv(-1));
-        AssertNaN(Cuda.erfinv(Math.BitIncrement(1.0)), Cuda.erfinv(-2), Cuda.erfinv(infinity));
-        Assert.Equal(infinity, Cuda.erfcinv(0));
-        Assert.Equal(infinity, Cuda.erfcinv(-0.0));
-        Assert.Equal(-infinity, Cuda.erfcinv(2));
-        AssertBits(0.0, Cuda.erfcinv(1));
-        AssertNaN(Cuda.erfcinv(-double.Epsilon), Cuda.erfcinv(Math.BitIncrement(2.0)), Cuda.erfcinv(-infinity));
-        Assert.Equal(infinity, Cuda.erfcx(-infinity));
-        Assert.Equal(infinity, Cuda.erfcx(-1e300));
-        Assert.Equal(infinity, Cuda.erfcx(-27));
-        AssertBits(0.0, Cuda.erfcx(infinity));
-        Assert.Equal(1, Cuda.erfcx(-0.0));
-        AssertNaN(Cuda.erfcx(double.NaN), Cuda.normcdf(double.NaN), Cuda.normcdfinv(double.NaN));
-        AssertNaN(Cuda.erfinv(double.NaN), Cuda.erfcinv(double.NaN), CudaFloat.erfcxf(float.NaN));
+        Assert.Equal(1, CudaCalls.normcdf(infinity));
+        AssertBits(0.0, CudaCalls.normcdf(-infinity));
+        Assert.Equal(1, CudaCalls.normcdf(1e300));
+        AssertBits(0.0, CudaCalls.normcdf(-1e300));
+        Assert.Equal(0.5, CudaCalls.normcdf(-0.0));
+        Assert.Equal(-infinity, CudaCalls.normcdfinv(0));
+        Assert.Equal(-infinity, CudaCalls.normcdfinv(-0.0));
+        Assert.Equal(infinity, CudaCalls.normcdfinv(1));
+        AssertBits(0.0, CudaCalls.normcdfinv(0.5));
+        AssertNaN(CudaCalls.normcdfinv(Math.BitIncrement(1.0)), CudaCalls.normcdfinv(-double.Epsilon), CudaCalls.normcdfinv(infinity));
+        AssertBits(0.0, CudaCalls.erfinv(0.0));
+        AssertBits(-0.0, CudaCalls.erfinv(-0.0));
+        Assert.Equal(infinity, CudaCalls.erfinv(1));
+        Assert.Equal(-infinity, CudaCalls.erfinv(-1));
+        AssertNaN(CudaCalls.erfinv(Math.BitIncrement(1.0)), CudaCalls.erfinv(-2), CudaCalls.erfinv(infinity));
+        Assert.Equal(infinity, CudaCalls.erfcinv(0));
+        Assert.Equal(infinity, CudaCalls.erfcinv(-0.0));
+        Assert.Equal(-infinity, CudaCalls.erfcinv(2));
+        AssertBits(0.0, CudaCalls.erfcinv(1));
+        AssertNaN(CudaCalls.erfcinv(-double.Epsilon), CudaCalls.erfcinv(Math.BitIncrement(2.0)), CudaCalls.erfcinv(-infinity));
+        Assert.Equal(infinity, CudaCalls.erfcx(-infinity));
+        Assert.Equal(infinity, CudaCalls.erfcx(-1e300));
+        Assert.Equal(infinity, CudaCalls.erfcx(-27));
+        AssertBits(0.0, CudaCalls.erfcx(infinity));
+        Assert.Equal(1, CudaCalls.erfcx(-0.0));
+        AssertNaN(CudaCalls.erfcx(double.NaN), CudaCalls.normcdf(double.NaN), CudaCalls.normcdfinv(double.NaN));
+        AssertNaN(CudaCalls.erfinv(double.NaN), CudaCalls.erfcinv(double.NaN), CudaFloat.erfcxf(float.NaN));
         Assert.Equal(-0f, CudaFloat.erfinvf(-0f));
         Assert.True(float.IsNegative(CudaFloatFtz.erfinvf(-float.Epsilon)));
         Assert.Equal(0, CudaFloatFtz.erfinvf(float.Epsilon));

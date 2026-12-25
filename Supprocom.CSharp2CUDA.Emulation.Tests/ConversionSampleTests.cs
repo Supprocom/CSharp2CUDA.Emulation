@@ -15,8 +15,8 @@ public sealed class ConversionSampleTests
     public void IntAndUintToFloat() => Sample(IntegerEdges(), bits =>
     {
         var i = (int)bits;
-        return Floats(i, Cuda.__int2float_rn(i), Cuda.__int2float_rz(i), Cuda.__int2float_ru(i), Cuda.__int2float_rd(i))
-            && Floats(bits, Cuda.__uint2float_rn(bits), Cuda.__uint2float_rz(bits), Cuda.__uint2float_ru(bits), Cuda.__uint2float_rd(bits));
+        return Floats(i, CudaCalls.__int2float_rn(i), CudaCalls.__int2float_rz(i), CudaCalls.__int2float_ru(i), CudaCalls.__int2float_rd(i))
+            && Floats(bits, CudaCalls.__uint2float_rn(bits), CudaCalls.__uint2float_rz(bits), CudaCalls.__uint2float_ru(bits), CudaCalls.__uint2float_rd(bits));
     });
 
     [Fact]

@@ -77,11 +77,11 @@ public sealed class FloatMathTests
         Pairs((CudaFloatFtz.sincosf, CudaFloatFtz.sinf, CudaFloatFtz.cosf), (CudaFloatFtz.sincospif, CudaFloatFtz.sinpif, CudaFloatFtz.cospif));
         Pairs((CudaFloatFtz.__sincosf, CudaFloatFtz.__sinf, CudaFloatFtz.__cosf), (CudaFloatFtz.__sincos2pif, CudaFloatFtz.__sin2pif, CudaFloatFtz.__cos2pif));
 
-        Assert.Equal(CudaFloat.__fmaf_rn(x, x, -0.09f), Cuda.__fmaf_ieee_rn(x, x, -0.09f));
-        Assert.Equal(CudaFloat.__fmaf_rz(x, x, x), Cuda.__fmaf_ieee_rz(x, x, x));
-        Assert.Equal(CudaFloat.__fmaf_ru(x, x, x), Cuda.__fmaf_ieee_ru(x, x, x));
-        Assert.Equal(CudaFloat.__fmaf_rd(x, x, x), Cuda.__fmaf_ieee_rd(x, x, x));
-        Assert.Equal(Denormal, Cuda.__fmaf_ieee_rn(Denormal, 1, 0));
+        Assert.Equal(CudaFloat.__fmaf_rn(x, x, -0.09f), CudaCalls.__fmaf_ieee_rn(x, x, -0.09f));
+        Assert.Equal(CudaFloat.__fmaf_rz(x, x, x), CudaCalls.__fmaf_ieee_rz(x, x, x));
+        Assert.Equal(CudaFloat.__fmaf_ru(x, x, x), CudaCalls.__fmaf_ieee_ru(x, x, x));
+        Assert.Equal(CudaFloat.__fmaf_rd(x, x, x), CudaCalls.__fmaf_ieee_rd(x, x, x));
+        Assert.Equal(Denormal, CudaCalls.__fmaf_ieee_rn(Denormal, 1, 0));
     }
 
     [Fact]

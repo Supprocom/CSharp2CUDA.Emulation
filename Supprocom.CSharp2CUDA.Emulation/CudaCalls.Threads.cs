@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     /// <summary>Gets the index of the calling thread within its block.</summary>
     /// <remarks>

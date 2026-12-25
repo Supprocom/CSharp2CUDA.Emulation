@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using Xunit;
-using static Supprocom.CSharp2CUDA.Emulation.Cuda;
+using static Supprocom.CSharp2CUDA.Emulation.CudaCalls;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests;
 
@@ -84,7 +84,7 @@ public sealed class ThreadTests
             () => sharedArray<int>("a", 4), () => sharedDynamic<int>(),
         ];
 
-        Assert.All(calls, call => Assert.Contains("Cuda.launch", Assert.Throws<InvalidOperationException>(call).Message, StringComparison.Ordinal));
+        Assert.All(calls, call => Assert.Contains("CudaCalls.launch", Assert.Throws<InvalidOperationException>(call).Message, StringComparison.Ordinal));
     }
 
     /// <summary>The guide's example_syncthreads.</summary>

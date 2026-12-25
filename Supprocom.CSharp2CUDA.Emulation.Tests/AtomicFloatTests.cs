@@ -1,5 +1,5 @@
 using Xunit;
-using static Supprocom.CSharp2CUDA.Emulation.Cuda;
+using static Supprocom.CSharp2CUDA.Emulation.CudaCalls;
 using static Supprocom.CSharp2CUDA.Emulation.Tests.Reference;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests;
@@ -64,9 +64,9 @@ public sealed class AtomicFloatTests
         var seen = (Old: 0f, Sum: 0f, Global: 0f);
         var global = 1e-40f;
 
-        Cuda.launch(1, 1, () =>
+        CudaCalls.launch(1, 1, () =>
         {
-            var memory = Cuda.sharedArray<float>("memory", 1);
+            var memory = CudaCalls.sharedArray<float>("memory", 1);
             memory[0] = 1e-40f;
             var old = atomicAdd(ref memory[0], 1e-40f);
             atomicAdd(ref global, 1e-40f);

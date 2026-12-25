@@ -1,6 +1,6 @@
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     /// <summary>Reads the bits of a float as an int.</summary>
     /// <remarks>

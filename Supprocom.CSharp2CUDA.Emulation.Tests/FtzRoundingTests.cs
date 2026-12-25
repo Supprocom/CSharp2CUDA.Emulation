@@ -44,10 +44,10 @@ public sealed class FtzRoundingTests
     private static readonly (Func<float, float, float, float> Flushing, Func<float, float, float, float> Plain,
         Func<float, float, float, float> Ieee)[] Ternary =
     [
-        (CudaFloatFtz.__fmaf_rn, CudaFloat.__fmaf_rn, Cuda.__fmaf_ieee_rn),
-        (CudaFloatFtz.__fmaf_rz, CudaFloat.__fmaf_rz, Cuda.__fmaf_ieee_rz),
-        (CudaFloatFtz.__fmaf_ru, CudaFloat.__fmaf_ru, Cuda.__fmaf_ieee_ru),
-        (CudaFloatFtz.__fmaf_rd, CudaFloat.__fmaf_rd, Cuda.__fmaf_ieee_rd),
+        (CudaFloatFtz.__fmaf_rn, CudaFloat.__fmaf_rn, CudaCalls.__fmaf_ieee_rn),
+        (CudaFloatFtz.__fmaf_rz, CudaFloat.__fmaf_rz, CudaCalls.__fmaf_ieee_rz),
+        (CudaFloatFtz.__fmaf_ru, CudaFloat.__fmaf_ru, CudaCalls.__fmaf_ieee_ru),
+        (CudaFloatFtz.__fmaf_rd, CudaFloat.__fmaf_rd, CudaCalls.__fmaf_ieee_rd),
     ];
 
     // Edges, any bits, and numbers around the smallest normal one, where the flushing decides.
@@ -106,7 +106,7 @@ public sealed class FtzRoundingTests
             }
         }
 
-        Same(1e-40f, Cuda.__fmaf_ieee_rn(1e-40f, 1, 0));
+        Same(1e-40f, CudaCalls.__fmaf_ieee_rn(1e-40f, 1, 0));
         Same(0f, CudaFloatFtz.__fmaf_rn(1e-40f, 1, 0));
     }
 

@@ -1,11 +1,11 @@
 using System.Numerics;
 using Xunit;
-using static Supprocom.CSharp2CUDA.Emulation.Cuda;
+using static Supprocom.CSharp2CUDA.Emulation.CudaCalls;
 using static Supprocom.CSharp2CUDA.Emulation.Tests.Reference;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests;
 
-/// <summary>The exact functions of Cuda: the pages' special values line by line, then an exact oracle.</summary>
+/// <summary>The exact functions of CudaCalls: the pages' special values line by line, then an exact oracle.</summary>
 public sealed class ExactTests
 {
     private const double Inf = double.PositiveInfinity;

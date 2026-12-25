@@ -2,7 +2,7 @@ using Supprocom.CSharp2CUDA.Emulation.CoreMath.Double;
 
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     /// <summary>e to the power x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>

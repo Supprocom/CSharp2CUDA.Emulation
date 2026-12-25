@@ -54,7 +54,7 @@ public sealed class VectorTests
     [Fact]
     public void EveryPublicStructIsInTheTable()
     {
-        var structs = typeof(Cuda).Assembly.GetExportedTypes()
+        var structs = typeof(CudaCalls).Assembly.GetExportedTypes()
             .Where(type => type.IsValueType && !type.IsEnum && type.GetField("x") is not null);
 
         Assert.Equal(
@@ -79,7 +79,7 @@ public sealed class VectorTests
     public void EveryMakeFunctionSetsTheComponentsInOrder()
     {
         var made = new List<string>();
-        foreach (var make in typeof(Cuda).GetMethods().Where(m => m.Name.StartsWith("make_", StringComparison.Ordinal)))
+        foreach (var make in typeof(CudaCalls).GetMethods().Where(m => m.Name.StartsWith("make_", StringComparison.Ordinal)))
         {
             var parameters = make.GetParameters();
             var arguments = parameters
@@ -104,13 +104,13 @@ public sealed class VectorTests
     public void EqualityIsThatOfTheComponents()
     {
         // The field that forces the alignment overlaps the components and must not take part.
-        Assert.Equal(Cuda.make_float2(0.0f, float.NaN), Cuda.make_float2(-0.0f, -float.NaN));
+        Assert.Equal(CudaCalls.make_float2(0.0f, float.NaN), CudaCalls.make_float2(-0.0f, -float.NaN));
         Assert.Equal(
-            Cuda.make_float2(0.0f, 1.0f).GetHashCode(),
-            Cuda.make_float2(-0.0f, 1.0f).GetHashCode());
-        Assert.True(Cuda.make_int4(1, 2, 3, 4) == Cuda.make_int4(1, 2, 3, 4));
-        Assert.True(Cuda.make_int4(1, 2, 3, 4) != Cuda.make_int4(1, 2, 3, 5));
-        Assert.Equal("float2 { x = 1, y = 2 }", Cuda.make_float2(1, 2).ToString());
+            CudaCalls.make_float2(0.0f, 1.0f).GetHashCode(),
+            CudaCalls.make_float2(-0.0f, 1.0f).GetHashCode());
+        Assert.True(CudaCalls.make_int4(1, 2, 3, 4) == CudaCalls.make_int4(1, 2, 3, 4));
+        Assert.True(CudaCalls.make_int4(1, 2, 3, 4) != CudaCalls.make_int4(1, 2, 3, 5));
+        Assert.Equal("float2 { x = 1, y = 2 }", CudaCalls.make_float2(1, 2).ToString());
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public sealed class VectorTests
     [Fact]
     public void Dim3ConvertsFromAndToUint3()
     {
-        var parts = Cuda.make_uint3(2, 3, 4);
+        var parts = CudaCalls.make_uint3(2, 3, 4);
         dim3 size = parts;
         uint3 back = size;
         dim3 fromNumber = 9;

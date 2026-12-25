@@ -18,7 +18,7 @@ public sealed class FloatTests
 
         Assert.NotEmpty(plain);
         Assert.Equal(plain, Signatures(typeof(CudaFloatFtz)));
-        var inCuda = Signatures(typeof(Cuda)).Select(WithoutName).ToHashSet(StringComparer.Ordinal);
+        var inCuda = Signatures(typeof(CudaCalls)).Select(WithoutName).ToHashSet(StringComparer.Ordinal);
         Assert.DoesNotContain(plain.Select(WithoutName), inCuda.Contains);
     }
 

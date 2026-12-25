@@ -1,6 +1,6 @@
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     /// <summary>Gives the largest of three of the signed integers.</summary>
     /// <remarks>

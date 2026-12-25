@@ -66,15 +66,15 @@ public class NormTests(ITestOutputHelper output)
     {
         foreach (var (lowest, highest) in new[] { (-1074, 1023), (-1074, -1010), (990, 1023) })
         {
-            Check("norm3d", Vectors(3, 1, lowest, highest), p => Cuda.norm3d(p[0], p[1], p[2]), reciprocal: false);
-            Check("norm4d", Vectors(4, 2, lowest, highest), p => Cuda.norm4d(p[0], p[1], p[2], p[3]), reciprocal: false);
-            Check("rhypot", Vectors(2, 3, lowest, highest), p => Cuda.rhypot(p[0], p[1]), reciprocal: true);
-            Check("rnorm3d", Vectors(3, 4, lowest, highest), p => Cuda.rnorm3d(p[0], p[1], p[2]), reciprocal: true);
-            Check("rnorm4d", Vectors(4, 5, lowest, highest), p => Cuda.rnorm4d(p[0], p[1], p[2], p[3]), reciprocal: true);
+            Check("norm3d", Vectors(3, 1, lowest, highest), p => CudaCalls.norm3d(p[0], p[1], p[2]), reciprocal: false);
+            Check("norm4d", Vectors(4, 2, lowest, highest), p => CudaCalls.norm4d(p[0], p[1], p[2], p[3]), reciprocal: false);
+            Check("rhypot", Vectors(2, 3, lowest, highest), p => CudaCalls.rhypot(p[0], p[1]), reciprocal: true);
+            Check("rnorm3d", Vectors(3, 4, lowest, highest), p => CudaCalls.rnorm3d(p[0], p[1], p[2]), reciprocal: true);
+            Check("rnorm4d", Vectors(4, 5, lowest, highest), p => CudaCalls.rnorm4d(p[0], p[1], p[2], p[3]), reciprocal: true);
         }
 
-        Check("norm", Vectors(17, 6, -40, 40), p => Cuda.norm(p.Length, p), reciprocal: false);
-        Check("rnorm", Vectors(17, 7, -40, 40), p => Cuda.rnorm(p.Length, p), reciprocal: true);
+        Check("norm", Vectors(17, 6, -40, 40), p => CudaCalls.norm(p.Length, p), reciprocal: false);
+        Check("rnorm", Vectors(17, 7, -40, 40), p => CudaCalls.rnorm(p.Length, p), reciprocal: true);
     }
 
     [Fact]
@@ -103,27 +103,27 @@ public class NormTests(ITestOutputHelper output)
     public void SpecialValues()
     {
         var infinity = double.PositiveInfinity;
-        Assert.Equal(infinity, Cuda.norm3d(double.NaN, -infinity, 1));
-        Assert.Equal(infinity, Cuda.norm4d(1, double.NaN, 2, infinity));
-        Assert.Equal(infinity, Cuda.norm(3, [double.NaN, infinity, 1]));
-        Assert.True(double.IsNaN(Cuda.norm3d(1, double.NaN, 1)));
-        Assert.True(double.IsNaN(Cuda.norm4d(1, 1, 1, double.NaN)));
-        AssertZero(Cuda.norm3d(-0.0, 0, -0.0));
-        AssertZero(Cuda.norm4d(-0.0, -0.0, -0.0, -0.0));
-        AssertZero(Cuda.rhypot(infinity, double.NaN));
-        AssertZero(Cuda.rhypot(double.NaN, -infinity));
-        AssertZero(Cuda.rnorm3d(double.NaN, infinity, 0));
-        AssertZero(Cuda.rnorm4d(0, 0, -infinity, double.NaN));
-        Assert.Equal(infinity, Cuda.rhypot(-0.0, -0.0));
-        Assert.Equal(infinity, Cuda.rnorm3d(-0.0, 0, -0.0));
-        Assert.Equal(infinity, Cuda.rnorm4d(-0.0, -0.0, -0.0, -0.0));
-        Assert.True(double.IsNaN(Cuda.rhypot(double.NaN, 1)));
-        Assert.True(double.IsNaN(Cuda.rnorm3d(1, double.NaN, 1)));
-        Assert.Equal(infinity, Cuda.norm4d(double.MaxValue, double.MaxValue, 0, 0));
-        Assert.Equal(double.Epsilon, Cuda.norm3d(double.Epsilon, 0, 0));
-        Assert.Equal(infinity, Cuda.rhypot(double.Epsilon, 0));
-        Assert.Equal(3, Cuda.norm(2, [3, 0, 4]));
-        AssertZero(Cuda.norm(0, []));
+        Assert.Equal(infinity, CudaCalls.norm3d(double.NaN, -infinity, 1));
+        Assert.Equal(infinity, CudaCalls.norm4d(1, double.NaN, 2, infinity));
+        Assert.Equal(infinity, CudaCalls.norm(3, [double.NaN, infinity, 1]));
+        Assert.True(double.IsNaN(CudaCalls.norm3d(1, double.NaN, 1)));
+        Assert.True(double.IsNaN(CudaCalls.norm4d(1, 1, 1, double.NaN)));
+        AssertZero(CudaCalls.norm3d(-0.0, 0, -0.0));
+        AssertZero(CudaCalls.norm4d(-0.0, -0.0, -0.0, -0.0));
+        AssertZero(CudaCalls.rhypot(infinity, double.NaN));
+        AssertZero(CudaCalls.rhypot(double.NaN, -infinity));
+        AssertZero(CudaCalls.rnorm3d(double.NaN, infinity, 0));
+        AssertZero(CudaCalls.rnorm4d(0, 0, -infinity, double.NaN));
+        Assert.Equal(infinity, CudaCalls.rhypot(-0.0, -0.0));
+        Assert.Equal(infinity, CudaCalls.rnorm3d(-0.0, 0, -0.0));
+        Assert.Equal(infinity, CudaCalls.rnorm4d(-0.0, -0.0, -0.0, -0.0));
+        Assert.True(double.IsNaN(CudaCalls.rhypot(double.NaN, 1)));
+        Assert.True(double.IsNaN(CudaCalls.rnorm3d(1, double.NaN, 1)));
+        Assert.Equal(infinity, CudaCalls.norm4d(double.MaxValue, double.MaxValue, 0, 0));
+        Assert.Equal(double.Epsilon, CudaCalls.norm3d(double.Epsilon, 0, 0));
+        Assert.Equal(infinity, CudaCalls.rhypot(double.Epsilon, 0));
+        Assert.Equal(3, CudaCalls.norm(2, [3, 0, 4]));
+        AssertZero(CudaCalls.norm(0, []));
         Assert.Equal(float.PositiveInfinity, CudaFloat.norm3df(float.NaN, float.PositiveInfinity, 0));
         Assert.Equal(float.PositiveInfinity, CudaFloat.rnorm3df(0, -0f, 0));
         Assert.True(float.IsNaN(CudaFloat.rhypotf(float.NaN, 1)));

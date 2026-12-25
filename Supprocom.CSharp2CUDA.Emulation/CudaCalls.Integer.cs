@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     /// <summary>Reverses the order of the 32 bits.</summary>
     /// <remarks>

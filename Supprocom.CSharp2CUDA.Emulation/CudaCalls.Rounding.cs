@@ -1,6 +1,6 @@
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     /// <summary>x + y, rounded to nearest with ties to even.</summary>
     /// <remarks>

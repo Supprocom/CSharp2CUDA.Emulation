@@ -9,7 +9,7 @@ public sealed class CudaNameTests
     private const BindingFlags Declared =
         BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
-    /// <summary>Methods of the Cuda classes whose C# name differs from their CUDA spelling, as "C# name=CUDA spelling".</summary>
+    /// <summary>Methods of the three static classes whose C# name differs from their CUDA spelling, as "C# name=CUDA spelling".</summary>
     private static readonly string[] Renamed =
     [
         "launch=<<<grid, block, sharedBytes>>>",
@@ -24,14 +24,14 @@ public sealed class CudaNameTests
     public void EveryPublicTypeAndMemberForCudaHasAName()
     {
         var unnamed = new List<string>();
-        foreach (var type in typeof(Cuda).Assembly.GetExportedTypes())
+        foreach (var type in typeof(CudaCalls).Assembly.GetExportedTypes())
         {
             if (type == typeof(CudaNameAttribute))
             {
                 continue;
             }
 
-            if (type != typeof(Cuda) && (type.IsClass || (type.IsValueType && !type.IsEnum)) && !HasName(type))
+            if (type != typeof(CudaCalls) && (type.IsClass || (type.IsValueType && !type.IsEnum)) && !HasName(type))
             {
                 unnamed.Add(type.ToString());
             }
@@ -47,12 +47,12 @@ public sealed class CudaNameTests
     [Fact]
     public void EveryMethodNamedOtherThanInCudaIsListed()
     {
-        var renamed = new[] { typeof(Cuda), typeof(CudaFloat), typeof(CudaFloatFtz) }
+        var renamed = new[] { typeof(CudaCalls), typeof(CudaFloat), typeof(CudaFloatFtz) }
             .SelectMany(type => type.GetMethods(Declared))
             .Where(StandsForCuda)
-            .Select(method => (method.Name, Cuda: method.GetCustomAttribute<CudaNameAttribute>()?.Name))
-            .Where(pair => !string.Equals(pair.Name, pair.Cuda, StringComparison.Ordinal))
-            .Select(pair => $"{pair.Name}={pair.Cuda}")
+            .Select(method => (method.Name, Spelling: method.GetCustomAttribute<CudaNameAttribute>()?.Name))
+            .Where(pair => !string.Equals(pair.Name, pair.Spelling, StringComparison.Ordinal))
+            .Select(pair => $"{pair.Name}={pair.Spelling}")
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal);
 

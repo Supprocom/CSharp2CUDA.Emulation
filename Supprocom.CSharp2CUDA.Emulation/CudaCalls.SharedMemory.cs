@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     /// <summary>The <c>__shared__</c> array of this name in the calling method, one for all threads of a block.</summary>
     /// <param name="name">The name of the variable.</param>
@@ -12,8 +12,8 @@ public static partial class Cuda
     /// <param name="member">Filled in by the compiler.</param>
     /// <remarks>
     /// <para>
-    /// <c>__shared__ int hist[256];</c> is <c>Span&lt;int&gt; hist = Cuda.sharedArray&lt;int&gt;("hist", 256);</c>. The
-    /// name, the source file and the method tell variables apart; asking for one with another type or length
+    /// <c>__shared__ int hist[256];</c> is <c>Span&lt;int&gt; hist = CudaCalls.sharedArray&lt;int&gt;("hist", 256);</c>.
+    /// The name, the source file and the method tell variables apart; asking for one with another type or length
     /// throws <see cref="InvalidOperationException"/>. Local functions, lambdas and overloads of one method
     /// count as that method, so their variables need different names. It starts at an address that is a multiple of 16. CUDA
     /// leaves its contents at the start of a block undefined; here they are zero.
@@ -36,7 +36,7 @@ public static partial class Cuda
     /// <param name="member">Filled in by the compiler.</param>
     /// <remarks>
     /// <para>
-    /// <c>__shared__ int n;</c> is <c>ref int n = ref Cuda.shared&lt;int&gt;("n");</c>. It is an array of length 1
+    /// <c>__shared__ int n;</c> is <c>ref int n = ref CudaCalls.shared&lt;int&gt;("n");</c>. It is an array of length 1
     /// to <c>sharedArray</c>. Local functions, lambdas and
     /// overloads of one method count as that method, so their variables need different names.
     /// </para>

@@ -18,7 +18,7 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx) 
     /// <summary>Gets the running CUDA thread. CUDA's built-in variables and calls need one.</summary>
     public static CudaThread Current =>
         _current ?? throw new InvalidOperationException(
-            "CUDA's built-in variables, barriers, warp calls and shared memory exist only inside Cuda.launch.");
+            "CUDA's built-in variables, barriers, warp calls and shared memory exist only inside CudaCalls.launch.");
 
     /// <summary>
     /// Ends the calling thread if it runs in a launch that has stopped, so that a thread that spins on a call

@@ -9,25 +9,25 @@ public sealed class IntegerTests
     [Fact]
     public void BitReversalMovesBitNToTheOppositeEnd()
     {
-        Assert.Equal(0x80000000U, Cuda.__brev(1));
-        Assert.Equal(0x1E6A2C48U, Cuda.__brev(0x12345678));
-        Assert.Equal(0x8000000000000000UL, Cuda.__brevll(1));
+        Assert.Equal(0x80000000U, CudaCalls.__brev(1));
+        Assert.Equal(0x1E6A2C48U, CudaCalls.__brev(0x12345678));
+        Assert.Equal(0x8000000000000000UL, CudaCalls.__brevll(1));
         foreach (var x in Inputs.Values32)
         {
-            Assert.Equal((uint)Reverse(x, 32), Cuda.__brev(x));
+            Assert.Equal((uint)Reverse(x, 32), CudaCalls.__brev(x));
         }
 
         foreach (var x in Inputs.Values64)
         {
-            Assert.Equal(Reverse(x, 64), Cuda.__brevll(x));
+            Assert.Equal(Reverse(x, 64), CudaCalls.__brevll(x));
         }
     }
 
     [Fact]
     public void BytePermutationPicksFromTheEightBytes()
     {
-        Assert.Equal(0x77665544U, Cuda.__byte_perm(0x33221100, 0x77665544, 0x7654));
-        Assert.Equal(0x00112233U, Cuda.__byte_perm(0x33221100, 0x77665544, 0x0123));
+        Assert.Equal(0x77665544U, CudaCalls.__byte_perm(0x33221100, 0x77665544, 0x7654));
+        Assert.Equal(0x00112233U, CudaCalls.__byte_perm(0x33221100, 0x77665544, 0x0123));
         foreach (var random in Inputs.Random(3, 5000))
         {
             var (x, y, s) = ((uint)random, (uint)(random >> 32), (uint)(random >> 17));
@@ -38,29 +38,29 @@ public sealed class IntegerTests
                 expected += (uint)bytes[(s >> (4 * i)) % 8] << (8 * i);
             }
 
-            Assert.Equal(expected, Cuda.__byte_perm(x, y, s));
+            Assert.Equal(expected, CudaCalls.__byte_perm(x, y, s));
         }
     }
 
     [Fact]
     public void ZeroCountsFindPositionsAndPopulation()
     {
-        Assert.Equal((32, 64, 0, 0), (Cuda.__clz(0), Cuda.__clzll(0), Cuda.__ffs(0), Cuda.__ffsll(0)));
-        Assert.Equal((0, 0, 32, 64), (Cuda.__clz(-1), Cuda.__clzll(-1), Cuda.__ffs(int.MinValue), Cuda.__ffsll(long.MinValue)));
+        Assert.Equal((32, 64, 0, 0), (CudaCalls.__clz(0), CudaCalls.__clzll(0), CudaCalls.__ffs(0), CudaCalls.__ffsll(0)));
+        Assert.Equal((0, 0, 32, 64), (CudaCalls.__clz(-1), CudaCalls.__clzll(-1), CudaCalls.__ffs(int.MinValue), CudaCalls.__ffsll(long.MinValue)));
         foreach (var x in Inputs.Values32)
         {
             var bits = Bits(x, 32);
-            Assert.Equal(31 - bits.LastIndexOf(true), Cuda.__clz((int)x));
-            Assert.Equal(bits.IndexOf(true) + 1, Cuda.__ffs((int)x));
-            Assert.Equal(bits.Count(bit => bit), Cuda.__popc(x));
+            Assert.Equal(31 - bits.LastIndexOf(true), CudaCalls.__clz((int)x));
+            Assert.Equal(bits.IndexOf(true) + 1, CudaCalls.__ffs((int)x));
+            Assert.Equal(bits.Count(bit => bit), CudaCalls.__popc(x));
         }
 
         foreach (var x in Inputs.Values64)
         {
             var bits = Bits(x, 64);
-            Assert.Equal(63 - bits.LastIndexOf(true), Cuda.__clzll((long)x));
-            Assert.Equal(bits.IndexOf(true) + 1, Cuda.__ffsll((long)x));
-            Assert.Equal(bits.Count(bit => bit), Cuda.__popcll(x));
+            Assert.Equal(63 - bits.LastIndexOf(true), CudaCalls.__clzll((long)x));
+            Assert.Equal(bits.IndexOf(true) + 1, CudaCalls.__ffsll((long)x));
+            Assert.Equal(bits.Count(bit => bit), CudaCalls.__popcll(x));
         }
     }
 
@@ -68,10 +68,10 @@ public sealed class IntegerTests
     public void NthSetBitIsSearchedFromTheBaseBit()
     {
         // The examples of the PTX ISA.
-        Assert.Equal(3U, Cuda.__fns(0xAAAAAAAA, 3, 1));
-        Assert.Equal(3U, Cuda.__fns(0xAAAAAAAA, 3, -1));
-        Assert.Equal(3U, Cuda.__fns(0xAAAAAAAA, 2, 1));
-        Assert.Equal(1U, Cuda.__fns(0xAAAAAAAA, 2, -1));
+        Assert.Equal(3U, CudaCalls.__fns(0xAAAAAAAA, 3, 1));
+        Assert.Equal(3U, CudaCalls.__fns(0xAAAAAAAA, 3, -1));
+        Assert.Equal(3U, CudaCalls.__fns(0xAAAAAAAA, 2, 1));
+        Assert.Equal(1U, CudaCalls.__fns(0xAAAAAAAA, 2, -1));
         int[] offsets = [int.MinValue, int.MinValue + 1, -33, -32, -31, -3, -2, -1, 0, 1, 2, 3, 31, 32, 33, int.MaxValue];
         foreach (var mask in Inputs.Values32)
         {
@@ -88,7 +88,7 @@ public sealed class IntegerTests
                         ? (bits[start] ? (uint)start : uint.MaxValue)
                         : (index < found.Length ? (uint)found[(int)index] : uint.MaxValue);
 
-                    Assert.Equal(expected, Cuda.__fns(mask, (uint)start, offset));
+                    Assert.Equal(expected, CudaCalls.__fns(mask, (uint)start, offset));
                 }
             }
         }
@@ -106,10 +106,10 @@ public sealed class IntegerTests
             {
                 var wrapped = (int)(shift % 32);
                 var clamped = (int)BigInteger.Min(shift, 32);
-                Assert.Equal(Low32((joined << wrapped) >> 32), Cuda.__funnelshift_l(lo, hi, shift));
-                Assert.Equal(Low32((joined << clamped) >> 32), Cuda.__funnelshift_lc(lo, hi, shift));
-                Assert.Equal(Low32(joined >> wrapped), Cuda.__funnelshift_r(lo, hi, shift));
-                Assert.Equal(Low32(joined >> clamped), Cuda.__funnelshift_rc(lo, hi, shift));
+                Assert.Equal(Low32((joined << wrapped) >> 32), CudaCalls.__funnelshift_l(lo, hi, shift));
+                Assert.Equal(Low32((joined << clamped) >> 32), CudaCalls.__funnelshift_lc(lo, hi, shift));
+                Assert.Equal(Low32(joined >> wrapped), CudaCalls.__funnelshift_r(lo, hi, shift));
+                Assert.Equal(Low32(joined >> clamped), CudaCalls.__funnelshift_rc(lo, hi, shift));
             }
         }
     }
@@ -122,14 +122,14 @@ public sealed class IntegerTests
             foreach (var b in Inputs.Values32)
             {
                 BigInteger ua = a, ub = b, sa = (int)a, sb = (int)b;
-                Assert.Equal((int)((sa + sb) >> 1), Cuda.__hadd((int)a, (int)b));
-                Assert.Equal((int)((sa + sb + 1) >> 1), Cuda.__rhadd((int)a, (int)b));
-                Assert.Equal((uint)((ua + ub) >> 1), Cuda.__uhadd(a, b));
-                Assert.Equal((uint)((ua + ub + 1) >> 1), Cuda.__urhadd(a, b));
-                Assert.Equal((int)((sa * sb) >> 32), Cuda.__mulhi((int)a, (int)b));
-                Assert.Equal((uint)((ua * ub) >> 32), Cuda.__umulhi(a, b));
-                Assert.Equal(Low32(Signed24(a) * Signed24(b)), (uint)Cuda.__mul24((int)a, (int)b));
-                Assert.Equal(Low32((ua % 0x1000000) * (ub % 0x1000000)), Cuda.__umul24(a, b));
+                Assert.Equal((int)((sa + sb) >> 1), CudaCalls.__hadd((int)a, (int)b));
+                Assert.Equal((int)((sa + sb + 1) >> 1), CudaCalls.__rhadd((int)a, (int)b));
+                Assert.Equal((uint)((ua + ub) >> 1), CudaCalls.__uhadd(a, b));
+                Assert.Equal((uint)((ua + ub + 1) >> 1), CudaCalls.__urhadd(a, b));
+                Assert.Equal((int)((sa * sb) >> 32), CudaCalls.__mulhi((int)a, (int)b));
+                Assert.Equal((uint)((ua * ub) >> 32), CudaCalls.__umulhi(a, b));
+                Assert.Equal(Low32(Signed24(a) * Signed24(b)), (uint)CudaCalls.__mul24((int)a, (int)b));
+                Assert.Equal(Low32((ua % 0x1000000) * (ub % 0x1000000)), CudaCalls.__umul24(a, b));
             }
         }
 
@@ -137,8 +137,8 @@ public sealed class IntegerTests
         {
             foreach (var b in Inputs.Values64)
             {
-                Assert.Equal((long)(((BigInteger)(long)a * (long)b) >> 64), Cuda.__mul64hi((long)a, (long)b));
-                Assert.Equal((ulong)(((BigInteger)a * b) >> 64), Cuda.__umul64hi(a, b));
+                Assert.Equal((long)(((BigInteger)(long)a * (long)b) >> 64), CudaCalls.__mul64hi((long)a, (long)b));
+                Assert.Equal((ulong)(((BigInteger)a * b) >> 64), CudaCalls.__umul64hi(a, b));
             }
         }
     }
@@ -146,24 +146,24 @@ public sealed class IntegerTests
     [Fact]
     public void TwentyFourBitProductReadsBit23AsTheSign()
     {
-        Assert.Equal(-2, Cuda.__mul24(0xFFFFFF, 2));
-        Assert.Equal(0x01FFFFFEU, Cuda.__umul24(0xFFFFFF, 2));
-        Assert.Equal(6, Cuda.__mul24(unchecked((int)0xAB000002), 3));
+        Assert.Equal(-2, CudaCalls.__mul24(0xFFFFFF, 2));
+        Assert.Equal(0x01FFFFFEU, CudaCalls.__umul24(0xFFFFFF, 2));
+        Assert.Equal(6, CudaCalls.__mul24(unchecked((int)0xAB000002), 3));
     }
 
     [Fact]
     public void SumsOfAbsoluteDifferencesWrapAt32Bits()
     {
-        Assert.Equal(uint.MaxValue, Cuda.__sad(int.MinValue, int.MaxValue, 0));
-        Assert.Equal(0U, Cuda.__usad(0, uint.MaxValue, 1));
+        Assert.Equal(uint.MaxValue, CudaCalls.__sad(int.MinValue, int.MaxValue, 0));
+        Assert.Equal(0U, CudaCalls.__usad(0, uint.MaxValue, 1));
         foreach (var a in Inputs.Values32)
         {
             foreach (var b in Inputs.Values32)
             {
                 foreach (var c in Inputs.Edges32)
                 {
-                    Assert.Equal(Low32(BigInteger.Abs((BigInteger)(int)a - (int)b) + c), Cuda.__sad((int)a, (int)b, c));
-                    Assert.Equal(Low32(BigInteger.Abs((BigInteger)a - b) + c), Cuda.__usad(a, b, c));
+                    Assert.Equal(Low32(BigInteger.Abs((BigInteger)(int)a - (int)b) + c), CudaCalls.__sad((int)a, (int)b, c));
+                    Assert.Equal(Low32(BigInteger.Abs((BigInteger)a - b) + c), CudaCalls.__usad(a, b, c));
                 }
             }
         }
@@ -172,20 +172,20 @@ public sealed class IntegerTests
     [Fact]
     public void DotProductsAccumulatePackedParts()
     {
-        Assert.Equal(1 + (2 * 5) + (3 * 6), Cuda.__dp2a_lo(0x00030002, 0x08070605, 1));
-        Assert.Equal(1 + (2 * 7) + (3 * 8), Cuda.__dp2a_hi(0x00030002, 0x08070605, 1));
-        Assert.Equal(1 + (2 * 5) + (3 * 6) + (4 * 7) + (5 * 8), Cuda.__dp4a(0x05040302, 0x08070605, 1));
+        Assert.Equal(1 + (2 * 5) + (3 * 6), CudaCalls.__dp2a_lo(0x00030002, 0x08070605, 1));
+        Assert.Equal(1 + (2 * 7) + (3 * 8), CudaCalls.__dp2a_hi(0x00030002, 0x08070605, 1));
+        Assert.Equal(1 + (2 * 5) + (3 * 6) + (4 * 7) + (5 * 8), CudaCalls.__dp4a(0x05040302, 0x08070605, 1));
         foreach (var random in Inputs.Random(5, 10000).Append(ulong.MaxValue).Append(0x8000800080808080))
         {
             var (a, b) = ((uint)random, (uint)(random >> 32));
             foreach (var c in (uint[])[0, 0x7FFFFFFF, 0xFFFFFFFF])
             {
-                Assert.Equal(Low32((int)c + Dot(a, b, 16, 0, 2, signed: true)), (uint)Cuda.__dp2a_lo((int)a, (int)b, (int)c));
-                Assert.Equal(Low32((int)c + Dot(a, b, 16, 2, 2, signed: true)), (uint)Cuda.__dp2a_hi((int)a, (int)b, (int)c));
-                Assert.Equal(Low32(c + Dot(a, b, 16, 0, 2, signed: false)), Cuda.__dp2a_lo(a, b, c));
-                Assert.Equal(Low32(c + Dot(a, b, 16, 2, 2, signed: false)), Cuda.__dp2a_hi(a, b, c));
-                Assert.Equal(Low32((int)c + Dot(a, b, 8, 0, 4, signed: true)), (uint)Cuda.__dp4a((int)a, (int)b, (int)c));
-                Assert.Equal(Low32(c + Dot(a, b, 8, 0, 4, signed: false)), Cuda.__dp4a(a, b, c));
+                Assert.Equal(Low32((int)c + Dot(a, b, 16, 0, 2, signed: true)), (uint)CudaCalls.__dp2a_lo((int)a, (int)b, (int)c));
+                Assert.Equal(Low32((int)c + Dot(a, b, 16, 2, 2, signed: true)), (uint)CudaCalls.__dp2a_hi((int)a, (int)b, (int)c));
+                Assert.Equal(Low32(c + Dot(a, b, 16, 0, 2, signed: false)), CudaCalls.__dp2a_lo(a, b, c));
+                Assert.Equal(Low32(c + Dot(a, b, 16, 2, 2, signed: false)), CudaCalls.__dp2a_hi(a, b, c));
+                Assert.Equal(Low32((int)c + Dot(a, b, 8, 0, 4, signed: true)), (uint)CudaCalls.__dp4a((int)a, (int)b, (int)c));
+                Assert.Equal(Low32(c + Dot(a, b, 8, 0, 4, signed: false)), CudaCalls.__dp4a(a, b, c));
             }
         }
     }
@@ -193,27 +193,27 @@ public sealed class IntegerTests
     [Fact]
     public void DotProductsOfVectorsTakeTheSameParts()
     {
-        var bytes = Cuda.make_char4(5, 6, 7, 8);
-        var halves = Cuda.make_short2(2, -3);
-        Assert.Equal(1 + (2 * 5) - (3 * 6), Cuda.__dp2a_lo(halves, bytes, 1));
-        Assert.Equal(1 + (2 * 7) - (3 * 8), Cuda.__dp2a_hi(halves, bytes, 1));
+        var bytes = CudaCalls.make_char4(5, 6, 7, 8);
+        var halves = CudaCalls.make_short2(2, -3);
+        Assert.Equal(1 + (2 * 5) - (3 * 6), CudaCalls.__dp2a_lo(halves, bytes, 1));
+        Assert.Equal(1 + (2 * 7) - (3 * 8), CudaCalls.__dp2a_hi(halves, bytes, 1));
         foreach (var random in Inputs.Random(6, 5000).Append(ulong.MaxValue).Append(0x8000800080808080))
         {
             var (a, b) = ((uint)random, (uint)(random >> 32));
-            var signedA = Cuda.make_short2((short)a, (short)(a >> 16));
-            var unsignedA = Cuda.make_ushort2((ushort)a, (ushort)(a >> 16));
-            var signed4 = Cuda.make_char4((sbyte)a, (sbyte)(a >> 8), (sbyte)(a >> 16), (sbyte)(a >> 24));
-            var unsigned4 = Cuda.make_uchar4((byte)a, (byte)(a >> 8), (byte)(a >> 16), (byte)(a >> 24));
-            var signedB = Cuda.make_char4((sbyte)b, (sbyte)(b >> 8), (sbyte)(b >> 16), (sbyte)(b >> 24));
-            var unsignedB = Cuda.make_uchar4((byte)b, (byte)(b >> 8), (byte)(b >> 16), (byte)(b >> 24));
+            var signedA = CudaCalls.make_short2((short)a, (short)(a >> 16));
+            var unsignedA = CudaCalls.make_ushort2((ushort)a, (ushort)(a >> 16));
+            var signed4 = CudaCalls.make_char4((sbyte)a, (sbyte)(a >> 8), (sbyte)(a >> 16), (sbyte)(a >> 24));
+            var unsigned4 = CudaCalls.make_uchar4((byte)a, (byte)(a >> 8), (byte)(a >> 16), (byte)(a >> 24));
+            var signedB = CudaCalls.make_char4((sbyte)b, (sbyte)(b >> 8), (sbyte)(b >> 16), (sbyte)(b >> 24));
+            var unsignedB = CudaCalls.make_uchar4((byte)b, (byte)(b >> 8), (byte)(b >> 16), (byte)(b >> 24));
             foreach (var c in (uint[])[0, 0x7FFFFFFF, 0xFFFFFFFF])
             {
-                Assert.Equal(Cuda.__dp2a_lo((int)a, (int)b, (int)c), Cuda.__dp2a_lo(signedA, signedB, (int)c));
-                Assert.Equal(Cuda.__dp2a_hi((int)a, (int)b, (int)c), Cuda.__dp2a_hi(signedA, signedB, (int)c));
-                Assert.Equal(Cuda.__dp2a_lo(a, b, c), Cuda.__dp2a_lo(unsignedA, unsignedB, c));
-                Assert.Equal(Cuda.__dp2a_hi(a, b, c), Cuda.__dp2a_hi(unsignedA, unsignedB, c));
-                Assert.Equal(Cuda.__dp4a((int)a, (int)b, (int)c), Cuda.__dp4a(signed4, signedB, (int)c));
-                Assert.Equal(Cuda.__dp4a(a, b, c), Cuda.__dp4a(unsigned4, unsignedB, c));
+                Assert.Equal(CudaCalls.__dp2a_lo((int)a, (int)b, (int)c), CudaCalls.__dp2a_lo(signedA, signedB, (int)c));
+                Assert.Equal(CudaCalls.__dp2a_hi((int)a, (int)b, (int)c), CudaCalls.__dp2a_hi(signedA, signedB, (int)c));
+                Assert.Equal(CudaCalls.__dp2a_lo(a, b, c), CudaCalls.__dp2a_lo(unsignedA, unsignedB, c));
+                Assert.Equal(CudaCalls.__dp2a_hi(a, b, c), CudaCalls.__dp2a_hi(unsignedA, unsignedB, c));
+                Assert.Equal(CudaCalls.__dp4a((int)a, (int)b, (int)c), CudaCalls.__dp4a(signed4, signedB, (int)c));
+                Assert.Equal(CudaCalls.__dp4a(a, b, c), CudaCalls.__dp4a(unsigned4, unsignedB, c));
             }
         }
     }
@@ -221,9 +221,9 @@ public sealed class IntegerTests
     [Fact]
     public void ByteSwapsReverseTheBytes()
     {
-        Assert.Equal((ushort)0x3412, Cuda.__nv_bswap16(0x1234));
-        Assert.Equal(0x78563412U, Cuda.__nv_bswap32(0x12345678));
-        Assert.Equal(0xEFCDAB8967452301UL, Cuda.__nv_bswap64(0x0123456789ABCDEF));
+        Assert.Equal((ushort)0x3412, CudaCalls.__nv_bswap16(0x1234));
+        Assert.Equal(0x78563412U, CudaCalls.__nv_bswap32(0x12345678));
+        Assert.Equal(0xEFCDAB8967452301UL, CudaCalls.__nv_bswap64(0x0123456789ABCDEF));
     }
 
     [Fact]
@@ -231,34 +231,34 @@ public sealed class IntegerTests
     {
         foreach (var x in Inputs.Values32.Select(x => (int)x).Where(x => x != int.MinValue))
         {
-            Assert.Equal((int)BigInteger.Abs(x), Cuda.abs(x));
+            Assert.Equal((int)BigInteger.Abs(x), CudaCalls.abs(x));
         }
 
         foreach (var x in Inputs.Values64.Select(x => (long)x).Where(x => x != long.MinValue))
         {
-            Assert.Equal((long)BigInteger.Abs(x), Cuda.abs(x));
-            Assert.Equal((long)BigInteger.Abs(x), Cuda.llabs(x));
+            Assert.Equal((long)BigInteger.Abs(x), CudaCalls.abs(x));
+            Assert.Equal((long)BigInteger.Abs(x), CudaCalls.llabs(x));
         }
     }
 
     [Fact]
     public void SmallerAndLargerConvertTheSignedSideToUnsignedAsCDoes()
     {
-        Assert.Equal(1U, Cuda.min(1U, -1));
-        Assert.Equal(uint.MaxValue, Cuda.max(-1, 1U));
-        Assert.Equal(1UL, Cuda.min(1UL, -1L));
-        Assert.Equal(ulong.MaxValue, Cuda.max(-1L, 1UL));
+        Assert.Equal(1U, CudaCalls.min(1U, -1));
+        Assert.Equal(uint.MaxValue, CudaCalls.max(-1, 1U));
+        Assert.Equal(1UL, CudaCalls.min(1UL, -1L));
+        Assert.Equal(ulong.MaxValue, CudaCalls.max(-1L, 1UL));
         foreach (var a in Inputs.Values32)
         {
             foreach (var b in Inputs.Values32)
             {
                 var (low, high) = (Math.Min(a, b), Math.Max(a, b));
                 var (signedLow, signedHigh) = (Math.Min((int)a, (int)b), Math.Max((int)a, (int)b));
-                Assert.Equal((signedLow, signedHigh), (Cuda.min((int)a, (int)b), Cuda.max((int)a, (int)b)));
-                Assert.Equal((low, high), (Cuda.min(a, b), Cuda.max(a, b)));
-                Assert.Equal((low, high), (Cuda.umin(a, b), Cuda.umax(a, b)));
-                Assert.Equal((low, high), (Cuda.min(a, (int)b), Cuda.max(a, (int)b)));
-                Assert.Equal((low, high), (Cuda.min((int)a, b), Cuda.max((int)a, b)));
+                Assert.Equal((signedLow, signedHigh), (CudaCalls.min((int)a, (int)b), CudaCalls.max((int)a, (int)b)));
+                Assert.Equal((low, high), (CudaCalls.min(a, b), CudaCalls.max(a, b)));
+                Assert.Equal((low, high), (CudaCalls.umin(a, b), CudaCalls.umax(a, b)));
+                Assert.Equal((low, high), (CudaCalls.min(a, (int)b), CudaCalls.max(a, (int)b)));
+                Assert.Equal((low, high), (CudaCalls.min((int)a, b), CudaCalls.max((int)a, b)));
             }
         }
 
@@ -269,12 +269,12 @@ public sealed class IntegerTests
                 var (low, high) = (Math.Min(a, b), Math.Max(a, b));
                 var (x, y) = ((long)a, (long)b);
                 var (signedLow, signedHigh) = (Math.Min(x, y), Math.Max(x, y));
-                Assert.Equal((signedLow, signedHigh), (Cuda.min(x, y), Cuda.max(x, y)));
-                Assert.Equal((signedLow, signedHigh), (Cuda.llmin(x, y), Cuda.llmax(x, y)));
-                Assert.Equal((low, high), (Cuda.min(a, b), Cuda.max(a, b)));
-                Assert.Equal((low, high), (Cuda.ullmin(a, b), Cuda.ullmax(a, b)));
-                Assert.Equal((low, high), (Cuda.min(a, y), Cuda.max(a, y)));
-                Assert.Equal((low, high), (Cuda.min(x, b), Cuda.max(x, b)));
+                Assert.Equal((signedLow, signedHigh), (CudaCalls.min(x, y), CudaCalls.max(x, y)));
+                Assert.Equal((signedLow, signedHigh), (CudaCalls.llmin(x, y), CudaCalls.llmax(x, y)));
+                Assert.Equal((low, high), (CudaCalls.min(a, b), CudaCalls.max(a, b)));
+                Assert.Equal((low, high), (CudaCalls.ullmin(a, b), CudaCalls.ullmax(a, b)));
+                Assert.Equal((low, high), (CudaCalls.min(a, y), CudaCalls.max(a, y)));
+                Assert.Equal((low, high), (CudaCalls.min(x, b), CudaCalls.max(x, b)));
             }
         }
     }

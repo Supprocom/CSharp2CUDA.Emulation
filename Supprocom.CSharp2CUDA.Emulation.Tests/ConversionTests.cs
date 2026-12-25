@@ -16,29 +16,29 @@ public sealed class ConversionTests
     [Fact]
     public void BitsAreReadUnchanged()
     {
-        Assert.Equal(0x3F800000, Cuda.__float_as_int(1f));
-        Assert.Equal(0xBF800000U, Cuda.__float_as_uint(-1f));
-        Assert.Equal(-2f, Cuda.__int_as_float(unchecked((int)0xC0000000)));
-        Assert.Equal(2f, Cuda.__uint_as_float(0x40000000));
-        Assert.Equal(0x3FF0000000000000, Cuda.__double_as_longlong(1.0));
-        Assert.Equal(-2.0, Cuda.__longlong_as_double(unchecked((long)0xC000000000000000)));
-        Assert.Equal(0x400921FB, Cuda.__double2hiint(Math.PI));
-        Assert.Equal(0x54442D18, Cuda.__double2loint(Math.PI));
-        Assert.Equal(Math.PI, Cuda.__hiloint2double(0x400921FB, 0x54442D18));
+        Assert.Equal(0x3F800000, CudaCalls.__float_as_int(1f));
+        Assert.Equal(0xBF800000U, CudaCalls.__float_as_uint(-1f));
+        Assert.Equal(-2f, CudaCalls.__int_as_float(unchecked((int)0xC0000000)));
+        Assert.Equal(2f, CudaCalls.__uint_as_float(0x40000000));
+        Assert.Equal(0x3FF0000000000000, CudaCalls.__double_as_longlong(1.0));
+        Assert.Equal(-2.0, CudaCalls.__longlong_as_double(unchecked((long)0xC000000000000000)));
+        Assert.Equal(0x400921FB, CudaCalls.__double2hiint(Math.PI));
+        Assert.Equal(0x54442D18, CudaCalls.__double2loint(Math.PI));
+        Assert.Equal(Math.PI, CudaCalls.__hiloint2double(0x400921FB, 0x54442D18));
         foreach (var bits in Inputs.Values32)
         {
             // Every pattern, NaN payloads included.
-            Assert.Equal(bits, Cuda.__float_as_uint(Cuda.__uint_as_float(bits)));
-            Assert.Equal((int)bits, Cuda.__float_as_int(Cuda.__int_as_float((int)bits)));
+            Assert.Equal(bits, CudaCalls.__float_as_uint(CudaCalls.__uint_as_float(bits)));
+            Assert.Equal((int)bits, CudaCalls.__float_as_int(CudaCalls.__int_as_float((int)bits)));
         }
 
         foreach (var bits in Inputs.Values64)
         {
-            var x = Cuda.__longlong_as_double((long)bits);
-            Assert.Equal((long)bits, Cuda.__double_as_longlong(x));
-            Assert.Equal((int)(bits >> 32), Cuda.__double2hiint(x));
-            Assert.Equal((int)bits, Cuda.__double2loint(x));
-            Assert.Equal((long)bits, Cuda.__double_as_longlong(Cuda.__hiloint2double((int)(bits >> 32), (int)bits)));
+            var x = CudaCalls.__longlong_as_double((long)bits);
+            Assert.Equal((long)bits, CudaCalls.__double_as_longlong(x));
+            Assert.Equal((int)(bits >> 32), CudaCalls.__double2hiint(x));
+            Assert.Equal((int)bits, CudaCalls.__double2loint(x));
+            Assert.Equal((long)bits, CudaCalls.__double_as_longlong(CudaCalls.__hiloint2double((int)(bits >> 32), (int)bits)));
         }
     }
 
@@ -50,14 +50,14 @@ public sealed class ConversionTests
             var i = (int)x;
             var u = (uint)x;
             var l = (long)x;
-            Singles(i, [Cuda.__int2float_rn(i), Cuda.__int2float_rz(i), Cuda.__int2float_ru(i), Cuda.__int2float_rd(i)]);
-            Singles(u, [Cuda.__uint2float_rn(u), Cuda.__uint2float_rz(u), Cuda.__uint2float_ru(u), Cuda.__uint2float_rd(u)]);
-            Singles(l, [Cuda.__ll2float_rn(l), Cuda.__ll2float_rz(l), Cuda.__ll2float_ru(l), Cuda.__ll2float_rd(l)]);
-            Singles(x, [Cuda.__ull2float_rn(x), Cuda.__ull2float_rz(x), Cuda.__ull2float_ru(x), Cuda.__ull2float_rd(x)]);
-            Doubles(l, [Cuda.__ll2double_rn(l), Cuda.__ll2double_rz(l), Cuda.__ll2double_ru(l), Cuda.__ll2double_rd(l)]);
-            Doubles(x, [Cuda.__ull2double_rn(x), Cuda.__ull2double_rz(x), Cuda.__ull2double_ru(x), Cuda.__ull2double_rd(x)]);
-            Assert.Equal(i, (BigInteger)Cuda.__int2double_rn(i));
-            Assert.Equal(u, (BigInteger)Cuda.__uint2double_rn(u));
+            Singles(i, [CudaCalls.__int2float_rn(i), CudaCalls.__int2float_rz(i), CudaCalls.__int2float_ru(i), CudaCalls.__int2float_rd(i)]);
+            Singles(u, [CudaCalls.__uint2float_rn(u), CudaCalls.__uint2float_rz(u), CudaCalls.__uint2float_ru(u), CudaCalls.__uint2float_rd(u)]);
+            Singles(l, [CudaCalls.__ll2float_rn(l), CudaCalls.__ll2float_rz(l), CudaCalls.__ll2float_ru(l), CudaCalls.__ll2float_rd(l)]);
+            Singles(x, [CudaCalls.__ull2float_rn(x), CudaCalls.__ull2float_rz(x), CudaCalls.__ull2float_ru(x), CudaCalls.__ull2float_rd(x)]);
+            Doubles(l, [CudaCalls.__ll2double_rn(l), CudaCalls.__ll2double_rz(l), CudaCalls.__ll2double_ru(l), CudaCalls.__ll2double_rd(l)]);
+            Doubles(x, [CudaCalls.__ull2double_rn(x), CudaCalls.__ull2double_rz(x), CudaCalls.__ull2double_ru(x), CudaCalls.__ull2double_rd(x)]);
+            Assert.Equal(i, (BigInteger)CudaCalls.__int2double_rn(i));
+            Assert.Equal(u, (BigInteger)CudaCalls.__uint2double_rn(u));
         }
     }
 
@@ -113,10 +113,10 @@ public sealed class ConversionTests
             .ToArray();
         foreach (var x in doubles)
         {
-            Check(x, int.MinValue, int.MaxValue, int.MinValue, [Cuda.__double2int_rn(x), Cuda.__double2int_rz(x), Cuda.__double2int_ru(x), Cuda.__double2int_rd(x)]);
-            Check(x, 0, uint.MaxValue, 0x80000000U, [Cuda.__double2uint_rn(x), Cuda.__double2uint_rz(x), Cuda.__double2uint_ru(x), Cuda.__double2uint_rd(x)]);
-            Check(x, long.MinValue, long.MaxValue, long.MinValue, [Cuda.__double2ll_rn(x), Cuda.__double2ll_rz(x), Cuda.__double2ll_ru(x), Cuda.__double2ll_rd(x)]);
-            Check(x, 0, ulong.MaxValue, 1UL << 63, [Cuda.__double2ull_rn(x), Cuda.__double2ull_rz(x), Cuda.__double2ull_ru(x), Cuda.__double2ull_rd(x)]);
+            Check(x, int.MinValue, int.MaxValue, int.MinValue, [CudaCalls.__double2int_rn(x), CudaCalls.__double2int_rz(x), CudaCalls.__double2int_ru(x), CudaCalls.__double2int_rd(x)]);
+            Check(x, 0, uint.MaxValue, 0x80000000U, [CudaCalls.__double2uint_rn(x), CudaCalls.__double2uint_rz(x), CudaCalls.__double2uint_ru(x), CudaCalls.__double2uint_rd(x)]);
+            Check(x, long.MinValue, long.MaxValue, long.MinValue, [CudaCalls.__double2ll_rn(x), CudaCalls.__double2ll_rz(x), CudaCalls.__double2ll_ru(x), CudaCalls.__double2ll_rd(x)]);
+            Check(x, 0, ulong.MaxValue, 1UL << 63, [CudaCalls.__double2ull_rn(x), CudaCalls.__double2ull_rz(x), CudaCalls.__double2ull_ru(x), CudaCalls.__double2ull_rd(x)]);
         }
 
         var singles = Inputs.Values32.Concat(Inputs.Random(16, 750).Select(x => (uint)x))

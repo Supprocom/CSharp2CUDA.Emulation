@@ -1,6 +1,6 @@
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Emulation.char1"/> from its components.</summary>
     /// <remarks>

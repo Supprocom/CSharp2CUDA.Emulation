@@ -1,6 +1,6 @@
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     /// <summary>Adds val to what is at address, in one atomic step, and returns what was there before.</summary>
     /// <remarks>

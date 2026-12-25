@@ -56,7 +56,7 @@ public static partial class CudaFloat
     /// Source: CUDA Math API, group__CUDA__MATH__INTRINSIC__SINGLE.html; IEEE 754.
     /// </remarks>
     [CudaName("__fmaf_rn")]
-    public static float __fmaf_rn(float x, float y, float z) => Cuda.__fmaf_ieee_rn(x, y, z);
+    public static float __fmaf_rn(float x, float y, float z) => CudaCalls.__fmaf_ieee_rn(x, y, z);
 
     /// <summary>x + y, rounded toward zero.</summary>
     /// <remarks>
@@ -112,7 +112,7 @@ public static partial class CudaFloat
     /// Source: CUDA Math API, group__CUDA__MATH__INTRINSIC__SINGLE.html; IEEE 754.
     /// </remarks>
     [CudaName("__fmaf_rz")]
-    public static float __fmaf_rz(float x, float y, float z) => Cuda.__fmaf_ieee_rz(x, y, z);
+    public static float __fmaf_rz(float x, float y, float z) => CudaCalls.__fmaf_ieee_rz(x, y, z);
 
     /// <summary>x + y, rounded up.</summary>
     /// <remarks>
@@ -168,7 +168,7 @@ public static partial class CudaFloat
     /// Source: CUDA Math API, group__CUDA__MATH__INTRINSIC__SINGLE.html; IEEE 754.
     /// </remarks>
     [CudaName("__fmaf_ru")]
-    public static float __fmaf_ru(float x, float y, float z) => Cuda.__fmaf_ieee_ru(x, y, z);
+    public static float __fmaf_ru(float x, float y, float z) => CudaCalls.__fmaf_ieee_ru(x, y, z);
 
     /// <summary>x + y, rounded down.</summary>
     /// <remarks>
@@ -224,7 +224,7 @@ public static partial class CudaFloat
     /// Source: CUDA Math API, group__CUDA__MATH__INTRINSIC__SINGLE.html; IEEE 754.
     /// </remarks>
     [CudaName("__fmaf_rd")]
-    public static float __fmaf_rd(float x, float y, float z) => Cuda.__fmaf_ieee_rd(x, y, z);
+    public static float __fmaf_rd(float x, float y, float z) => CudaCalls.__fmaf_ieee_rd(x, y, z);
 
     /// <summary>1 / sqrt(x), rounded to nearest with ties to even.</summary>
     /// <remarks>

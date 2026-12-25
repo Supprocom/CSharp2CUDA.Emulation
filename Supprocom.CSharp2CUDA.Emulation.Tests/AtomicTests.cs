@@ -29,39 +29,39 @@ public sealed class AtomicTests
     [Fact]
     public void EachStoresItsFormulaAndReturnsTheOldValue()
     {
-        Follows<int>(Ints, Cuda.atomicAdd, (old, val) => unchecked(old + val));
-        Follows<uint>(Uints, Cuda.atomicAdd, (old, val) => unchecked(old + val));
-        Follows<ulong>(Ulongs, Cuda.atomicAdd, (old, val) => unchecked(old + val));
-        Follows<int>(Ints, Cuda.atomicSub, (old, val) => unchecked(old - val));
-        Follows<uint>(Uints, Cuda.atomicSub, (old, val) => unchecked(old - val));
-        Follows<int>(Ints, Cuda.atomicExch, (_, val) => val);
-        Follows<uint>(Uints, Cuda.atomicExch, (_, val) => val);
-        Follows<ulong>(Ulongs, Cuda.atomicExch, (_, val) => val);
-        Follows<int>(Ints, Cuda.atomicMin, Math.Min);
-        Follows<uint>(Uints, Cuda.atomicMin, Math.Min);
-        Follows<ulong>(Ulongs, Cuda.atomicMin, Math.Min);
-        Follows<long>(Longs, Cuda.atomicMin, Math.Min);
-        Follows<int>(Ints, Cuda.atomicMax, Math.Max);
-        Follows<uint>(Uints, Cuda.atomicMax, Math.Max);
-        Follows<ulong>(Ulongs, Cuda.atomicMax, Math.Max);
-        Follows<long>(Longs, Cuda.atomicMax, Math.Max);
-        Follows<uint>(Uints, Cuda.atomicInc, (old, val) => old >= val ? 0 : old + 1);
-        Follows<uint>(Uints, Cuda.atomicDec, (old, val) => old == 0 || old > val ? val : old - 1);
-        Follows<int>(Ints, Cuda.atomicAnd, (old, val) => old & val);
-        Follows<uint>(Uints, Cuda.atomicAnd, (old, val) => old & val);
-        Follows<ulong>(Ulongs, Cuda.atomicAnd, (old, val) => old & val);
-        Follows<int>(Ints, Cuda.atomicOr, (old, val) => old | val);
-        Follows<uint>(Uints, Cuda.atomicOr, (old, val) => old | val);
-        Follows<ulong>(Ulongs, Cuda.atomicOr, (old, val) => old | val);
-        Follows<int>(Ints, Cuda.atomicXor, (old, val) => old ^ val);
-        Follows<uint>(Uints, Cuda.atomicXor, (old, val) => old ^ val);
-        Follows<ulong>(Ulongs, Cuda.atomicXor, (old, val) => old ^ val);
+        Follows<int>(Ints, CudaCalls.atomicAdd, (old, val) => unchecked(old + val));
+        Follows<uint>(Uints, CudaCalls.atomicAdd, (old, val) => unchecked(old + val));
+        Follows<ulong>(Ulongs, CudaCalls.atomicAdd, (old, val) => unchecked(old + val));
+        Follows<int>(Ints, CudaCalls.atomicSub, (old, val) => unchecked(old - val));
+        Follows<uint>(Uints, CudaCalls.atomicSub, (old, val) => unchecked(old - val));
+        Follows<int>(Ints, CudaCalls.atomicExch, (_, val) => val);
+        Follows<uint>(Uints, CudaCalls.atomicExch, (_, val) => val);
+        Follows<ulong>(Ulongs, CudaCalls.atomicExch, (_, val) => val);
+        Follows<int>(Ints, CudaCalls.atomicMin, Math.Min);
+        Follows<uint>(Uints, CudaCalls.atomicMin, Math.Min);
+        Follows<ulong>(Ulongs, CudaCalls.atomicMin, Math.Min);
+        Follows<long>(Longs, CudaCalls.atomicMin, Math.Min);
+        Follows<int>(Ints, CudaCalls.atomicMax, Math.Max);
+        Follows<uint>(Uints, CudaCalls.atomicMax, Math.Max);
+        Follows<ulong>(Ulongs, CudaCalls.atomicMax, Math.Max);
+        Follows<long>(Longs, CudaCalls.atomicMax, Math.Max);
+        Follows<uint>(Uints, CudaCalls.atomicInc, (old, val) => old >= val ? 0 : old + 1);
+        Follows<uint>(Uints, CudaCalls.atomicDec, (old, val) => old == 0 || old > val ? val : old - 1);
+        Follows<int>(Ints, CudaCalls.atomicAnd, (old, val) => old & val);
+        Follows<uint>(Uints, CudaCalls.atomicAnd, (old, val) => old & val);
+        Follows<ulong>(Ulongs, CudaCalls.atomicAnd, (old, val) => old & val);
+        Follows<int>(Ints, CudaCalls.atomicOr, (old, val) => old | val);
+        Follows<uint>(Uints, CudaCalls.atomicOr, (old, val) => old | val);
+        Follows<ulong>(Ulongs, CudaCalls.atomicOr, (old, val) => old | val);
+        Follows<int>(Ints, CudaCalls.atomicXor, (old, val) => old ^ val);
+        Follows<uint>(Uints, CudaCalls.atomicXor, (old, val) => old ^ val);
+        Follows<ulong>(Ulongs, CudaCalls.atomicXor, (old, val) => old ^ val);
     }
 
     [Fact]
     public void BlockAndSystemFormsDoTheSame()
     {
-        var all = typeof(Cuda).GetMethods().Where(m => m.Name.StartsWith("atomic", StringComparison.Ordinal)).ToArray();
+        var all = typeof(CudaCalls).GetMethods().Where(m => m.Name.StartsWith("atomic", StringComparison.Ordinal)).ToArray();
         var plain = all.Where(m => !m.Name.Contains('_', StringComparison.Ordinal)).ToArray();
         Assert.Equal(3 * plain.Length, all.Length);
         foreach (var method in plain)
@@ -71,7 +71,7 @@ public sealed class AtomicTests
             object[] values = [.. (int[])[0, 1, 2, 5, 100]];
             foreach (var suffix in (string[])["_block", "_system"])
             {
-                var other = typeof(Cuda).GetMethod(method.Name + suffix, parameters)!;
+                var other = typeof(CudaCalls).GetMethod(method.Name + suffix, parameters)!;
                 Assert.Equal(method.Name + suffix, other.GetCustomAttribute<CudaNameAttribute>()!.Name);
                 foreach (var old in values)
                 {
@@ -97,7 +97,7 @@ public sealed class AtomicTests
             foreach (var val in Floats)
             {
                 var location = old;
-                var returned = Cuda.atomicExch(ref location, val);
+                var returned = CudaCalls.atomicExch(ref location, val);
 
                 Assert.Equal(BitConverter.SingleToInt32Bits(old), BitConverter.SingleToInt32Bits(returned));
                 Assert.Equal(BitConverter.SingleToInt32Bits(val), BitConverter.SingleToInt32Bits(location));
@@ -108,33 +108,33 @@ public sealed class AtomicTests
     [Fact]
     public void CompareAndSwapStoresOnlyOnEquality()
     {
-        Swaps<int>(Ints, Cuda.atomicCAS);
-        Swaps<uint>(Uints, Cuda.atomicCAS);
-        Swaps<ulong>(Ulongs, Cuda.atomicCAS);
-        Swaps<ushort>(Ushorts, Cuda.atomicCAS);
+        Swaps<int>(Ints, CudaCalls.atomicCAS);
+        Swaps<uint>(Uints, CudaCalls.atomicCAS);
+        Swaps<ulong>(Ulongs, CudaCalls.atomicCAS);
+        Swaps<ushort>(Ushorts, CudaCalls.atomicCAS);
     }
 
     [Fact]
     public void ThreadsLoseNoAdditionOrSubtraction()
     {
         var i = 0;
-        AreTheValues(Together(_ => Cuda.atomicAdd(ref i, 1)), 0, 1);
+        AreTheValues(Together(_ => CudaCalls.atomicAdd(ref i, 1)), 0, 1);
         Assert.Equal(Operations, i);
 
         var u = 0U;
-        AreTheValues(Together(_ => Cuda.atomicAdd(ref u, 1U)), 0, 1);
+        AreTheValues(Together(_ => CudaCalls.atomicAdd(ref u, 1U)), 0, 1);
         Assert.Equal((uint)Operations, u);
 
         var l = 0UL;
-        AreTheValues(Together(_ => Cuda.atomicAdd(ref l, 1UL << 32)), 0, 1UL << 32);
+        AreTheValues(Together(_ => CudaCalls.atomicAdd(ref l, 1UL << 32)), 0, 1UL << 32);
         Assert.Equal((ulong)Operations << 32, l);
 
         i = Operations;
-        AreTheValues(Together(_ => Cuda.atomicSub(ref i, 1)), 1, 1);
+        AreTheValues(Together(_ => CudaCalls.atomicSub(ref i, 1)), 1, 1);
         Assert.Equal(0, i);
 
         u = Operations;
-        AreTheValues(Together(_ => Cuda.atomicSub(ref u, 1U)), 1, 1);
+        AreTheValues(Together(_ => CudaCalls.atomicSub(ref u, 1U)), 1, 1);
         Assert.Equal(0U, u);
     }
 
@@ -143,15 +143,15 @@ public sealed class AtomicTests
     {
         // Without reaching the limit, and then around it many times: every value comes back equally often.
         var u = 0U;
-        AreTheValues(Together(_ => Cuda.atomicInc(ref u, uint.MaxValue)), 0, 1);
+        AreTheValues(Together(_ => CudaCalls.atomicInc(ref u, uint.MaxValue)), 0, 1);
         Assert.Equal((uint)Operations, u);
 
         u = 0;
-        var seen = Together(_ => Cuda.atomicInc(ref u, 9));
+        var seen = Together(_ => CudaCalls.atomicInc(ref u, 9));
         Assert.All(seen.CountBy(x => x), count => Assert.Equal((count.Key < 10, Operations / 10), (true, count.Value)));
 
         u = 0;
-        seen = Together(_ => Cuda.atomicDec(ref u, 9));
+        seen = Together(_ => CudaCalls.atomicDec(ref u, 9));
         Assert.All(seen.CountBy(x => x), count => Assert.Equal((count.Key < 10, Operations / 10), (true, count.Value)));
         Assert.Equal(0U, u);
     }
@@ -162,20 +162,20 @@ public sealed class AtomicTests
         var (i, u, l, w) = (int.MaxValue, uint.MaxValue, long.MaxValue, ulong.MaxValue);
         Together(n =>
         {
-            Cuda.atomicMin(ref i, -n);
-            Cuda.atomicMin(ref u, (uint)(Operations - n));
-            Cuda.atomicMin(ref l, -(long)n << 32);
-            return Cuda.atomicMin(ref w, (ulong)(Operations - n) << 32);
+            CudaCalls.atomicMin(ref i, -n);
+            CudaCalls.atomicMin(ref u, (uint)(Operations - n));
+            CudaCalls.atomicMin(ref l, -(long)n << 32);
+            return CudaCalls.atomicMin(ref w, (ulong)(Operations - n) << 32);
         });
         Assert.Equal((1 - Operations, 1U, (long)(1 - Operations) << 32, 1UL << 32), (i, u, l, w));
 
         (i, u, l, w) = (int.MinValue, 0, long.MinValue, 0);
         Together(n =>
         {
-            Cuda.atomicMax(ref i, n);
-            Cuda.atomicMax(ref u, (uint)n);
-            Cuda.atomicMax(ref l, (long)n << 32);
-            return Cuda.atomicMax(ref w, (ulong)n << 32);
+            CudaCalls.atomicMax(ref i, n);
+            CudaCalls.atomicMax(ref u, (uint)n);
+            CudaCalls.atomicMax(ref l, (long)n << 32);
+            return CudaCalls.atomicMax(ref w, (ulong)n << 32);
         });
         Assert.Equal(
             (Operations - 1, (uint)Operations - 1, (long)(Operations - 1) << 32, (ulong)(Operations - 1) << 32),
@@ -190,9 +190,9 @@ public sealed class AtomicTests
         Together(n =>
         {
             var bit = n / Rounds;
-            Cuda.atomicXor(ref i, 1 << bit);
-            Cuda.atomicXor(ref u, 1U << bit);
-            return Cuda.atomicXor(ref w, 1UL << (bit + 32));
+            CudaCalls.atomicXor(ref i, 1 << bit);
+            CudaCalls.atomicXor(ref u, 1U << bit);
+            return CudaCalls.atomicXor(ref w, 1UL << (bit + 32));
         });
         Assert.Equal((0, 0U, 0UL), (i, u, w));
 
@@ -203,9 +203,9 @@ public sealed class AtomicTests
             Together(
                 n =>
                 {
-                    Cuda.atomicOr(ref i, 1 << n);
-                    Cuda.atomicOr(ref u, 1U << n);
-                    return Cuda.atomicOr(ref w, 1UL << (n + 32));
+                    CudaCalls.atomicOr(ref i, 1 << n);
+                    CudaCalls.atomicOr(ref u, 1U << n);
+                    return CudaCalls.atomicOr(ref w, 1UL << (n + 32));
                 },
                 32);
             Assert.Equal((-1, uint.MaxValue, 0xFFFFFFFF00000000), (i, u, w));
@@ -213,9 +213,9 @@ public sealed class AtomicTests
             Together(
                 n =>
                 {
-                    Cuda.atomicAnd(ref i, ~(1 << n));
-                    Cuda.atomicAnd(ref u, ~(1U << n));
-                    return Cuda.atomicAnd(ref w, ~(1UL << (n + 32)));
+                    CudaCalls.atomicAnd(ref i, ~(1 << n));
+                    CudaCalls.atomicAnd(ref u, ~(1U << n));
+                    return CudaCalls.atomicAnd(ref w, ~(1UL << (n + 32)));
                 },
                 32);
             Assert.Equal((0, 0U, 0UL), (i, u, w));
@@ -232,10 +232,10 @@ public sealed class AtomicTests
         var floats = new float[Operations];
         Together(n =>
         {
-            ints[n] = Cuda.atomicExch(ref i, n + 1);
-            uints[n] = Cuda.atomicExch(ref u, (uint)n + 1);
-            longs[n] = Cuda.atomicExch(ref l, (ulong)n + 1);
-            floats[n] = Cuda.atomicExch(ref f, n + 1);
+            ints[n] = CudaCalls.atomicExch(ref i, n + 1);
+            uints[n] = CudaCalls.atomicExch(ref u, (uint)n + 1);
+            longs[n] = CudaCalls.atomicExch(ref l, (ulong)n + 1);
+            floats[n] = CudaCalls.atomicExch(ref f, n + 1);
             return n;
         });
 
@@ -257,28 +257,28 @@ public sealed class AtomicTests
             {
                 intSeen = Volatile.Read(ref i);
             }
-            while (Cuda.atomicCAS(ref i, intSeen, intSeen + 1) != intSeen);
+            while (CudaCalls.atomicCAS(ref i, intSeen, intSeen + 1) != intSeen);
 
             uint uintSeen;
             do
             {
                 uintSeen = Volatile.Read(ref u);
             }
-            while (Cuda.atomicCAS(ref u, uintSeen, uintSeen + 1) != uintSeen);
+            while (CudaCalls.atomicCAS(ref u, uintSeen, uintSeen + 1) != uintSeen);
 
             ulong longSeen;
             do
             {
                 longSeen = Volatile.Read(ref l);
             }
-            while (Cuda.atomicCAS(ref l, longSeen, longSeen + 1) != longSeen);
+            while (CudaCalls.atomicCAS(ref l, longSeen, longSeen + 1) != longSeen);
 
             ushort shortSeen;
             do
             {
                 shortSeen = Volatile.Read(ref s);
             }
-            while (Cuda.atomicCAS(ref s, shortSeen, (ushort)(shortSeen + 1)) != shortSeen);
+            while (CudaCalls.atomicCAS(ref s, shortSeen, (ushort)(shortSeen + 1)) != shortSeen);
 
             return 0;
         });

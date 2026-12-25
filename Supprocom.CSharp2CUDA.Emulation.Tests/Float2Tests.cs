@@ -52,7 +52,7 @@ public sealed class Float2Tests
                     // Different numbers in the two components, so that a mix-up of them shows.
                     var (x, y) = (Values[i], Values[j]);
                     var (u, v) = (Values[Values.Length - 1 - i], Values[(j + 7) % Values.Length]);
-                    var result = pair(Cuda.make_float2(x, u), Cuda.make_float2(y, v));
+                    var result = pair(CudaCalls.make_float2(x, u), CudaCalls.make_float2(y, v));
                     Same(one(x, y), result.x);
                     Same(one(u, v), result.y);
                 }
@@ -71,7 +71,7 @@ public sealed class Float2Tests
                 {
                     var (x, y, z) = (Values[i], Values[j], Values[(i + j) % Values.Length]);
                     var (u, v, w) = (Values[Values.Length - 1 - i], Values[(j + 7) % Values.Length], Values[(i + 3) % Values.Length]);
-                    var result = pair(Cuda.make_float2(x, u), Cuda.make_float2(y, v), Cuda.make_float2(z, w));
+                    var result = pair(CudaCalls.make_float2(x, u), CudaCalls.make_float2(y, v), CudaCalls.make_float2(z, w));
                     Same(one(x, y, z), result.x);
                     Same(one(u, v, w), result.y);
                 }

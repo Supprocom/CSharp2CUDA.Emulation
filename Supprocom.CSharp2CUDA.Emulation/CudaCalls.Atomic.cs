@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     /// <summary>Atomically adds val to the value, wrapping, and returns the old value.</summary>
     /// <remarks>

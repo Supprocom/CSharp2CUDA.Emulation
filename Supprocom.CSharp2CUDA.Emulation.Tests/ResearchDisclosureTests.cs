@@ -30,7 +30,7 @@ public sealed partial class ResearchDisclosureTests
     // The names on types and their members. A static class's name is a compiler option, not a function,
     // so only its members count.
     private static IEnumerable<string> PublicNames() =>
-        typeof(Cuda).Assembly.GetExportedTypes()
+        typeof(CudaCalls).Assembly.GetExportedTypes()
             .SelectMany(type => type.GetMembers(Declared)
                 .Concat(type is { IsAbstract: true, IsSealed: true } ? [] : [(MemberInfo)type]))
             .Select(member => member.GetCustomAttribute<CudaNameAttribute>(inherit: false)?.Name)

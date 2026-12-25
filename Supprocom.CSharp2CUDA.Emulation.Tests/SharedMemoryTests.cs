@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Xunit;
-using static Supprocom.CSharp2CUDA.Emulation.Cuda;
+using static Supprocom.CSharp2CUDA.Emulation.CudaCalls;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests;
 

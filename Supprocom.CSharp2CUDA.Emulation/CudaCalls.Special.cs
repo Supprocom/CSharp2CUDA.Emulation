@@ -1,6 +1,6 @@
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     /// <summary>The length sqrt(a^2 + b^2 + c^2), without undue overflow or underflow.</summary>
     /// <remarks>

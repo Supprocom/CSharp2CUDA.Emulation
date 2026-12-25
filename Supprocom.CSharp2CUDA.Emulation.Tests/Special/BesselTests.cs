@@ -79,10 +79,10 @@ public class BesselTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void OrderZero() => CheckOrder(0, Cuda.j0, Cuda.y0, CudaFloat.j0f, CudaFloat.y0f);
+    public void OrderZero() => CheckOrder(0, CudaCalls.j0, CudaCalls.y0, CudaFloat.j0f, CudaFloat.y0f);
 
     [Fact]
-    public void OrderOne() => CheckOrder(1, Cuda.j1, Cuda.y1, CudaFloat.j1f, CudaFloat.y1f);
+    public void OrderOne() => CheckOrder(1, CudaCalls.j1, CudaCalls.y1, CudaFloat.j1f, CudaFloat.y1f);
 
     [Fact]
     public void HigherOrders()
@@ -98,8 +98,8 @@ public class BesselTests(ITestOutputHelper output)
             .. FarOrders.SelectMany(n => Samples.Spread((ulong)(800 + n), 8, 7, 1023).Select(x => (n, x))),
             (2, double.Epsilon), (2, 1e-200), (3, 1e-105), (200, 3.5), (400, 100), (1200, 100),
         ];
-        Check("jn", inputs, p => SpecialReference.BesselFirst(p.N, p.X).Ulps(Cuda.jn(p.N, p.X)));
-        Check("yn", inputs, p => SpecialReference.BesselSecond(p.N, p.X).Ulps(Cuda.yn(p.N, p.X)));
+        Check("jn", inputs, p => SpecialReference.BesselFirst(p.N, p.X).Ulps(CudaCalls.jn(p.N, p.X)));
+        Check("yn", inputs, p => SpecialReference.BesselSecond(p.N, p.X).Ulps(CudaCalls.yn(p.N, p.X)));
         var floats = inputs.Where(p => (float)p.X > 0 && float.IsFinite((float)p.X)).ToArray();
         Check("jnf", floats, p => SpecialReference.BesselFirst(p.N, (float)p.X)
             .Ulps(CudaFloat.jnf(p.N, (float)p.X), 23, -126, 127));
@@ -126,8 +126,8 @@ public class BesselTests(ITestOutputHelper output)
     [InlineData(128)]
     public void ZerosOfHigherOrders(int n)
     {
-        CheckHigherZeros($"j{n}", x => SpecialReference.BesselFirst(n, x), x => Cuda.jn(n, x), n);
-        CheckHigherZeros($"y{n}", x => SpecialReference.BesselSecond(n, x), x => Cuda.yn(n, x), n);
+        CheckHigherZeros($"j{n}", x => SpecialReference.BesselFirst(n, x), x => CudaCalls.jn(n, x), n);
+        CheckHigherZeros($"y{n}", x => SpecialReference.BesselSecond(n, x), x => CudaCalls.yn(n, x), n);
     }
 
     // The first zeros of an order n lie above n. Next to them the recurrence keeps an absolute error only.
@@ -152,8 +152,8 @@ public class BesselTests(ITestOutputHelper output)
             .. Samples.Uniform(903, 150, 25, 714), .. Samples.Around(25), .. Samples.Around(713.987),
             .. Samples.Around(713.986), double.Epsilon,
         ];
-        Check("cyl_bessel_i0", inputs, x => SpecialReference.ModifiedBessel(0, x).Ulps(Cuda.cyl_bessel_i0(x)));
-        Check("cyl_bessel_i1", inputs, x => SpecialReference.ModifiedBessel(1, x).Ulps(Cuda.cyl_bessel_i1(x)));
+        Check("cyl_bessel_i0", inputs, x => SpecialReference.ModifiedBessel(0, x).Ulps(CudaCalls.cyl_bessel_i0(x)));
+        Check("cyl_bessel_i1", inputs, x => SpecialReference.ModifiedBessel(1, x).Ulps(CudaCalls.cyl_bessel_i1(x)));
         var floats = inputs.Select(x => (float)x).Where(x => x is > 0 and < 100)
             .ToArray();
         Check("cyl_bessel_i0f", floats,
@@ -166,41 +166,41 @@ public class BesselTests(ITestOutputHelper output)
     public void ModifiedSpecialValues()
     {
         var infinity = double.PositiveInfinity;
-        Assert.Equal(1, Cuda.cyl_bessel_i0(0));
-        Assert.Equal(1, Cuda.cyl_bessel_i0(-0.0));
-        Assert.Equal(infinity, Cuda.cyl_bessel_i0(-infinity));
-        Assert.Equal(infinity, Cuda.cyl_bessel_i0(infinity));
-        AssertBits(0.0, Cuda.cyl_bessel_i1(0));
-        AssertBits(-0.0, Cuda.cyl_bessel_i1(-0.0));
-        Assert.Equal(infinity, Cuda.cyl_bessel_i1(infinity));
-        Assert.Equal(-infinity, Cuda.cyl_bessel_i1(-infinity));
-        Assert.Equal(infinity, Cuda.cyl_bessel_i0(1e300));
-        Assert.Equal(-infinity, Cuda.cyl_bessel_i1(-800));
-        Assert.Equal(-Cuda.cyl_bessel_i1(3), Cuda.cyl_bessel_i1(-3));
-        AssertNaN(Cuda.cyl_bessel_i0(double.NaN), Cuda.cyl_bessel_i1(double.NaN));
+        Assert.Equal(1, CudaCalls.cyl_bessel_i0(0));
+        Assert.Equal(1, CudaCalls.cyl_bessel_i0(-0.0));
+        Assert.Equal(infinity, CudaCalls.cyl_bessel_i0(-infinity));
+        Assert.Equal(infinity, CudaCalls.cyl_bessel_i0(infinity));
+        AssertBits(0.0, CudaCalls.cyl_bessel_i1(0));
+        AssertBits(-0.0, CudaCalls.cyl_bessel_i1(-0.0));
+        Assert.Equal(infinity, CudaCalls.cyl_bessel_i1(infinity));
+        Assert.Equal(-infinity, CudaCalls.cyl_bessel_i1(-infinity));
+        Assert.Equal(infinity, CudaCalls.cyl_bessel_i0(1e300));
+        Assert.Equal(-infinity, CudaCalls.cyl_bessel_i1(-800));
+        Assert.Equal(-CudaCalls.cyl_bessel_i1(3), CudaCalls.cyl_bessel_i1(-3));
+        AssertNaN(CudaCalls.cyl_bessel_i0(double.NaN), CudaCalls.cyl_bessel_i1(double.NaN));
     }
 
     [Fact]
     public void FirstKindSpecialValues()
     {
         var infinity = double.PositiveInfinity;
-        Assert.Equal(1, Cuda.j0(-0.0));
-        AssertBits(0.0, Cuda.j0(-infinity));
-        AssertBits(0.0, Cuda.j0(infinity));
-        AssertBits(0.0, Cuda.j1(0));
-        AssertBits(-0.0, Cuda.j1(-0.0));
-        AssertBits(0.0, Cuda.j1(infinity));
-        AssertBits(-0.0, Cuda.j1(-infinity));
-        Assert.Equal(Cuda.j0(3), Cuda.j0(-3));
-        Assert.Equal(-Cuda.j1(30), Cuda.j1(-30));
-        Assert.Equal(-Cuda.jn(3, 2), Cuda.jn(3, -2));
-        Assert.Equal(Cuda.jn(4, 2), Cuda.jn(4, -2));
-        AssertBits(0.0, Cuda.jn(5, infinity));
-        AssertBits(0.0, Cuda.jn(5, 0));
-        Assert.Equal(1, Cuda.jn(0, 0));
-        AssertBits(-0.0, Cuda.jn(1, -0.0));
-        AssertBits(0.0, Cuda.jn(int.MaxValue, 1000));
-        AssertNaN(Cuda.jn(-1, 1), Cuda.jn(2, double.NaN), Cuda.jn(-5, 0), Cuda.j0(double.NaN), Cuda.j1(double.NaN));
+        Assert.Equal(1, CudaCalls.j0(-0.0));
+        AssertBits(0.0, CudaCalls.j0(-infinity));
+        AssertBits(0.0, CudaCalls.j0(infinity));
+        AssertBits(0.0, CudaCalls.j1(0));
+        AssertBits(-0.0, CudaCalls.j1(-0.0));
+        AssertBits(0.0, CudaCalls.j1(infinity));
+        AssertBits(-0.0, CudaCalls.j1(-infinity));
+        Assert.Equal(CudaCalls.j0(3), CudaCalls.j0(-3));
+        Assert.Equal(-CudaCalls.j1(30), CudaCalls.j1(-30));
+        Assert.Equal(-CudaCalls.jn(3, 2), CudaCalls.jn(3, -2));
+        Assert.Equal(CudaCalls.jn(4, 2), CudaCalls.jn(4, -2));
+        AssertBits(0.0, CudaCalls.jn(5, infinity));
+        AssertBits(0.0, CudaCalls.jn(5, 0));
+        Assert.Equal(1, CudaCalls.jn(0, 0));
+        AssertBits(-0.0, CudaCalls.jn(1, -0.0));
+        AssertBits(0.0, CudaCalls.jn(int.MaxValue, 1000));
+        AssertNaN(CudaCalls.jn(-1, 1), CudaCalls.jn(2, double.NaN), CudaCalls.jn(-5, 0), CudaCalls.j0(double.NaN), CudaCalls.j1(double.NaN));
     }
 
     [Fact]
@@ -209,21 +209,21 @@ public class BesselTests(ITestOutputHelper output)
         var infinity = double.PositiveInfinity;
         foreach (var x in Zeros)
         {
-            Assert.Equal(-infinity, Cuda.y0(x));
-            Assert.Equal(-infinity, Cuda.y1(x));
-            Assert.Equal(-infinity, Cuda.yn(0, x));
-            Assert.Equal(-infinity, Cuda.yn(7, x));
+            Assert.Equal(-infinity, CudaCalls.y0(x));
+            Assert.Equal(-infinity, CudaCalls.y1(x));
+            Assert.Equal(-infinity, CudaCalls.yn(0, x));
+            Assert.Equal(-infinity, CudaCalls.yn(7, x));
         }
 
-        AssertNaN(Cuda.y0(-1), Cuda.y1(-double.Epsilon), Cuda.yn(2, -infinity), Cuda.yn(-1, 1), Cuda.y0(double.NaN));
-        AssertNaN(Cuda.y1(double.NaN), Cuda.yn(2, double.NaN));
-        AssertBits(0.0, Cuda.y0(infinity));
-        AssertBits(0.0, Cuda.y1(infinity));
-        AssertBits(0.0, Cuda.yn(3, infinity));
-        Assert.Equal(-infinity, Cuda.y1(double.Epsilon));
-        Assert.Equal(-infinity, Cuda.yn(2, 1e-200));
-        Assert.Equal(-infinity, Cuda.yn(int.MaxValue, 1));
-        Assert.Equal(-infinity, Cuda.yn(1000, 3));
+        AssertNaN(CudaCalls.y0(-1), CudaCalls.y1(-double.Epsilon), CudaCalls.yn(2, -infinity), CudaCalls.yn(-1, 1), CudaCalls.y0(double.NaN));
+        AssertNaN(CudaCalls.y1(double.NaN), CudaCalls.yn(2, double.NaN));
+        AssertBits(0.0, CudaCalls.y0(infinity));
+        AssertBits(0.0, CudaCalls.y1(infinity));
+        AssertBits(0.0, CudaCalls.yn(3, infinity));
+        Assert.Equal(-infinity, CudaCalls.y1(double.Epsilon));
+        Assert.Equal(-infinity, CudaCalls.yn(2, 1e-200));
+        Assert.Equal(-infinity, CudaCalls.yn(int.MaxValue, 1));
+        Assert.Equal(-infinity, CudaCalls.yn(1000, 3));
         Assert.Equal(float.NegativeInfinity, CudaFloatFtz.y0f(float.Epsilon));
         Assert.Equal(0, CudaFloatFtz.j1f(float.Epsilon));
         Assert.Equal(0, CudaFloatFtz.jnf(2, 1e-22f));

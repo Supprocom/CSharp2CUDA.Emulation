@@ -10,19 +10,19 @@ public sealed class RoundingSpecialValueTests
     private const double NaN = double.NaN;
 
     private static readonly Func<double, double, double>[] Add =
-        [Cuda.__dadd_rn, Cuda.__dadd_rz, Cuda.__dadd_ru, Cuda.__dadd_rd];
+        [CudaCalls.__dadd_rn, CudaCalls.__dadd_rz, CudaCalls.__dadd_ru, CudaCalls.__dadd_rd];
 
     private static readonly Func<double, double, double>[] Subtract =
-        [Cuda.__dsub_rn, Cuda.__dsub_rz, Cuda.__dsub_ru, Cuda.__dsub_rd];
+        [CudaCalls.__dsub_rn, CudaCalls.__dsub_rz, CudaCalls.__dsub_ru, CudaCalls.__dsub_rd];
 
     private static readonly Func<double, double, double>[] Multiply =
-        [Cuda.__dmul_rn, Cuda.__dmul_rz, Cuda.__dmul_ru, Cuda.__dmul_rd];
+        [CudaCalls.__dmul_rn, CudaCalls.__dmul_rz, CudaCalls.__dmul_ru, CudaCalls.__dmul_rd];
 
     private static readonly Func<double, double, double>[] Divide =
-        [Cuda.__ddiv_rn, Cuda.__ddiv_rz, Cuda.__ddiv_ru, Cuda.__ddiv_rd];
+        [CudaCalls.__ddiv_rn, CudaCalls.__ddiv_rz, CudaCalls.__ddiv_ru, CudaCalls.__ddiv_rd];
 
     private static readonly Func<double, double, double, double>[] Fused =
-        [Cuda.__fma_rn, Cuda.__fma_rz, Cuda.__fma_ru, Cuda.__fma_rd];
+        [CudaCalls.__fma_rn, CudaCalls.__fma_rz, CudaCalls.__fma_ru, CudaCalls.__fma_rd];
 
     [Fact]
     public void Sums()
@@ -117,7 +117,7 @@ public sealed class RoundingSpecialValueTests
 
         foreach (var root in new Func<double, double>[]
         {
-            Cuda.__dsqrt_rn, Cuda.__dsqrt_rz, Cuda.__dsqrt_ru, Cuda.__dsqrt_rd,
+            CudaCalls.__dsqrt_rn, CudaCalls.__dsqrt_rz, CudaCalls.__dsqrt_ru, CudaCalls.__dsqrt_rd,
         })
         {
             Same(0.0, root(0.0));

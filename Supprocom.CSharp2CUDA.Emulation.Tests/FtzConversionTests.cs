@@ -96,7 +96,7 @@ public sealed class FtzConversionTests
     [Fact]
     public void MixedMaximumAndMinimumDoNotFlush()
     {
-        Same(1e-40f, Cuda.max(1e-40f, -2.0));
-        Same(1e-40f, Cuda.min(1e-40f, 2.0));
+        Same(1e-40f, CudaCalls.max(1e-40f, -2.0));
+        Same(1e-40f, CudaCalls.min(1e-40f, 2.0));
     }
 }

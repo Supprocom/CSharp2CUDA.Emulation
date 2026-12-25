@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     /// <summary>Waits until every unfinished lane of the warp that the mask names has made this call.</summary>
     /// <remarks>

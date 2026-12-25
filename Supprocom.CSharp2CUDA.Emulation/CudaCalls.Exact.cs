@@ -1,6 +1,6 @@
 namespace Supprocom.CSharp2CUDA.Emulation;
 
-public static partial class Cuda
+public static partial class CudaCalls
 {
     private const long DoubleMantissaMask = 0x000F_FFFF_FFFF_FFFF;
 

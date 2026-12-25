@@ -1,5 +1,5 @@
 using Xunit;
-using static Supprocom.CSharp2CUDA.Emulation.Cuda;
+using static Supprocom.CSharp2CUDA.Emulation.CudaCalls;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests;
 
