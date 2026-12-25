@@ -9,7 +9,7 @@ public sealed class CudaNameTests
     private const BindingFlags Declared =
         BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
-    /// <summary>Methods of Cuda whose C# name differs from their CUDA spelling, as "C# name=CUDA spelling".</summary>
+    /// <summary>Methods of the Cuda classes whose C# name differs from their CUDA spelling, as "C# name=CUDA spelling".</summary>
     private static readonly string[] Renamed = [];
 
     [Fact]
@@ -39,7 +39,8 @@ public sealed class CudaNameTests
     [Fact]
     public void EveryMethodNamedOtherThanInCudaIsListed()
     {
-        var renamed = typeof(Cuda).GetMethods(Declared)
+        var renamed = new[] { typeof(Cuda), typeof(CudaFloat), typeof(CudaFloatFtz) }
+            .SelectMany(type => type.GetMethods(Declared))
             .Where(StandsForCuda)
             .Select(method => (method.Name, Cuda: method.GetCustomAttribute<CudaNameAttribute>()?.Name))
             .Where(pair => !string.Equals(pair.Name, pair.Cuda, StringComparison.Ordinal))
