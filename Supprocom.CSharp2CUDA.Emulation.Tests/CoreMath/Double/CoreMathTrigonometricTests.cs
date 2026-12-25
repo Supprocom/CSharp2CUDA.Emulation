@@ -20,6 +20,7 @@ public sealed class CoreMathTrigonometricTests
     [InlineData("acos")]
     [InlineData("atan")]
     [InlineData("atan2")]
+    [InlineData("tan")]
     public void GivesTheResultsOfTheCSource(string name)
     {
         var wrong = new List<string>();
@@ -73,6 +74,11 @@ public sealed class CoreMathTrigonometricTests
         { "cospi", Infinity, 0, NaN, 0 },
         { "cospi", NegativeInfinity, 0, NaN, 0 },
         { "cospi", NaN, 0, NaN, 0 },
+        { "tan", 0.0, 0, 0.0, 0 },
+        { "tan", -0.0, 0, -0.0, 0 },
+        { "tan", Infinity, 0, NaN, 0 },
+        { "tan", NegativeInfinity, 0, NaN, 0 },
+        { "tan", NaN, 0, NaN, 0 },
     };
 
     public static TheoryData<string, double, double, double, double> InverseSpecialValues => new()
@@ -147,6 +153,7 @@ public sealed class CoreMathTrigonometricTests
     [InlineData("acos", 3)]
     [InlineData("atan", 3)]
     [InlineData("atan2", 3)]
+    [InlineData("tan", 3)]
     public void IsCloseToDotNet(string name, long ulps)
     {
         var worst = 0L;
@@ -186,6 +193,8 @@ public sealed class CoreMathTrigonometricTests
                 return [CoreMathAtan.Atan(x)];
             case "atan2":
                 return [CoreMathAtan2.Atan2(x, y)];
+            case "tan":
+                return [CoreMathTan.Tan(x)];
             default:
                 throw new ArgumentOutOfRangeException(nameof(name), name, "No such function.");
         }
@@ -202,6 +211,7 @@ public sealed class CoreMathTrigonometricTests
         "acos" => [Math.Acos(x)],
         "atan" => [Math.Atan(x)],
         "atan2" => [Math.Atan2(x, y)],
+        "tan" => [Math.Tan(x)],
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No such function."),
     };
 
@@ -221,6 +231,7 @@ public sealed class CoreMathTrigonometricTests
                 "acos" => (even ? Uniform(a, -1, 1) : Magnitude(a, b, -60, 0), 0),
                 "atan" => (even ? Uniform(a, -100, 100) : Magnitude(a, b, -40, 60), 0),
                 "atan2" => (Magnitude(a, b, -30, 30), Magnitude(b, a, -30, 30)),
+                "tan" => (even ? Uniform(a, -100, 100) : Magnitude(a, b, -30, 1023), 0),
                 _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No such function."),
             };
         }
