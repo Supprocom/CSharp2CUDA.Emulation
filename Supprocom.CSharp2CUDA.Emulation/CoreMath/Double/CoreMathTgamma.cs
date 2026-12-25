@@ -36,14 +36,18 @@ internal static partial class CoreMathTgamma
         ReciprocalBits = 0x71e0000000000000UL; // 2^-112
 
     // UGG override: UGG7001
-    // Why: these are the bounds between the methods of CORE-MATH's tgamma.
+    // Why: these are the bounds between the methods and the two-part constants of CORE-MATH's tgamma.
     private const double
         OverflowBound = 171.62437695630274, // from here Gamma overflows
         UnderflowBound = -184.0, // from here down Gamma rounds to zero
         ReflectionBound = -3, // below it, the reflection formula
         AsymptoticBound = 4, // above it, the Stirling series
         WideSeriesBound = 11.5, // above it, the shorter Stirling series
-        NearZeroBound = 0.25; // below it, the series around zero
+        NearZeroBound = 0.25, // below it, the series around zero
+        PiHigh = 3.141592653589793, // pi
+        PiLow = 1.2246467991473532e-16, // what PiHigh lacks of pi
+        InverseLog2High = 1477.3197218702985, // 2^10/ln 2
+        InverseLog2Low = 2.0843800310713378e-14; // what InverseLog2High lacks of it
 
     // UGG override: UGG7001
     // Why: these are the table steps of CORE-MATH's tgamma.
@@ -102,11 +106,6 @@ internal static partial class CoreMathTgamma
 
         return x > AsymptoticBound ? Asymptotic(x) : Middle(x);
     }
-
-    private static ReadOnlySpan<double> PiParts => [3.141592653589793, 1.2246467991473532e-16];
-
-    // 2^10/ln 2 in two parts
-    private static ReadOnlySpan<double> InverseLog2 => [1477.3197218702985, 2.0843800310713378e-14];
 
     // |x| < 0.25
     private static double Near0(double x, ulong ax)
@@ -173,10 +172,9 @@ internal static partial class CoreMathTgamma
         var ip = (int)ix;
         var sh = SinPi(dx, out var sl);
         lh = DoubleDouble.Multiply(sh, sl, lh, ll, out ll);
-        var pi = PiParts;
         var rcp = 1 / lh;
-        var rh = rcp * pi[0];
-        var rl = rcp * (pi[1] - ll * rh - Math.FusedMultiplyAdd(rh, lh, -pi[0]));
+        var rh = rcp * PiHigh;
+        var rl = rcp * (PiLow - ll * rh - Math.FusedMultiplyAdd(rh, lh, -PiHigh));
         if ((ip & 1) != 0)
         {
             rh = -rh;
@@ -306,8 +304,7 @@ internal static partial class CoreMathTgamma
     // exp(x + low) as a double-double times 2^e.
     private static double Exponential(double x, ref double low, out int e)
     {
-        var scale = InverseLog2;
-        var xh = DoubleDouble.Multiply(x, low, scale[0], scale[1], out var xl);
+        var xh = DoubleDouble.Multiply(x, low, InverseLog2High, InverseLog2Low, out var xl);
         var ix = Math.Round(xh, MidpointRounding.ToEven);
         xh = DoubleDouble.FastTwoSum(xh - ix, xl, out xl);
         var k = (int)ix;

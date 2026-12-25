@@ -43,10 +43,13 @@ internal static partial class CoreMathSinPi
         SmallBits = 0x3fa2000000000000UL; // bits of 2^-5 * 1.125
 
     // UGG override: UGG7001
-    // Why: these are the bounds of CORE-MATH's sinpi near zero, where the result is pi*x.
+    // Why: these are the bounds and the parts of pi of CORE-MATH's sinpi near zero, where the result is pi*x.
     private const double
         LinearBound = 5.551115123125783e-17, // 2^-54
-        ScaledBound = 1.0261342003245941e-289; // 2^-960
+        ScaledBound = 1.0261342003245941e-289, // 2^-960
+        PiHead = 3.140625, // the first bits of pi
+        PiMiddle = 0.0009676535897932385, // the next part of pi
+        PiTail = -5.016557612668332e-20; // the rest of pi
 
     internal static double SinPi(double x)
     {
@@ -152,8 +155,6 @@ internal static partial class CoreMathSinPi
         return lb == ub ? lb : NearZero(x);
     }
 
-    private static ReadOnlySpan<double> PiParts => [3.140625, 0.0009676535897932385, -5.016557612668332e-20];
-
     // The accurate phase near zero.
     private static double NearZero(double x)
     {
@@ -165,15 +166,13 @@ internal static partial class CoreMathSinPi
         var fl = x2 * (cl[0] + x2 * (cl[1] + x2 * cl[2]));
         var fh = DoubleDouble.Polynomial(x2, dx2, HeadPoly, ref fl);
         fh = DoubleDouble.MultiplyNormalized(fh, fl, x3, dx3, out fl);
-        // pi as a short head, a middle part and a tail.
-        var pi = PiParts;
-        var y0 = pi[0] * x;
+        var y0 = PiHead * x;
         var b = BitConverter.UInt64BitsToDouble(
             (BitConverter.DoubleToUInt64Bits(y0) & (~0UL >> 12)) + (85UL << 51));
         y0 = (y0 + b) - b;
-        var y0l = Math.FusedMultiplyAdd(pi[0], x, -y0);
-        var y1 = pi[1] * x;
-        var y2 = Math.FusedMultiplyAdd(pi[1], x, -y1) + pi[2] * x;
+        var y0l = Math.FusedMultiplyAdd(PiHead, x, -y0);
+        var y1 = PiMiddle * x;
+        var y2 = Math.FusedMultiplyAdd(PiMiddle, x, -y1) + PiTail * x;
         y1 = DoubleDouble.Add(y1, y2, y0l, 0, out y2);
         y1 = DoubleDouble.Add(y1, y2, fh, fl, out y2);
         y0 = DoubleDouble.FastTwoSum(y0, y1, out y1);
