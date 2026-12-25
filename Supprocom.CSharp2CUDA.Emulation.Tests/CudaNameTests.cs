@@ -10,7 +10,15 @@ public sealed class CudaNameTests
         BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
     /// <summary>Methods of the Cuda classes whose C# name differs from their CUDA spelling, as "C# name=CUDA spelling".</summary>
-    private static readonly string[] Renamed = [];
+    private static readonly string[] Renamed =
+    [
+        "launch=<<<grid, block, sharedBytes>>>",
+        "shared=__shared__",
+        "sharedArray=__shared__",
+        "sharedDynamic=extern __shared__",
+        "volatileLoad=volatile",
+        "volatileStore=volatile",
+    ];
 
     [Fact]
     public void EveryPublicTypeAndMemberForCudaHasAName()

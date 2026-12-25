@@ -277,6 +277,10 @@ override Supprocom.CSharp2CUDA.Emulation.ushort1.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Emulation.ushort2.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Emulation.ushort3.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Emulation.ushort4.GetHashCode() -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__activemask() -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__all_sync(uint mask, int predicate) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__any_sync(uint mask, int predicate) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__ballot_sync(uint mask, int predicate) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__brev(uint x) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__brevll(ulong x) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__byte_perm(uint x, uint y, uint s) -> uint
@@ -391,16 +395,100 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.__ll2float_rn(long x) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__ll2float_ru(long x) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__ll2float_rz(long x) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__longlong_as_double(long x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__match_all_sync(uint mask, double value, out int pred) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__match_all_sync(uint mask, float value, out int pred) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__match_all_sync(uint mask, int value, out int pred) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__match_all_sync(uint mask, long value, out int pred) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__match_all_sync(uint mask, uint value, out int pred) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__match_all_sync(uint mask, ulong value, out int pred) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__match_any_sync(uint mask, double value) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__match_any_sync(uint mask, float value) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__match_any_sync(uint mask, int value) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__match_any_sync(uint mask, long value) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__match_any_sync(uint mask, uint value) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__match_any_sync(uint mask, ulong value) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__mul24(int x, int y) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__mul64hi(long x, long y) -> long
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__mulhi(int x, int y) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__nanosleep(uint nanoseconds) -> void
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__nv_bswap16(ushort x) -> ushort
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__nv_bswap32(uint x) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__nv_bswap64(ulong x) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__popc(uint x) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__popcll(ulong x) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_add_sync(uint mask, int value) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_add_sync(uint mask, long value) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_add_sync(uint mask, uint value) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_add_sync(uint mask, ulong value) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_and_sync(uint mask, uint value) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_max_sync(uint mask, int value) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_max_sync(uint mask, long value) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_max_sync(uint mask, uint value) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_max_sync(uint mask, ulong value) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_min_sync(uint mask, int value) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_min_sync(uint mask, long value) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_min_sync(uint mask, uint value) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_min_sync(uint mask, ulong value) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_or_sync(uint mask, uint value) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__reduce_xor_sync(uint mask, uint value) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__rhadd(int x, int y) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__sad(int x, int y, uint z) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_down_sync(uint mask, double value, uint delta) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_down_sync(uint mask, double value, uint delta, int width) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_down_sync(uint mask, float value, uint delta) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_down_sync(uint mask, float value, uint delta, int width) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_down_sync(uint mask, int value, uint delta) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_down_sync(uint mask, int value, uint delta, int width) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_down_sync(uint mask, long value, uint delta) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_down_sync(uint mask, long value, uint delta, int width) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_down_sync(uint mask, uint value, uint delta) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_down_sync(uint mask, uint value, uint delta, int width) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_down_sync(uint mask, ulong value, uint delta) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_down_sync(uint mask, ulong value, uint delta, int width) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_sync(uint mask, double value, int srcLane) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_sync(uint mask, double value, int srcLane, int width) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_sync(uint mask, float value, int srcLane) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_sync(uint mask, float value, int srcLane, int width) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_sync(uint mask, int value, int srcLane) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_sync(uint mask, int value, int srcLane, int width) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_sync(uint mask, long value, int srcLane) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_sync(uint mask, long value, int srcLane, int width) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_sync(uint mask, uint value, int srcLane) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_sync(uint mask, uint value, int srcLane, int width) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_sync(uint mask, ulong value, int srcLane) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_sync(uint mask, ulong value, int srcLane, int width) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_up_sync(uint mask, double value, uint delta) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_up_sync(uint mask, double value, uint delta, int width) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_up_sync(uint mask, float value, uint delta) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_up_sync(uint mask, float value, uint delta, int width) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_up_sync(uint mask, int value, uint delta) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_up_sync(uint mask, int value, uint delta, int width) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_up_sync(uint mask, long value, uint delta) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_up_sync(uint mask, long value, uint delta, int width) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_up_sync(uint mask, uint value, uint delta) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_up_sync(uint mask, uint value, uint delta, int width) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_up_sync(uint mask, ulong value, uint delta) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_up_sync(uint mask, ulong value, uint delta, int width) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_xor_sync(uint mask, double value, int laneMask) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_xor_sync(uint mask, double value, int laneMask, int width) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_xor_sync(uint mask, float value, int laneMask) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_xor_sync(uint mask, float value, int laneMask, int width) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_xor_sync(uint mask, int value, int laneMask) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_xor_sync(uint mask, int value, int laneMask, int width) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_xor_sync(uint mask, long value, int laneMask) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_xor_sync(uint mask, long value, int laneMask, int width) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_xor_sync(uint mask, uint value, int laneMask) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_xor_sync(uint mask, uint value, int laneMask, int width) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_xor_sync(uint mask, ulong value, int laneMask) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__shfl_xor_sync(uint mask, ulong value, int laneMask, int width) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__syncthreads() -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__syncthreads_and(int predicate) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__syncthreads_count(int predicate) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__syncthreads_or(int predicate) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__syncwarp(uint mask = 4294967295) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__threadfence() -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__threadfence_block() -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__threadfence_system() -> void
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__uhadd(uint x, uint y) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__uint2double_rn(uint x) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__uint2float_rd(uint x) -> float
@@ -456,7 +544,11 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicSub(ref uint address, uint val
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicXor(ref int address, int val) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicXor(ref uint address, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicXor(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.blockDim.get -> Supprocom.CSharp2CUDA.Emulation.dim3
+static Supprocom.CSharp2CUDA.Emulation.Cuda.blockIdx.get -> Supprocom.CSharp2CUDA.Emulation.uint3
 static Supprocom.CSharp2CUDA.Emulation.Cuda.ceil(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.clock() -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.clock64() -> long
 static Supprocom.CSharp2CUDA.Emulation.Cuda.copysign(double x, double y) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.copysignf(float x, float y) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.fabs(double x) -> double
@@ -470,6 +562,7 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.fmod(double x, double y) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.fmodf(float x, float y) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.frexp(double x, out int nptr) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.frexpf(float x, out int nptr) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.gridDim.get -> Supprocom.CSharp2CUDA.Emulation.dim3
 static Supprocom.CSharp2CUDA.Emulation.Cuda.ilogb(double x) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.ilogbf(float x) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.isfinite(double a) -> int
@@ -478,6 +571,8 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.isinf(double a) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.isinf(float a) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.isnan(double a) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.isnan(float a) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.launch(Supprocom.CSharp2CUDA.Emulation.dim3 grid, Supprocom.CSharp2CUDA.Emulation.dim3 block, System.Action! kernel) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.launch(Supprocom.CSharp2CUDA.Emulation.dim3 grid, Supprocom.CSharp2CUDA.Emulation.dim3 block, int sharedBytes, System.Action! kernel) -> void
 static Supprocom.CSharp2CUDA.Emulation.Cuda.ldexp(double x, int exp) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.ldexpf(float x, int exp) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.llabs(long a) -> long
@@ -565,15 +660,42 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.round(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.roundf(float x) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.scalbn(double x, int n) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.scalbnf(float x, int n) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.shared<T>(string! name, string! file = "", string! member = "") -> T
+static Supprocom.CSharp2CUDA.Emulation.Cuda.sharedArray<T>(string! name, int length, string! file = "", string! member = "") -> System.Span<T>
+static Supprocom.CSharp2CUDA.Emulation.Cuda.sharedDynamic<T>() -> System.Span<T>
 static Supprocom.CSharp2CUDA.Emulation.Cuda.signbit(double a) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.signbit(float a) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.sqrt(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.threadIdx.get -> Supprocom.CSharp2CUDA.Emulation.uint3
 static Supprocom.CSharp2CUDA.Emulation.Cuda.trunc(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.truncf(float x) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.ullmax(ulong a, ulong b) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.ullmin(ulong a, ulong b) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.umax(uint a, uint b) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.umin(uint a, uint b) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileLoad(ref bool location) -> bool
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileLoad(ref byte location) -> byte
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileLoad(ref double location) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileLoad(ref float location) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileLoad(ref int location) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileLoad(ref long location) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileLoad(ref sbyte location) -> sbyte
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileLoad(ref short location) -> short
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileLoad(ref uint location) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileLoad(ref ulong location) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileLoad(ref ushort location) -> ushort
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileStore(ref bool location, bool value) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileStore(ref byte location, byte value) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileStore(ref double location, double value) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileStore(ref float location, float value) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileStore(ref int location, int value) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileStore(ref long location, long value) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileStore(ref sbyte location, sbyte value) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileStore(ref short location, short value) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileStore(ref uint location, uint value) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileStore(ref ulong location, ulong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.volatileStore(ref ushort location, ushort value) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.warpSize.get -> int
 static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fadd_rd(float x, float y) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fadd_rn(float x, float y) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fadd_ru(float x, float y) -> float
