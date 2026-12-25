@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Numerics;
+using System.Reflection;
 using Xunit;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests;
@@ -54,6 +56,37 @@ public sealed class AtomicTests
         Follows<int>(Ints, Cuda.atomicXor, (old, val) => old ^ val);
         Follows<uint>(Uints, Cuda.atomicXor, (old, val) => old ^ val);
         Follows<ulong>(Ulongs, Cuda.atomicXor, (old, val) => old ^ val);
+    }
+
+    [Fact]
+    public void BlockAndSystemFormsDoTheSame()
+    {
+        var all = typeof(Cuda).GetMethods().Where(m => m.Name.StartsWith("atomic", StringComparison.Ordinal)).ToArray();
+        var plain = all.Where(m => !m.Name.Contains('_', StringComparison.Ordinal)).ToArray();
+        Assert.Equal(3 * plain.Length, all.Length);
+        foreach (var method in plain)
+        {
+            var parameters = method.GetParameters().Select(p => p.ParameterType).ToArray();
+            var type = parameters[0].GetElementType()!;
+            object[] values = [.. (int[])[0, 1, 2, 5, 100]];
+            foreach (var suffix in (string[])["_block", "_system"])
+            {
+                var other = typeof(Cuda).GetMethod(method.Name + suffix, parameters)!;
+                Assert.Equal(method.Name + suffix, other.GetCustomAttribute<CudaNameAttribute>()!.Name);
+                foreach (var old in values)
+                {
+                    foreach (var val in values)
+                    {
+                        object?[] expected = [.. parameters.Select((_, i) => Convert.ChangeType(i == 0 ? old : val, type, CultureInfo.InvariantCulture))];
+                        object?[] actual = [.. expected];
+
+                        // atomicCAS: compare against val, so that both outcomes occur.
+                        Assert.Equal(method.Invoke(null, expected), other.Invoke(null, actual));
+                        Assert.Equal(expected[0], actual[0]);
+                    }
+                }
+            }
+        }
     }
 
     [Fact]

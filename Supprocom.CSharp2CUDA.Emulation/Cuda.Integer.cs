@@ -179,8 +179,9 @@ public static partial class Cuda
 
     /// <summary>Gives the low 32 bits of the product of the signed 24-bit integers in the low bits of x and y.</summary>
     /// <remarks>
-    /// Result: exact.
-    /// Source: CUDA Math API, Integer Intrinsics; PTX ISA, mul24 (a signed 24x24-bit multiply).
+    /// Result: exact. CUDA's page doesn't say how bit 23 is read; it is taken as the sign here, from the
+    /// PTX ISA's example mul24.lo.s32, "low 32-bits of 24x24-bit signed multiply".
+    /// Source: CUDA Math API, Integer Intrinsics; PTX ISA, mul24.
     /// </remarks>
     [CudaName("__mul24")]
     public static int __mul24(int x, int y) =>

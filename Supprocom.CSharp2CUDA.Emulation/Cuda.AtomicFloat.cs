@@ -29,6 +29,22 @@ public static partial class Cuda
         }
     }
 
+    /// <summary>The same as atomicAdd: the block scope makes no difference on the processor.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA C++ Programming Guide, atomicAdd and "Atomic Functions Denormals Behavior"; PTX ISA, atom.
+    /// </remarks>
+    [CudaName("atomicAdd_block")]
+    public static float atomicAdd_block(ref float address, float val) => atomicAdd(ref address, val);
+
+    /// <summary>The same as atomicAdd: the system scope makes no difference on the processor.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA C++ Programming Guide, atomicAdd and "Atomic Functions Denormals Behavior"; PTX ISA, atom.
+    /// </remarks>
+    [CudaName("atomicAdd_system")]
+    public static float atomicAdd_system(ref float address, float val) => atomicAdd(ref address, val);
+
     /// <summary>Adds val to what is at address, in one atomic step, and returns what was there before.</summary>
     /// <remarks>
     /// Result: exact.
@@ -49,4 +65,20 @@ public static partial class Cuda
             old = found;
         }
     }
+
+    /// <summary>The same as atomicAdd: the block scope makes no difference on the processor.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA C++ Programming Guide, atomicAdd; PTX ISA, atom. The sum is rounded to nearest, ties to even.
+    /// </remarks>
+    [CudaName("atomicAdd_block")]
+    public static double atomicAdd_block(ref double address, double val) => atomicAdd(ref address, val);
+
+    /// <summary>The same as atomicAdd: the system scope makes no difference on the processor.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA C++ Programming Guide, atomicAdd; PTX ISA, atom. The sum is rounded to nearest, ties to even.
+    /// </remarks>
+    [CudaName("atomicAdd_system")]
+    public static double atomicAdd_system(ref double address, double val) => atomicAdd(ref address, val);
 }

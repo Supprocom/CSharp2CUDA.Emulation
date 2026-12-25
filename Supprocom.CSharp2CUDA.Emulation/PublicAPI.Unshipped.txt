@@ -509,6 +509,42 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.__umul64hi(ulong x, ulong y) -> ulon
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__umulhi(uint x, uint y) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__urhadd(uint x, uint y) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__usad(uint x, uint y, uint z) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__viaddmax_s16x2(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__viaddmax_s16x2_relu(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__viaddmax_s32(int a, int b, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__viaddmax_s32_relu(int a, int b, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__viaddmax_u16x2(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__viaddmax_u32(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__viaddmin_s16x2(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__viaddmin_s16x2_relu(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__viaddmin_s32(int a, int b, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__viaddmin_s32_relu(int a, int b, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__viaddmin_u16x2(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__viaddmin_u32(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vibmax_s16x2(uint a, uint b, out bool pred_hi, out bool pred_lo) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vibmax_s32(int a, int b, out bool pred) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vibmax_u16x2(uint a, uint b, out bool pred_hi, out bool pred_lo) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vibmax_u32(uint a, uint b, out bool pred) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vibmin_s16x2(uint a, uint b, out bool pred_hi, out bool pred_lo) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vibmin_s32(int a, int b, out bool pred) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vibmin_u16x2(uint a, uint b, out bool pred_hi, out bool pred_lo) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vibmin_u32(uint a, uint b, out bool pred) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimax3_s16x2(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimax3_s16x2_relu(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimax3_s32(int a, int b, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimax3_s32_relu(int a, int b, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimax3_u16x2(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimax3_u32(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimax_s16x2_relu(uint a, uint b) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimax_s32_relu(int a, int b) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimin3_s16x2(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimin3_s16x2_relu(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimin3_s32(int a, int b, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimin3_s32_relu(int a, int b, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimin3_u16x2(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimin3_u32(uint a, uint b, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimin_s16x2_relu(uint a, uint b) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimin_s32_relu(int a, int b) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.abs(int a) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.abs(long a) -> long
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref double address, double val) -> double
@@ -516,35 +552,103 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref float address, float v
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref int address, int val) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref uint address, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd_block(ref double address, double val) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd_block(ref float address, float val) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd_block(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd_block(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd_block(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd_system(ref double address, double val) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd_system(ref float address, float val) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd_system(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd_system(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd_system(ref ulong address, ulong val) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAnd(ref int address, int val) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAnd(ref uint address, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAnd(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAnd_block(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAnd_block(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAnd_block(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAnd_system(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAnd_system(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAnd_system(ref ulong address, ulong val) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicCAS(ref int address, int compare, int val) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicCAS(ref uint address, uint compare, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicCAS(ref ulong address, ulong compare, ulong val) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicCAS(ref ushort address, ushort compare, ushort val) -> ushort
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicCAS_block(ref int address, int compare, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicCAS_block(ref uint address, uint compare, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicCAS_block(ref ulong address, ulong compare, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicCAS_block(ref ushort address, ushort compare, ushort val) -> ushort
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicCAS_system(ref int address, int compare, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicCAS_system(ref uint address, uint compare, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicCAS_system(ref ulong address, ulong compare, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicCAS_system(ref ushort address, ushort compare, ushort val) -> ushort
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicDec(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicDec_block(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicDec_system(ref uint address, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicExch(ref float address, float val) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicExch(ref int address, int val) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicExch(ref uint address, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicExch(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicExch_block(ref float address, float val) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicExch_block(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicExch_block(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicExch_block(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicExch_system(ref float address, float val) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicExch_system(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicExch_system(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicExch_system(ref ulong address, ulong val) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicInc(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicInc_block(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicInc_system(ref uint address, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMax(ref int address, int val) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMax(ref long address, long val) -> long
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMax(ref uint address, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMax(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMax_block(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMax_block(ref long address, long val) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMax_block(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMax_block(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMax_system(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMax_system(ref long address, long val) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMax_system(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMax_system(ref ulong address, ulong val) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMin(ref int address, int val) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMin(ref long address, long val) -> long
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMin(ref uint address, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMin(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMin_block(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMin_block(ref long address, long val) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMin_block(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMin_block(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMin_system(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMin_system(ref long address, long val) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMin_system(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicMin_system(ref ulong address, ulong val) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicOr(ref int address, int val) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicOr(ref uint address, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicOr(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicOr_block(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicOr_block(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicOr_block(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicOr_system(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicOr_system(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicOr_system(ref ulong address, ulong val) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicSub(ref int address, int val) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicSub(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicSub_block(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicSub_block(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicSub_system(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicSub_system(ref uint address, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicXor(ref int address, int val) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicXor(ref uint address, uint val) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicXor(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicXor_block(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicXor_block(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicXor_block(ref ulong address, ulong val) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicXor_system(ref int address, int val) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicXor_system(ref uint address, uint val) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicXor_system(ref ulong address, ulong val) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.blockDim.get -> Supprocom.CSharp2CUDA.Emulation.dim3
 static Supprocom.CSharp2CUDA.Emulation.Cuda.blockIdx.get -> Supprocom.CSharp2CUDA.Emulation.uint3
 static Supprocom.CSharp2CUDA.Emulation.Cuda.ceil(double x) -> double
