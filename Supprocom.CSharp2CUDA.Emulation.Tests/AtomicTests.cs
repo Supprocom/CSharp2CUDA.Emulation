@@ -1,0 +1,322 @@
+using System.Numerics;
+using Xunit;
+
+namespace Supprocom.CSharp2CUDA.Emulation.Tests;
+
+/// <summary>
+/// The Programming Guide's formula for each atomic on edge values, and each atomic with several threads on one
+/// location, where the value at the end and the old values returned show that no update was lost.
+/// </summary>
+public sealed class AtomicTests
+{
+    private const int Threads = 4;
+    private const int Rounds = 20000;
+    private const int Operations = Threads * Rounds;
+
+    private static readonly int[] Ints = [.. Inputs.Edges32.Select(x => (int)x)];
+    private static readonly uint[] Uints = Inputs.Edges32;
+    private static readonly ulong[] Ulongs = Inputs.Edges64;
+    private static readonly long[] Longs = [.. Inputs.Edges64.Select(x => (long)x)];
+    private static readonly ushort[] Ushorts = [0, 1, 2, 0x7FFF, 0x8000, 0xFFFE, 0xFFFF];
+    private static readonly float[] Floats = [.. Inputs.Edges32.Select(BitConverter.UInt32BitsToSingle)];
+
+    private delegate T Atomic<T>(ref T address, T val);
+
+    private delegate T CompareAndSwap<T>(ref T address, T compare, T val);
+
+    [Fact]
+    public void EachStoresItsFormulaAndReturnsTheOldValue()
+    {
+        Follows<int>(Ints, Cuda.atomicAdd, (old, val) => unchecked(old + val));
+        Follows<uint>(Uints, Cuda.atomicAdd, (old, val) => unchecked(old + val));
+        Follows<ulong>(Ulongs, Cuda.atomicAdd, (old, val) => unchecked(old + val));
+        Follows<int>(Ints, Cuda.atomicSub, (old, val) => unchecked(old - val));
+        Follows<uint>(Uints, Cuda.atomicSub, (old, val) => unchecked(old - val));
+        Follows<int>(Ints, Cuda.atomicExch, (_, val) => val);
+        Follows<uint>(Uints, Cuda.atomicExch, (_, val) => val);
+        Follows<ulong>(Ulongs, Cuda.atomicExch, (_, val) => val);
+        Follows<int>(Ints, Cuda.atomicMin, Math.Min);
+        Follows<uint>(Uints, Cuda.atomicMin, Math.Min);
+        Follows<ulong>(Ulongs, Cuda.atomicMin, Math.Min);
+        Follows<long>(Longs, Cuda.atomicMin, Math.Min);
+        Follows<int>(Ints, Cuda.atomicMax, Math.Max);
+        Follows<uint>(Uints, Cuda.atomicMax, Math.Max);
+        Follows<ulong>(Ulongs, Cuda.atomicMax, Math.Max);
+        Follows<long>(Longs, Cuda.atomicMax, Math.Max);
+        Follows<uint>(Uints, Cuda.atomicInc, (old, val) => old >= val ? 0 : old + 1);
+        Follows<uint>(Uints, Cuda.atomicDec, (old, val) => old == 0 || old > val ? val : old - 1);
+        Follows<int>(Ints, Cuda.atomicAnd, (old, val) => old & val);
+        Follows<uint>(Uints, Cuda.atomicAnd, (old, val) => old & val);
+        Follows<ulong>(Ulongs, Cuda.atomicAnd, (old, val) => old & val);
+        Follows<int>(Ints, Cuda.atomicOr, (old, val) => old | val);
+        Follows<uint>(Uints, Cuda.atomicOr, (old, val) => old | val);
+        Follows<ulong>(Ulongs, Cuda.atomicOr, (old, val) => old | val);
+        Follows<int>(Ints, Cuda.atomicXor, (old, val) => old ^ val);
+        Follows<uint>(Uints, Cuda.atomicXor, (old, val) => old ^ val);
+        Follows<ulong>(Ulongs, Cuda.atomicXor, (old, val) => old ^ val);
+    }
+
+    [Fact]
+    public void FloatExchangeKeepsTheBits()
+    {
+        foreach (var old in Floats)
+        {
+            foreach (var val in Floats)
+            {
+                var location = old;
+                var returned = Cuda.atomicExch(ref location, val);
+
+                Assert.Equal(BitConverter.SingleToInt32Bits(old), BitConverter.SingleToInt32Bits(returned));
+                Assert.Equal(BitConverter.SingleToInt32Bits(val), BitConverter.SingleToInt32Bits(location));
+            }
+        }
+    }
+
+    [Fact]
+    public void CompareAndSwapStoresOnlyOnEquality()
+    {
+        Swaps<int>(Ints, Cuda.atomicCAS);
+        Swaps<uint>(Uints, Cuda.atomicCAS);
+        Swaps<ulong>(Ulongs, Cuda.atomicCAS);
+        Swaps<ushort>(Ushorts, Cuda.atomicCAS);
+    }
+
+    [Fact]
+    public void ThreadsLoseNoAdditionOrSubtraction()
+    {
+        var i = 0;
+        AreTheValues(Together(_ => Cuda.atomicAdd(ref i, 1)), 0, 1);
+        Assert.Equal(Operations, i);
+
+        var u = 0U;
+        AreTheValues(Together(_ => Cuda.atomicAdd(ref u, 1U)), 0, 1);
+        Assert.Equal((uint)Operations, u);
+
+        var l = 0UL;
+        AreTheValues(Together(_ => Cuda.atomicAdd(ref l, 1UL << 32)), 0, 1UL << 32);
+        Assert.Equal((ulong)Operations << 32, l);
+
+        i = Operations;
+        AreTheValues(Together(_ => Cuda.atomicSub(ref i, 1)), 1, 1);
+        Assert.Equal(0, i);
+
+        u = Operations;
+        AreTheValues(Together(_ => Cuda.atomicSub(ref u, 1U)), 1, 1);
+        Assert.Equal(0U, u);
+    }
+
+    [Fact]
+    public void ThreadsLoseNoIncrementOrDecrement()
+    {
+        // Without reaching the limit, and then around it many times: every value comes back equally often.
+        var u = 0U;
+        AreTheValues(Together(_ => Cuda.atomicInc(ref u, uint.MaxValue)), 0, 1);
+        Assert.Equal((uint)Operations, u);
+
+        u = 0;
+        var seen = Together(_ => Cuda.atomicInc(ref u, 9));
+        Assert.All(seen.CountBy(x => x), count => Assert.Equal((count.Key < 10, Operations / 10), (true, count.Value)));
+
+        u = 0;
+        seen = Together(_ => Cuda.atomicDec(ref u, 9));
+        Assert.All(seen.CountBy(x => x), count => Assert.Equal((count.Key < 10, Operations / 10), (true, count.Value)));
+        Assert.Equal(0U, u);
+    }
+
+    [Fact]
+    public void ThreadsAgreeOnTheSmallestAndLargest()
+    {
+        var (i, u, l, w) = (int.MaxValue, uint.MaxValue, long.MaxValue, ulong.MaxValue);
+        Together(n =>
+        {
+            Cuda.atomicMin(ref i, -n);
+            Cuda.atomicMin(ref u, (uint)(Operations - n));
+            Cuda.atomicMin(ref l, -(long)n << 32);
+            return Cuda.atomicMin(ref w, (ulong)(Operations - n) << 32);
+        });
+        Assert.Equal((1 - Operations, 1U, (long)(1 - Operations) << 32, 1UL << 32), (i, u, l, w));
+
+        (i, u, l, w) = (int.MinValue, 0, long.MinValue, 0);
+        Together(n =>
+        {
+            Cuda.atomicMax(ref i, n);
+            Cuda.atomicMax(ref u, (uint)n);
+            Cuda.atomicMax(ref l, (long)n << 32);
+            return Cuda.atomicMax(ref w, (ulong)n << 32);
+        });
+        Assert.Equal(
+            (Operations - 1, (uint)Operations - 1, (long)(Operations - 1) << 32, (ulong)(Operations - 1) << 32),
+            (i, u, l, w));
+    }
+
+    [Fact]
+    public void ThreadsLoseNoBit()
+    {
+        // Thread t works on bit t only, an odd number of times for XOR, so a lost update leaves its bit wrong.
+        var (i, u, w) = (0, 0U, 0UL);
+        Together(n =>
+        {
+            var bit = n / Rounds;
+            Cuda.atomicXor(ref i, 1 << bit);
+            Cuda.atomicXor(ref u, 1U << bit);
+            return Cuda.atomicXor(ref w, 1UL << (bit + 32));
+        });
+        Assert.Equal((0, 0U, 0UL), (i, u, w));
+
+        // Each operation sets (or clears) its own bit of a word once, and returns a word without (or with) it.
+        for (var repeat = 0; repeat < 200; repeat++)
+        {
+            (i, u, w) = (0, 0U, 0UL);
+            Together(
+                n =>
+                {
+                    Cuda.atomicOr(ref i, 1 << n);
+                    Cuda.atomicOr(ref u, 1U << n);
+                    return Cuda.atomicOr(ref w, 1UL << (n + 32));
+                },
+                32);
+            Assert.Equal((-1, uint.MaxValue, 0xFFFFFFFF00000000), (i, u, w));
+
+            Together(
+                n =>
+                {
+                    Cuda.atomicAnd(ref i, ~(1 << n));
+                    Cuda.atomicAnd(ref u, ~(1U << n));
+                    return Cuda.atomicAnd(ref w, ~(1UL << (n + 32)));
+                },
+                32);
+            Assert.Equal((0, 0U, 0UL), (i, u, w));
+        }
+    }
+
+    [Fact]
+    public void ThreadsExchangeEveryValueOnce()
+    {
+        var (i, u, l, f) = (0, 0U, 0UL, 0f);
+        var ints = new int[Operations];
+        var uints = new uint[Operations];
+        var longs = new ulong[Operations];
+        var floats = new float[Operations];
+        Together(n =>
+        {
+            ints[n] = Cuda.atomicExch(ref i, n + 1);
+            uints[n] = Cuda.atomicExch(ref u, (uint)n + 1);
+            longs[n] = Cuda.atomicExch(ref l, (ulong)n + 1);
+            floats[n] = Cuda.atomicExch(ref f, n + 1);
+            return n;
+        });
+
+        // What went in, plus the first value, is what came out plus what stayed.
+        AreTheValues([.. ints, i], 0, 1);
+        AreTheValues([.. uints, u], 0, 1);
+        AreTheValues([.. longs, l], 0, 1);
+        AreTheValues([.. floats, f], 0, 1);
+    }
+
+    [Fact]
+    public void ThreadsBuildSumsFromCompareAndSwap()
+    {
+        var (i, u, l, s) = (0, 0U, 0UL, (ushort)0);
+        Together(_ =>
+        {
+            int intSeen;
+            do
+            {
+                intSeen = Volatile.Read(ref i);
+            }
+            while (Cuda.atomicCAS(ref i, intSeen, intSeen + 1) != intSeen);
+
+            uint uintSeen;
+            do
+            {
+                uintSeen = Volatile.Read(ref u);
+            }
+            while (Cuda.atomicCAS(ref u, uintSeen, uintSeen + 1) != uintSeen);
+
+            ulong longSeen;
+            do
+            {
+                longSeen = Volatile.Read(ref l);
+            }
+            while (Cuda.atomicCAS(ref l, longSeen, longSeen + 1) != longSeen);
+
+            ushort shortSeen;
+            do
+            {
+                shortSeen = Volatile.Read(ref s);
+            }
+            while (Cuda.atomicCAS(ref s, shortSeen, (ushort)(shortSeen + 1)) != shortSeen);
+
+            return 0;
+        });
+
+        Assert.Equal((Operations, (uint)Operations, (ulong)Operations, unchecked((ushort)Operations)), (i, u, l, s));
+    }
+
+    private static void Follows<T>(T[] values, Atomic<T> atomic, Func<T, T, T> formula)
+    {
+        foreach (var old in values)
+        {
+            foreach (var val in values)
+            {
+                var location = old;
+                var returned = atomic(ref location, val);
+
+                Assert.Equal((old, formula(old, val)), (returned, location));
+            }
+        }
+    }
+
+    private static void Swaps<T>(T[] values, CompareAndSwap<T> atomic)
+    {
+        foreach (var old in values)
+        {
+            foreach (var compare in values)
+            {
+                foreach (var val in values)
+                {
+                    var location = old;
+                    var returned = atomic(ref location, compare, val);
+
+                    Assert.Equal((old, EqualityComparer<T>.Default.Equals(old, compare) ? val : old), (returned, location));
+                }
+            }
+        }
+    }
+
+    private static void AreTheValues<T>(T[] seen, ulong first, ulong step)
+        where T : INumber<T>
+    {
+        Array.Sort(seen);
+        for (var n = 0; n < seen.Length; n++)
+        {
+            Assert.Equal(T.CreateTruncating(first + ((ulong)n * step)), seen[n]);
+        }
+    }
+
+    // Runs operation 0 to count - 1, a quarter on each thread, all four starting together.
+    private static T[] Together<T>(Func<int, T> operation, int count = Operations)
+    {
+        var results = new T[count];
+        using var start = new Barrier(Threads);
+        var threads = Enumerable.Range(0, Threads).Select(t => new Thread(() =>
+        {
+            start.SignalAndWait();
+            for (var n = t * (count / Threads); n < (t + 1) * (count / Threads); n++)
+            {
+                results[n] = operation(n);
+            }
+        })).ToArray();
+        foreach (var thread in threads)
+        {
+            thread.Start();
+        }
+
+        foreach (var thread in threads)
+        {
+            thread.Join();
+        }
+
+        return results;
+    }
+}
