@@ -668,6 +668,7 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.launch(Supprocom.CSharp2CUDA.Emulati
 static Supprocom.CSharp2CUDA.Emulation.Cuda.launch(Supprocom.CSharp2CUDA.Emulation.dim3 grid, Supprocom.CSharp2CUDA.Emulation.dim3 block, int sharedBytes, System.Action! kernel) -> void
 static Supprocom.CSharp2CUDA.Emulation.Cuda.ldexp(double x, int exp) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.ldexpf(float x, int exp) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.lgamma(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.llabs(long a) -> long
 static Supprocom.CSharp2CUDA.Emulation.Cuda.llmax(long a, long b) -> long
 static Supprocom.CSharp2CUDA.Emulation.Cuda.llmin(long a, long b) -> long

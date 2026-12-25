@@ -94,6 +94,16 @@ public static partial class Cuda
     public static double tgamma(double x) =>
         CoreMathTgamma.Tgamma(x);
 
+    /// <summary>The natural logarithm of the absolute value of the gamma function of x. It isn't promised to give CUDA's bits.</summary>
+    /// <remarks>
+    /// Result: correctly rounded; CUDA's own result can differ from it by up to 4 ulp outside [-23.0001, -2.2637]
+    /// and by more inside.
+    /// Source: CORE-MATH src/binary64/lgamma.
+    /// </remarks>
+    [CudaName("lgamma")]
+    public static double lgamma(double x) =>
+        CoreMathLgamma.Lgamma(x);
+
     /// <summary>The sine of pi times x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.

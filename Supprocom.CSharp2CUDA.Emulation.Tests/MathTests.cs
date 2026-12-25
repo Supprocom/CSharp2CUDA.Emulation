@@ -31,6 +31,8 @@ public sealed class MathTests
         Near(0.47950012218695346232, Cuda.erfc(0.5));
         Near(24.0, Cuda.tgamma(5.0));
         Near(Math.Sqrt(Math.PI), Cuda.tgamma(0.5));
+        Near(Math.Log(24.0), Cuda.lgamma(5.0));
+        Near(Math.Log(Math.Sqrt(Math.PI)), Cuda.lgamma(0.5));
 
         Cuda.sincos(x, out var sine, out var cosine);
         Assert.Equal((Cuda.sin(x), Cuda.cos(x)), (sine, cosine));
@@ -92,6 +94,7 @@ public sealed class MathTests
         Returns(Cuda.erf, (0.0, 0.0), (-0.0, -0.0), (Inf, 1.0), (-Inf, -1.0), (NaN, NaN));
         Returns(Cuda.erfc, (-Inf, 2.0), (Inf, 0.0), (NaN, NaN));
         Returns(Cuda.tgamma, (0.0, Inf), (-0.0, -Inf), (-1.0, NaN), (-2.0, NaN), (-1e300, NaN), (-Inf, NaN), (Inf, Inf), (NaN, NaN));
+        Returns(Cuda.lgamma, (1.0, 0.0), (2.0, 0.0), (0.0, Inf), (-0.0, Inf), (-1.0, Inf), (-2.0, Inf), (-1e300, Inf), (-Inf, Inf), (Inf, Inf), (NaN, NaN));
     }
 
     // The same bits, the sign of a zero included; for NaN, any NaN.
