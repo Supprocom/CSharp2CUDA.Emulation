@@ -1,0 +1,17 @@
+# x result: CORE-MATH's exception inputs and the port's thresholds with their neighbours; results of the C code at commit 441f0ee
+1.17549421e-38 -126
+1.17549435e-38 -126
+1.17549449e-38 -126
+1.70141173e+38 127
+1.70141183e+38 127
+1.70141204e+38 127
+3.40282347e+38 128
+Infinity Infinity
+-1.17549421e-38 NaN
+-1.17549435e-38 NaN
+-1.17549449e-38 NaN
+-1.70141173e+38 NaN
+-1.70141183e+38 NaN
+-1.70141204e+38 NaN
+-3.40282347e+38 NaN
+-Infinity NaN

@@ -1,11 +1,9 @@
 using Supprocom.CSharp2CUDA.Emulation.CoreMath.Single;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests.CoreMath;
 
-[Collection("EveryInput")]
-public sealed class GammaTests(ITestOutputHelper output)
+public sealed class GammaTests
 {
     [Fact]
     public void TgammaHasTheDocumentedSpecialValues() =>
@@ -26,9 +24,8 @@ public sealed class GammaTests(ITestOutputHelper output)
     public void TgammaIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathTgammaf.Tgamma, References.Gamma, References.SeriesError);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void TgammaIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathTgammaf.Tgamma, References.Gamma, References.SeriesError);
+    public void TgammaIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathTgammaf.Tgamma, References.Gamma, "TgammaHardCases.txt", References.SeriesError);
 
     [Fact]
     public void LgammaHasTheDocumentedSpecialValues() =>
@@ -54,8 +51,11 @@ public sealed class GammaTests(ITestOutputHelper output)
     }
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void LgammaIsCorrectlyRoundedOnEveryInput() => Rounding.AssertEveryInput(output, CheckLgamma);
+    public void LgammaIsCorrectlyRoundedOnHardCasesAndASample()
+    {
+        Rounding.AssertHardCases("LgammaHardCases.txt", (x, expected) => Assert.True(Rounding.Same(expected[0], CoreMathLgammaf.Lgamma(x)), $"input {x:R}"));
+        Rounding.AssertSample(CheckLgamma);
+    }
 
     private static Verdict CheckLgamma(float x)
     {

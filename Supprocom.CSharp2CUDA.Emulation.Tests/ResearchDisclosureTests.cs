@@ -10,20 +10,21 @@ public sealed partial class ResearchDisclosureTests
         BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
     [Fact]
-    public void EveryPublicNameStandsInAFinishedRow()
+    public void EveryPublicNameStandsInARowAndNothingIsInWork()
     {
-        // The names in backticks in the function column, with whether a row that has them is still in work.
-        var rows = File.ReadLines(Path.Combine(Repository.Root, "RESEARCH-DISCLOSURE.md"))
+        var lines = File.ReadAllLines(Path.Combine(Repository.Root, "RESEARCH-DISCLOSURE.md"));
+
+        // The names in backticks in the function column.
+        var rows = lines
             .Where(line => line.StartsWith('|'))
             .Select(line => line.Split('|')[1])
-            .SelectMany(cell => Quoted().Matches(cell)
-                .Select(match => (Name: match.Groups["name"].Value, InWork: cell.Contains("(in work)", StringComparison.Ordinal))))
-            .ToLookup(row => row.Name, row => row.InWork, StringComparer.Ordinal);
+            .SelectMany(cell => Quoted().Matches(cell).Select(match => match.Groups["name"].Value))
+            .ToHashSet(StringComparer.Ordinal);
         var names = PublicNames().ToHashSet(StringComparer.Ordinal);
 
         Assert.NotEmpty(names);
         Assert.Empty(names.Where(name => !rows.Contains(name)).Order(StringComparer.Ordinal));
-        Assert.Empty(names.Where(name => rows[name].Contains(value: true)).Order(StringComparer.Ordinal));
+        Assert.DoesNotContain(lines, line => line.Contains("in work", StringComparison.OrdinalIgnoreCase));
     }
 
     // The names on types and their members. A static class's name is a compiler option, not a function,

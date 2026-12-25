@@ -6,7 +6,7 @@ No reverse engineering of CUDA against its license terms was done at any point.
 
 NVIDIA's documentation and the IEEE standard are documents: their text defines the results, and no code comes from them. The documentation was read in December 2026; the Programming Guide's pages were last updated on October 31, 2026.
 
-The function names in the table are CUDA's. "In work" marks functions that are still being built or checked.
+The function names in the table are CUDA's.
 
 | Function | Result | Source and license |
 |---|---|---|

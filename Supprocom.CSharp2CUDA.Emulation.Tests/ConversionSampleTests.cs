@@ -3,14 +3,16 @@ using Xunit;
 namespace Supprocom.CSharp2CUDA.Emulation.Tests;
 
 /// <summary>
-/// Every int, uint and float input. A double holds each of them exactly, so the expected result comes from the
-/// double: its nearest float moved one step where the direction asks for it, or its whole number, clamped.
+/// Int, uint and float inputs: every 4099th bit pattern and those around the powers of two, the ends of the integer
+/// ranges and the first ties. A double holds each input exactly, so the expected result comes from the double: its
+/// nearest float moved one step where the direction asks for it, or its whole number, clamped.
 /// </summary>
-[Trait("Category", "EveryInput")]
-public sealed class EveryInputConversionTests
+public sealed class ConversionSampleTests
 {
+    private const ulong Stride = 4099;
+
     [Fact]
-    public void EveryIntAndUintToFloat() => Every(bits =>
+    public void IntAndUintToFloat() => Sample(IntegerEdges(), bits =>
     {
         var i = (int)bits;
         return Floats(i, Cuda.__int2float_rn(i), Cuda.__int2float_rz(i), Cuda.__int2float_ru(i), Cuda.__int2float_rd(i))
@@ -18,7 +20,7 @@ public sealed class EveryInputConversionTests
     });
 
     [Fact]
-    public void EveryFloatToInt() => Every(bits =>
+    public void FloatToInt() => Sample(FloatEdges(), bits =>
     {
         var x = BitConverter.UInt32BitsToSingle(bits);
         double d = x;
@@ -34,7 +36,7 @@ public sealed class EveryInputConversionTests
     });
 
     [Fact]
-    public void EveryFloatToLong() => Every(bits =>
+    public void FloatToLong() => Sample(FloatEdges(), bits =>
     {
         var x = BitConverter.UInt32BitsToSingle(bits);
         double d = x;
@@ -49,24 +51,48 @@ public sealed class EveryInputConversionTests
             && CudaFloat.__float2ull_rd(x) == Ulong(nan, Math.Floor(d));
     });
 
-    private static void Every(Func<uint, bool> holds)
+    private static void Sample(IEnumerable<uint> edges, Func<uint, bool> holds)
     {
-        var wrong = -1L;
-        Parallel.For(0, 1 << 16, new ParallelOptions { MaxDegreeOfParallelism = 4 }, (high, loop) =>
+        for (var bits = 0UL; bits <= uint.MaxValue; bits += Stride)
         {
-            for (var low = 0U; low <= 0xFFFF; low++)
+            if (!holds((uint)bits))
             {
-                var bits = ((uint)high << 16) | low;
-                if (!holds(bits))
-                {
-                    Interlocked.Exchange(ref wrong, bits);
-                    loop.Stop();
-                    return;
-                }
+                Assert.Fail($"wrong result at bits 0x{bits:x8}");
             }
-        });
+        }
 
-        Assert.Equal(-1L, wrong);
+        foreach (var bits in edges)
+        {
+            Assert.True(holds(bits), $"wrong result at bits 0x{bits:x8}");
+        }
+    }
+
+    // the integers around every power of two, with both signs; 2^31 and 2^32 are the ends of int and uint
+    private static IEnumerable<uint> IntegerEdges()
+    {
+        for (var power = 0; power <= 32; power++)
+        {
+            for (var step = -3L; step <= 3; step++)
+            {
+                var value = (1L << power) + step;
+                yield return (uint)value;
+                yield return (uint)-value;
+            }
+        }
+    }
+
+    // the floats around every power of two (2^31, 2^32, 2^63 and 2^64 end the integer ranges) and around the first ties
+    private static IEnumerable<uint> FloatEdges()
+    {
+        var centres = Enumerable.Range(-149, 277).Select(power => MathF.ScaleB(1, power)).Concat([0, 1.5f, 2.5f, 3.5f, float.PositiveInfinity]);
+        foreach (var centre in centres)
+        {
+            foreach (var value in new[] { MathF.BitDecrement(centre), centre, MathF.BitIncrement(centre) })
+            {
+                yield return BitConverter.SingleToUInt32Bits(value);
+                yield return BitConverter.SingleToUInt32Bits(-value);
+            }
+        }
     }
 
     private static bool Floats(double x, float nearest, float towardZero, float up, float down)

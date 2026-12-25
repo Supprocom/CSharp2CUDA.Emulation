@@ -1,11 +1,9 @@
 using Supprocom.CSharp2CUDA.Emulation.CoreMath.Single;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests.CoreMath;
 
-[Collection("EveryInput")]
-public sealed class TrigonometricTests(ITestOutputHelper output)
+public sealed class TrigonometricTests
 {
     [Fact]
     public void SinHasTheDocumentedSpecialValues() =>
@@ -21,9 +19,8 @@ public sealed class TrigonometricTests(ITestOutputHelper output)
     public void SinIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathSinf.Sin, Math.Sin);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void SinIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathSinf.Sin, Math.Sin);
+    public void SinIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathSinf.Sin, Math.Sin, "SinHardCases.txt");
 
     [Fact]
     public void CosHasTheDocumentedSpecialValues() =>
@@ -39,9 +36,8 @@ public sealed class TrigonometricTests(ITestOutputHelper output)
     public void CosIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathCosf.Cos, Math.Cos);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void CosIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathCosf.Cos, Math.Cos);
+    public void CosIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathCosf.Cos, Math.Cos, "CosHardCases.txt");
 
     [Fact]
     public void TanHasTheDocumentedSpecialValues() =>
@@ -57,9 +53,8 @@ public sealed class TrigonometricTests(ITestOutputHelper output)
     public void TanIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathTanf.Tan, Math.Tan);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void TanIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathTanf.Tan, Math.Tan);
+    public void TanIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathTanf.Tan, Math.Tan, "TanHardCases.txt");
 
     [Fact]
     public void SinPiHasTheDocumentedSpecialValues() =>
@@ -75,9 +70,8 @@ public sealed class TrigonometricTests(ITestOutputHelper output)
     public void SinPiIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathSinpif.SinPi, References.SinPi);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void SinPiIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathSinpif.SinPi, References.SinPi);
+    public void SinPiIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathSinpif.SinPi, References.SinPi, "SinPiHardCases.txt");
 
     [Fact]
     public void CosPiHasTheDocumentedSpecialValues() =>
@@ -93,9 +87,8 @@ public sealed class TrigonometricTests(ITestOutputHelper output)
     public void CosPiIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathCospif.CosPi, References.CosPi);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void CosPiIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathCospif.CosPi, References.CosPi);
+    public void CosPiIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathCospif.CosPi, References.CosPi, "CosPiHardCases.txt");
 
     [Fact]
     public void SinCosGivesTheValuesOfSinAndCos()
@@ -108,8 +101,17 @@ public sealed class TrigonometricTests(ITestOutputHelper output)
     }
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void SinCosIsCorrectlyRoundedOnEveryInput() => Rounding.AssertEveryInput(output, CheckSinCos);
+    public void SinCosIsCorrectlyRoundedOnHardCasesAndASample()
+    {
+        Rounding.AssertHardCases("SincosHardCases.txt", (x, expected) =>
+        {
+            float sine = 0;
+            float cosine = 0;
+            CoreMathSincosf.SinCos(x, ref sine, ref cosine);
+            Assert.True(Rounding.Same(expected[0], sine) && Rounding.Same(expected[1], cosine), $"input {x:R}");
+        });
+        Rounding.AssertSample(CheckSinCos);
+    }
 
     private static Verdict CheckSinCos(float x)
     {

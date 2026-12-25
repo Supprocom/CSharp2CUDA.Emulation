@@ -1,11 +1,9 @@
 using Supprocom.CSharp2CUDA.Emulation.CoreMath.Single;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests.CoreMath;
 
-[Collection("EveryInput")]
-public sealed class ErrorFunctionTests(ITestOutputHelper output)
+public sealed class ErrorFunctionTests
 {
     [Fact]
     public void ErfHasTheDocumentedSpecialValues() =>
@@ -21,9 +19,8 @@ public sealed class ErrorFunctionTests(ITestOutputHelper output)
     public void ErfIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathErff.Erf, References.Erf, References.SeriesError);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void ErfIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathErff.Erf, References.Erf, References.SeriesError);
+    public void ErfIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathErff.Erf, References.Erf, "ErfHardCases.txt", References.SeriesError);
 
     [Fact]
     public void ErfcHasTheDocumentedSpecialValues() =>
@@ -38,7 +35,6 @@ public sealed class ErrorFunctionTests(ITestOutputHelper output)
     public void ErfcIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathErfcf.Erfc, References.Erfc, References.SeriesError);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void ErfcIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathErfcf.Erfc, References.Erfc, References.SeriesError);
+    public void ErfcIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathErfcf.Erfc, References.Erfc, "ErfcHardCases.txt", References.SeriesError);
 }

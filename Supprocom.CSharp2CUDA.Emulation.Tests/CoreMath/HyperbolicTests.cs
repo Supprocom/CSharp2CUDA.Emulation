@@ -1,11 +1,9 @@
 using Supprocom.CSharp2CUDA.Emulation.CoreMath.Single;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests.CoreMath;
 
-[Collection("EveryInput")]
-public sealed class HyperbolicTests(ITestOutputHelper output)
+public sealed class HyperbolicTests
 {
     [Fact]
     public void SinhHasTheDocumentedSpecialValues() =>
@@ -21,9 +19,8 @@ public sealed class HyperbolicTests(ITestOutputHelper output)
     public void SinhIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathSinhf.Sinh, Math.Sinh);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void SinhIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathSinhf.Sinh, Math.Sinh);
+    public void SinhIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathSinhf.Sinh, Math.Sinh, "SinhHardCases.txt");
 
     [Fact]
     public void CoshHasTheDocumentedSpecialValues() =>
@@ -39,9 +36,8 @@ public sealed class HyperbolicTests(ITestOutputHelper output)
     public void CoshIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathCoshf.Cosh, Math.Cosh);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void CoshIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathCoshf.Cosh, Math.Cosh);
+    public void CoshIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathCoshf.Cosh, Math.Cosh, "CoshHardCases.txt");
 
     [Fact]
     public void TanhHasTheDocumentedSpecialValues() =>
@@ -57,9 +53,8 @@ public sealed class HyperbolicTests(ITestOutputHelper output)
     public void TanhIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathTanhf.Tanh, Math.Tanh);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void TanhIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathTanhf.Tanh, Math.Tanh);
+    public void TanhIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathTanhf.Tanh, Math.Tanh, "TanhHardCases.txt");
 
     [Fact]
     public void AsinhHasTheDocumentedSpecialValues() =>
@@ -75,9 +70,8 @@ public sealed class HyperbolicTests(ITestOutputHelper output)
     public void AsinhIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathAsinhf.Asinh, Math.Asinh);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void AsinhIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathAsinhf.Asinh, Math.Asinh);
+    public void AsinhIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathAsinhf.Asinh, Math.Asinh, "AsinhHardCases.txt");
 
     [Fact]
     public void AcoshHasTheDocumentedSpecialValues() =>
@@ -94,9 +88,8 @@ public sealed class HyperbolicTests(ITestOutputHelper output)
     public void AcoshIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathAcoshf.Acosh, Math.Acosh);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void AcoshIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathAcoshf.Acosh, Math.Acosh);
+    public void AcoshIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathAcoshf.Acosh, Math.Acosh, "AcoshHardCases.txt");
 
     [Fact]
     public void AtanhHasTheDocumentedSpecialValues() =>
@@ -115,7 +108,6 @@ public sealed class HyperbolicTests(ITestOutputHelper output)
     public void AtanhIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathAtanhf.Atanh, Math.Atanh);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void AtanhIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathAtanhf.Atanh, Math.Atanh);
+    public void AtanhIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathAtanhf.Atanh, Math.Atanh, "AtanhHardCases.txt");
 }

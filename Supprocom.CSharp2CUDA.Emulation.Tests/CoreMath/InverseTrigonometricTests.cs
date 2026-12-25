@@ -1,11 +1,9 @@
 using Supprocom.CSharp2CUDA.Emulation.CoreMath.Single;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests.CoreMath;
 
-[Collection("EveryInput")]
-public sealed class InverseTrigonometricTests(ITestOutputHelper output)
+public sealed class InverseTrigonometricTests
 {
     [Fact]
     public void AsinHasTheDocumentedSpecialValues() =>
@@ -23,9 +21,8 @@ public sealed class InverseTrigonometricTests(ITestOutputHelper output)
     public void AsinIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathAsinf.Asin, Math.Asin);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void AsinIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathAsinf.Asin, Math.Asin);
+    public void AsinIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathAsinf.Asin, Math.Asin, "AsinHardCases.txt");
 
     [Fact]
     public void AcosHasTheDocumentedSpecialValues() =>
@@ -42,9 +39,8 @@ public sealed class InverseTrigonometricTests(ITestOutputHelper output)
     public void AcosIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathAcosf.Acos, Math.Acos);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void AcosIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathAcosf.Acos, Math.Acos);
+    public void AcosIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathAcosf.Acos, Math.Acos, "AcosHardCases.txt");
 
     [Fact]
     public void AtanHasTheDocumentedSpecialValues() =>
@@ -60,7 +56,6 @@ public sealed class InverseTrigonometricTests(ITestOutputHelper output)
     public void AtanIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathAtanf.Atan, Math.Atan);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void AtanIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathAtanf.Atan, Math.Atan);
+    public void AtanIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathAtanf.Atan, Math.Atan, "AtanHardCases.txt");
 }

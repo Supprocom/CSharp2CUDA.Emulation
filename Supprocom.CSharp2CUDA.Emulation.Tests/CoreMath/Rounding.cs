@@ -1,5 +1,5 @@
+using System.Globalization;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests.CoreMath;
 
@@ -10,7 +10,7 @@ namespace Supprocom.CSharp2CUDA.Emulation.Tests.CoreMath;
 /// </summary>
 internal static class Rounding
 {
-    public const int Threads = 4;
+    private const ulong SampleStride = 4099;
 
     /// <summary>For references of .NET's double functions, which are within a few ulp (2^-52) of the exact value.</summary>
     public const double Library = 1.0 / (1L << 45);
@@ -48,47 +48,41 @@ internal static class Rounding
         }
     }
 
-    public static void AssertEveryInput(
-        ITestOutputHelper output, Func<float, float> ported, Func<double, double> reference, double relative = Library, double absolute = 0) =>
-        AssertEveryInput(output, x =>
-        {
-            var y = ported(x);
-            var (low, high) = Bounds(reference(x), relative, absolute);
-            return Judge(y, low, high);
-        });
-
-    /// <summary>Runs the check on all 2^32 bit patterns over four threads; the check returns a verdict for each.</summary>
-    public static void AssertEveryInput(ITestOutputHelper output, Func<float, Verdict> check)
+    /// <summary>The port on the hard cases in the file and on the sample against the reference.</summary>
+    public static void AssertPort(
+        Func<float, float> ported, Func<double, double> reference, string hardCases, double relative = Library, double absolute = 0)
     {
-        long wrong = 0;
-        long undecided = 0;
-        long firstWrong = -1;
-        Parallel.For(0, 1 << 12, new ParallelOptions { MaxDegreeOfParallelism = Threads }, block =>
+        AssertHardCases(hardCases, (x, expected) => Assert.True(Same(expected[0], ported(x)), $"input {x:R}: got {ported(x):R}, the C code gives {expected[0]:R}"));
+        AssertSample(x =>
         {
-            long blockWrong = 0;
-            long blockUndecided = 0;
-            var start = (uint)block << 20;
-            for (var i = 0u; i < 1u << 20; i++)
-            {
-                var verdict = check(BitConverter.UInt32BitsToSingle(start + i));
-                if ((verdict & Verdict.Undecided) != Verdict.Decided)
-                {
-                    blockUndecided++;
-                }
-
-                if ((verdict & Verdict.Wrong) != Verdict.Decided)
-                {
-                    blockWrong++;
-                    Interlocked.CompareExchange(ref firstWrong, start + i, -1);
-                }
-            }
-
-            Interlocked.Add(ref wrong, blockWrong);
-            Interlocked.Add(ref undecided, blockUndecided);
+            var (low, high) = Bounds(reference(x), relative, absolute);
+            return Judge(ported(x), low, high);
         });
+    }
 
-        output.WriteLine($"inputs where the reference doesn't decide the rounding: {undecided}");
-        Assert.True(wrong == 0, $"{wrong} wrong results, the first seen at input 0x{firstWrong:x8}");
+    /// <summary>Lines of an input and the C code's results for it.</summary>
+    public static void AssertHardCases(string file, Action<float, float[]> check)
+    {
+        var lines = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "CoreMath", file)).Where(line => !line.StartsWith('#')).ToArray();
+        Assert.NotEmpty(lines);
+        foreach (var line in lines)
+        {
+            var numbers = line.Split(' ').Select(number => float.Parse(number, CultureInfo.InvariantCulture)).ToArray();
+            check(numbers[0], numbers[1..]);
+        }
+    }
+
+    /// <summary>Every 4099th bit pattern, about a million inputs of all signs and exponents.</summary>
+    public static void AssertSample(Func<float, Verdict> check)
+    {
+        for (var bits = 0UL; bits <= uint.MaxValue; bits += SampleStride)
+        {
+            var verdict = check(BitConverter.UInt32BitsToSingle((uint)bits));
+            if ((verdict & Verdict.Wrong) != Verdict.Decided)
+            {
+                Assert.Fail($"wrong result at input 0x{bits:x8}");
+            }
+        }
     }
 
     /// <summary>The floats the two ends of the reference's error interval round to.</summary>

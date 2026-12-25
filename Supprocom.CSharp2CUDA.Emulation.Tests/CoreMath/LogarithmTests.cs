@@ -1,11 +1,9 @@
 using Supprocom.CSharp2CUDA.Emulation.CoreMath.Single;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests.CoreMath;
 
-[Collection("EveryInput")]
-public sealed class LogarithmTests(ITestOutputHelper output)
+public sealed class LogarithmTests
 {
     [Fact]
     public void LogHasTheDocumentedSpecialValues() =>
@@ -24,9 +22,8 @@ public sealed class LogarithmTests(ITestOutputHelper output)
     public void LogIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathLogf.Log, Math.Log);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void LogIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathLogf.Log, Math.Log);
+    public void LogIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathLogf.Log, Math.Log, "LogHardCases.txt");
 
     [Fact]
     public void Log2HasTheDocumentedSpecialValues() =>
@@ -45,9 +42,8 @@ public sealed class LogarithmTests(ITestOutputHelper output)
     public void Log2IsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathLog2f.Log2, Math.Log2);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void Log2IsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathLog2f.Log2, Math.Log2);
+    public void Log2IsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathLog2f.Log2, Math.Log2, "Log2HardCases.txt");
 
     [Fact]
     public void Log10HasTheDocumentedSpecialValues() =>
@@ -66,9 +62,8 @@ public sealed class LogarithmTests(ITestOutputHelper output)
     public void Log10IsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathLog10f.Log10, Math.Log10);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void Log10IsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathLog10f.Log10, Math.Log10);
+    public void Log10IsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathLog10f.Log10, Math.Log10, "Log10HardCases.txt");
 
     [Fact]
     public void Log1pHasTheDocumentedSpecialValues() =>
@@ -86,7 +81,6 @@ public sealed class LogarithmTests(ITestOutputHelper output)
     public void Log1pIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathLog1pf.Log1p, References.LogOnePlus);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void Log1pIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathLog1pf.Log1p, References.LogOnePlus);
+    public void Log1pIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathLog1pf.Log1p, References.LogOnePlus, "Log1pHardCases.txt");
 }

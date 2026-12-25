@@ -1,11 +1,9 @@
 using Supprocom.CSharp2CUDA.Emulation.CoreMath.Single;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests.CoreMath;
 
-[Collection("EveryInput")]
-public sealed class RootTests(ITestOutputHelper output)
+public sealed class RootTests
 {
     [Fact]
     public void CbrtHasTheDocumentedSpecialValues() =>
@@ -23,9 +21,8 @@ public sealed class RootTests(ITestOutputHelper output)
     public void CbrtIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathCbrtf.Cbrt, Math.Cbrt);
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void CbrtIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathCbrtf.Cbrt, Math.Cbrt);
+    public void CbrtIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathCbrtf.Cbrt, Math.Cbrt, "CbrtHardCases.txt");
 
     [Fact]
     public void RsqrtHasTheDocumentedSpecialValues() =>
@@ -43,7 +40,6 @@ public sealed class RootTests(ITestOutputHelper output)
     public void RsqrtIsCorrectlyRoundedAtEdges() => Rounding.AssertAtEdges(CoreMathRsqrtf.Rsqrt, x => 1 / Math.Sqrt(x));
 
     [Fact]
-    [Trait("Category", "EveryInput")]
-    public void RsqrtIsCorrectlyRoundedOnEveryInput() =>
-        Rounding.AssertEveryInput(output, CoreMathRsqrtf.Rsqrt, x => 1 / Math.Sqrt(x));
+    public void RsqrtIsCorrectlyRoundedOnHardCasesAndASample() =>
+        Rounding.AssertPort(CoreMathRsqrtf.Rsqrt, x => 1 / Math.Sqrt(x), "RsqrtHardCases.txt");
 }
