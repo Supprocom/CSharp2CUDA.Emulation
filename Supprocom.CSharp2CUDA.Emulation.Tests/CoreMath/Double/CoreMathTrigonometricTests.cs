@@ -18,6 +18,8 @@ public sealed class CoreMathTrigonometricTests
     [InlineData("cospi")]
     [InlineData("asin")]
     [InlineData("acos")]
+    [InlineData("atan")]
+    [InlineData("atan2")]
     public void GivesTheResultsOfTheCSource(string name)
     {
         var wrong = new List<string>();
@@ -71,6 +73,10 @@ public sealed class CoreMathTrigonometricTests
         { "cospi", Infinity, 0, NaN, 0 },
         { "cospi", NegativeInfinity, 0, NaN, 0 },
         { "cospi", NaN, 0, NaN, 0 },
+    };
+
+    public static TheoryData<string, double, double, double, double> InverseSpecialValues => new()
+    {
         { "asin", 0.0, 0, 0.0, 0 },
         { "asin", -0.0, 0, -0.0, 0 },
         { "asin", 1.5, 0, NaN, 0 },
@@ -86,10 +92,40 @@ public sealed class CoreMathTrigonometricTests
         { "acos", NaN, 0, NaN, 0 },
         { "acos", -1.0, 0, Math.PI, 0 },
         { "acos", 0.0, 0, 1.5707963267948966, 0 },
+        { "atan", 0.0, 0, 0.0, 0 },
+        { "atan", -0.0, 0, -0.0, 0 },
+        { "atan", Infinity, 0, 1.5707963267948966, 0 },
+        { "atan", NegativeInfinity, 0, -1.5707963267948966, 0 },
+        { "atan", NaN, 0, NaN, 0 },
+        { "atan2", 0.0, -0.0, Math.PI, 0 },
+        { "atan2", -0.0, -0.0, -Math.PI, 0 },
+        { "atan2", 0.0, 0.0, 0.0, 0 },
+        { "atan2", -0.0, 0.0, -0.0, 0 },
+        { "atan2", 0.0, -2, Math.PI, 0 },
+        { "atan2", -0.0, -2, -Math.PI, 0 },
+        { "atan2", 0.0, 2, 0.0, 0 },
+        { "atan2", -0.0, 2, -0.0, 0 },
+        { "atan2", -2, 0.0, -1.5707963267948966, 0 },
+        { "atan2", -2, -0.0, -1.5707963267948966, 0 },
+        { "atan2", 2, 0.0, 1.5707963267948966, 0 },
+        { "atan2", 2, -0.0, 1.5707963267948966, 0 },
+        { "atan2", 2, NegativeInfinity, Math.PI, 0 },
+        { "atan2", -2, NegativeInfinity, -Math.PI, 0 },
+        { "atan2", 2, Infinity, 0.0, 0 },
+        { "atan2", -2, Infinity, -0.0, 0 },
+        { "atan2", Infinity, 2, 1.5707963267948966, 0 },
+        { "atan2", NegativeInfinity, -2, -1.5707963267948966, 0 },
+        { "atan2", Infinity, NegativeInfinity, 2.356194490192345, 0 },
+        { "atan2", NegativeInfinity, NegativeInfinity, -2.356194490192345, 0 },
+        { "atan2", Infinity, Infinity, 0.7853981633974483, 0 },
+        { "atan2", NegativeInfinity, Infinity, -0.7853981633974483, 0 },
+        { "atan2", NaN, 1, NaN, 0 },
+        { "atan2", 1, NaN, NaN, 0 },
     };
 
     [Theory]
     [MemberData(nameof(SpecialValues))]
+    [MemberData(nameof(InverseSpecialValues))]
     public void GivesCudasSpecialValues(string name, double x, double y, double first, double second)
     {
         var results = Call(name, x, y);
@@ -109,6 +145,8 @@ public sealed class CoreMathTrigonometricTests
     [InlineData("cospi", 3)]
     [InlineData("asin", 3)]
     [InlineData("acos", 3)]
+    [InlineData("atan", 3)]
+    [InlineData("atan2", 3)]
     public void IsCloseToDotNet(string name, long ulps)
     {
         var worst = 0L;
@@ -144,6 +182,10 @@ public sealed class CoreMathTrigonometricTests
                 return [CoreMathAsin.Asin(x)];
             case "acos":
                 return [CoreMathAcos.Acos(x)];
+            case "atan":
+                return [CoreMathAtan.Atan(x)];
+            case "atan2":
+                return [CoreMathAtan2.Atan2(x, y)];
             default:
                 throw new ArgumentOutOfRangeException(nameof(name), name, "No such function.");
         }
@@ -158,6 +200,8 @@ public sealed class CoreMathTrigonometricTests
         "cospi" => [double.CosPi(x)],
         "asin" => [Math.Asin(x)],
         "acos" => [Math.Acos(x)],
+        "atan" => [Math.Atan(x)],
+        "atan2" => [Math.Atan2(x, y)],
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No such function."),
     };
 
@@ -175,6 +219,8 @@ public sealed class CoreMathTrigonometricTests
                 "sinpi" or "cospi" => (even ? Uniform(a, -4, 4) : Magnitude(a, b, -60, 40), 0),
                 "asin" => (even ? Uniform(a, -1, 1) : Magnitude(a, b, -60, 0), 0),
                 "acos" => (even ? Uniform(a, -1, 1) : Magnitude(a, b, -60, 0), 0),
+                "atan" => (even ? Uniform(a, -100, 100) : Magnitude(a, b, -40, 60), 0),
+                "atan2" => (Magnitude(a, b, -30, 30), Magnitude(b, a, -30, 30)),
                 _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No such function."),
             };
         }
