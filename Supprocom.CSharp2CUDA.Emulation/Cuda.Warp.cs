@@ -73,7 +73,7 @@ public static partial class Cuda
 
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -86,7 +86,7 @@ public static partial class Cuda
 
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -99,7 +99,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -112,7 +112,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -125,7 +125,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -138,7 +138,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -151,7 +151,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of laneMask count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -164,7 +164,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of laneMask count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -177,7 +177,7 @@ public static partial class Cuda
 
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -190,7 +190,7 @@ public static partial class Cuda
 
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -203,7 +203,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -216,7 +216,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -229,7 +229,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -242,7 +242,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -255,7 +255,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of laneMask count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -268,7 +268,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of laneMask count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -281,7 +281,7 @@ public static partial class Cuda
 
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -294,7 +294,7 @@ public static partial class Cuda
 
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -307,7 +307,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -320,7 +320,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -333,7 +333,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -346,7 +346,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -359,7 +359,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of laneMask count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -372,7 +372,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of laneMask count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -385,7 +385,7 @@ public static partial class Cuda
 
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -398,7 +398,7 @@ public static partial class Cuda
 
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -411,7 +411,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -424,7 +424,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -437,7 +437,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -450,7 +450,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -463,7 +463,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of laneMask count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -476,7 +476,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of laneMask count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -489,7 +489,7 @@ public static partial class Cuda
 
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -502,7 +502,7 @@ public static partial class Cuda
 
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -515,7 +515,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -528,7 +528,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -541,7 +541,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -554,7 +554,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -567,7 +567,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of laneMask count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -580,7 +580,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of laneMask count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -593,7 +593,7 @@ public static partial class Cuda
 
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -606,7 +606,7 @@ public static partial class Cuda
 
     /// <summary>The value of lane srcLane % width of the caller's group of width lanes.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -619,7 +619,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -632,7 +632,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta below the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -645,7 +645,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -658,7 +658,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane delta above the caller's; the own value if that leaves the group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of delta count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of delta count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -671,7 +671,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of laneMask count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -684,7 +684,7 @@ public static partial class Cuda
 
     /// <summary>The value of the lane whose number is the caller's XOR laneMask; the own value if that lane is in a later group.</summary>
     /// <remarks>
-    /// <para>Reading from a lane that doesn't take part gives an undefined value in CUDA; here it throws <see cref="InvalidOperationException"/>, as does a width other than 1, 2, 4, 8, 16 or 32. Only the low 5 bits of laneMask count.</para>
+    /// <para>A value read from a lane that doesn't take part: CUDA leaves the value undefined; here all its bits are set. A width other than 1, 2, 4, 8, 16 or 32 throws <see cref="InvalidOperationException"/>. Only the low 5 bits of laneMask count.</para>
     /// <para>The mask has to name the calling lane, else it throws <see cref="InvalidOperationException"/>. Lanes
     /// whose calls differ in name, type or mask don't meet; CUDA leaves that undefined, and here it ends as a
     /// deadlock that launch throws, or, if the lanes waited for exit, goes on without them.</para>
@@ -1040,7 +1040,7 @@ public static partial class Cuda
 
     // The source lane as the PTX ISA computes it for shfl.sync: a lane outside the range leaves the own value.
     private static T Shuffle<T>(Shfl mode, uint mask, T value, int operand, int width)
-        where T : unmanaged
+        where T : unmanaged, IBinaryNumber<T>
     {
         var call = mode switch
         {
@@ -1068,13 +1068,8 @@ public static partial class Cuda
         };
 
         var exchange = thread.Block.MeetWarp(thread, $"{call}({typeof(T).Name})", mask, value);
-        if ((exchange.Lanes & (1u << source)) == 0)
-        {
-            throw new InvalidOperationException(
-                $"{call}: lane {lane} reads lane {source}, which doesn't take part in the call.");
-        }
-
-        return exchange.Values[source];
+        // A kernel may make such a read and discard it, so it goes on; a kernel that uses the value shows it.
+        return (exchange.Lanes & (1u << source)) != 0 ? exchange.Values[source] : T.AllBitsSet;
     }
 
     // The lanes bring the bits of their values, so that NaNs and zeros of either sign stay apart.

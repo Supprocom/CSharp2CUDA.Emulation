@@ -222,34 +222,73 @@ public sealed class WarpTests
             results);
     }
 
-    /// <summary>The guide's "lane 0 does not participate".</summary>
+    /// <summary>The guide's "lane 0 does not participate": the value it reads is undefined.</summary>
     [Fact]
-    public void ReadingFromALaneThatDoesNotTakePartThrows()
+    public void AValueFromALaneThatDoesNotTakePartHasAllBitsSet()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => launch(1, 32, () =>
-        {
-            if (threadIdx.x % warpSize > 0)
-            {
-                __shfl_sync(All, 1, 0);
-            }
-        }));
+        var results = new (int, uint, long, ulong, int, long)[32];
 
-        Assert.Contains("reads lane 0", error.Message, StringComparison.Ordinal);
+        launch(1, 32, () =>
+        {
+            var lane = (int)threadIdx.x;
+            if (lane > 0)
+            {
+                results[lane] = (
+                    __shfl_sync(All, 1, 0),
+                    __shfl_sync(All, 1u, 0),
+                    __shfl_sync(All, 1L, 0),
+                    __shfl_sync(All, 1UL, 0),
+                    BitConverter.SingleToInt32Bits(__shfl_sync(All, 1f, 0)),
+                    BitConverter.DoubleToInt64Bits(__shfl_sync(All, 1.0, 0)));
+            }
+        });
+
+        Assert.All(results.Skip(1), result => Assert.Equal((-1, uint.MaxValue, -1L, ulong.MaxValue, -1, -1L), result));
     }
 
     /// <summary>The guide's "destination lanes 5, 6 are not active for lanes 3, 4".</summary>
     [Fact]
-    public void ReadingBeyondTheMaskThrows()
+    public void LanesBeyondTheMaskGiveAllBitsSet()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => launch(1, 32, () =>
-        {
-            if (threadIdx.x % warpSize <= 4)
-            {
-                __shfl_down_sync(0b11111, 1, 2);
-            }
-        }));
+        var results = new int[5];
 
-        Assert.Contains("which doesn't take part", error.Message, StringComparison.Ordinal);
+        launch(1, 32, () =>
+        {
+            var lane = (int)threadIdx.x;
+            if (lane <= 4)
+            {
+                results[lane] = __shfl_down_sync(0b11111, lane, 2);
+            }
+        });
+
+        Assert.Equal([2, 3, 4, -1, -1], results);
+    }
+
+    // The last warp of 40 threads has 8 lanes. A shuffle with the full mask reads lanes that aren't there, and the
+    // kernel discards what it reads from them.
+    [Fact]
+    public void AReductionInAWarpThatIsNotFullRuns()
+    {
+        var sums = new int[40];
+
+        launch(1, 40, () =>
+        {
+            var lane = (int)threadIdx.x % 32;
+            var lanes = threadIdx.x < 32 ? 32 : 8;
+            var sum = lane + 1;
+            for (var offset = 16; offset > 0; offset /= 2)
+            {
+                var other = __shfl_down_sync(All, sum, (uint)offset);
+                if (lane + offset < lanes)
+                {
+                    sum += other;
+                }
+            }
+
+            sums[threadIdx.x] = sum;
+        });
+
+        Assert.Equal((528, 36), (sums[0], sums[32]));
     }
 
     /// <summary>The guide's "width is not a power of 2", and the other widths it rules out.</summary>

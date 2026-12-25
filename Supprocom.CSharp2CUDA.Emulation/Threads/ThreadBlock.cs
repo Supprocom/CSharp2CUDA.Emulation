@@ -32,7 +32,6 @@ internal sealed class ThreadBlock : IDisposable
         BlockDim = block;
         Shared = new SharedArea(sharedBytes);
         _kernel = kernel;
-        _finished = grid.x == 0 || grid.y == 0 || grid.z == 0;
 
         _threads = new CudaThread[checked((int)(block.x * block.y * block.z))];
         for (var i = 0; i < _threads.Length; i++)
@@ -65,11 +64,23 @@ internal sealed class ThreadBlock : IDisposable
 
     public static void Run(dim3 grid, dim3 block, int sharedBytes, Action kernel)
     {
+        Accept(grid, nameof(grid));
+        Accept(block, nameof(block));
         using var launch = new ThreadBlock(grid, block, sharedBytes, kernel);
         launch.RunThreads();
         if (launch._failure is { } failure)
         {
             ExceptionDispatchInfo.Throw(failure);
+        }
+    }
+
+    // CUDA rejects a launch with a component of 0, which is what default(dim3) has.
+    private static void Accept(dim3 size, string parameter)
+    {
+        if (size.x == 0 || size.y == 0 || size.z == 0)
+        {
+            throw new ArgumentException(
+                $"A grid or block can't have a component of 0: ({size.x}, {size.y}, {size.z}).", parameter);
         }
     }
 

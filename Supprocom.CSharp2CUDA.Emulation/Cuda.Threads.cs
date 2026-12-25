@@ -61,7 +61,7 @@ public static partial class Cuda
     /// <remarks>
     /// <para>
     /// Every thread of a block is a thread of the operating system with a stack of 256 KiB. Blocks run one after
-    /// another, x fastest. A grid or block with a component of 0 runs nothing. An exception in one thread stops
+    /// another, x fastest. A grid or block with a component of 0 throws <see cref="ArgumentException"/>. An exception in one thread stops
     /// the others at their next barrier, warp call, atomic, fence, volatileLoad or __nanosleep and is thrown here. So is an
     /// <see cref="InvalidOperationException"/> when every unfinished thread of a block waits in a barrier or warp
     /// call and none can complete.

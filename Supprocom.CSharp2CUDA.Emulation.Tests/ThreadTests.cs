@@ -50,17 +50,27 @@ public sealed class ThreadTests
     }
 
     [Theory]
-    [InlineData(0u, 1u, 4u, 1u)]
-    [InlineData(1u, 0u, 4u, 1u)]
-    [InlineData(2u, 2u, 0u, 1u)]
-    [InlineData(2u, 2u, 4u, 0u)]
-    public void AGridOrBlockWithAComponentOfZeroRunsNothing(uint gx, uint gz, uint bx, uint by)
+    [InlineData(0u, 1u, 4u, 1u, "grid", "(0, 1, 1)")]
+    [InlineData(1u, 0u, 4u, 1u, "grid", "(1, 1, 0)")]
+    [InlineData(2u, 2u, 0u, 1u, "block", "(0, 1, 1)")]
+    [InlineData(2u, 2u, 4u, 0u, "block", "(4, 0, 1)")]
+    public void AGridOrBlockWithAComponentOfZeroThrows(uint gx, uint gz, uint bx, uint by, string name, string values)
     {
         var runs = 0;
 
-        launch(new dim3(gx, 1, gz), new dim3(bx, by), () => Interlocked.Increment(ref runs));
+        var error = Assert.Throws<ArgumentException>(
+            () => launch(new dim3(gx, 1, gz), new dim3(bx, by), () => Interlocked.Increment(ref runs)));
 
+        Assert.Equal(name, error.ParamName);
+        Assert.Contains(values, error.Message, StringComparison.Ordinal);
         Assert.Equal(0, runs);
+    }
+
+    [Fact]
+    public void ADim3ThatWasNeverSetIsRejected()
+    {
+        Assert.Equal("grid", Assert.Throws<ArgumentException>(() => launch(default, 1, () => { })).ParamName);
+        Assert.Equal("block", Assert.Throws<ArgumentException>(() => launch(1, default, 8, () => { })).ParamName);
     }
 
     [Fact]
