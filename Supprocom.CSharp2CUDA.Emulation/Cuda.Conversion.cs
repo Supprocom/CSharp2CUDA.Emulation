@@ -405,7 +405,7 @@ public static partial class Cuda
 
     /// <summary>Converts a double to a float, rounding to the nearest, ties to even.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__double2float_rn")]
@@ -414,7 +414,7 @@ public static partial class Cuda
 
     /// <summary>Converts a double to a float, rounding toward zero.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__double2float_rz")]
@@ -423,7 +423,7 @@ public static partial class Cuda
 
     /// <summary>Converts a double to a float, rounding up.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__double2float_ru")]
@@ -432,7 +432,7 @@ public static partial class Cuda
 
     /// <summary>Converts a double to a float, rounding down.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__double2float_rd")]
@@ -441,7 +441,7 @@ public static partial class Cuda
 
     /// <summary>Converts an int to a float, rounding to the nearest, ties to even.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__int2float_rn")]
@@ -450,7 +450,7 @@ public static partial class Cuda
 
     /// <summary>Converts an int to a float, rounding toward zero.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__int2float_rz")]
@@ -459,7 +459,7 @@ public static partial class Cuda
 
     /// <summary>Converts an int to a float, rounding up.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__int2float_ru")]
@@ -468,7 +468,7 @@ public static partial class Cuda
 
     /// <summary>Converts an int to a float, rounding down.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__int2float_rd")]
@@ -486,7 +486,7 @@ public static partial class Cuda
 
     /// <summary>Converts an unsigned int to a float, rounding to the nearest, ties to even.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__uint2float_rn")]
@@ -495,7 +495,7 @@ public static partial class Cuda
 
     /// <summary>Converts an unsigned int to a float, rounding toward zero.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__uint2float_rz")]
@@ -504,7 +504,7 @@ public static partial class Cuda
 
     /// <summary>Converts an unsigned int to a float, rounding up.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__uint2float_ru")]
@@ -513,7 +513,7 @@ public static partial class Cuda
 
     /// <summary>Converts an unsigned int to a float, rounding down.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__uint2float_rd")]
@@ -531,7 +531,7 @@ public static partial class Cuda
 
     /// <summary>Converts a long to a float, rounding to the nearest, ties to even.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ll2float_rn")]
@@ -540,7 +540,7 @@ public static partial class Cuda
 
     /// <summary>Converts a long to a float, rounding toward zero.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ll2float_rz")]
@@ -549,7 +549,7 @@ public static partial class Cuda
 
     /// <summary>Converts a long to a float, rounding up.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ll2float_ru")]
@@ -558,7 +558,7 @@ public static partial class Cuda
 
     /// <summary>Converts a long to a float, rounding down.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ll2float_rd")]
@@ -567,7 +567,7 @@ public static partial class Cuda
 
     /// <summary>Converts a long to a double, rounding to the nearest, ties to even.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ll2double_rn")]
@@ -576,7 +576,7 @@ public static partial class Cuda
 
     /// <summary>Converts a long to a double, rounding toward zero.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ll2double_rz")]
@@ -585,7 +585,7 @@ public static partial class Cuda
 
     /// <summary>Converts a long to a double, rounding up.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ll2double_ru")]
@@ -594,7 +594,7 @@ public static partial class Cuda
 
     /// <summary>Converts a long to a double, rounding down.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ll2double_rd")]
@@ -603,7 +603,7 @@ public static partial class Cuda
 
     /// <summary>Converts an unsigned long to a float, rounding to the nearest, ties to even.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ull2float_rn")]
@@ -612,7 +612,7 @@ public static partial class Cuda
 
     /// <summary>Converts an unsigned long to a float, rounding toward zero.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ull2float_rz")]
@@ -621,7 +621,7 @@ public static partial class Cuda
 
     /// <summary>Converts an unsigned long to a float, rounding up.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ull2float_ru")]
@@ -630,7 +630,7 @@ public static partial class Cuda
 
     /// <summary>Converts an unsigned long to a float, rounding down.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ull2float_rd")]
@@ -639,7 +639,7 @@ public static partial class Cuda
 
     /// <summary>Converts an unsigned long to a double, rounding to the nearest, ties to even.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ull2double_rn")]
@@ -648,7 +648,7 @@ public static partial class Cuda
 
     /// <summary>Converts an unsigned long to a double, rounding toward zero.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ull2double_rz")]
@@ -657,7 +657,7 @@ public static partial class Cuda
 
     /// <summary>Converts an unsigned long to a double, rounding up.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ull2double_ru")]
@@ -666,7 +666,7 @@ public static partial class Cuda
 
     /// <summary>Converts an unsigned long to a double, rounding down.</summary>
     /// <remarks>
-    /// Result: correctly rounded; CUDA's own result can differ from it by up to 0 ulp.
+    /// Result: exact.
     /// Source: CUDA Math API, Type Casting Intrinsics; IEEE 754.
     /// </remarks>
     [CudaName("__ull2double_rd")]
