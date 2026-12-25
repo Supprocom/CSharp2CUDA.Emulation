@@ -3,3 +3,63 @@ Supprocom.CSharp2CUDA.Emulation.CudaNameAttribute
 Supprocom.CSharp2CUDA.Emulation.CudaNameAttribute.CudaNameAttribute(string! name) -> void
 Supprocom.CSharp2CUDA.Emulation.CudaNameAttribute.Name.get -> string!
 Supprocom.CSharp2CUDA.Emulation.Cuda
+static Supprocom.CSharp2CUDA.Emulation.Cuda.abs(int a) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.abs(long a) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__brevll(ulong x) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__brev(uint x) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__byte_perm(uint x, uint y, uint s) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__clz(int x) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__clzll(long x) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_hi(int srcA, int srcB, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_hi(uint srcA, uint srcB, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_lo(int srcA, int srcB, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_lo(uint srcA, uint srcB, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp4a(int srcA, int srcB, int c) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp4a(uint srcA, uint srcB, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__ffs(int x) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__ffsll(long x) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__fns(uint mask, uint base, int offset) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__funnelshift_lc(uint lo, uint hi, uint shift) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__funnelshift_l(uint lo, uint hi, uint shift) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__funnelshift_rc(uint lo, uint hi, uint shift) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__funnelshift_r(uint lo, uint hi, uint shift) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__hadd(int x, int y) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.llabs(long a) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.llmax(long a, long b) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.llmin(long a, long b) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.max(int a, int b) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.max(int a, uint b) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.max(long a, long b) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.max(long a, ulong b) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.max(uint a, int b) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.max(uint a, uint b) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.max(ulong a, long b) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.max(ulong a, ulong b) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.min(int a, int b) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.min(int a, uint b) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.min(long a, long b) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.min(long a, ulong b) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.min(uint a, int b) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.min(uint a, uint b) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.min(ulong a, long b) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.min(ulong a, ulong b) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__mul24(int x, int y) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__mul64hi(long x, long y) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__mulhi(int x, int y) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__nv_bswap16(ushort x) -> ushort
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__nv_bswap32(uint x) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__nv_bswap64(ulong x) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__popcll(ulong x) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__popc(uint x) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__rhadd(int x, int y) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__sad(int x, int y, uint z) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__uhadd(uint x, uint y) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.ullmax(ulong a, ulong b) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.ullmin(ulong a, ulong b) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.umax(uint a, uint b) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.umin(uint a, uint b) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__umul24(uint x, uint y) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__umul64hi(ulong x, ulong y) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__umulhi(uint x, uint y) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__urhadd(uint x, uint y) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__usad(uint x, uint y, uint z) -> uint
