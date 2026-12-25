@@ -55,6 +55,66 @@ public sealed class BlockAtomicTests
         Assert.Equal((2 * 64 * 10, 0u), (unguarded, mutex));
     }
 
+    /// <summary>
+    /// Thread 0 takes the lock and throws without giving it back. The others spin on one call, which has to end
+    /// them, or launch never returns.
+    /// </summary>
+    [Theory]
+    [InlineData("atomicCAS")]
+    [InlineData("atomicExch")]
+    [InlineData("atomicAdd of int")]
+    [InlineData("atomicAdd of float")]
+    [InlineData("atomicAdd of double")]
+    [InlineData("__threadfence")]
+    [InlineData("__threadfence_block")]
+    [InlineData("__threadfence_system")]
+    public async Task AFailedLaunchEndsAThreadThatSpins(string spin)
+    {
+        var taken = 0;
+        var single = 0f;
+        var wide = 0.0;
+        Func<bool> isTaken = spin switch
+        {
+            "atomicCAS" => () => atomicCAS(ref taken, 0, 1) != 0,
+            "atomicExch" => () => atomicExch(ref taken, 1) != 0,
+            "atomicAdd of int" => () => atomicAdd(ref taken, 0) != 0,
+            "atomicAdd of float" => () => atomicAdd(ref single, 0f) != 0,
+            "atomicAdd of double" => () => atomicAdd(ref wide, 0.0) != 0,
+            "__threadfence" => () => Fenced(__threadfence),
+            "__threadfence_block" => () => Fenced(__threadfence_block),
+            _ => () => Fenced(__threadfence_system),
+        };
+
+        var run = Task.Run(() => launch(1, 3, () =>
+        {
+            ref var held = ref shared<int>("held");
+            if (threadIdx.x == 0)
+            {
+                taken = 1;
+                single = 1;
+                wide = 1;
+                volatileStore(ref held, 1);
+                throw new ArithmeticException();
+            }
+
+            while (Volatile.Read(ref held) == 0)
+            {
+            }
+
+            while (isTaken())
+            {
+            }
+        }));
+
+        await Assert.ThrowsAsync<ArithmeticException>(() => run.WaitAsync(TimeSpan.FromSeconds(60)));
+
+        static bool Fenced(Action fence)
+        {
+            fence();
+            return true;
+        }
+    }
+
     private static void MutexLock(ref uint mutex)
     {
         var ns = 8u;

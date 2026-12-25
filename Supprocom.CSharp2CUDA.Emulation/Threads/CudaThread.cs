@@ -20,6 +20,19 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx) 
         _current ?? throw new InvalidOperationException(
             "CUDA's built-in variables, barriers, warp calls and shared memory exist only inside Cuda.launch.");
 
+    /// <summary>
+    /// Ends the calling thread if it runs in a launch that has stopped, so that a thread that spins on a call
+    /// ends too. It does nothing outside a launch.
+    /// </summary>
+    public static void ThrowIfStopped() => _current?.Block.ThrowIfStopped();
+
+    /// <summary>The location again, after <see cref="ThrowIfStopped"/>.</summary>
+    public static ref T Live<T>(ref T location)
+    {
+        ThrowIfStopped();
+        return ref location;
+    }
+
     public ThreadBlock Block { get; } = block;
 
     /// <summary>Gets threadIdx as CUDA gives it.</summary>

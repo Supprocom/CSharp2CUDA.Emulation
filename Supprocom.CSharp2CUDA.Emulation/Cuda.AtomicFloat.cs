@@ -12,6 +12,7 @@ public static partial class Cuda
     [CudaName("atomicAdd")]
     public static float atomicAdd(ref float address, float val)
     {
+        CudaThread.ThrowIfStopped();
         var shared = SharedMemory.Contains(ref address);
         var old = Volatile.Read(ref address);
         while (true)
@@ -53,6 +54,7 @@ public static partial class Cuda
     [CudaName("atomicAdd")]
     public static double atomicAdd(ref double address, double val)
     {
+        CudaThread.ThrowIfStopped();
         var old = Volatile.Read(ref address);
         while (true)
         {

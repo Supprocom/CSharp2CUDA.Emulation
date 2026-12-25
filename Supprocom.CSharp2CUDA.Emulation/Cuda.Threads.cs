@@ -62,7 +62,7 @@ public static partial class Cuda
     /// <para>
     /// Every thread of a block is a thread of the operating system with a stack of 256 KiB. Blocks run one after
     /// another, x fastest. A grid or block with a component of 0 runs nothing. An exception in one thread stops
-    /// the others at their next barrier, warp call, volatile access or __nanosleep and is thrown here. So is an
+    /// the others at their next barrier, warp call, atomic, fence, volatileLoad or __nanosleep and is thrown here. So is an
     /// <see cref="InvalidOperationException"/> when every unfinished thread of a block waits in a barrier or warp
     /// call and none can complete.
     /// </para>
@@ -135,7 +135,11 @@ public static partial class Cuda
     /// <para>Source: CUDA Programming Guide, "Memory Fence Functions".</para>
     /// </remarks>
     [CudaName("__threadfence")]
-    public static void __threadfence() => Interlocked.MemoryBarrier();
+    public static void __threadfence()
+    {
+        CudaThread.ThrowIfStopped();
+        Interlocked.MemoryBarrier();
+    }
 
     /// <summary>A memory fence for the threads of the calling thread's block.</summary>
     /// <remarks>
@@ -144,7 +148,11 @@ public static partial class Cuda
     /// <para>Source: CUDA Programming Guide, "Memory Fence Functions".</para>
     /// </remarks>
     [CudaName("__threadfence_block")]
-    public static void __threadfence_block() => Interlocked.MemoryBarrier();
+    public static void __threadfence_block()
+    {
+        CudaThread.ThrowIfStopped();
+        Interlocked.MemoryBarrier();
+    }
 
     /// <summary>A memory fence for all threads of the device, the host and other devices.</summary>
     /// <remarks>
@@ -153,7 +161,11 @@ public static partial class Cuda
     /// <para>Source: CUDA Programming Guide, "Memory Fence Functions".</para>
     /// </remarks>
     [CudaName("__threadfence_system")]
-    public static void __threadfence_system() => Interlocked.MemoryBarrier();
+    public static void __threadfence_system()
+    {
+        CudaThread.ThrowIfStopped();
+        Interlocked.MemoryBarrier();
+    }
 
     /// <summary>Suspends the calling thread for about the given time.</summary>
     /// <remarks>
@@ -167,7 +179,7 @@ public static partial class Cuda
     [CudaName("__nanosleep")]
     public static void __nanosleep(uint nanoseconds)
     {
-        CudaThread.Running?.Block.ThrowIfStopped();
+        CudaThread.ThrowIfStopped();
         Thread.Sleep(TimeSpan.FromTicks(nanoseconds / TimeSpan.NanosecondsPerTick));
     }
 
@@ -203,7 +215,7 @@ public static partial class Cuda
     [CudaName("volatile")]
     public static bool volatileLoad(ref bool location)
     {
-        CudaThread.Running?.Block.ThrowIfStopped();
+        CudaThread.ThrowIfStopped();
         return Volatile.Read(ref location);
     }
 
@@ -223,7 +235,7 @@ public static partial class Cuda
     [CudaName("volatile")]
     public static sbyte volatileLoad(ref sbyte location)
     {
-        CudaThread.Running?.Block.ThrowIfStopped();
+        CudaThread.ThrowIfStopped();
         return Volatile.Read(ref location);
     }
 
@@ -243,7 +255,7 @@ public static partial class Cuda
     [CudaName("volatile")]
     public static byte volatileLoad(ref byte location)
     {
-        CudaThread.Running?.Block.ThrowIfStopped();
+        CudaThread.ThrowIfStopped();
         return Volatile.Read(ref location);
     }
 
@@ -263,7 +275,7 @@ public static partial class Cuda
     [CudaName("volatile")]
     public static short volatileLoad(ref short location)
     {
-        CudaThread.Running?.Block.ThrowIfStopped();
+        CudaThread.ThrowIfStopped();
         return Volatile.Read(ref location);
     }
 
@@ -283,7 +295,7 @@ public static partial class Cuda
     [CudaName("volatile")]
     public static ushort volatileLoad(ref ushort location)
     {
-        CudaThread.Running?.Block.ThrowIfStopped();
+        CudaThread.ThrowIfStopped();
         return Volatile.Read(ref location);
     }
 
@@ -303,7 +315,7 @@ public static partial class Cuda
     [CudaName("volatile")]
     public static int volatileLoad(ref int location)
     {
-        CudaThread.Running?.Block.ThrowIfStopped();
+        CudaThread.ThrowIfStopped();
         return Volatile.Read(ref location);
     }
 
@@ -323,7 +335,7 @@ public static partial class Cuda
     [CudaName("volatile")]
     public static uint volatileLoad(ref uint location)
     {
-        CudaThread.Running?.Block.ThrowIfStopped();
+        CudaThread.ThrowIfStopped();
         return Volatile.Read(ref location);
     }
 
@@ -343,7 +355,7 @@ public static partial class Cuda
     [CudaName("volatile")]
     public static long volatileLoad(ref long location)
     {
-        CudaThread.Running?.Block.ThrowIfStopped();
+        CudaThread.ThrowIfStopped();
         return Volatile.Read(ref location);
     }
 
@@ -363,7 +375,7 @@ public static partial class Cuda
     [CudaName("volatile")]
     public static ulong volatileLoad(ref ulong location)
     {
-        CudaThread.Running?.Block.ThrowIfStopped();
+        CudaThread.ThrowIfStopped();
         return Volatile.Read(ref location);
     }
 
@@ -383,7 +395,7 @@ public static partial class Cuda
     [CudaName("volatile")]
     public static float volatileLoad(ref float location)
     {
-        CudaThread.Running?.Block.ThrowIfStopped();
+        CudaThread.ThrowIfStopped();
         return Volatile.Read(ref location);
     }
 
@@ -403,7 +415,7 @@ public static partial class Cuda
     [CudaName("volatile")]
     public static double volatileLoad(ref double location)
     {
-        CudaThread.Running?.Block.ThrowIfStopped();
+        CudaThread.ThrowIfStopped();
         return Volatile.Read(ref location);
     }
 
