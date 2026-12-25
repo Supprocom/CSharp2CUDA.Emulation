@@ -9,6 +9,7 @@ public sealed class CoreMathGammaTests
 
     [Theory]
     [InlineData("tgamma")]
+    [InlineData("lgamma")]
     public void GivesTheResultsOfTheCSource(string name) => CoreMathTestData.AssertFileResults(name, 1, Call);
 
     // The "Returns" lists of CUDA's Math API, group__CUDA__MATH__DOUBLE, and known values of the functions.
@@ -26,6 +27,16 @@ public sealed class CoreMathGammaTests
         { "tgamma", 1.0, 1.0 },
         { "tgamma", 5.0, 24.0 },
         { "tgamma", 10.0, 362880.0 },
+        { "lgamma", 1.0, 0.0 },
+        { "lgamma", 2.0, 0.0 },
+        { "lgamma", 0.0, Infinity },
+        { "lgamma", -0.0, Infinity },
+        { "lgamma", -3.0, Infinity },
+        { "lgamma", NegativeInfinity, Infinity },
+        { "lgamma", Infinity, Infinity },
+        { "lgamma", NaN, NaN },
+        { "lgamma", 0.5, 0.5723649429247001 },
+        { "lgamma", 10.0, 12.801827480081469 },
     };
 
     [Theory]
@@ -39,13 +50,16 @@ public sealed class CoreMathGammaTests
     // The bound is CUDA's documented one; the reference is Stirling's series in decimal arithmetic.
     [Theory]
     [InlineData("tgamma", 10, -170, 171)]
+    [InlineData("lgamma", 4, -100, 100)]
     public void IsCloseToATextbookFormula(string name, long ulps, double low, double high)
     {
         var worst = 0L;
         var at = 0.0;
         foreach (var x in Arguments(low, high, 10_000))
         {
-            var expected = CoreMathReference.Tgamma(x);
+            var expected = string.Equals(name, "tgamma", StringComparison.Ordinal)
+                ? CoreMathReference.Tgamma(x)
+                : CoreMathReference.Lgamma(x);
             var distance = Math.Abs(CoreMathTestData.Ordinal(expected) - CoreMathTestData.Ordinal(Call(name, x, 0)[0]));
             if (distance > worst)
             {
@@ -59,6 +73,7 @@ public sealed class CoreMathGammaTests
     private static double[] Call(string name, double x, double y) => name switch
     {
         "tgamma" => [CoreMathTgamma.Tgamma(x)],
+        "lgamma" => [CoreMathLgamma.Lgamma(x)],
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No such function."),
     };
 

@@ -25,21 +25,27 @@ SOFTWARE.
 */
 // Ported to C# from src/binary64/tgamma/tgamma.c at commit 441f0ee.
 
+using System.Numerics;
+
 namespace Supprocom.CSharp2CUDA.Emulation.CoreMath.Double;
 
 // The logarithm of a positive normal double that tgamma and lgamma share.
 internal static partial class CoreMathGammaLog
 {
-    // Returns the high part of ln x and puts the rest into low.
+    // Returns the high part of ln x and puts the rest into low, for normal x.
     internal static double Log(double x, out double low)
     {
         var bits = BitConverter.DoubleToUInt64Bits(x);
-        var exponent = (double)((int)(bits >> 52) - 0x3ff);
-        bits &= ~0UL >> 12;
-        Split(bits, out var i1, out var i2);
-        var t = BitConverter.UInt64BitsToDouble(bits | (0x3ffUL << 52));
-        // r is close to 1/t, from two tables
-        var r = R1[i1] * R2[i2];
+        return Log(bits & (~0UL >> 12), (int)(bits >> 52) - 0x3ff, out low);
+    }
+
+    // The same from the mantissa bits and the exponent of x.
+    internal static double Log(ulong mantissa, int exponent, out double low)
+    {
+        Split(mantissa, out var i1, out var i2);
+        var t = BitConverter.UInt64BitsToDouble(mantissa | (0x3ffUL << 52));
+        // r is close to 1/t
+        var r = Reciprocal(i1, i2);
         var o = r * t;
         var dxl = Math.FusedMultiplyAdd(r, t, -o);
         var dxh = o - 1;
@@ -47,14 +53,34 @@ internal static partial class CoreMathGammaLog
         var dx = Math.FusedMultiplyAdd(r, t, -1);
         var dx2 = dx * dx;
         var f = dx2 * ((c[0] + dx * c[1]) + dx2 * (c[2] + dx * c[3]));
-        var lt = (L1[2 * i1 + 1] + L2[2 * i2 + 1]) + exponent * 0.6931471805437468;
+        double ed = exponent;
+        var lt = (L1[2 * i1 + 1] + L2[2 * i2 + 1]) + ed * 0.6931471805437468;
         var lh = lt + dxh;
         var ll = (lt - lh) + dxh;
-        ll += ((L1[2 * i1] + L2[2 * i2]) + 1.619851018665656e-11 * exponent) + dxl;
+        ll += ((L1[2 * i1] + L2[2 * i2]) + 1.619851018665656e-11 * ed) + dxl;
         ll += f;
         low = ll;
         return lh;
     }
+
+    // The mantissa bits and the exponent of a positive x, subnormals included.
+    internal static void Normalize(double x, out ulong mantissa, out int exponent)
+    {
+        var bits = BitConverter.DoubleToUInt64Bits(x);
+        var biased = (int)(bits >> 52);
+        if (biased == 0)
+        {
+            var shift = BitOperations.LeadingZeroCount(bits) - 11;
+            bits <<= shift;
+            biased = 1 - shift;
+        }
+
+        mantissa = bits & (~0UL >> 12);
+        exponent = biased - 0x3ff;
+    }
+
+    // The product of the two table values that is close to the reciprocal of the mantissa.
+    internal static double Reciprocal(int i1, int i2) => R1[i1] * R2[i2];
 
     // The indices into the two levels of tables for the mantissa bits of x.
     internal static void Split(ulong mantissa, out int i1, out int i2)
