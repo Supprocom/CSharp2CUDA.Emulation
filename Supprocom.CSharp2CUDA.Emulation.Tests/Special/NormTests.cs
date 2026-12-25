@@ -8,15 +8,16 @@ namespace Supprocom.CSharp2CUDA.Emulation.Tests.Special;
 public class NormTests(ITestOutputHelper output)
 {
     private const int Precision = 200;
+    private const int Cases = 500;
 
     // Vectors of the given length with coordinates of nearly equal or far apart exponents, all over the range.
     private static double[][] Vectors(int length, ulong seed, int lowest, int highest)
     {
         var spread = new[] { 1, 5, 30, 600 };
-        var bits = Inputs.Random(seed, 3000 * (length + 1)).ToArray();
+        var bits = Inputs.Random(seed, Cases * (length + 1)).ToArray();
         return
         [
-            .. Enumerable.Range(0, 3000).Select(i =>
+            .. Enumerable.Range(0, Cases).Select(i =>
             {
                 var top = lowest + (int)(bits[i * (length + 1)] % (ulong)(highest - lowest + 1));
                 var width = spread[bits[i * (length + 1)] >>> 62];

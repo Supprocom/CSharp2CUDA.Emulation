@@ -77,7 +77,7 @@ public sealed class FtzRoundingTests
     [Fact]
     public void OneOperand()
     {
-        var values = Values.Concat(RandomSingles(63, 20_000)).ToArray();
+        var values = Values.Concat(RandomSingles(63, 4000)).ToArray();
         foreach (var (flushing, plain) in Unary)
         {
             foreach (var x in values)

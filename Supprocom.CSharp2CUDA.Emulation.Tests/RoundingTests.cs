@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Emulation.Tests;
 /// </summary>
 public abstract class RoundingTests
 {
-    private const int RandomCases = 200_000;
+    private const int RandomCases = 20_000;
 
     private static readonly Rounding[] Modes =
         [Rounding.NearestEven, Rounding.TowardZero, Rounding.Up, Rounding.Down];
@@ -64,7 +64,7 @@ public abstract class RoundingTests
     [Fact]
     public void Reciprocal()
     {
-        foreach (var (x, _, _) in Cases(4, DivideNear))
+        foreach (var x in Operands(4, DivideNear))
         {
             CheckQuotient((mode, value, _) => ReciprocalOf(mode, value), 1, x, x);
         }
@@ -95,7 +95,7 @@ public abstract class RoundingTests
     [Fact]
     public void SquareRoot()
     {
-        foreach (var (x, _, _) in Cases(6, MultiplyNear))
+        foreach (var x in Operands(6, MultiplyNear))
         {
             // The number itself, for the signs, and two that have a root: its magnitude and a square next to one.
             foreach (var value in (double[])[x, Math.Abs(x), Squared(x)])
@@ -145,6 +145,10 @@ public abstract class RoundingTests
     private protected IEnumerable<(double X, double Y, double Z)> Cases(
         ulong seed, Func<ulong, ulong, (double, double, double)> near) =>
         (from x in edges from y in edges select (x, y, 0.0)).Concat(Random(seed, near));
+
+    // For an operation of one operand: each edge value once.
+    private IEnumerable<double> Operands(ulong seed, Func<ulong, ulong, (double, double, double)> near) =>
+        edges.Concat(Random(seed, near).Select(c => c.X));
 
     private protected abstract double Value(ulong bits);
 

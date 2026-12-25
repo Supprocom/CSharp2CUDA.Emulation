@@ -36,6 +36,6 @@ jobs:
 
       - name: Test
         run: >-
-          dotnet test Supprocom.CSharp2CUDA.Emulation.slnx
+          timeout 30m nice -n 19 dotnet test Supprocom.CSharp2CUDA.Emulation.slnx
           --configuration Release --no-build
           --logger "console;verbosity=minimal"

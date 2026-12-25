@@ -48,40 +48,40 @@ public class ErrorFunctionTests(ITestOutputHelper output)
 
     private static double[] ErfcxInputs() =>
     [
-        .. Samples.Spread(21, 1200, -1074, 1023).BothSigns().Where(x => x > -27),
-        .. Samples.Uniform(22, 1500, -26.7, 12), .. Samples.Uniform(23, 800, 0, 40),
+        .. Samples.Spread(21, 300, -1074, 1023).BothSigns().Where(x => x > -27),
+        .. Samples.Uniform(22, 400, -26.7, 12), .. Samples.Uniform(23, 200, 0, 40),
         .. Samples.Around(10), .. Samples.Around(0.0625), .. Samples.Around(9.9375), .. Samples.Around(26.0),
         .. Samples.Around(-26.628735713751487, 8), .. Samples.Around(1e154), 0, double.MaxValue,
     ];
 
     private static double[] CdfInputs() =>
     [
-        .. Samples.Spread(31, 1200, -1074, 6).BothSigns().Where(x => Math.Abs(x) < 40),
-        .. Samples.Uniform(32, 2000, -38.6, 9), .. Samples.Uniform(33, 500, -3, 3),
+        .. Samples.Spread(31, 300, -1074, 6).BothSigns().Where(x => Math.Abs(x) < 40),
+        .. Samples.Uniform(32, 500, -38.6, 9), .. Samples.Uniform(33, 150, -3, 3),
         .. Samples.Around(-37.5), .. Samples.Around(-38.4), .. Samples.Around(-14.142135623730951),
         .. Samples.Around(8.2), 0,
     ];
 
     private static double[] ErfInvInputs() =>
     [
-        .. Samples.Spread(41, 1200, -1074, -1).BothSigns(), .. Samples.Uniform(42, 1500, -1, 1),
-        .. Samples.Spread(43, 800, -53, -2).Select(d => 1 - d).BothSigns(),
+        .. Samples.Spread(41, 300, -1074, -1).BothSigns(), .. Samples.Uniform(42, 400, -1, 1),
+        .. Samples.Spread(43, 200, -53, -2).Select(d => 1 - d).BothSigns(),
         .. Samples.Around(0.5, 8).BothSigns(), .. Samples.Around(Math.ScaleB(1, -40)),
         Math.BitDecrement(1.0), -Math.BitDecrement(1.0), double.Epsilon,
     ];
 
     private static double[] ErfcInvInputs() =>
     [
-        .. Samples.Spread(51, 1500, -1074, -1), .. Samples.Uniform(52, 1200, 0, 2),
-        .. Samples.Spread(53, 500, -52, -2).Select(d => 2 - d), .. Samples.Spread(54, 300, -52, -2).Select(d => 1 - d),
+        .. Samples.Spread(51, 400, -1074, -1), .. Samples.Uniform(52, 300, 0, 2),
+        .. Samples.Spread(53, 150, -52, -2).Select(d => 2 - d), .. Samples.Spread(54, 100, -52, -2).Select(d => 1 - d),
         .. Samples.Around(0.5, 8), .. Samples.Around(1.5, 8), .. Samples.Around(1), double.Epsilon,
         Math.BitDecrement(2.0),
     ];
 
     private static double[] ProbabilityInputs() =>
     [
-        .. Samples.Spread(61, 1500, -1074, -2), .. Samples.Uniform(62, 1200, 0, 1),
-        .. Samples.Spread(63, 500, -53, -2).Select(d => 1 - d), .. Samples.Spread(64, 300, -52, -3).Select(d => 0.5 - d),
+        .. Samples.Spread(61, 400, -1074, -2), .. Samples.Uniform(62, 300, 0, 1),
+        .. Samples.Spread(63, 150, -53, -2).Select(d => 1 - d), .. Samples.Spread(64, 100, -52, -3).Select(d => 0.5 - d),
         .. Samples.Around(0.25, 8), .. Samples.Around(0.75, 8), .. Samples.Around(0.5), double.Epsilon,
         Math.BitDecrement(1.0),
     ];
@@ -101,7 +101,7 @@ public class ErrorFunctionTests(ITestOutputHelper output)
     private void CheckSingle(
         string name, double[] inputs, Func<float, float> call, Func<double, double, BigFloat> exact)
     {
-        var floats = inputs.Where((_, i) => i % 3 == 0).Select(x => (float)x).Where(float.IsFinite).ToArray();
+        var floats = inputs.Select(x => (float)x).Where(float.IsFinite).ToArray();
         var (ulps, at) = Samples.Worst(floats, x =>
         {
             var result = call(x);

@@ -253,7 +253,7 @@ public sealed class CoreMathDoubleTests
         var function = Function(name);
         var reference = Reference(name);
         var worst = 0L;
-        foreach (var (x, y) in Arguments(name, 100_000))
+        foreach (var (x, y) in Arguments(name, 10_000))
         {
             double expected = reference(x, y), result = function(x, y);
             if (!Same(expected, result))

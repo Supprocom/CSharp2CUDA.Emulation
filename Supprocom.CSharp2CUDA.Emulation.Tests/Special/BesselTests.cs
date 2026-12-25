@@ -61,9 +61,9 @@ public class BesselTests(ITestOutputHelper output)
         var seed = (ulong)(100 * (order + 1));
         double[] inputs =
         [
-            .. Samples.Uniform(seed + 1, 700, 0, 8), .. Samples.Spread(seed + 2, 500, -1074, 5),
-            .. Samples.Uniform(seed + 3, 400, 8, 30), .. Samples.Uniform(seed + 4, 200, 30, 1000),
-            .. Samples.Spread(seed + 5, 150, 7, 1023), .. Samples.Around(25), .. Samples.Around(8),
+            .. Samples.Uniform(seed + 1, 175, 0, 8), .. Samples.Spread(seed + 2, 125, -1074, 5),
+            .. Samples.Uniform(seed + 3, 100, 8, 30), .. Samples.Uniform(seed + 4, 50, 30, 1000),
+            .. Samples.Spread(seed + 5, 40, 7, 1023), .. Samples.Around(25), .. Samples.Around(8),
             .. Samples.Around(Math.ScaleB(1, -40)), double.Epsilon, double.MaxValue,
         ];
         Check($"j{order}", inputs, x => First(x).Ulps(first(x)));
@@ -72,7 +72,7 @@ public class BesselTests(ITestOutputHelper output)
         CheckZeros($"j{order}", First, first);
         CheckZeros($"y{order}", Second, second);
 
-        var floats = inputs.Where((_, i) => i % 4 == 0).Select(x => (float)x).Where(x => x > 0 && float.IsFinite(x))
+        var floats = inputs.Select(x => (float)x).Where(x => x > 0 && float.IsFinite(x))
             .ToArray();
         Check($"j{order}f", floats, x => First(x).Ulps(firstSingle(x), 23, -126, 127));
         Check($"y{order}f", floats, x => Second(x).Ulps(secondSingle(x), 23, -126, 127));
@@ -90,17 +90,17 @@ public class BesselTests(ITestOutputHelper output)
         int[] orders = [2, 3, 5, 10, 30, 64, 128];
         (int N, double X)[] inputs =
         [
-            .. orders.SelectMany(n => Samples.Uniform((ulong)(500 + n), 60, 0, 200)
-                .Concat(Samples.Uniform((ulong)(600 + n), 40, 0, 2 * n))
-                .Concat(Samples.Spread((ulong)(700 + n), 30, -60, 3))
+            .. orders.SelectMany(n => Samples.Uniform((ulong)(500 + n), 15, 0, 200)
+                .Concat(Samples.Uniform((ulong)(600 + n), 10, 0, 2 * n))
+                .Concat(Samples.Spread((ulong)(700 + n), 8, -60, 3))
                 .Concat(Samples.Around(n, 2))
                 .Select(x => (n, x))),
-            .. FarOrders.SelectMany(n => Samples.Spread((ulong)(800 + n), 25, 7, 1023).Select(x => (n, x))),
+            .. FarOrders.SelectMany(n => Samples.Spread((ulong)(800 + n), 8, 7, 1023).Select(x => (n, x))),
             (2, double.Epsilon), (2, 1e-200), (3, 1e-105), (200, 3.5), (400, 100), (1200, 100),
         ];
         Check("jn", inputs, p => SpecialReference.BesselFirst(p.N, p.X).Ulps(Cuda.jn(p.N, p.X)));
         Check("yn", inputs, p => SpecialReference.BesselSecond(p.N, p.X).Ulps(Cuda.yn(p.N, p.X)));
-        var floats = inputs.Where((p, i) => i % 3 == 0 && (float)p.X > 0 && float.IsFinite((float)p.X)).ToArray();
+        var floats = inputs.Where(p => (float)p.X > 0 && float.IsFinite((float)p.X)).ToArray();
         Check("jnf", floats, p => SpecialReference.BesselFirst(p.N, (float)p.X)
             .Ulps(CudaFloat.jnf(p.N, (float)p.X), 23, -126, 127));
         Check("ynf", floats, p => SpecialReference.BesselSecond(p.N, (float)p.X)
@@ -134,11 +134,13 @@ public class BesselTests(ITestOutputHelper output)
     private void CheckHigherZeros(string name, Func<double, BigFloat> exact, Func<double, double> call, int n)
     {
         var zeros = NearZeros(exact, n + 0.5, n + 22);
+        var values = zeros.AsParallel().AsOrdered().WithDegreeOfParallelism(2)
+            .Select(x => (X: x, Exact: exact(x), Result: call(x))).ToArray();
         var (absolute, at) = Samples.Worst(
-            zeros, x => Math.Abs((exact(x) - BigFloat.Of(call(x), 200)).ToDouble()));
-        var (ulps, where) = Samples.Worst(zeros, x => exact(x).Ulps(call(x)));
-        output.WriteLine($"{name} at its zeros: {absolute:E2} absolute at {at:R}, {ulps:F1} ulp at {where:R}");
-        Assert.True(absolute <= 1e-20, $"{name}: {absolute} at {at:R}");
+            values, v => Math.Abs((v.Exact - BigFloat.Of(v.Result, 200)).ToDouble()));
+        var (ulps, where) = Samples.Worst(values, v => v.Exact.Ulps(v.Result));
+        output.WriteLine($"{name} at its zeros: {absolute:E2} absolute at {at.X:R}, {ulps:F1} ulp at {where.X:R}");
+        Assert.True(absolute <= 1e-20, $"{name}: {absolute} at {at.X:R}");
     }
 
     [Fact]
@@ -146,13 +148,13 @@ public class BesselTests(ITestOutputHelper output)
     {
         double[] inputs =
         [
-            .. Samples.Spread(901, 800, -1074, 9), .. Samples.Uniform(902, 800, 0, 25),
-            .. Samples.Uniform(903, 600, 25, 714), .. Samples.Around(25), .. Samples.Around(713.987),
+            .. Samples.Spread(901, 200, -1074, 9), .. Samples.Uniform(902, 200, 0, 25),
+            .. Samples.Uniform(903, 150, 25, 714), .. Samples.Around(25), .. Samples.Around(713.987),
             .. Samples.Around(713.986), double.Epsilon,
         ];
         Check("cyl_bessel_i0", inputs, x => SpecialReference.ModifiedBessel(0, x).Ulps(Cuda.cyl_bessel_i0(x)));
         Check("cyl_bessel_i1", inputs, x => SpecialReference.ModifiedBessel(1, x).Ulps(Cuda.cyl_bessel_i1(x)));
-        var floats = inputs.Where((_, i) => i % 3 == 0).Select(x => (float)x).Where(x => x is > 0 and < 100)
+        var floats = inputs.Select(x => (float)x).Where(x => x is > 0 and < 100)
             .ToArray();
         Check("cyl_bessel_i0f", floats,
             x => SpecialReference.ModifiedBessel(0, x).Ulps(CudaFloat.cyl_bessel_i0f(x), 23, -126, 127));

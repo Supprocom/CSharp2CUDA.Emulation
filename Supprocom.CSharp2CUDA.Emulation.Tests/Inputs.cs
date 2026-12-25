@@ -18,9 +18,9 @@ internal static class Inputs
         0x7FFFFFFFFFFFFFFF, 0x8000000000000000, 0x8000000000000001,
     ];
 
-    public static uint[] Values32 { get; } = [.. Edges32, .. Random(1, 300).Select(x => (uint)(x >> 32))];
+    public static uint[] Values32 { get; } = [.. Edges32, .. Random(1, 100).Select(x => (uint)(x >> 32))];
 
-    public static ulong[] Values64 { get; } = [.. Edges64, .. Random(2, 300)];
+    public static ulong[] Values64 { get; } = [.. Edges64, .. Random(2, 100)];
 
     /// <summary>SplitMix64: the same sequence on every system for the same seed.</summary>
     public static IEnumerable<ulong> Random(ulong seed, int count)

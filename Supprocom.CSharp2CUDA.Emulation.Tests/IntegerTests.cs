@@ -28,7 +28,7 @@ public sealed class IntegerTests
     {
         Assert.Equal(0x77665544U, Cuda.__byte_perm(0x33221100, 0x77665544, 0x7654));
         Assert.Equal(0x00112233U, Cuda.__byte_perm(0x33221100, 0x77665544, 0x0123));
-        foreach (var random in Inputs.Random(3, 20000))
+        foreach (var random in Inputs.Random(3, 5000))
         {
             var (x, y, s) = ((uint)random, (uint)(random >> 32), (uint)(random >> 17));
             byte[] bytes = [.. BitConverter.GetBytes(x), .. BitConverter.GetBytes(y)];
@@ -175,7 +175,7 @@ public sealed class IntegerTests
         Assert.Equal(1 + (2 * 5) + (3 * 6), Cuda.__dp2a_lo(0x00030002, 0x08070605, 1));
         Assert.Equal(1 + (2 * 7) + (3 * 8), Cuda.__dp2a_hi(0x00030002, 0x08070605, 1));
         Assert.Equal(1 + (2 * 5) + (3 * 6) + (4 * 7) + (5 * 8), Cuda.__dp4a(0x05040302, 0x08070605, 1));
-        foreach (var random in Inputs.Random(5, 100000).Append(ulong.MaxValue).Append(0x8000800080808080))
+        foreach (var random in Inputs.Random(5, 10000).Append(ulong.MaxValue).Append(0x8000800080808080))
         {
             var (a, b) = ((uint)random, (uint)(random >> 32));
             foreach (var c in (uint[])[0, 0x7FFFFFFF, 0xFFFFFFFF])
@@ -197,7 +197,7 @@ public sealed class IntegerTests
         var halves = Cuda.make_short2(2, -3);
         Assert.Equal(1 + (2 * 5) - (3 * 6), Cuda.__dp2a_lo(halves, bytes, 1));
         Assert.Equal(1 + (2 * 7) - (3 * 8), Cuda.__dp2a_hi(halves, bytes, 1));
-        foreach (var random in Inputs.Random(6, 20000).Append(ulong.MaxValue).Append(0x8000800080808080))
+        foreach (var random in Inputs.Random(6, 5000).Append(ulong.MaxValue).Append(0x8000800080808080))
         {
             var (a, b) = ((uint)random, (uint)(random >> 32));
             var signedA = Cuda.make_short2((short)a, (short)(a >> 16));

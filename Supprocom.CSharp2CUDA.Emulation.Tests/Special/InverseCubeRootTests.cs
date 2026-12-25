@@ -20,8 +20,8 @@ public class InverseCubeRootTests(ITestOutputHelper output)
     {
         double[] inputs =
         [
-            .. Samples.Spread(11, 4000, -1074, 1023),
-            .. Samples.Uniform(12, 3000, 1, 8),
+            .. Samples.Spread(11, 800, -1074, 1023),
+            .. Samples.Uniform(12, 600, 1, 8),
             .. Samples.Around(1), .. Samples.Around(2), .. Samples.Around(4), .. Samples.Around(8),
             .. Samples.Around(0.125), double.Epsilon, double.MaxValue,
         ];

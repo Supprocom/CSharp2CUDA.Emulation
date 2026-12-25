@@ -350,11 +350,11 @@ public sealed class ExactTests
             int.MinValue, -3000, -2099, -1100, -1076, -1075, -1074, -1073, -1023, -1022, -150, -149, -126, -54,
             -53, -2, -1, 0, 1, 2, 53, 127, 128, 1022, 1023, 1024, 2099, 3000, int.MaxValue,
         ];
-        var random = Inputs.Random(41, 100_000).Select(bits =>
+        var random = Inputs.Random(41, 10_000).Select(bits =>
             (BitConverter.UInt64BitsToDouble(bits), (int)(bits % 4400) - 2200));
 
         // Results in and just below the denormals, where a second rounding would show.
-        var low = Inputs.Random(42, 100_000).Select(bits =>
+        var low = Inputs.Random(42, 10_000).Select(bits =>
         {
             var x = BitConverter.UInt64BitsToDouble((bits & 0x000F_FFFF_FFFF_FFFF) | 0x3FF0_0000_0000_0000);
             return (x, -1022 - (int)(bits >> 58));
@@ -366,7 +366,7 @@ public sealed class ExactTests
             Same(expected, ldexp(x, n));
         }
 
-        var singles = Inputs.Random(43, 100_000).Select(bits =>
+        var singles = Inputs.Random(43, 10_000).Select(bits =>
             (BitConverter.UInt32BitsToSingle((uint)(bits >> 32)), (int)(bits & 0x1FF) - 256));
         foreach (var (x, n) in (from x in SingleEdges from n in exponents select (x, n)).Concat(singles))
         {

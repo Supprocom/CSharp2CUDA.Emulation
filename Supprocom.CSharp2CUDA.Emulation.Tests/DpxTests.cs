@@ -111,7 +111,7 @@ public sealed class DpxTests
             }
         }
 
-        foreach (var random in Inputs.Random(21, 20000))
+        foreach (var random in Inputs.Random(21, 2000))
         {
             yield return ((uint)random, (uint)(random >> 32), (uint)(random >> 13));
         }

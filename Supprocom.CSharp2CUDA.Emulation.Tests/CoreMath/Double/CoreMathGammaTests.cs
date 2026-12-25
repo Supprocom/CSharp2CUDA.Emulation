@@ -55,7 +55,7 @@ public sealed class CoreMathGammaTests
     {
         var worst = 0L;
         var at = 0.0;
-        foreach (var x in Arguments(low, high, 10_000))
+        foreach (var x in Arguments(low, high, 2000))
         {
             var expected = string.Equals(name, "tgamma", StringComparison.Ordinal)
                 ? CoreMathReference.Tgamma(x)

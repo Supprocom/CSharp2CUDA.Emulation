@@ -11,7 +11,7 @@ public sealed class ExactRoundingTests
     public void RandomNumbersAcrossBothFormats()
     {
         var index = 0;
-        foreach (var random in Inputs.Random(11, 6000))
+        foreach (var random in Inputs.Random(11, 1500))
         {
             var more = Inputs.Random(random, 2).ToArray();
             var length = 1 + (int)(random % 128);

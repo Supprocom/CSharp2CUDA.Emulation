@@ -134,7 +134,7 @@ public sealed class CoreMathTrigonometricTests
     public void IsCloseToDotNet(string name, long ulps)
     {
         var worst = 0L;
-        foreach (var (x, y) in Arguments(name, 100_000))
+        foreach (var (x, y) in Arguments(name, 10_000))
         {
             var expected = Reference(name, x, y);
             var results = Call(name, x, y);

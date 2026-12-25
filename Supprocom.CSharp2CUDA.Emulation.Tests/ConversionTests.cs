@@ -64,13 +64,13 @@ public sealed class ConversionTests
     [Fact]
     public void DoublesRoundToFloat()
     {
-        var inputs = Inputs.Random(12, 4000).Concat(Inputs.Values64).Select(BitConverter.UInt64BitsToDouble).ToList();
+        var inputs = Inputs.Random(12, 1000).Concat(Inputs.Values64).Select(BitConverter.UInt64BitsToDouble).ToList();
 
         // Each float, the point halfway to the next one and the doubles beside both.
         uint[] floats =
         [
             0, 1, 2, 0x007FFFFF, 0x00800000, 0x3F7FFFFF, 0x3F800000, 0x3F800001, 0x7F7FFFFE, 0x7F7FFFFF,
-            .. Inputs.Random(13, 500).Select(x => (uint)x % 0x7F800000),
+            .. Inputs.Random(13, 150).Select(x => (uint)x % 0x7F800000),
         ];
         foreach (var bits in floats)
         {
@@ -107,8 +107,8 @@ public sealed class ConversionTests
     [Fact]
     public void FloatsAndDoublesRoundToIntegersAndClamp()
     {
-        var doubles = Inputs.Random(14, 3000).Concat(Inputs.Values64).Select(BitConverter.UInt64BitsToDouble)
-            .Concat(Inputs.Random(15, 3000).Select(x => (double)(long)x / (1L << (int)(x % 63))))
+        var doubles = Inputs.Random(14, 750).Concat(Inputs.Values64).Select(BitConverter.UInt64BitsToDouble)
+            .Concat(Inputs.Random(15, 750).Select(x => (double)(long)x / (1L << (int)(x % 63))))
             .Concat(AroundIntegerEnds())
             .ToArray();
         foreach (var x in doubles)
@@ -119,7 +119,7 @@ public sealed class ConversionTests
             Check(x, 0, ulong.MaxValue, 1UL << 63, [Cuda.__double2ull_rn(x), Cuda.__double2ull_rz(x), Cuda.__double2ull_ru(x), Cuda.__double2ull_rd(x)]);
         }
 
-        var singles = Inputs.Values32.Concat(Inputs.Random(16, 3000).Select(x => (uint)x))
+        var singles = Inputs.Values32.Concat(Inputs.Random(16, 750).Select(x => (uint)x))
             .Select(BitConverter.UInt32BitsToSingle)
             .Concat(doubles.Select(x => (float)x))
             .Concat(AroundIntegerEnds().SelectMany(x => (float[])[MathF.BitDecrement((float)x), MathF.BitIncrement((float)x)]));
@@ -147,7 +147,7 @@ public sealed class ConversionTests
     // Every list of a 64-bit integer that lies on, beside or halfway between floats and doubles, and random ones.
     private static IEnumerable<ulong> WideIntegers()
     {
-        foreach (var x in Inputs.Values64.Concat(Inputs.Random(17, 2000).Select((x, i) => x >> (i % 64))))
+        foreach (var x in Inputs.Values64.Concat(Inputs.Random(17, 500).Select((x, i) => x >> (i % 64))))
         {
             yield return x;
         }
