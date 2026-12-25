@@ -30,6 +30,11 @@ namespace Supprocom.CSharp2CUDA.Emulation.CoreMath.Double;
 // A value held as the unevaluated sum high + low of two doubles.
 internal static class DoubleDouble
 {
+    // UGG override: UGG7001
+    // Why: a coefficient is a high and a low part, and the sum over them steps by that width.
+    private const int
+        Pair = 2; // doubles per coefficient
+
     // Returns the rounded x + y and puts what the rounding lost into error.
     // |x| >= |y| or x = 0 is expected.
     internal static double FastTwoSum(double x, double y, out double error)
@@ -54,5 +59,86 @@ internal static class DoubleDouble
         var product = xh * ch;
         low = (xh * cl + xl * ch) + Math.FusedMultiplyAdd(xh, ch, -product);
         return product;
+    }
+
+    // (xh + xl) + (ch + cl) for operands in either order of size.
+    internal static double Add(double xh, double xl, double ch, double cl, out double low)
+    {
+        var s = xh + ch;
+        var d = s - xh;
+        low = ((ch - d) + (xh + (d - s))) + (xl + cl);
+        return s;
+    }
+
+    // (xh + xl) * (ch + cl) without the product xl * cl, renormalized.
+    internal static double MultiplyNormalized(double xh, double xl, double ch, double cl, out double low)
+    {
+        var ahlh = ch * xl;
+        var alhh = cl * xh;
+        var ahhh = ch * xh;
+        var ahhl = Math.FusedMultiplyAdd(ch, xh, -ahhh);
+        ahhl += alhh + ahlh;
+        return FastTwoSum(ahhh, ahhl, out low);
+    }
+
+    // (xh + xl) * ch, renormalized.
+    internal static double MultiplyByDouble(double xh, double xl, double ch, out double low)
+    {
+        var ahlh = ch * xl;
+        var ahhh = ch * xh;
+        var ahhl = Math.FusedMultiplyAdd(ch, xh, -ahhh);
+        ahhl += ahlh;
+        ch = ahhh + ahhl;
+        low = (ahhh - ch) + ahhl;
+        return ch;
+    }
+
+    // Horner's rule in x = xh + xl; coefficients holds (high, low) pairs from degree 0 up, and low
+    // comes in as a correction added to the leading coefficient.
+    internal static double Polynomial(double xh, double xl, ReadOnlySpan<double> coefficients, ref double low)
+    {
+        var i = coefficients.Length - Pair;
+        var ch = coefficients[i] + low;
+        var cl = ((coefficients[i] - ch) + low) + coefficients[i + 1];
+        for (i -= Pair; i >= 0; i -= Pair)
+        {
+            ch = MultiplyNormalized(xh, xl, ch, cl, out cl);
+            var th = ch + coefficients[i];
+            var tl = (coefficients[i] - th) + ch;
+            ch = th;
+            cl += tl + coefficients[i + 1];
+        }
+
+        low = cl;
+        return ch;
+    }
+
+    // a + b for operands in either order of size.
+    internal static double TwoSum(double a, double b, out double error)
+    {
+        var s = a + b;
+        var aPrime = s - b;
+        var bPrime = s - aPrime;
+        var deltaA = a - aPrime;
+        var deltaB = b - bPrime;
+        error = deltaA + deltaB;
+        return s;
+    }
+
+    // Horner's rule in x = xh + xl with the cheaper sum; coefficients holds (high, low) pairs from
+    // degree 0 up, and low comes in as a correction added to the leading coefficient.
+    internal static double PolynomialFast(double xh, double xl, ReadOnlySpan<double> coefficients, ref double low)
+    {
+        var i = coefficients.Length - Pair;
+        var ch = FastTwoSum(coefficients[i], low, out low);
+        var cl = coefficients[i + 1] + low;
+        for (i -= Pair; i >= 0; i -= Pair)
+        {
+            ch = Multiply(xh, xl, ch, cl, out cl);
+            ch = FastSum(coefficients[i], coefficients[i + 1], ch, cl, out cl);
+        }
+
+        low = cl;
+        return ch;
     }
 }

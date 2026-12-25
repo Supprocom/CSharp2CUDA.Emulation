@@ -14,6 +14,10 @@ public sealed class CoreMathTrigonometricTests
     [InlineData("sin")]
     [InlineData("cos")]
     [InlineData("sincos")]
+    [InlineData("sinpi")]
+    [InlineData("cospi")]
+    [InlineData("asin")]
+    [InlineData("acos")]
     public void GivesTheResultsOfTheCSource(string name)
     {
         var wrong = new List<string>();
@@ -57,6 +61,31 @@ public sealed class CoreMathTrigonometricTests
         { "sincos", Infinity, 0, NaN, NaN },
         { "sincos", NegativeInfinity, 0, NaN, NaN },
         { "sincos", NaN, 0, NaN, NaN },
+        { "sinpi", 0.0, 0, 0.0, 0 },
+        { "sinpi", -0.0, 0, -0.0, 0 },
+        { "sinpi", Infinity, 0, NaN, 0 },
+        { "sinpi", NegativeInfinity, 0, NaN, 0 },
+        { "sinpi", NaN, 0, NaN, 0 },
+        { "cospi", 0.0, 0, 1.0, 0 },
+        { "cospi", -0.0, 0, 1.0, 0 },
+        { "cospi", Infinity, 0, NaN, 0 },
+        { "cospi", NegativeInfinity, 0, NaN, 0 },
+        { "cospi", NaN, 0, NaN, 0 },
+        { "asin", 0.0, 0, 0.0, 0 },
+        { "asin", -0.0, 0, -0.0, 0 },
+        { "asin", 1.5, 0, NaN, 0 },
+        { "asin", -1.5, 0, NaN, 0 },
+        { "asin", Infinity, 0, NaN, 0 },
+        { "asin", NaN, 0, NaN, 0 },
+        { "asin", 1.0, 0, 1.5707963267948966, 0 },
+        { "asin", -1.0, 0, -1.5707963267948966, 0 },
+        { "acos", 1.0, 0, 0.0, 0 },
+        { "acos", 1.5, 0, NaN, 0 },
+        { "acos", -1.5, 0, NaN, 0 },
+        { "acos", Infinity, 0, NaN, 0 },
+        { "acos", NaN, 0, NaN, 0 },
+        { "acos", -1.0, 0, Math.PI, 0 },
+        { "acos", 0.0, 0, 1.5707963267948966, 0 },
     };
 
     [Theory]
@@ -76,6 +105,10 @@ public sealed class CoreMathTrigonometricTests
     [InlineData("sin", 3)]
     [InlineData("cos", 3)]
     [InlineData("sincos", 3)]
+    [InlineData("sinpi", 3)]
+    [InlineData("cospi", 3)]
+    [InlineData("asin", 3)]
+    [InlineData("acos", 3)]
     public void IsCloseToDotNet(string name, long ulps)
     {
         var worst = 0L;
@@ -100,9 +133,17 @@ public sealed class CoreMathTrigonometricTests
                 return [CoreMathSin.Sin(x)];
             case "cos":
                 return [CoreMathCos.Cos(x)];
+            case "sinpi":
+                return [CoreMathSinPi.SinPi(x)];
+            case "cospi":
+                return [CoreMathCosPi.CosPi(x)];
             case "sincos":
                 CoreMathSinCos.SinCos(x, out var sine, out var cosine);
                 return [sine, cosine];
+            case "asin":
+                return [CoreMathAsin.Asin(x)];
+            case "acos":
+                return [CoreMathAcos.Acos(x)];
             default:
                 throw new ArgumentOutOfRangeException(nameof(name), name, "No such function.");
         }
@@ -113,6 +154,10 @@ public sealed class CoreMathTrigonometricTests
         "sin" => [Math.Sin(x)],
         "cos" => [Math.Cos(x)],
         "sincos" => [Math.Sin(x), Math.Cos(x)],
+        "sinpi" => [double.SinPi(x)],
+        "cospi" => [double.CosPi(x)],
+        "asin" => [Math.Asin(x)],
+        "acos" => [Math.Acos(x)],
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No such function."),
     };
 
@@ -127,6 +172,9 @@ public sealed class CoreMathTrigonometricTests
             yield return name switch
             {
                 "sin" or "cos" or "sincos" => (even ? Uniform(a, -100, 100) : Magnitude(a, b, -30, 1023), 0),
+                "sinpi" or "cospi" => (even ? Uniform(a, -4, 4) : Magnitude(a, b, -60, 40), 0),
+                "asin" => (even ? Uniform(a, -1, 1) : Magnitude(a, b, -60, 0), 0),
+                "acos" => (even ? Uniform(a, -1, 1) : Magnitude(a, b, -60, 0), 0),
                 _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No such function."),
             };
         }
