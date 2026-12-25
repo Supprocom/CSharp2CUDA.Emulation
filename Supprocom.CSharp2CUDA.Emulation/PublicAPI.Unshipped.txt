@@ -547,6 +547,10 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimin_s16x2_relu(uint a, uint b) -
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__vimin_s32_relu(int a, int b) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.abs(int a) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.abs(long a) -> long
+static Supprocom.CSharp2CUDA.Emulation.Cuda.acos(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.asin(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atan(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.atan2(double y, double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref double address, double val) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref float address, float val) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.atomicAdd(ref int address, int val) -> int
@@ -656,6 +660,10 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.clock() -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.clock64() -> long
 static Supprocom.CSharp2CUDA.Emulation.Cuda.copysign(double x, double y) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.copysignf(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.cos(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.cospi(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.erf(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.erfc(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.fabs(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.fdim(double x, double y) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.fdimf(float x, float y) -> float
@@ -770,7 +778,13 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.sharedArray<T>(string! name, int len
 static Supprocom.CSharp2CUDA.Emulation.Cuda.sharedDynamic<T>() -> System.Span<T>
 static Supprocom.CSharp2CUDA.Emulation.Cuda.signbit(double a) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.signbit(float a) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.sin(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.sincos(double x, out double sptr, out double cptr) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.sincospi(double x, out double sptr, out double cptr) -> void
+static Supprocom.CSharp2CUDA.Emulation.Cuda.sinpi(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.sqrt(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.tan(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.tgamma(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.threadIdx.get -> Supprocom.CSharp2CUDA.Emulation.uint3
 static Supprocom.CSharp2CUDA.Emulation.Cuda.trunc(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.truncf(float x) -> float
