@@ -4,13 +4,16 @@ using Xunit.Abstractions;
 namespace Supprocom.CSharp2CUDA.Emulation.Tests.CoreMath;
 
 /// <summary>
-/// Proves correct rounding against a double reference r whose relative error is below a margin m:
-/// where r(1-m) and r(1+m) round to the same float, the result has to be that float; where they don't,
+/// Proves correct rounding against a double reference r whose error is below a margin m = |r| Relative + Absolute:
+/// where r - m and r + m round to the same float, the result has to be that float; where they don't,
 /// it has to be one of the two, and the input is counted.
 /// </summary>
 internal static class Rounding
 {
     public const int Threads = 4;
+
+    /// <summary>For references of .NET's double functions, which are within a few ulp (2^-52) of the exact value.</summary>
+    public const double Library = 1.0 / (1L << 45);
 
     /// <summary>Zeros, ones, the ends of the denormal and normal ranges, infinities and NaNs, with both signs.</summary>
     public static uint[] EdgeBits { get; } =
@@ -33,22 +36,29 @@ internal static class Rounding
         }
     }
 
-    /// <summary>The edge inputs, and each threshold of the port with its neighbours and their negatives.</summary>
-    public static void AssertAtEdges(Func<float, float> ported, Func<double, double> reference, double margin, params uint[] thresholds)
+    public static void AssertAtEdges(Func<float, float> ported, Func<double, double> reference, double relative = Library, double absolute = 0)
     {
-        var inputs = EdgeBits.Concat(thresholds.SelectMany(t => new[] { t - 1, t, t + 1 }).SelectMany(t => new[] { t, t ^ 0x80000000 }));
-        foreach (var bits in inputs)
+        foreach (var bits in EdgeBits)
         {
             var x = BitConverter.UInt32BitsToSingle(bits);
             var y = ported(x);
             var r = reference(x);
-            var low = (float)(r * (1 - margin));
-            var high = (float)(r * (1 + margin));
+            var (low, high) = Bounds(r, relative, absolute);
             Assert.True(Same(low, y) || Same(high, y), $"input 0x{bits:x8}: got {y:R}, the reference gives {r:R}");
         }
     }
 
-    public static void AssertEveryInput(ITestOutputHelper output, Func<float, float> ported, Func<double, double> reference, double margin)
+    public static void AssertEveryInput(
+        ITestOutputHelper output, Func<float, float> ported, Func<double, double> reference, double relative = Library, double absolute = 0) =>
+        AssertEveryInput(output, x =>
+        {
+            var y = ported(x);
+            var (low, high) = Bounds(reference(x), relative, absolute);
+            return Judge(y, low, high);
+        });
+
+    /// <summary>Runs the check on all 2^32 bit patterns over four threads; the check returns a verdict for each.</summary>
+    public static void AssertEveryInput(ITestOutputHelper output, Func<float, Verdict> check)
     {
         long wrong = 0;
         long undecided = 0;
@@ -60,17 +70,13 @@ internal static class Rounding
             var start = (uint)block << 20;
             for (var i = 0u; i < 1u << 20; i++)
             {
-                var x = BitConverter.UInt32BitsToSingle(start + i);
-                var y = ported(x);
-                var r = reference(x);
-                var low = (float)(r * (1 - margin));
-                var high = (float)(r * (1 + margin));
-                if (BitConverter.SingleToUInt32Bits(low) != BitConverter.SingleToUInt32Bits(high) && !float.IsNaN(low))
+                var verdict = check(BitConverter.UInt32BitsToSingle(start + i));
+                if ((verdict & Verdict.Undecided) != Verdict.Decided)
                 {
                     blockUndecided++;
                 }
 
-                if (!Same(low, y) && !Same(high, y))
+                if ((verdict & Verdict.Wrong) != Verdict.Decided)
                 {
                     blockWrong++;
                     Interlocked.CompareExchange(ref firstWrong, start + i, -1);
@@ -83,5 +89,28 @@ internal static class Rounding
 
         output.WriteLine($"inputs where the reference doesn't decide the rounding: {undecided}");
         Assert.True(wrong == 0, $"{wrong} wrong results, the first seen at input 0x{firstWrong:x8}");
+    }
+
+    /// <summary>The floats the two ends of the reference's error interval round to.</summary>
+    public static (float Low, float High) Bounds(double reference, double relative, double absolute)
+    {
+        // an infinite or NaN reference stands for itself
+        if (!double.IsFinite(reference))
+        {
+            return ((float)reference, (float)reference);
+        }
+
+        var margin = (Math.Abs(reference) * relative) + absolute;
+        return reference == 0 && absolute == 0
+            ? ((float)reference, (float)reference)
+            : ((float)(reference - margin), (float)(reference + margin));
+    }
+
+    public static Verdict Judge(float actual, float low, float high)
+    {
+        var verdict = BitConverter.SingleToUInt32Bits(low) == BitConverter.SingleToUInt32Bits(high) || float.IsNaN(low)
+            ? Verdict.Decided
+            : Verdict.Undecided;
+        return Same(low, actual) || Same(high, actual) ? verdict : verdict | Verdict.Wrong;
     }
 }

@@ -17,6 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="CoreMath/*.txt" CopyToOutputDirectory="PreserveNewest" LinkBase="CoreMath" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Supprocom.CSharp2CUDA.Emulation\Supprocom.CSharp2CUDA.Emulation.csproj" />
   </ItemGroup>
 
