@@ -61,11 +61,16 @@ internal static class Reference
     }
 
     /// <summary>Equal bits, or both a NaN.</summary>
-    public static void Same(double expected, double actual) =>
-        Assert.True(
-            IsSame(expected, actual),
-            $"expected {expected:R} ({BitConverter.DoubleToInt64Bits(expected):X16}), "
-            + $"got {actual:R} ({BitConverter.DoubleToInt64Bits(actual):X16})");
+    public static void Same(double expected, double actual)
+    {
+        // The message is built for a failure only: formatting every case takes longer than the cases.
+        if (!IsSame(expected, actual))
+        {
+            Assert.Fail(
+                $"expected {expected:R} ({BitConverter.DoubleToInt64Bits(expected):X16}), "
+                + $"got {actual:R} ({BitConverter.DoubleToInt64Bits(actual):X16})");
+        }
+    }
 
     public static bool IsSame(double expected, double actual) =>
         double.IsNaN(expected)

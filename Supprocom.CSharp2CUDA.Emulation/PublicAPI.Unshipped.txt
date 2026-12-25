@@ -282,6 +282,18 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.__brevll(ulong x) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__byte_perm(uint x, uint y, uint s) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__clz(int x) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__clzll(long x) -> int
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dadd_rd(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dadd_rn(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dadd_ru(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dadd_rz(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__ddiv_rd(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__ddiv_rn(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__ddiv_ru(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__ddiv_rz(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dmul_rd(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dmul_rn(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dmul_ru(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dmul_rz(double x, double y) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__double2float_rd(double x) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__double2float_rn(double x) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__double2float_ru(double x) -> float
@@ -311,6 +323,18 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_lo(int srcA, int srcB, int c)
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp2a_lo(uint srcA, uint srcB, uint c) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp4a(int srcA, int srcB, int c) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__dp4a(uint srcA, uint srcB, uint c) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__drcp_rd(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__drcp_rn(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__drcp_ru(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__drcp_rz(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dsqrt_rd(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dsqrt_rn(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dsqrt_ru(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dsqrt_rz(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dsub_rd(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dsub_rn(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dsub_ru(double x, double y) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__dsub_rz(double x, double y) -> double
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__ffs(int x) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__ffsll(long x) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__float2int_rd(float x) -> int
@@ -331,6 +355,14 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.__float2ull_ru(float x) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__float2ull_rz(float x) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__float_as_int(float x) -> int
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__float_as_uint(float x) -> uint
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__fma_rd(double x, double y, double z) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__fma_rn(double x, double y, double z) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__fma_ru(double x, double y, double z) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__fma_rz(double x, double y, double z) -> double
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__fmaf_ieee_rd(float x, float y, float z) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__fmaf_ieee_rn(float x, float y, float z) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__fmaf_ieee_ru(float x, float y, float z) -> float
+static Supprocom.CSharp2CUDA.Emulation.Cuda.__fmaf_ieee_rz(float x, float y, float z) -> float
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__fns(uint mask, uint base, int offset) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__funnelshift_l(uint lo, uint hi, uint shift) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.__funnelshift_lc(uint lo, uint hi, uint shift) -> uint
@@ -535,6 +567,35 @@ static Supprocom.CSharp2CUDA.Emulation.Cuda.ullmax(ulong a, ulong b) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.ullmin(ulong a, ulong b) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.Cuda.umax(uint a, uint b) -> uint
 static Supprocom.CSharp2CUDA.Emulation.Cuda.umin(uint a, uint b) -> uint
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fadd_rd(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fadd_rn(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fadd_ru(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fadd_rz(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fdiv_rd(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fdiv_rn(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fdiv_ru(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fdiv_rz(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fmaf_rd(float x, float y, float z) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fmaf_rn(float x, float y, float z) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fmaf_ru(float x, float y, float z) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fmaf_rz(float x, float y, float z) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fmul_rd(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fmul_rn(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fmul_ru(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fmul_rz(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__frcp_rd(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__frcp_rn(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__frcp_ru(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__frcp_rz(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__frsqrt_rn(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fsqrt_rd(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fsqrt_rn(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fsqrt_ru(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fsqrt_rz(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fsub_rd(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fsub_rn(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fsub_ru(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__fsub_rz(float x, float y) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaFloat.__saturatef(float x) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaFloat.ceilf(float x) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaFloat.fabsf(float x) -> float
@@ -546,6 +607,35 @@ static Supprocom.CSharp2CUDA.Emulation.CudaFloat.fminf(float x, float y) -> floa
 static Supprocom.CSharp2CUDA.Emulation.CudaFloat.max(float a, float b) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaFloat.min(float a, float b) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaFloat.sqrtf(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fadd_rd(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fadd_rn(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fadd_ru(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fadd_rz(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fdiv_rd(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fdiv_rn(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fdiv_ru(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fdiv_rz(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fmaf_rd(float x, float y, float z) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fmaf_rn(float x, float y, float z) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fmaf_ru(float x, float y, float z) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fmaf_rz(float x, float y, float z) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fmul_rd(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fmul_rn(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fmul_ru(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fmul_rz(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__frcp_rd(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__frcp_rn(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__frcp_ru(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__frcp_rz(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__frsqrt_rn(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fsqrt_rd(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fsqrt_rn(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fsqrt_ru(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fsqrt_rz(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fsub_rd(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fsub_rn(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fsub_ru(float x, float y) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__fsub_rz(float x, float y) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.__saturatef(float x) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.ceilf(float x) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz.fabsf(float x) -> float
