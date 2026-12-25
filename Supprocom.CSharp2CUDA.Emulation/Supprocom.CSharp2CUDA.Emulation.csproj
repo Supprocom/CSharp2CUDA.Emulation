@@ -10,4 +10,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Supprocom.CSharp2CUDA.Emulation.Tests" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="" />
+  </ItemGroup>
 </Project>

@@ -1,0 +1,384 @@
+Supprocom.CSharp2CUDA.Emulation: third-party notices
+
+The library contains code ported to C# from CORE-MATH
+(https://gitlab.inria.fr/core-math/core-math), commit
+441f0ee772d5643ff21b223ebdaf320505302694, under the MIT license.
+
+Each entry names a C file or C header, the C# files with code from it, and its
+copyright lines. The license text follows the entries.
+
+src/binary32/acos/acosf.c
+C#: CoreMath/Single/CoreMathAcosf.cs
+Copyright (c) 2023 Alexei Sibidanov.
+
+src/binary32/acosh/acoshf.c
+C#: CoreMath/Single/CoreMathAcoshf.cs
+Copyright (c) 2023 Alexei Sibidanov.
+
+src/binary32/asin/asinf.c
+C#: CoreMath/Single/CoreMathAsinf.cs
+Copyright (c) 2023 Alexei Sibidanov.
+
+src/binary32/asinh/asinhf.c
+C#: CoreMath/Single/CoreMathAsinhf.cs
+Copyright (c) 2023 Alexei Sibidanov.
+
+src/binary32/atan/atanf.c
+C#: CoreMath/Single/CoreMathAtanf.cs
+Copyright (c) 2022-2025 Alexei Sibidanov.
+
+src/binary32/atan2/atan2f.c
+C#: CoreMath/Single/CoreMathAtan2f.cs
+Copyright (c) 2022-2026 Alexei Sibidanov <sibid@uvic.ca> and Paul Zimmermann.
+
+src/binary32/atanh/atanhf.c
+C#: CoreMath/Single/CoreMathAtanhf.cs
+Copyright (c) 2023-2025 Alexei Sibidanov.
+
+src/binary32/cbrt/cbrtf.c
+C#: CoreMath/Single/CoreMathCbrtf.cs
+Copyright (c) 2023 Alexei Sibidanov.
+
+src/binary32/cos/cosf.c
+C#: CoreMath/Single/CoreMathCosf.cs
+Copyright (c) 2022-2023 Alexei Sibidanov.
+
+src/binary32/cosh/coshf.c
+C#: CoreMath/Single/CoreMathCoshf.cs
+Copyright (c) 2022-2023 Alexei Sibidanov.
+
+src/binary32/cospi/cospif.c
+C#: CoreMath/Single/CoreMathCospif.cs
+Copyright (c) 2022 Alexei Sibidanov.
+
+src/binary32/erf/erff.c
+C#: CoreMath/Single/CoreMathErff.cs
+Copyright (c) 2022-2025 Alexei Sibidanov.
+
+src/binary32/erfc/erfcf.c
+C#: CoreMath/Single/CoreMathErfcf.cs
+Copyright (c) 2023-2025 Alexei Sibidanov.
+
+src/binary32/exp/expf.c
+C#: CoreMath/Single/CoreMathExpf.cs
+Copyright (c) 2023-2025 Alexei Sibidanov.
+
+src/binary32/exp10/exp10f.c
+C#: CoreMath/Single/CoreMathExp10f.cs
+Copyright (c) 2023-2025 Alexei Sibidanov.
+
+src/binary32/exp2/exp2f.c
+C#: CoreMath/Single/CoreMathExp2f.cs
+Copyright (c) 2023-2025 Alexei Sibidanov.
+
+src/binary32/expm1/expm1f.c
+C#: CoreMath/Single/CoreMathExpm1f.cs
+Copyright (c) 2022-2025 Alexei Sibidanov.
+
+src/binary32/hypot/hypotf.c
+C#: CoreMath/Single/CoreMathHypotf.cs
+Copyright (c) 2022-2025 Alexei Sibidanov.
+
+src/binary32/lgamma/lgammaf.c
+C#: CoreMath/Single/CoreMathLgammaf.cs
+Copyright (c) 2023-2025 Alexei Sibidanov.
+
+src/binary32/log/logf.c
+C#: CoreMath/Single/CoreMathLogf.cs
+Copyright (c) 2023-2026 Alexei Sibidanov and Paul Zimmermann.
+
+src/binary32/log10/log10f.c
+C#: CoreMath/Single/CoreMathLog10f.cs
+Copyright (c) 2022-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary32/log1p/log1pf.c
+C#: CoreMath/Single/CoreMathLog1pf.cs
+Copyright (c) 2023-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary32/log2/log2f.c
+C#: CoreMath/Single/CoreMathLog2f.cs
+Copyright (c) 2022-2026 Alexei Sibidanov <sibid@uvic.ca>
+
+src/binary32/pow/powf.c
+C#: CoreMath/Single/CoreMathPowf.cs
+Copyright (c) 2022-2025 Alexei Sibidanov and Paul Zimmermann
+
+src/binary32/rsqrt/rsqrtf.c
+C#: CoreMath/Single/CoreMathRsqrtf.cs
+Copyright (c) 2022-2026 Alexei Sibidanov and Paul Zimmermann
+
+src/binary32/sin/sinf.c
+C#: CoreMath/Single/CoreMathSinf.cs
+Copyright (c) 2022-2025 Alexei Sibidanov.
+
+src/binary32/sincos/sincosf.c
+C#: CoreMath/Single/CoreMathSincosf.cs
+Copyright (c) 2024-2025 Alexei Sibidanov
+
+src/binary32/sinh/sinhf.c
+C#: CoreMath/Single/CoreMathSinhf.cs
+Copyright (c) 2022-2025 Alexei Sibidanov.
+
+src/binary32/sinpi/sinpif.c
+C#: CoreMath/Single/CoreMathSinpif.cs
+Copyright (c) 2022-2025 Alexei Sibidanov.
+
+src/binary32/tan/tanf.c
+C#: CoreMath/Single/CoreMathTanf.cs
+Copyright (c) 2022-2025 Alexei Sibidanov.
+
+src/binary32/tanh/tanhf.c
+C#: CoreMath/Single/CoreMathTanhf.cs
+Copyright (c) 2022-2025 Alexei Sibidanov.
+
+src/binary32/tgamma/tgammaf.c
+C#: CoreMath/Single/CoreMathTgammaf.cs
+Copyright (c) 2023-2025 Alexei Sibidanov.
+
+src/binary64/acos/acos.c
+C#: CoreMath/Double/CoreMathAcos.Tables.cs
+C#: CoreMath/Double/CoreMathAcos.cs
+Copyright (c) 2024-2025 Alexei Sibidanov.
+
+src/binary64/acosh/acosh.c
+C#: CoreMath/Double/CoreMathAcosh.Tables.cs
+C#: CoreMath/Double/CoreMathAcosh.cs
+Copyright (c) 2023 Alexei Sibidanov.
+
+src/binary64/asin/asin.c
+C#: CoreMath/Double/CoreMathArcsine.Tables.cs
+C#: CoreMath/Double/CoreMathArcsine.cs
+C#: CoreMath/Double/CoreMathAsin.Tables.cs
+C#: CoreMath/Double/CoreMathAsin.cs
+Copyright (c) 2022-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/asinh/asinh.c
+C#: CoreMath/Double/CoreMathAsinh.Tables.cs
+C#: CoreMath/Double/CoreMathAsinh.cs
+C#: CoreMath/Double/CoreMathTableLog.Tables.cs
+C#: CoreMath/Double/CoreMathTableLog.cs
+Copyright (c) 2023-2025 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/atan/atan.c
+C#: CoreMath/Double/CoreMathAtan.Tables.cs
+C#: CoreMath/Double/CoreMathAtan.cs
+Copyright (c) 2023-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/atan2/atan2.c
+C#: CoreMath/Double/CoreMathAtan2.Tables.cs
+C#: CoreMath/Double/CoreMathAtan2.cs
+Copyright (c) 2024-2026 Paul Zimmermann and Alexei Sibidanov
+Copyright (c) 2026 eth100tx
+
+src/binary64/atan2/tint.h
+C#: CoreMath/Double/CoreMathTint.Tables.cs
+C#: CoreMath/Double/CoreMathTint.cs
+Copyright (c) 2023-2024 Paul Zimmermann and Alexei Sibidanov
+
+src/binary64/atanh/atanh.c
+C#: CoreMath/Double/CoreMathAtanh.Tables.cs
+C#: CoreMath/Double/CoreMathAtanh.cs
+Copyright (c) 2023-2025 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/cbrt/cbrt.c
+C#: CoreMath/Double/CoreMathCbrt.cs
+Copyright (c) 2021-2022 Alexei Sibidanov.
+
+src/binary64/cos/cos.c
+C#: CoreMath/Double/CoreMathCos.cs
+Copyright (c) 2026 Paul Zimmermann
+
+src/binary64/cosh/cosh.c
+C#: CoreMath/Double/CoreMathCosh.Tables.cs
+C#: CoreMath/Double/CoreMathCosh.cs
+Copyright (c) 2023-2025 Alexei Sibidanov <sibid@uvic.ca>
+
+src/binary64/cospi/cospi.c
+C#: CoreMath/Double/CoreMathCosPi.Tables.cs
+C#: CoreMath/Double/CoreMathCosPi.cs
+Copyright (c) 2023-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/erf/erf.c
+C#: CoreMath/Double/CoreMathErf.Tables.cs
+C#: CoreMath/Double/CoreMathErf.cs
+Copyright (c) 2023-2025 Paul Zimmermann
+
+src/binary64/erfc/erfc.c
+C#: CoreMath/Double/CoreMathErfc.Tables.cs
+C#: CoreMath/Double/CoreMathErfc.cs
+Copyright (c) 2022-2026 Alexei Sibidanov, Paul Zimmermann, Tom Hubrecht and
+Claude-Pierre Jeannerod.
+
+src/binary64/exp/exp.c
+C#: CoreMath/Double/B64.cs
+C#: CoreMath/Double/CoreMathExp.Tables.cs
+C#: CoreMath/Double/CoreMathExp.cs
+Copyright (c) 2022-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/exp10/exp10.c
+C#: CoreMath/Double/CoreMathExp10.Tables.cs
+C#: CoreMath/Double/CoreMathExp10.cs
+Copyright (c) 2023-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/exp2/exp2.c
+C#: CoreMath/Double/CoreMathExp2.Tables.cs
+C#: CoreMath/Double/CoreMathExp2.cs
+Copyright (c) 2023-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/expm1/expm1.c
+C#: CoreMath/Double/CoreMathExpm1.Tables.cs
+C#: CoreMath/Double/CoreMathExpm1.cs
+Copyright (c) 2024 Alexei Sibidanov.
+
+src/binary64/hypot/hypot.c
+C#: CoreMath/Double/CoreMathHypot.cs
+Copyright (c) 2022-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/lgamma/lgamma.c
+C#: CoreMath/Double/CoreMathLgamma.Accurate.cs
+C#: CoreMath/Double/CoreMathLgamma.NearZeros.Tables.cs
+C#: CoreMath/Double/CoreMathLgamma.NearZeros.cs
+C#: CoreMath/Double/CoreMathLgamma.Tables.cs
+C#: CoreMath/Double/CoreMathLgamma.cs
+Copyright (c) 2025 Alexei Sibidanov <sibid@uvic.ca>
+
+src/binary64/log/dint.h
+C#: CoreMath/Double/CoreMathTableDint.Tables.cs
+C#: CoreMath/Double/CoreMathTableDint.cs
+C#: CoreMath/Double/Dint64.cs
+Copyright (c) 2022 CERN.
+Author: Tom Hubrecht
+
+src/binary64/log/log.c
+C#: CoreMath/Double/CoreMathLog.Tables.cs
+C#: CoreMath/Double/CoreMathLog.cs
+C#: CoreMath/Double/CoreMathTableDint.Tables.cs
+C#: CoreMath/Double/CoreMathTableDint.cs
+C#: CoreMath/Double/Dint64.cs
+Copyright (c) 2022-2026 INRIA and CERN.
+Authors: Paul Zimmermann and Tom Hubrecht.
+
+src/binary64/log10/dint.h
+C#: CoreMath/Double/CoreMathTableDint.Tables.cs
+C#: CoreMath/Double/CoreMathTableDint.cs
+C#: CoreMath/Double/Dint64.cs
+Copyright (c) 2022 CERN.
+Author: Tom Hubrecht
+
+src/binary64/log10/log10.c
+C#: CoreMath/Double/CoreMathLog10.Tables.cs
+C#: CoreMath/Double/CoreMathLog10.cs
+Copyright (c) 2022-2025 INRIA and CERN.
+Authors: Paul Zimmermann and Tom Hubrecht.
+
+src/binary64/log1p/log1p.c
+C#: CoreMath/Double/CoreMathLog1P.Tables.cs
+C#: CoreMath/Double/CoreMathLog1P.cs
+Copyright (c) 2024-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/log2/log2.c
+C#: CoreMath/Double/CoreMathLog2.Tables.cs
+C#: CoreMath/Double/CoreMathLog2.cs
+Copyright (c) 2023-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/pow/dint.h
+C#: CoreMath/Double/CoreMathPowDint.Tables.cs
+C#: CoreMath/Double/CoreMathPowDint.cs
+C#: CoreMath/Double/PowDint.cs
+Copyright (c) 2022, 2023 CERN and Inria
+Authors: Tom Hubrecht and Paul Zimmermann
+
+src/binary64/pow/pow.c
+C#: CoreMath/Double/CoreMathPow.Tables.cs
+C#: CoreMath/Double/CoreMathPow.cs
+C#: CoreMath/Double/CoreMathPowDint.Tables.cs
+C#: CoreMath/Double/CoreMathPowDint.cs
+C#: CoreMath/Double/CoreMathPowQint.Tables.cs
+C#: CoreMath/Double/CoreMathPowQint.cs
+C#: CoreMath/Double/PowDint.cs
+C#: CoreMath/Double/Qint.cs
+Copyright (c) 2022-2025 CERN and Inria
+Authors: Tom Hubrecht and Paul Zimmermann
+
+src/binary64/pow/pow.h
+C#: CoreMath/Double/CoreMathPow.Tables.cs
+C#: CoreMath/Double/CoreMathPow.cs
+Copyright (c) 2022-2025 CERN and Inria
+Authors: Tom Hubrecht and Paul Zimmermann
+
+src/binary64/pow/qint.h
+C#: CoreMath/Double/CoreMathPowQint.Tables.cs
+C#: CoreMath/Double/CoreMathPowQint.cs
+C#: CoreMath/Double/Qint.cs
+Copyright (c) 2022, 2023 CERN and Inria
+Authors: Tom Hubrecht and Paul Zimmermann
+
+src/binary64/rsqrt/rsqrt.c
+C#: CoreMath/Double/CoreMathRsqrt.cs
+Copyright (c) 2022-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/sin/sin.c
+C#: CoreMath/Double/CoreMathSin.cs
+C#: CoreMath/Double/CoreMathTrig.Tables.cs
+C#: CoreMath/Double/CoreMathTrig.cs
+C#: CoreMath/Double/DoubleDouble.cs
+Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
+
+src/binary64/sincos/sincos.c
+C#: CoreMath/Double/CoreMathSinCos.cs
+Copyright (c) 2026 Alexei Sibidanov <sibid@uvic.ca> and Paul Zimmermann
+
+src/binary64/sinh/sinh.c
+C#: CoreMath/Double/CoreMathHyperbolic.Tables.cs
+C#: CoreMath/Double/CoreMathHyperbolic.cs
+C#: CoreMath/Double/CoreMathSinh.Tables.cs
+C#: CoreMath/Double/CoreMathSinh.cs
+Copyright (c) 2023-2026 Alexei Sibidanov and Paul Zimmermann.
+
+src/binary64/sinpi/sinpi.c
+C#: CoreMath/Double/CoreMathSinCosPi.Tables.cs
+C#: CoreMath/Double/CoreMathSinCosPi.cs
+C#: CoreMath/Double/CoreMathSinPi.Tables.cs
+C#: CoreMath/Double/CoreMathSinPi.cs
+Copyright (c) 2023-2026 Alexei Sibidanov <sibid@uvic.ca>.
+
+src/binary64/tan/tan.c
+C#: CoreMath/Double/CoreMathDint.Tables.cs
+C#: CoreMath/Double/CoreMathDint.cs
+C#: CoreMath/Double/CoreMathTan.Tables.cs
+C#: CoreMath/Double/CoreMathTan.cs
+Copyright (c) 2022-2025 Paul Zimmermann and Tom Hubrecht
+
+src/binary64/tanh/tanh.c
+C#: CoreMath/Double/CoreMathTanh.Tables.cs
+C#: CoreMath/Double/CoreMathTanh.cs
+Copyright (c) 2023-2026 Alexei Sibidanov, Cyprien Peignier, Paul Zimmermann
+
+src/binary64/tgamma/tgamma.c
+C#: CoreMath/Double/CoreMathGammaLog.Tables.cs
+C#: CoreMath/Double/CoreMathGammaLog.cs
+C#: CoreMath/Double/CoreMathTgamma.Accurate.Tables.cs
+C#: CoreMath/Double/CoreMathTgamma.Accurate.cs
+C#: CoreMath/Double/CoreMathTgamma.Tables.cs
+C#: CoreMath/Double/CoreMathTgamma.cs
+Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
+
+MIT license
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
