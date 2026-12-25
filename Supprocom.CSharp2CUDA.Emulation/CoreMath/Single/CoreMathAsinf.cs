@@ -86,7 +86,6 @@ internal static class CoreMathAsinf
     }
     internal static float Asin(float x)
     {
-        const double pi2 = 1.5707963267948966;
         double xs = x, r;
         Bits32 t = new() { Value = x };
         uint ax = t.Bits << 1;
@@ -118,7 +117,7 @@ internal static class CoreMathAsinf
             double z = 1.0 - bx;
             double s = Math.Sqrt(z);
             ReadOnlySpan<double> c = CTable2;
-            r = pi2 - s * Poly12(z, c);
+            r = (double.Pi / 2) - s * Poly12(z, c);
             r = Math.CopySign(r, xs);
         }
         return (float)r;

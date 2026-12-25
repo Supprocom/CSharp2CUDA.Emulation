@@ -40,6 +40,12 @@ internal static class CoreMathAcosf
         FirstHardCaseBits = 0x328885a3u, // x = 1.58933e-08, an input the polynomial misrounds
         SecondHardCaseBits = 0x39826222u; // x = 0.000248686, an input the polynomial misrounds
 
+    // UGG override: UGG7001
+    // Why: these are the tails CORE-MATH's acos adds to pi and pi/2; with other values, its result is no longer correctly rounded.
+    private const float
+        PiTail = -5.9604645e-08f, // -2^-24, added to the float pi for acos(-1)
+        HalfPiTail = -4.371139e-08f; // pi/2 less its nearest float
+
     private static ReadOnlySpan<double> OTable =>
     [
         0, 3.141592653589793,
@@ -69,10 +75,9 @@ internal static class CoreMathAcosf
 
     private static float Special(float x)
     {
-        const float pih = 3.1415927f, pil = -5.9604645e-08f;
         Bits32 t = new() { Value = x };
         if (t.Bits == (0x7fu << 23)) return 0.0f;
-        if (t.Bits == (0x17fu << 23)) return pih + pil;
+        if (t.Bits == (0x17fu << 23)) return float.Pi + PiTail;
         uint ax = t.Bits << 1;
         if (float.IsNaN(x)) return x + x;
         return float.NaN;
@@ -94,7 +99,6 @@ internal static class CoreMathAcosf
     }
     internal static float Acos(float x)
     {
-        const double pi2 = 1.5707963267948966;
         ReadOnlySpan<double> o = OTable;
         double xs = x, r;
         Bits32 t = new() { Value = x };
@@ -105,8 +109,7 @@ internal static class CoreMathAcosf
             ReadOnlySpan<double> b = BTable;
             if (ax < NegligibleShiftedBits)
             {
-                const float pi2h = 1.5707964f, pi2l = -4.371139e-08f;
-                return pi2h + pi2l;
+                return (float.Pi / 2) + HalfPiTail;
             }
             double z = xs, z2 = z * z, z4 = z2 * z2, z8 = z4 * z4, z16 = z8 * z8;
             r = z * ((((b[0] + z2 * b[1]) + z4 * (b[2] + z2 * b[3])) + z8 * ((b[4] + z2 * b[5]) + z4 * (b[6] + z2 * b[7]))) +
@@ -120,7 +123,7 @@ internal static class CoreMathAcosf
             if (t.Bits == FirstHardCaseBits) return 1.5707964f + 2.9802322e-08f;
             if (t.Bits == SecondHardCaseBits) return 1.5705477f + 2.9802322e-08f;
             double x2 = xs * xs;
-            r = (pi2 - xs) - (xs * x2) * Poly12(x2, c);
+            r = ((double.Pi / 2) - xs) - (xs * x2) * Poly12(x2, c);
         }
         else
         {

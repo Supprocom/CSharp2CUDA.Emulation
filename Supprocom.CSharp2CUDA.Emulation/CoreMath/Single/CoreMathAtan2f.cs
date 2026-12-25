@@ -49,7 +49,7 @@ internal static class CoreMathAtan2f
     private const double
         TinySlope = -0.3333333333333333; // the second coefficient of atan
 
-    private const double PiOver2Low = 6.123233995736766e-17, PiOver2 = 1.5707963267948966, Pi = 3.141592653589793;
+    private const double PiOver2Low = 6.123233995736766e-17;
     private static ReadOnlySpan<double> CnTable =>
     [
         1.0, 2.506848521335565, 2.2855336234350774, 0.9227540611112051,
@@ -69,8 +69,8 @@ internal static class CoreMathAtan2f
 
     private static ReadOnlySpan<double> OffTable =>
     [
-        0.0f, PiOver2, Pi, PiOver2,
-        -0.0f, -PiOver2, -Pi, -PiOver2,
+        0.0f, (double.Pi / 2), double.Pi, (double.Pi / 2),
+        -0.0f, -(double.Pi / 2), -double.Pi, -(double.Pi / 2),
     ];
 
     private static ReadOnlySpan<double> OfflTable =>
@@ -210,11 +210,11 @@ internal static class CoreMathAtan2f
         if (xinf)
         {
             if ((ux >> 31) != 0)
-                return (float)(Pi * SgnTable[(int)(uy >> 31)]);
+                return (float)(double.Pi * SgnTable[(int)(uy >> 31)]);
             else
                 return (float)(0.0 * SgnTable[(int)(uy >> 31)]);
         }
-        return (float)(PiOver2 * SgnTable[(int)(uy >> 31)]);
+        return (float)((double.Pi / 2) * SgnTable[(int)(uy >> 31)]);
     }
 
     private static float Atan2OfZero(uint ux, uint uy)

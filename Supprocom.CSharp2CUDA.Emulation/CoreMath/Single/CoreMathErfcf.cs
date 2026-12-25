@@ -31,6 +31,12 @@ namespace Supprocom.CSharp2CUDA.Emulation.CoreMath.Single;
 internal static class CoreMathErfcf
 {
     // UGG override: UGG7001
+    // Why: these are the two parts of ln 2 / 128 in CORE-MATH's erfc; with other values, its result is no longer correctly rounded.
+    private const double
+        Ln2StepHigh = 0.005415212348111709, // the leading bits of ln 2 / 128
+        Ln2StepLow = 1.2864023133262396e-14; // the rest of ln 2 / 128
+
+    // UGG override: UGG7001
     // Why: these are thresholds and step constants of CORE-MATH's erfc; with other values, its result is no longer correctly rounded.
     private const int
         RowLength = 16, // the entries of one row of the rational table
@@ -166,12 +172,11 @@ internal static class CoreMathErfcf
 
     private static float ErfcOfRest(double axd, double x2, int i, int sgn)
     {
-        const double ln2h = 0.005415212348111709, ln2l = 1.2864023133262396e-14;
         Bits64 jt = new() { Value = x2 * Log2Inverse - 1024.00390625 };
         long j = (long)(jt.Bits << 12) >> 48;
         Bits64 S = new() { Bits = (ulong)((j >> 7) + (0x3ff | (long)sgn << 11)) << 52 };
         ReadOnlySpan<double> ch = ChTable;
-        double d = (x2 + ln2h * j) + ln2l * j, d2 = d * d, e0 = ETable[(int)(j & 127)];
+        double d = (x2 + Ln2StepHigh * j) + Ln2StepLow * j, d2 = d * d, e0 = ETable[(int)(j & 127)];
         double f = d + d2 * ((ch[0] + d * ch[1]) + d2 * (ch[2] + d * ch[3]));
         ReadOnlySpan<double> ct = CtTable; // rows of 16
         double z = (axd - ct[RowLength * i + 0]) / (axd + ct[RowLength * i + 1]), z2 = z * z, z4 = z2 * z2, z8 = z4 * z4;
