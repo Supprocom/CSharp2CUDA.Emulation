@@ -86,7 +86,7 @@ public sealed class ConversionTests
         {
             float[] actual =
             [
-                Cuda.__double2float_rn(x), Cuda.__double2float_rz(x), Cuda.__double2float_ru(x), Cuda.__double2float_rd(x),
+                CudaFloat.__double2float_rn(x), CudaFloat.__double2float_rz(x), CudaFloat.__double2float_ru(x), CudaFloat.__double2float_rd(x),
             ];
             for (var m = 0; m < Modes.Length; m++)
             {
@@ -126,10 +126,10 @@ public sealed class ConversionTests
         foreach (var x in singles)
         {
             // A NaN float gives 0 for the 32-bit results and the highest bit for the 64-bit ones.
-            Check(x, int.MinValue, int.MaxValue, 0, [Cuda.__float2int_rn(x), Cuda.__float2int_rz(x), Cuda.__float2int_ru(x), Cuda.__float2int_rd(x)]);
-            Check(x, 0, uint.MaxValue, 0, [Cuda.__float2uint_rn(x), Cuda.__float2uint_rz(x), Cuda.__float2uint_ru(x), Cuda.__float2uint_rd(x)]);
-            Check(x, long.MinValue, long.MaxValue, long.MinValue, [Cuda.__float2ll_rn(x), Cuda.__float2ll_rz(x), Cuda.__float2ll_ru(x), Cuda.__float2ll_rd(x)]);
-            Check(x, 0, ulong.MaxValue, 1UL << 63, [Cuda.__float2ull_rn(x), Cuda.__float2ull_rz(x), Cuda.__float2ull_ru(x), Cuda.__float2ull_rd(x)]);
+            Check(x, int.MinValue, int.MaxValue, 0, [CudaFloat.__float2int_rn(x), CudaFloat.__float2int_rz(x), CudaFloat.__float2int_ru(x), CudaFloat.__float2int_rd(x)]);
+            Check(x, 0, uint.MaxValue, 0, [CudaFloat.__float2uint_rn(x), CudaFloat.__float2uint_rz(x), CudaFloat.__float2uint_ru(x), CudaFloat.__float2uint_rd(x)]);
+            Check(x, long.MinValue, long.MaxValue, long.MinValue, [CudaFloat.__float2ll_rn(x), CudaFloat.__float2ll_rz(x), CudaFloat.__float2ll_ru(x), CudaFloat.__float2ll_rd(x)]);
+            Check(x, 0, ulong.MaxValue, 1UL << 63, [CudaFloat.__float2ull_rn(x), CudaFloat.__float2ull_rz(x), CudaFloat.__float2ull_ru(x), CudaFloat.__float2ull_rd(x)]);
         }
     }
 

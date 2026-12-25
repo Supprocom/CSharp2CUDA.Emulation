@@ -23,14 +23,14 @@ public sealed class EveryInputConversionTests
         var x = BitConverter.UInt32BitsToSingle(bits);
         double d = x;
         var nan = float.IsNaN(x);
-        return Cuda.__float2int_rn(x) == Int(nan, Math.Round(d, MidpointRounding.ToEven))
-            && Cuda.__float2int_rz(x) == Int(nan, Math.Truncate(d))
-            && Cuda.__float2int_ru(x) == Int(nan, Math.Ceiling(d))
-            && Cuda.__float2int_rd(x) == Int(nan, Math.Floor(d))
-            && Cuda.__float2uint_rn(x) == Uint(nan, Math.Round(d, MidpointRounding.ToEven))
-            && Cuda.__float2uint_rz(x) == Uint(nan, Math.Truncate(d))
-            && Cuda.__float2uint_ru(x) == Uint(nan, Math.Ceiling(d))
-            && Cuda.__float2uint_rd(x) == Uint(nan, Math.Floor(d));
+        return CudaFloat.__float2int_rn(x) == Int(nan, Math.Round(d, MidpointRounding.ToEven))
+            && CudaFloat.__float2int_rz(x) == Int(nan, Math.Truncate(d))
+            && CudaFloat.__float2int_ru(x) == Int(nan, Math.Ceiling(d))
+            && CudaFloat.__float2int_rd(x) == Int(nan, Math.Floor(d))
+            && CudaFloat.__float2uint_rn(x) == Uint(nan, Math.Round(d, MidpointRounding.ToEven))
+            && CudaFloat.__float2uint_rz(x) == Uint(nan, Math.Truncate(d))
+            && CudaFloat.__float2uint_ru(x) == Uint(nan, Math.Ceiling(d))
+            && CudaFloat.__float2uint_rd(x) == Uint(nan, Math.Floor(d));
     });
 
     [Fact]
@@ -39,14 +39,14 @@ public sealed class EveryInputConversionTests
         var x = BitConverter.UInt32BitsToSingle(bits);
         double d = x;
         var nan = float.IsNaN(x);
-        return Cuda.__float2ll_rn(x) == Long(nan, Math.Round(d, MidpointRounding.ToEven))
-            && Cuda.__float2ll_rz(x) == Long(nan, Math.Truncate(d))
-            && Cuda.__float2ll_ru(x) == Long(nan, Math.Ceiling(d))
-            && Cuda.__float2ll_rd(x) == Long(nan, Math.Floor(d))
-            && Cuda.__float2ull_rn(x) == Ulong(nan, Math.Round(d, MidpointRounding.ToEven))
-            && Cuda.__float2ull_rz(x) == Ulong(nan, Math.Truncate(d))
-            && Cuda.__float2ull_ru(x) == Ulong(nan, Math.Ceiling(d))
-            && Cuda.__float2ull_rd(x) == Ulong(nan, Math.Floor(d));
+        return CudaFloat.__float2ll_rn(x) == Long(nan, Math.Round(d, MidpointRounding.ToEven))
+            && CudaFloat.__float2ll_rz(x) == Long(nan, Math.Truncate(d))
+            && CudaFloat.__float2ll_ru(x) == Long(nan, Math.Ceiling(d))
+            && CudaFloat.__float2ll_rd(x) == Long(nan, Math.Floor(d))
+            && CudaFloat.__float2ull_rn(x) == Ulong(nan, Math.Round(d, MidpointRounding.ToEven))
+            && CudaFloat.__float2ull_rz(x) == Ulong(nan, Math.Truncate(d))
+            && CudaFloat.__float2ull_ru(x) == Ulong(nan, Math.Ceiling(d))
+            && CudaFloat.__float2ull_rd(x) == Ulong(nan, Math.Floor(d));
     });
 
     private static void Every(Func<uint, bool> holds)

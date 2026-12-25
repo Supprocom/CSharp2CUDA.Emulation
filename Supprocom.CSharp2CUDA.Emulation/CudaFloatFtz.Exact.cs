@@ -2,9 +2,6 @@ namespace Supprocom.CSharp2CUDA.Emulation;
 
 public static partial class CudaFloatFtz
 {
-    // The top of the interval [+0, 1] that __saturatef clamps to.
-    private static readonly float SaturationTop = float.CreateChecked(decimal.One);
-
     /// <summary>Absolute value.</summary>
     /// <remarks>
     /// Result: exact.
@@ -93,7 +90,7 @@ public static partial class CudaFloatFtz
     /// With -ftz=true: CUDA Programming Guide, intrinsic functions are affected "Only with -ftz=true"; PTX ISA, cvt: "Modifier .ftz may be specified to flush single-precision subnormal inputs and results to sign-preserving zero."
     /// </remarks>
     [CudaName("__saturatef")]
-    public static float __saturatef(float x) => Flush(x) > 0 ? MathF.Min(Flush(x), SaturationTop) : 0;
+    public static float __saturatef(float x) => Flush(CudaFloat.__saturatef(Flush(x)));
 
     /// <summary>x / y, rounded to nearest with ties to even.</summary>
     /// <remarks>

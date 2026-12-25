@@ -11,11 +11,13 @@ namespace Supprocom.CSharp2CUDA.Emulation;
 [StructLayout(LayoutKind.Auto)]
 internal readonly record struct ExactValue(bool Negative, UInt128 Significand, int Exponent, bool Sticky)
 {
-    private static readonly int Bits = Unsafe.SizeOf<UInt128>() * 8;
+    // UGG override: UGG7001
+    // Why: the sum of two significands needs a free bit above their top one for its carry, and no significand
+    // has more than 106 bits, so with the top bit at 125 nothing is lost.
+    private const int
+        SumTop = 125; // bit 125 of 0 to 127: where Normalized puts the top bit of each term of a sum
 
-    // Where Normalized puts the top bit: below the top of UInt128, with room for the carry of a sum, and no
-    // lower than any significand here reaches (the product of two doubles has 106 bits).
-    private static readonly int SumTop = Bits - 3;
+    private static readonly int Bits = Unsafe.SizeOf<UInt128>() * 8;
 
     // The top bit of a double's significand.
     private static readonly int DoubleTop = BitOperations.Log2(ExactRounding.Split(1).Significand);

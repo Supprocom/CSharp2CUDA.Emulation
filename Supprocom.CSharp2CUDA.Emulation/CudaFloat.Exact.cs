@@ -2,9 +2,6 @@ namespace Supprocom.CSharp2CUDA.Emulation;
 
 public static partial class CudaFloat
 {
-    // The top of the interval [+0, 1] that __saturatef clamps to.
-    private static readonly float SaturationTop = float.CreateChecked(decimal.One);
-
     /// <summary>Absolute value.</summary>
     /// <remarks>
     /// Result: exact.
@@ -83,7 +80,12 @@ public static partial class CudaFloat
     /// Source: CUDA Math API, group__CUDA__MATH__INTRINSIC__SINGLE.html.
     /// </remarks>
     [CudaName("__saturatef")]
-    public static float __saturatef(float x) => x > 0 ? MathF.Min(x, SaturationTop) : 0;
+    public static float __saturatef(float x)
+    {
+        // UGG override: UGG7001
+        // Why: the documentation of __saturatef defines the interval [+0, 1.0].
+        return x > 0 ? MathF.Min(x, 1) : 0;
+    }
 
     /// <summary>x / y, rounded to nearest with ties to even.</summary>
     /// <remarks>
