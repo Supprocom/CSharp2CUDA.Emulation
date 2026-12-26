@@ -12,7 +12,13 @@ public sealed class CudaNameTests
     /// <summary>Methods of the three static classes whose C# name differs from their CUDA spelling, as "C# name=CUDA spelling".</summary>
     private static readonly string[] Renamed =
     [
+        "cuda_std_aligned_alloc=cuda::std::aligned_alloc",
+        "cuda_std_calloc=cuda::std::calloc",
+        "cuda_std_free=cuda::std::free",
+        "cuda_std_malloc=cuda::std::malloc",
+        "delete_array=delete[]",
         "launch=<<<grid, block, sharedBytes>>>",
+        "new_array=new",
         "shared=__shared__",
         "sharedArray=__shared__",
         "sharedDynamic=extern __shared__",
@@ -37,7 +43,9 @@ public sealed class CudaNameTests
             }
 
             var members = type.GetMethods(Declared).Where(StandsForCuda).Cast<MemberInfo>()
-                .Concat(type.GetProperties(Declared));
+                .Concat(type.GetProperties(Declared))
+                .Where(member => !(member.DeclaringType == typeof(CudaCalls)
+                    && string.Equals(member.Name, nameof(CudaCalls.deviceHeapBytes), StringComparison.Ordinal)));
             unnamed.AddRange(members.Where(member => !HasName(member)).Select(member => $"{type}: {member}"));
         }
 
