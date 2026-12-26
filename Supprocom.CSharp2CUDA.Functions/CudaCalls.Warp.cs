@@ -1040,6 +1040,10 @@ public static partial class CudaCalls
 
     // The source lane as the PTX ISA computes it for shfl.sync: a lane outside the range leaves the own value.
     private static T Shuffle<T>(Shfl mode, uint mask, T value, int operand, int width)
+        where T : unmanaged, IBinaryNumber<T> =>
+        Shuffle(mode, mask, value, operand, width, typeof(T).Name);
+
+    private static T Shuffle<T>(Shfl mode, uint mask, T value, int operand, int width, string typeName)
         where T : unmanaged, IBinaryNumber<T>
     {
         var call = mode switch
@@ -1067,7 +1071,7 @@ public static partial class CudaCalls
             _ => (lane ^ offset) <= last ? lane ^ offset : lane,
         };
 
-        var exchange = thread.Block.MeetWarp(thread, $"{call}({typeof(T).Name})", mask, value);
+        var exchange = thread.Block.MeetWarp(thread, $"{call}({typeName})", mask, value);
         // A kernel may make such a read and discard it, so it goes on; a kernel that uses the value shows it.
         return (exchange.Lanes & (1u << source)) != 0 ? exchange.Values[source] : T.AllBitsSet;
     }
