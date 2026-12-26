@@ -38,4 +38,20 @@ public readonly record struct aligned_size_t
 
     /// <summary>Gets the byte count.</summary>
     public nuint Size { get; }
+
+    /// <summary>Gets the alignment in bytes (a non-zero power of two).</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::aligned_size_t::align</c>.</para>
+    /// </remarks>
+    [CudaName("align")]
+    public nuint align => Align;
+
+    /// <summary>Gets the byte size (a multiple of <see cref="align"/>).</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::aligned_size_t::value</c>.</para>
+    /// </remarks>
+    [CudaName("size")]
+    public nuint size => Size;
 }
