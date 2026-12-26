@@ -301,6 +301,10 @@ Supprocom.CSharp2CUDA.Functions.Tf32.Tf32(short value) -> void
 Supprocom.CSharp2CUDA.Functions.Tf32.Tf32(uint value) -> void
 Supprocom.CSharp2CUDA.Functions.Tf32.Tf32(ulong value) -> void
 Supprocom.CSharp2CUDA.Functions.Tf32.Tf32(ushort value) -> void
+Supprocom.CSharp2CUDA.Functions.__float128
+Supprocom.CSharp2CUDA.Functions.__float128.Equals(Supprocom.CSharp2CUDA.Functions.__float128 other) -> bool
+Supprocom.CSharp2CUDA.Functions.__float128.ToBits() -> System.UInt128
+Supprocom.CSharp2CUDA.Functions.__float128.__float128() -> void
 Supprocom.CSharp2CUDA.Functions.__half2_raw
 Supprocom.CSharp2CUDA.Functions.__half2_raw.Equals(Supprocom.CSharp2CUDA.Functions.__half2_raw other) -> bool
 Supprocom.CSharp2CUDA.Functions.__half2_raw.__half2_raw() -> void
@@ -492,6 +496,7 @@ override Supprocom.CSharp2CUDA.Functions.Half2.Equals(object? obj) -> bool
 override Supprocom.CSharp2CUDA.Functions.Half2.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.Half2.ToString() -> string!
 override Supprocom.CSharp2CUDA.Functions.Tf32.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.__float128.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.__half2_raw.Equals(object? obj) -> bool
 override Supprocom.CSharp2CUDA.Functions.__half2_raw.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.__half_raw.Equals(object? obj) -> bool
@@ -1392,6 +1397,30 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_cvt_ue5m3_to_bf16raw(byte 
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_cvt_ue5m3_to_halfraw(byte x) -> Supprocom.CSharp2CUDA.Functions.__half_raw
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_cvt_ue5m3x2_to_bf162raw(ushort x) -> Supprocom.CSharp2CUDA.Functions.__nv_bfloat162_raw
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_cvt_ue5m3x2_to_halfraw2(ushort x) -> Supprocom.CSharp2CUDA.Functions.__half2_raw
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_add(Supprocom.CSharp2CUDA.Functions.__float128 x, Supprocom.CSharp2CUDA.Functions.__float128 y) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_ceil(Supprocom.CSharp2CUDA.Functions.__float128 x) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_copysign(Supprocom.CSharp2CUDA.Functions.__float128 x, Supprocom.CSharp2CUDA.Functions.__float128 y) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_div(Supprocom.CSharp2CUDA.Functions.__float128 x, Supprocom.CSharp2CUDA.Functions.__float128 y) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_fabs(Supprocom.CSharp2CUDA.Functions.__float128 x) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_fdim(Supprocom.CSharp2CUDA.Functions.__float128 x, Supprocom.CSharp2CUDA.Functions.__float128 y) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_floor(Supprocom.CSharp2CUDA.Functions.__float128 x) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_fma(Supprocom.CSharp2CUDA.Functions.__float128 x, Supprocom.CSharp2CUDA.Functions.__float128 y, Supprocom.CSharp2CUDA.Functions.__float128 z) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_fmax(Supprocom.CSharp2CUDA.Functions.__float128 x, Supprocom.CSharp2CUDA.Functions.__float128 y) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_fmin(Supprocom.CSharp2CUDA.Functions.__float128 x, Supprocom.CSharp2CUDA.Functions.__float128 y) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_fmod(Supprocom.CSharp2CUDA.Functions.__float128 x, Supprocom.CSharp2CUDA.Functions.__float128 y) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_frexp(Supprocom.CSharp2CUDA.Functions.__float128 x, out int nptr) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_ilogb(Supprocom.CSharp2CUDA.Functions.__float128 x) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_isnan(Supprocom.CSharp2CUDA.Functions.__float128 x) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_isunordered(Supprocom.CSharp2CUDA.Functions.__float128 x, Supprocom.CSharp2CUDA.Functions.__float128 y) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_ldexp(Supprocom.CSharp2CUDA.Functions.__float128 x, int exp) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_modf(Supprocom.CSharp2CUDA.Functions.__float128 x, out Supprocom.CSharp2CUDA.Functions.__float128 iptr) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_mul(Supprocom.CSharp2CUDA.Functions.__float128 x, Supprocom.CSharp2CUDA.Functions.__float128 y) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_remainder(Supprocom.CSharp2CUDA.Functions.__float128 x, Supprocom.CSharp2CUDA.Functions.__float128 y) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_rint(Supprocom.CSharp2CUDA.Functions.__float128 x) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_round(Supprocom.CSharp2CUDA.Functions.__float128 x) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_sqrt(Supprocom.CSharp2CUDA.Functions.__float128 x) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_sub(Supprocom.CSharp2CUDA.Functions.__float128 x, Supprocom.CSharp2CUDA.Functions.__float128 y) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_trunc(Supprocom.CSharp2CUDA.Functions.__float128 x) -> Supprocom.CSharp2CUDA.Functions.__float128
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__shfl_down_sync(uint mask, Supprocom.CSharp2CUDA.Functions.BFloat16 value, uint delta) -> Supprocom.CSharp2CUDA.Functions.BFloat16
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__shfl_down_sync(uint mask, Supprocom.CSharp2CUDA.Functions.BFloat16 value, uint delta, int width) -> Supprocom.CSharp2CUDA.Functions.BFloat16
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__shfl_down_sync(uint mask, Supprocom.CSharp2CUDA.Functions.BFloat16x2 value, uint delta) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
@@ -2052,6 +2081,54 @@ static Supprocom.CSharp2CUDA.Functions.Tf32.explicit operator ulong(Supprocom.CS
 static Supprocom.CSharp2CUDA.Functions.Tf32.explicit operator ushort(Supprocom.CSharp2CUDA.Functions.Tf32 value) -> ushort
 static Supprocom.CSharp2CUDA.Functions.Tf32.operator !=(Supprocom.CSharp2CUDA.Functions.Tf32 left, Supprocom.CSharp2CUDA.Functions.Tf32 right) -> bool
 static Supprocom.CSharp2CUDA.Functions.Tf32.operator ==(Supprocom.CSharp2CUDA.Functions.Tf32 left, Supprocom.CSharp2CUDA.Functions.Tf32 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.__float128.FromBits(System.UInt128 bits) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator Supprocom.CSharp2CUDA.Functions.BFloat16(Supprocom.CSharp2CUDA.Functions.__float128 value) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator Supprocom.CSharp2CUDA.Functions.__float128(System.Int128 value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator Supprocom.CSharp2CUDA.Functions.__float128(System.UInt128 value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator System.Half(Supprocom.CSharp2CUDA.Functions.__float128 value) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator System.Int128(Supprocom.CSharp2CUDA.Functions.__float128 value) -> System.Int128
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator System.Runtime.InteropServices.CLong(Supprocom.CSharp2CUDA.Functions.__float128 value) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator System.Runtime.InteropServices.CULong(Supprocom.CSharp2CUDA.Functions.__float128 value) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator System.UInt128(Supprocom.CSharp2CUDA.Functions.__float128 value) -> System.UInt128
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator bool(Supprocom.CSharp2CUDA.Functions.__float128 value) -> bool
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator byte(Supprocom.CSharp2CUDA.Functions.__float128 value) -> byte
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator double(Supprocom.CSharp2CUDA.Functions.__float128 value) -> double
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator float(Supprocom.CSharp2CUDA.Functions.__float128 value) -> float
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator int(Supprocom.CSharp2CUDA.Functions.__float128 value) -> int
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator long(Supprocom.CSharp2CUDA.Functions.__float128 value) -> long
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator sbyte(Supprocom.CSharp2CUDA.Functions.__float128 value) -> sbyte
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator short(Supprocom.CSharp2CUDA.Functions.__float128 value) -> short
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator uint(Supprocom.CSharp2CUDA.Functions.__float128 value) -> uint
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator ulong(Supprocom.CSharp2CUDA.Functions.__float128 value) -> ulong
+static Supprocom.CSharp2CUDA.Functions.__float128.explicit operator ushort(Supprocom.CSharp2CUDA.Functions.__float128 value) -> ushort
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(Supprocom.CSharp2CUDA.Functions.BFloat16 value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(System.Half value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(System.Runtime.InteropServices.CLong value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(System.Runtime.InteropServices.CULong value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(byte value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(double value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(float value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(int value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(long value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(sbyte value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(short value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(uint value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(ulong value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.implicit operator Supprocom.CSharp2CUDA.Functions.__float128(ushort value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.operator !=(Supprocom.CSharp2CUDA.Functions.__float128 left, Supprocom.CSharp2CUDA.Functions.__float128 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.__float128.operator *(Supprocom.CSharp2CUDA.Functions.__float128 left, Supprocom.CSharp2CUDA.Functions.__float128 right) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.operator +(Supprocom.CSharp2CUDA.Functions.__float128 left, Supprocom.CSharp2CUDA.Functions.__float128 right) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.operator +(Supprocom.CSharp2CUDA.Functions.__float128 value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.operator ++(Supprocom.CSharp2CUDA.Functions.__float128 value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.operator -(Supprocom.CSharp2CUDA.Functions.__float128 left, Supprocom.CSharp2CUDA.Functions.__float128 right) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.operator -(Supprocom.CSharp2CUDA.Functions.__float128 value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.operator --(Supprocom.CSharp2CUDA.Functions.__float128 value) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.operator /(Supprocom.CSharp2CUDA.Functions.__float128 left, Supprocom.CSharp2CUDA.Functions.__float128 right) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.__float128.operator <(Supprocom.CSharp2CUDA.Functions.__float128 left, Supprocom.CSharp2CUDA.Functions.__float128 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.__float128.operator <=(Supprocom.CSharp2CUDA.Functions.__float128 left, Supprocom.CSharp2CUDA.Functions.__float128 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.__float128.operator ==(Supprocom.CSharp2CUDA.Functions.__float128 left, Supprocom.CSharp2CUDA.Functions.__float128 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.__float128.operator >(Supprocom.CSharp2CUDA.Functions.__float128 left, Supprocom.CSharp2CUDA.Functions.__float128 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.__float128.operator >=(Supprocom.CSharp2CUDA.Functions.__float128 left, Supprocom.CSharp2CUDA.Functions.__float128 right) -> bool
 static Supprocom.CSharp2CUDA.Functions.__half2_raw.operator !=(Supprocom.CSharp2CUDA.Functions.__half2_raw left, Supprocom.CSharp2CUDA.Functions.__half2_raw right) -> bool
 static Supprocom.CSharp2CUDA.Functions.__half2_raw.operator ==(Supprocom.CSharp2CUDA.Functions.__half2_raw left, Supprocom.CSharp2CUDA.Functions.__half2_raw right) -> bool
 static Supprocom.CSharp2CUDA.Functions.__half_raw.explicit operator Supprocom.CSharp2CUDA.Functions.__half_raw(System.Half value) -> Supprocom.CSharp2CUDA.Functions.__half_raw
@@ -2150,6 +2227,8 @@ static Supprocom.CSharp2CUDA.Functions.ulonglong4_32a.operator ==(Supprocom.CSha
 ~override Supprocom.CSharp2CUDA.Functions.Half2.ToString() -> string
 ~override Supprocom.CSharp2CUDA.Functions.Tf32.Equals(object obj) -> bool
 ~override Supprocom.CSharp2CUDA.Functions.Tf32.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.__float128.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.__float128.ToString() -> string
 ~override Supprocom.CSharp2CUDA.Functions.double4_16a.Equals(object obj) -> bool
 ~override Supprocom.CSharp2CUDA.Functions.double4_16a.ToString() -> string
 ~override Supprocom.CSharp2CUDA.Functions.double4_32a.Equals(object obj) -> bool
