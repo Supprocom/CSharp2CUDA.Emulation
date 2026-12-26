@@ -212,7 +212,7 @@ public static partial class ct
         where S : struct, IShape
     {
         var exact = default(TileExact);
-        var intAcc = isFloat ? default : TileArithmetic.Zero<T>();
+        var intAcc = TileArithmetic.ZeroUnchecked<T>();
         for (var k = 0; k < extent; k++)
         {
             coords[axis] = k;

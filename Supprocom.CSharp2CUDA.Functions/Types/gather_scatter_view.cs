@@ -36,7 +36,7 @@ public readonly struct gather_scatter_view<T, TTile> : IEquatable<gather_scatter
         _span = span;
         _dim = dim;
         _hasPad = false;
-        _pad = default!;
+        _pad = TileArithmetic.ZeroUnchecked<T>();
     }
 
     /// <summary>Creates a gather-scatter view along axis <paramref name="dim"/> with explicit out-of-bounds padding.</summary>
@@ -159,13 +159,13 @@ public readonly struct gather_scatter_view<T, TTile> : IEquatable<gather_scatter
         var result = new T[count];
         var local = new int[dims.Length];
         var memory = _span.Data.Span;
-        var padValue = masked ? TileViewOps.ResolvePad(_hasPad, _pad) : default!;
+        var padValue = masked ? TileViewOps.ResolvePad(_hasPad, _pad) : TileArithmetic.ZeroUnchecked<T>();
         for (var i = 0; i < count; i++)
         {
             TileShape.Unravel(i, dims, local);
             if (TryResolveLinear(gatherIndices, bases, local, extStrides, memory.Length, masked, out var linear))
             {
-                result[i] = atomic ? TileAtomics.AtomicRead(ref memory[linear], order) : memory[linear];
+                result[i] = atomic ? TileAtomics.AtomicRead(_span.Data, linear, order) : memory[linear];
             }
             else
             {
@@ -204,7 +204,7 @@ public readonly struct gather_scatter_view<T, TTile> : IEquatable<gather_scatter
             {
                 if (atomic)
                 {
-                    TileAtomics.AtomicWrite(ref memory[linear], value[i], order);
+                    TileAtomics.AtomicWrite(_span.Data, linear, value[i], order);
                 }
                 else
                 {

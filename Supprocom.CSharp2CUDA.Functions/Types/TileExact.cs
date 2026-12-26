@@ -24,24 +24,35 @@ internal struct TileExact
         Tf32MinSubnormalExp = -136,
         Tf32Shift = 13;
 
-    private const ulong DoubleInfBits = 0x7FF0000000000000UL;
-    private const ulong DoubleSignBit = 0x8000000000000000UL;
-    private const ulong FloatInfBits = 0x7F800000UL;
-    private const ulong FloatSignBit = 0x80000000UL;
-    private const ulong HalfInfBits = 0x7C00UL;
-    private const ulong HalfSignBit = 0x8000UL;
-    private const ulong BFloat16InfBits = 0x7F80UL;
-    private const ulong BFloat16SignBit = 0x8000UL;
-    private const ushort BFloat16NanBits = 0x7FC0;
-    private const ushort BFloat16PosInfBits = 0x7F80;
-    private const ushort BFloat16NegInfBits = 0xFF80;
-    private const ushort HalfSignBits = 0x8000;
-    private const ushort BFloat16MagMask = 0x7FFF;
-    private const ushort BFloat16MinNormal = 0x0080;
-    private const uint FloatSignBits = 0x80000000U;
-    private const uint FloatMagMask = 0x7FFFFFFFU;
-    private const uint Tf32MinNormal = 0x00800000U;
-    private const ulong Tf32SignBit = 1UL << 18;
+    // UGG override: UGG7001
+    // Why: these are the fixed IEEE 754, BFloat16, and TF32 infinity and sign bit patterns.
+    private const ulong
+        DoubleInfBits = 0x7FF0000000000000UL,
+        DoubleSignBit = 0x8000000000000000UL,
+        FloatInfBits = 0x7F800000UL,
+        FloatSignBit = 0x80000000UL,
+        HalfInfBits = 0x7C00UL,
+        HalfSignBit = 0x8000UL,
+        BFloat16InfBits = 0x7F80UL,
+        BFloat16SignBit = 0x8000UL,
+        Tf32SignBit = 1UL << 18;
+
+    // UGG override: UGG7001
+    // Why: these are the fixed IEEE 754 binary16 and BFloat16 special-value bit patterns and subnormal bounds.
+    private const ushort
+        BFloat16NanBits = 0x7FC0,
+        BFloat16PosInfBits = 0x7F80,
+        BFloat16NegInfBits = 0xFF80,
+        HalfSignBits = 0x8000,
+        BFloat16MagMask = 0x7FFF,
+        BFloat16MinNormal = 0x0080;
+
+    // UGG override: UGG7001
+    // Why: these are the fixed IEEE 754 binary32 and TF32 sign, magnitude, and normal-threshold bit patterns.
+    private const uint
+        FloatSignBits = 0x80000000U,
+        FloatMagMask = 0x7FFFFFFFU,
+        Tf32MinNormal = 0x00800000U;
 
     private BigInteger _sum;
     private int _exponent;
@@ -391,46 +402,41 @@ internal struct TileExact
             return value;
         }
 
-        if (typeof(T) == typeof(double))
+        if (value is double d)
         {
-            var d = Unsafe.As<T, double>(ref value);
             var r = double.IsSubnormal(d) ? (double.IsNegative(d) ? -0.0 : 0.0) : d;
-            return Unsafe.As<double, T>(ref r);
+            return r is T rt ? rt : value;
         }
 
-        if (typeof(T) == typeof(float))
+        if (value is float f)
         {
-            var f = Unsafe.As<T, float>(ref value);
             var r = float.IsSubnormal(f) ? (float.IsNegative(f) ? -0.0f : 0.0f) : f;
-            return Unsafe.As<float, T>(ref r);
+            return r is T rt ? rt : value;
         }
 
-        if (typeof(T) == typeof(Half))
+        if (value is Half h)
         {
-            var h = Unsafe.As<T, Half>(ref value);
             var r = Half.IsSubnormal(h) ? (Half.IsNegative(h) ? Half.NegativeZero : Half.Zero) : h;
-            return Unsafe.As<Half, T>(ref r);
+            return r is T rt ? rt : value;
         }
 
-        if (typeof(T) == typeof(BFloat16))
+        if (value is BFloat16 bf)
         {
-            var bf = Unsafe.As<T, BFloat16>(ref value);
             var mag = bf.Bits & BFloat16MagMask;
             if (mag != 0 && mag < BFloat16MinNormal)
             {
                 var r = new BFloat16((ushort)(bf.Bits & HalfSignBits));
-                return Unsafe.As<BFloat16, T>(ref r);
+                return r is T rt ? rt : value;
             }
         }
 
-        if (typeof(T) == typeof(Tf32))
+        if (value is Tf32 tf)
         {
-            var tf = Unsafe.As<T, Tf32>(ref value);
             var mag = tf._bits & FloatMagMask;
             if (mag != 0 && mag < Tf32MinNormal)
             {
                 var r = Unsafe.BitCast<uint, Tf32>(tf._bits & FloatSignBits);
-                return Unsafe.As<Tf32, T>(ref r);
+                return r is T rt ? rt : value;
             }
         }
 

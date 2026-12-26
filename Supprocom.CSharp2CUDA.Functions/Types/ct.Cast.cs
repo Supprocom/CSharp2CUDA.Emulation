@@ -58,8 +58,7 @@ public static partial class ct
         var result = new TDst[count];
         for (var i = 0; i < count; i++)
         {
-            var value = source[i];
-            result[i] = Unsafe.As<TSrc, TDst>(ref value);
+            result[i] = Unsafe.BitCast<TSrc, TDst>(source[i]);
         }
 
         return new tile<TDst, S>(result);

@@ -484,8 +484,8 @@ public static partial class ct
     {
         var dimsA = TileShape.Dims<SA>();
         var dimsB = TileShape.Dims<SB>();
-        var expected = TileShape.BroadcastDims(dimsA, dimsB);
-        TileShape.ValidateSameShape<SR>(expected, "y");
+        var expected = TileShape.BroadcastDims(dimsA, dimsB, nameof(y));
+        TileShape.ValidateSameShape<SR>(expected, nameof(y));
         var stridesA = TileShape.Strides(dimsA);
         var stridesB = TileShape.Strides(dimsB);
         var count = TileShape.Count<SR>();

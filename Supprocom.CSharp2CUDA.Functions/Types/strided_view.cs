@@ -39,7 +39,7 @@ public readonly struct strided_view<T, TTile> : IEquatable<strided_view<T, TTile
         }
 
         _hasPad = false;
-        _pad = default!;
+        _pad = TileArithmetic.ZeroUnchecked<T>();
     }
 
     /// <summary>Creates a strided view with an explicit out-of-bounds padding value.</summary>
@@ -269,9 +269,9 @@ public readonly struct strided_view<T, TTile> : IEquatable<strided_view<T, TTile
         hash.Add(_pad);
         if (_chunkStrides is not null)
         {
-            for (var i = 0; i < _chunkStrides.Length; i++)
+            foreach (var stride in _chunkStrides)
             {
-                hash.Add(_chunkStrides[i]);
+                hash.Add(stride);
             }
         }
 

@@ -110,7 +110,7 @@ public static partial class ct
         var result = new T[count];
         for (var i = 0; i < count; i++)
         {
-            result[i] = TileAtomics.AtomicRead(ref addresses[i].ElementRef(), order);
+            result[i] = TileAtomics.AtomicRead(addresses[i].Memory, addresses[i].ValidateOffset(nameof(addresses)), order);
         }
 
         return new tile<T, S>(result);
@@ -125,9 +125,22 @@ public static partial class ct
     public static tile<T, S> atomic_load_masked<T, S>(
         in tile<ptr<T>, S> addresses,
         in tile<bool, S> mask,
+        T pad)
+        where S : struct, IShape =>
+        atomic_load_masked(addresses, mask, pad, memory_order.relaxed, thread_scope.device);
+
+    /// <summary>Atomically loads elements where <paramref name="mask"/> is <see langword="true"/>, returning <paramref name="pad"/> otherwise.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::atomic_load_masked</c>.</para>
+    /// </remarks>
+    [CudaName("cuda::tiles::atomic_load_masked")]
+    public static tile<T, S> atomic_load_masked<T, S>(
+        in tile<ptr<T>, S> addresses,
+        in tile<bool, S> mask,
         T pad,
-        memory_order order = memory_order.relaxed,
-        thread_scope scope = thread_scope.device)
+        memory_order order,
+        thread_scope scope)
         where S : struct, IShape
     {
         TileAtomics.ValidateLoadMode(order, scope);
@@ -135,7 +148,9 @@ public static partial class ct
         var result = new T[count];
         for (var i = 0; i < count; i++)
         {
-            result[i] = mask[i] ? TileAtomics.AtomicRead(ref addresses[i].ElementRef(), order) : pad;
+            result[i] = mask[i]
+                ? TileAtomics.AtomicRead(addresses[i].Memory, addresses[i].ValidateOffset(nameof(addresses)), order)
+                : pad;
         }
 
         return new tile<T, S>(result);
@@ -172,7 +187,7 @@ public static partial class ct
         var count = TileShape.Count<S>();
         for (var i = 0; i < count; i++)
         {
-            TileAtomics.AtomicWrite(ref addresses[i].ElementRef(), values[i], order);
+            TileAtomics.AtomicWrite(addresses[i].Memory, addresses[i].ValidateOffset(nameof(addresses)), values[i], order);
         }
     }
 
@@ -196,7 +211,7 @@ public static partial class ct
         {
             if (mask[i])
             {
-                TileAtomics.AtomicWrite(ref addresses[i].ElementRef(), values[i], order);
+                TileAtomics.AtomicWrite(addresses[i].Memory, addresses[i].ValidateOffset(nameof(addresses)), values[i], order);
             }
         }
     }

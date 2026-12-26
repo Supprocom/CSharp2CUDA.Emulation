@@ -3,8 +3,13 @@ namespace Supprocom.CSharp2CUDA.Functions;
 internal static class TileShape
 {
     // UGG override: UGG7001
-    // Why: CUDA Tile shapes in this API support ranks 1..4 (matching shape<D0>..shape<D0,D1,D2,D3>).
-    internal const int MaxRank = 4;
+    // Why: CUDA Tile shapes in this API support ranks 1..4 (matching shape<D0>..shape<D0,D1,D2,D3>) and unit extent 1 broadcasts along an axis.
+    internal const int
+        Rank1 = 1,
+        Rank2 = 2,
+        Rank3 = 3,
+        MaxRank = 4,
+        UnitExtent = 1;
 
     internal static int[] Dims<S>()
         where S : struct, IShape
@@ -12,9 +17,9 @@ internal static class TileShape
         var s = default(S);
         return s.Rank switch
         {
-            1 => [s.Dim0],
-            2 => [s.Dim0, s.Dim1],
-            3 => [s.Dim0, s.Dim1, s.Dim2],
+            Rank1 => [s.Dim0],
+            Rank2 => [s.Dim0, s.Dim1],
+            Rank3 => [s.Dim0, s.Dim1, s.Dim2],
             MaxRank => [s.Dim0, s.Dim1, s.Dim2, s.Dim3],
             _ => throw new InvalidOperationException($"Unsupported tile rank {s.Rank}."),
         };
@@ -25,9 +30,9 @@ internal static class TileShape
     {
         var dims = Dims<S>();
         var total = 1;
-        for (var i = 0; i < dims.Length; i++)
+        foreach (var dim in dims)
         {
-            total *= dims[i];
+            total *= dim;
         }
 
         return total;
@@ -85,20 +90,31 @@ internal static class TileShape
         return true;
     }
 
-    internal static int[] BroadcastDims(int[] a, int[] b)
+    internal static int[] BroadcastDims(int[] a, int[] b, string paramName)
     {
         var rank = Math.Max(a.Length, b.Length);
         var result = new int[rank];
         for (var i = 0; i < rank; i++)
         {
-            var da = i < rank - a.Length ? 1 : a[i - (rank - a.Length)];
-            var db = i < rank - b.Length ? 1 : b[i - (rank - b.Length)];
-            if (da != db && da != 1 && db != 1)
+            if (i < rank - a.Length)
             {
-                throw new ArgumentException("Tile shapes are not broadcast-compatible.", "y");
+                result[i] = i < rank - b.Length ? UnitExtent : b[i - (rank - b.Length)];
             }
+            else if (i < rank - b.Length)
+            {
+                result[i] = a[i - (rank - a.Length)];
+            }
+            else
+            {
+                var da = a[i - (rank - a.Length)];
+                var db = b[i - (rank - b.Length)];
+                if (da != db && da != UnitExtent && db != UnitExtent)
+                {
+                    throw new ArgumentException("Tile shapes are not broadcast-compatible.", paramName);
+                }
 
-            result[i] = Math.Max(da, db);
+                result[i] = Math.Max(da, db);
+            }
         }
 
         return result;
@@ -110,7 +126,7 @@ internal static class TileShape
         var index = 0;
         for (var i = 0; i < srcDims.Length; i++)
         {
-            var coord = srcDims[i] == 1 ? 0 : outCoords[offset + i];
+            var coord = srcDims[i] == UnitExtent ? 0 : outCoords[offset + i];
             index += coord * srcStrides[i];
         }
 

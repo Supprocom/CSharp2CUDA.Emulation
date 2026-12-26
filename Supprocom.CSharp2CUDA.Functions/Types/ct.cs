@@ -8,6 +8,13 @@ namespace Supprocom.CSharp2CUDA.Functions;
 [CudaName("cuda::tiles")]
 public static partial class ct
 {
+    // UGG override: UGG7001
+    // Why: batched mma/scaled_mma require rank 3 with unit batch broadcasting (1), and irange defaults to step 1.
+    private const int
+        BroadcastBatch = 1,
+        BatchedRank = 3,
+        DefaultStep = 1;
+
     [ThreadStatic]
     private static TileLaunchContext? s_context;
 
@@ -323,8 +330,8 @@ public static partial class ct
         var isFloat = TileArithmetic.IsFloatType<T>() || TileArithmetic.IsFloatType<TIn>();
         for (var batch = 0; batch < batches; batch++)
         {
-            var baseA = (batA == 1 ? 0 : batch) * m * k;
-            var baseB = (batB == 1 ? 0 : batch) * k * n;
+            var baseA = (batA == BroadcastBatch ? 0 : batch) * m * k;
+            var baseB = (batB == BroadcastBatch ? 0 : batch) * k * n;
             var baseC = batch * m * n;
             ComputeMmaBatch(a, b, acc, result, baseA, baseB, baseC, m, k, n, isFloat);
         }
@@ -359,10 +366,10 @@ public static partial class ct
         {
             ComputeScaledBatch(
                 lhs, lhsScale, rhs, rhsScale, acc, result,
-                (batA == 1 ? 0 : batch) * m * k,
-                (batSA == 1 ? 0 : batch) * m * scaleKA,
-                (batB == 1 ? 0 : batch) * k * n,
-                (batSB == 1 ? 0 : batch) * scaleKB * n,
+                (batA == BroadcastBatch ? 0 : batch) * m * k,
+                (batSA == BroadcastBatch ? 0 : batch) * m * scaleKA,
+                (batB == BroadcastBatch ? 0 : batch) * k * n,
+                (batSB == BroadcastBatch ? 0 : batch) * scaleKB * n,
                 batch * m * n,
                 m, k, n, scaleKA, vecA, vecB);
         }
@@ -370,13 +377,22 @@ public static partial class ct
         return new tile<T, SMN>(result);
     }
 
+    /// <summary>Enumerates integers starting at <paramref name="lo"/> while less than <paramref name="hi"/>, advancing by <c>1</c>.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::irange</c>.</para>
+    /// </remarks>
+    [CudaName("cuda::tiles::irange")]
+    public static IEnumerable<int> irange(int lo, int hi) =>
+        IterateRange(lo, hi, DefaultStep);
+
     /// <summary>Enumerates integers starting at <paramref name="lo"/> while less than <paramref name="hi"/>, advancing by <paramref name="step"/>.</summary>
     /// <remarks>
     /// <para>Result: exact (throws <see cref="ArgumentOutOfRangeException"/> if <paramref name="step"/> &lt;= 0).</para>
     /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::irange</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::irange")]
-    public static IEnumerable<int> irange(int lo, int hi, int step = 1)
+    public static IEnumerable<int> irange(int lo, int hi, int step)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(step);
         return IterateRange(lo, hi, step);
@@ -528,15 +544,6 @@ public static partial class ct
             throw new ArgumentException("mma requires all operands to be rank 2 or rank 3.", nameof(dC));
         }
 
-        var hasBatch = dA.Length == 3;
-        var batA = hasBatch ? dA[0] : 1;
-        var batB = hasBatch ? dB[0] : 1;
-        var batches = hasBatch ? dC[0] : 1;
-        if ((batA != 1 && batA != batches) || (batB != 1 && batB != batches))
-        {
-            throw new ArgumentException("mma batch dimensions must match or broadcast from 1.", nameof(dC));
-        }
-
         var m = dA[^2];
         var k = dA[^1];
         var n = dB[^1];
@@ -545,22 +552,28 @@ public static partial class ct
             throw new ArgumentException("mma inner dimensions must satisfy (M, K) x (K, N) -> (M, N).", nameof(dB));
         }
 
-        return (batches, m, k, n, batA, batB);
+        if (dA.Length == BatchedRank)
+        {
+            var batA = dA[0];
+            var batB = dB[0];
+            var batches = dC[0];
+            if ((batA != BroadcastBatch && batA != batches) || (batB != BroadcastBatch && batB != batches))
+            {
+                throw new ArgumentException("mma batch dimensions must match or broadcast from 1.", nameof(dC));
+            }
+
+            return (batches, m, k, n, batA, batB);
+        }
+
+        return (BroadcastBatch, m, k, n, BroadcastBatch, BroadcastBatch);
     }
 
     private static (int ScaleKA, int ScaleKB, int BatSA, int BatSB) ValidateScaleShapes(
         int[] dSA, int[] dSB, int batches, int m, int k, int n)
     {
-        if (dSA.Length is not (2 or 3) || dSB.Length != dSA.Length)
+        if (dSA.Length is not (2 or BatchedRank) || dSB.Length != dSA.Length)
         {
             throw new ArgumentException("scaled_mma scale tiles must be rank 2 or rank 3.", nameof(dSA));
-        }
-
-        var batSA = dSA.Length == 3 ? dSA[0] : 1;
-        var batSB = dSB.Length == 3 ? dSB[0] : 1;
-        if ((batSA != 1 && batSA != batches) || (batSB != 1 && batSB != batches))
-        {
-            throw new ArgumentException("scaled_mma scale batch dimensions must match or broadcast from 1.", nameof(dSA));
         }
 
         var scaleKA = dSA[^1];
@@ -570,7 +583,19 @@ public static partial class ct
             throw new ArgumentException("scaled_mma scale shapes must evenly divide K and match M and N.", nameof(dSA));
         }
 
-        return (scaleKA, scaleKB, batSA, batSB);
+        if (dSA.Length == BatchedRank)
+        {
+            var batSA = dSA[0];
+            var batSB = dSB[0];
+            if ((batSA != BroadcastBatch && batSA != batches) || (batSB != BroadcastBatch && batSB != batches))
+            {
+                throw new ArgumentException("scaled_mma scale batch dimensions must match or broadcast from 1.", nameof(dSA));
+            }
+
+            return (scaleKA, scaleKB, batSA, batSB);
+        }
+
+        return (scaleKA, scaleKB, BroadcastBatch, BroadcastBatch);
     }
 
     private static void ComputeMmaBatch<T, TIn, SMK, SKN, SMN>(

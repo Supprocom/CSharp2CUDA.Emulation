@@ -357,7 +357,7 @@ public static partial class ct
 
     /// <summary>Atomically compares and exchanges each lane, returning the previous values.</summary>
     [CudaName("cuda::tiles::atomic_compare_exchange")]
-    public static tile<int, S> atomic_compare_exchange<S>(in tile<ptr<int>, S> addresses, in tile<int, S> expected, in tile<int, S> desired)
+    public static tile<int, S> atomic_compare_exchange<S>(in tile<ptr<int>, S> addresses, tile<int, S> expected, in tile<int, S> desired)
         where S : struct, IShape => MapCas(addresses, expected, desired, atomic_compare_exchange);
 
     /// <summary>Atomically compares and exchanges each lane, writing read values back into <paramref name="expected"/> (including on failure).</summary>
@@ -367,7 +367,7 @@ public static partial class ct
 
     /// <summary>Atomically compares and exchanges each lane, returning the previous values.</summary>
     [CudaName("cuda::tiles::atomic_compare_exchange")]
-    public static tile<uint, S> atomic_compare_exchange<S>(in tile<ptr<uint>, S> addresses, in tile<uint, S> expected, in tile<uint, S> desired)
+    public static tile<uint, S> atomic_compare_exchange<S>(in tile<ptr<uint>, S> addresses, tile<uint, S> expected, in tile<uint, S> desired)
         where S : struct, IShape => MapCas(addresses, expected, desired, atomic_compare_exchange);
 
     /// <summary>Atomically compares and exchanges each lane, writing read values back into <paramref name="expected"/> (including on failure).</summary>
@@ -377,7 +377,7 @@ public static partial class ct
 
     /// <summary>Atomically compares and exchanges each lane, returning the previous values.</summary>
     [CudaName("cuda::tiles::atomic_compare_exchange")]
-    public static tile<ulong, S> atomic_compare_exchange<S>(in tile<ptr<ulong>, S> addresses, in tile<ulong, S> expected, in tile<ulong, S> desired)
+    public static tile<ulong, S> atomic_compare_exchange<S>(in tile<ptr<ulong>, S> addresses, tile<ulong, S> expected, in tile<ulong, S> desired)
         where S : struct, IShape => MapCas(addresses, expected, desired, atomic_compare_exchange);
 
     /// <summary>Atomically compares and exchanges each lane, writing read values back into <paramref name="expected"/> (including on failure).</summary>
@@ -387,7 +387,7 @@ public static partial class ct
 
     /// <summary>Atomically compares and exchanges each lane, returning the previous values.</summary>
     [CudaName("cuda::tiles::atomic_compare_exchange")]
-    public static tile<ushort, S> atomic_compare_exchange<S>(in tile<ptr<ushort>, S> addresses, in tile<ushort, S> expected, in tile<ushort, S> desired)
+    public static tile<ushort, S> atomic_compare_exchange<S>(in tile<ptr<ushort>, S> addresses, tile<ushort, S> expected, in tile<ushort, S> desired)
         where S : struct, IShape => MapCas(addresses, expected, desired, atomic_compare_exchange);
 
     /// <summary>Atomically compares and exchanges each lane, writing read values back into <paramref name="expected"/> (including on failure).</summary>
