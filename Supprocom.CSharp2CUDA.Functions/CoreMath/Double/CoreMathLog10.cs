@@ -45,7 +45,8 @@ internal static partial class CoreMathLog10
         NegativeNanExponent = 0xc00, // the exponent field of a negative NaN or -infinity
         SubnormalExponent = -0x3ff; // zero and the subnormal numbers
 
-    // these are the error bound and constants of CORE-MATH's log10; with other values, the result is no longer correctly rounded.
+    // UGG override: UGG7001
+    // Why: these are the error bound and constants of CORE-MATH's log10; with other values, the result is no longer correctly rounded.
     private const double
         FastError = 1.7205356741102976e-21, // the error bound of the fast path
         Ln2High = 0.6931471805598903, // ln 2, high bits

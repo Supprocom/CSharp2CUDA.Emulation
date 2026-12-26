@@ -98,6 +98,8 @@ internal static partial class CoreMathSin
         var sign = sbit == 0 ? 1.0 : -1.0;
         fh = sign * fh;
         fl = sign * fl;
+        // UGG override: UGG7001
+        // Why: this is CORE-MATH's fast-path error bound for sin in the moderate range; with another value, the result is no longer correctly rounded.
         const double eps = 1.0122043719688889e-19;
         var lb = fh + (fl - eps);
         var ub = fh + (fl + eps);
@@ -130,6 +132,8 @@ internal static partial class CoreMathSin
         var sign = sbit == 0 ? 1.0 : -1.0;
         fh = sign * fh;
         fl = sign * fl;
+        // UGG override: UGG7001
+        // Why: this is CORE-MATH's fast-path error bound for sin in the large range; with another value, the result is no longer correctly rounded.
         const double eps = 1.088437337221776e-19;
         var lb = fh + (fl - eps);
         var ub = fh + (fl + eps);

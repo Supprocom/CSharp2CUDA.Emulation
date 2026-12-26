@@ -48,6 +48,8 @@ internal static partial class CoreMathTrig
 
     // -pi/2^13 as a high and a low part.
     private const double Pih = -0.00019174759848570515;
+    // UGG override: UGG7001
+    // Why: this is the low part of -pi/2^13 in CORE-MATH's sin and cos argument reduction; with another value, the result is no longer correctly rounded.
     private const double Pil = -7.474650873702107e-21;
 
     // 0x1.45f306dc9c883p+12 approximates 2^13/pi.
@@ -272,12 +274,17 @@ internal static partial class CoreMathTrig
     }
 
     // Arguments whose cosine has too many equal bits after the round bit for the accurate phase.
-    private static double Exceptions(double x, double result) => Math.Abs(x) switch
+    private static double Exceptions(double x, double result)
     {
-        1.788139343261721e-07 => 0.999999999999984 + 1.5323198707391886e-43,
-        3.5762786865234566e-07 => 0.999999999999936 + 9.80684717273083e-42,
-        7.152557373047027e-07 => 0.9999999999997442 + 6.276382190547788e-40,
-        1.0728836059570827e-06 => 0.9999999999994245 + 7.14919158892095e-39,
-        _ => result,
-    };
+        // UGG override: UGG7001
+        // Why: these are CORE-MATH's exact cosine exception values for arguments whose accurate phase has too many equal bits after the round bit.
+        return Math.Abs(x) switch
+        {
+            1.788139343261721e-07 => 0.999999999999984 + 1.5323198707391886e-43,
+            3.5762786865234566e-07 => 0.999999999999936 + 9.80684717273083e-42,
+            7.152557373047027e-07 => 0.9999999999997442 + 6.276382190547788e-40,
+            1.0728836059570827e-06 => 0.9999999999994245 + 7.14919158892095e-39,
+            _ => result,
+        };
+    }
 }
