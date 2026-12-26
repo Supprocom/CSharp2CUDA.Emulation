@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using System.Diagnostics;
 using Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 using Supprocom.CSharp2CUDA.Functions.CoreMath.Single;
 
@@ -17,10 +17,16 @@ internal static class TileArithmetic
     private const int IntBits = 32;
     private const int LongBits = 64;
 
+    // UGG override: UGG7001
+    // Why: two's-complement signed division and remainder overflow only when dividing MinValue by -1.
+    private const int SignedOverflowDivisor = -1;
+
+    internal static T ZeroUnchecked<T>() => new T[1][0];
+
     internal static T Zero<T>() =>
         typeof(T) == typeof(Fp8E8M0)
             ? throw new InvalidOperationException("Fp8E8M0 has no zero representation; supply an explicit padding value.")
-            : default!;
+            : ZeroUnchecked<T>();
 
     internal static T One<T>()
     {
@@ -73,31 +79,32 @@ internal static class TileArithmetic
         || typeof(T) == typeof(Fp6E3M2)
         || typeof(T) == typeof(Fp4E2M1);
 
-    internal static double ToDouble<T>(T value)
-    {
-        if (typeof(T) == typeof(double)) return Unsafe.As<T, double>(ref value);
-        if (typeof(T) == typeof(float)) return Unsafe.As<T, float>(ref value);
-        if (typeof(T) == typeof(Half)) return (double)Unsafe.As<T, Half>(ref value);
-        if (typeof(T) == typeof(BFloat16)) return Unsafe.As<T, BFloat16>(ref value).ToSingle();
-        if (typeof(T) == typeof(Tf32)) return (float)Unsafe.As<T, Tf32>(ref value);
-        if (typeof(T) == typeof(Fp8E4M3)) return SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, Unsafe.As<T, Fp8E4M3>(ref value)._bits);
-        if (typeof(T) == typeof(Fp8E5M2)) return SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E5M2, Unsafe.As<T, Fp8E5M2>(ref value)._bits);
-        if (typeof(T) == typeof(Fp8UE5M3)) return SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.UE5M3, Unsafe.As<T, Fp8UE5M3>(ref value)._bits);
-        if (typeof(T) == typeof(Fp8E8M0)) return SmallFloatEncoding.DecodeE8M0ToDouble(Unsafe.As<T, Fp8E8M0>(ref value)._bits);
-        if (typeof(T) == typeof(Fp6E2M3)) return SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E2M3, Unsafe.As<T, Fp6E2M3>(ref value)._bits);
-        if (typeof(T) == typeof(Fp6E3M2)) return SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E3M2, Unsafe.As<T, Fp6E3M2>(ref value)._bits);
-        if (typeof(T) == typeof(Fp4E2M1)) return SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E2M1, Unsafe.As<T, Fp4E2M1>(ref value)._bits);
-        if (typeof(T) == typeof(sbyte)) return Unsafe.As<T, sbyte>(ref value);
-        if (typeof(T) == typeof(byte)) return Unsafe.As<T, byte>(ref value);
-        if (typeof(T) == typeof(short)) return Unsafe.As<T, short>(ref value);
-        if (typeof(T) == typeof(ushort)) return Unsafe.As<T, ushort>(ref value);
-        if (typeof(T) == typeof(int)) return Unsafe.As<T, int>(ref value);
-        if (typeof(T) == typeof(uint)) return Unsafe.As<T, uint>(ref value);
-        if (typeof(T) == typeof(long)) return Unsafe.As<T, long>(ref value);
-        if (typeof(T) == typeof(ulong)) return Unsafe.As<T, ulong>(ref value);
-        if (typeof(T) == typeof(bool)) return Unsafe.As<T, bool>(ref value) ? 1.0 : 0.0;
-        throw new NotSupportedException($"Type {typeof(T).Name} is not supported for floating-point tile operations.");
-    }
+    internal static double ToDouble<T>(T value) =>
+        value switch
+        {
+            double d => d,
+            float f => f,
+            Half h => (double)h,
+            BFloat16 bf => bf.ToSingle(),
+            Tf32 tf => (float)tf,
+            Fp8E4M3 e4 => SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, e4._bits),
+            Fp8E5M2 e5 => SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E5M2, e5._bits),
+            Fp8UE5M3 ue5 => SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.UE5M3, ue5._bits),
+            Fp8E8M0 e8 => SmallFloatEncoding.DecodeE8M0ToDouble(e8._bits),
+            Fp6E2M3 e23 => SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E2M3, e23._bits),
+            Fp6E3M2 e32 => SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E3M2, e32._bits),
+            Fp4E2M1 e21 => SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E2M1, e21._bits),
+            sbyte sb => sb,
+            byte b => b,
+            short s => s,
+            ushort us => us,
+            int i => i,
+            uint u => u,
+            long l => l,
+            ulong ul => ul,
+            bool flag => flag ? 1.0 : 0.0,
+            _ => throw new NotSupportedException($"Type {typeof(T).Name} is not supported for floating-point tile operations."),
+        };
 
     internal static T FromDouble<T>(double value)
     {
@@ -259,6 +266,8 @@ internal static class TileArithmetic
                 acc = Mul(acc, cur);
             }
 
+            // UGG override: UGG7001
+            // Why: binary exponentiation halves the integer exponent by shifting right by one bit per iteration.
             e >>= 1;
             if (e != 0U)
             {
@@ -450,20 +459,20 @@ internal static class TileArithmetic
 
     internal static double Atan2D(double y, double x) => CoreMathAtan2.Atan2(y, x);
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static TTo As<TFrom, TTo>(TFrom value) => Unsafe.As<TFrom, TTo>(ref value);
+    private static TTo As<TFrom, TTo>(TFrom value) =>
+        value is TTo result ? result : throw new UnreachableException($"Expected {typeof(TTo).Name}.");
 
     private static int DivSigned(int a, int b, int minValue) =>
-        b == 0 ? throw new DivideByZeroException() : a == minValue && b == -1 ? minValue : a / b;
+        b == 0 ? throw new DivideByZeroException() : a == minValue && b == SignedOverflowDivisor ? minValue : a / b;
 
     private static long DivSigned64(long a, long b) =>
-        b == 0 ? throw new DivideByZeroException() : a == long.MinValue && b == -1 ? long.MinValue : a / b;
+        b == 0 ? throw new DivideByZeroException() : a == long.MinValue && b == SignedOverflowDivisor ? long.MinValue : a / b;
 
     private static int ModSigned(int a, int b, int minValue) =>
-        b == 0 ? throw new DivideByZeroException() : a == minValue && b == -1 ? 0 : a % b;
+        b == 0 ? throw new DivideByZeroException() : a == minValue && b == SignedOverflowDivisor ? 0 : a % b;
 
     private static long ModSigned64(long a, long b) =>
-        b == 0 ? throw new DivideByZeroException() : a == long.MinValue && b == -1 ? 0 : a % b;
+        b == 0 ? throw new DivideByZeroException() : a == long.MinValue && b == SignedOverflowDivisor ? 0 : a % b;
 
     private static long FloorDiv64(long a, long b, long minValue)
     {
@@ -472,7 +481,7 @@ internal static class TileArithmetic
             throw new DivideByZeroException();
         }
 
-        if (a == minValue && b == -1)
+        if (a == minValue && b == SignedOverflowDivisor)
         {
             return minValue;
         }
@@ -489,7 +498,7 @@ internal static class TileArithmetic
             throw new DivideByZeroException();
         }
 
-        if (a == minValue && b == -1)
+        if (a == minValue && b == SignedOverflowDivisor)
         {
             return minValue;
         }

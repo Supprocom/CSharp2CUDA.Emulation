@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
@@ -9,14 +10,14 @@ internal static class TileCast
     {
         if (typeof(TSrc) == typeof(TDst))
         {
-            return Unsafe.As<TSrc, TDst>(ref value);
+            return As<TSrc, TDst>(value);
         }
 
         if (typeof(TDst) == typeof(bool))
         {
             var b = TileArithmetic.IsFloatType<TSrc>()
                 ? TileArithmetic.ToDouble(value) != 0.0
-                : !EqualityComparer<TSrc>.Default.Equals(value, default!);
+                : !EqualityComparer<TSrc>.Default.Equals(value, TileArithmetic.ZeroUnchecked<TSrc>());
             return As<bool, TDst>(b);
         }
 
@@ -35,8 +36,6 @@ internal static class TileCast
         return ConvertToInteger<TSrc, TDst>(value, rounding);
     }
 
-    // UGG override: UGG7001
-    // Why: these are the fixed bit widths of FP4 (4 bits), FP6 (6 bits), and byte (8 bits) elements and the 2^32 split factor for exact 64-bit integer-to-float conversion.
     private const int
         Fp4Bits = 4,
         Fp6Bits = 6,
@@ -62,53 +61,57 @@ internal static class TileCast
         return Unsafe.SizeOf<T>() * BitsPerByte;
     }
 
-    internal static ulong ReadRawBits<T>(T value)
-    {
-        if (typeof(T) == typeof(Fp4E2M1)) return As<T, Fp4E2M1>(value)._bits;
-        if (typeof(T) == typeof(Fp6E2M3)) return As<T, Fp6E2M3>(value)._bits;
-        if (typeof(T) == typeof(Fp6E3M2)) return As<T, Fp6E3M2>(value)._bits;
-        if (typeof(T) == typeof(Fp8E4M3)) return As<T, Fp8E4M3>(value)._bits;
-        if (typeof(T) == typeof(Fp8E5M2)) return As<T, Fp8E5M2>(value)._bits;
-        if (typeof(T) == typeof(Fp8UE5M3)) return As<T, Fp8UE5M3>(value)._bits;
-        if (typeof(T) == typeof(Fp8E8M0)) return As<T, Fp8E8M0>(value)._bits;
-        if (typeof(T) == typeof(byte)) return As<T, byte>(value);
-        if (typeof(T) == typeof(sbyte)) return (byte)As<T, sbyte>(value);
-        if (typeof(T) == typeof(ushort)) return As<T, ushort>(value);
-        if (typeof(T) == typeof(short)) return (ushort)As<T, short>(value);
-        if (typeof(T) == typeof(Half)) return BitConverter.HalfToUInt16Bits(As<T, Half>(value));
-        if (typeof(T) == typeof(BFloat16)) return As<T, BFloat16>(value).Bits;
-        if (typeof(T) == typeof(uint)) return As<T, uint>(value);
-        if (typeof(T) == typeof(int)) return (uint)As<T, int>(value);
-        if (typeof(T) == typeof(float)) return BitConverter.SingleToUInt32Bits(As<T, float>(value));
-        if (typeof(T) == typeof(Tf32)) return As<T, Tf32>(value)._bits;
-        if (typeof(T) == typeof(ulong)) return As<T, ulong>(value);
-        if (typeof(T) == typeof(long)) return (ulong)As<T, long>(value);
-        if (typeof(T) == typeof(double)) return BitConverter.DoubleToUInt64Bits(As<T, double>(value));
-        throw new NotSupportedException($"repack is not supported for element type {typeof(T).Name}.");
-    }
+    internal static ulong ReadRawBits<T>(T value) =>
+        value switch
+        {
+            Fp4E2M1 v => v._bits,
+            Fp6E2M3 v => v._bits,
+            Fp6E3M2 v => v._bits,
+            Fp8E4M3 v => v._bits,
+            Fp8E5M2 v => v._bits,
+            Fp8UE5M3 v => v._bits,
+            Fp8E8M0 v => v._bits,
+            byte v => v,
+            sbyte v => (byte)v,
+            ushort v => v,
+            short v => (ushort)v,
+            Half v => BitConverter.HalfToUInt16Bits(v),
+            BFloat16 v => v.Bits,
+            uint v => v,
+            int v => (uint)v,
+            float v => BitConverter.SingleToUInt32Bits(v),
+            Tf32 v => v._bits,
+            ulong v => v,
+            long v => (ulong)v,
+            double v => BitConverter.DoubleToUInt64Bits(v),
+            _ => throw new NotSupportedException($"repack is not supported for element type {typeof(T).Name}."),
+        };
 
-    internal static T WriteRawBits<T>(ulong bits)
+    internal static T WriteRawBits<T>(ulong bits) =>
+        As<object, T>(WriteRawBoxed<T>(bits));
+
+    private static object WriteRawBoxed<T>(ulong bits)
     {
-        if (typeof(T) == typeof(Fp4E2M1)) return Unsafe.BitCast<byte, T>((byte)(bits & NibbleMask));
-        if (typeof(T) == typeof(Fp6E2M3)) return Unsafe.BitCast<byte, T>((byte)(bits & SixBitMask));
-        if (typeof(T) == typeof(Fp6E3M2)) return Unsafe.BitCast<byte, T>((byte)(bits & SixBitMask));
-        if (typeof(T) == typeof(Fp8E4M3)) return Unsafe.BitCast<byte, T>((byte)bits);
-        if (typeof(T) == typeof(Fp8E5M2)) return Unsafe.BitCast<byte, T>((byte)bits);
-        if (typeof(T) == typeof(Fp8UE5M3)) return Unsafe.BitCast<byte, T>((byte)bits);
-        if (typeof(T) == typeof(Fp8E8M0)) return Unsafe.BitCast<byte, T>((byte)bits);
-        if (typeof(T) == typeof(byte)) return As<byte, T>((byte)bits);
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)bits));
-        if (typeof(T) == typeof(ushort)) return As<ushort, T>((ushort)bits);
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)bits));
-        if (typeof(T) == typeof(Half)) return As<Half, T>(BitConverter.UInt16BitsToHalf((ushort)bits));
-        if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(new BFloat16((ushort)bits));
-        if (typeof(T) == typeof(uint)) return As<uint, T>((uint)bits);
-        if (typeof(T) == typeof(int)) return As<int, T>(unchecked((int)bits));
-        if (typeof(T) == typeof(float)) return As<float, T>(BitConverter.UInt32BitsToSingle((uint)bits));
-        if (typeof(T) == typeof(Tf32)) return As<Tf32, T>(Unsafe.BitCast<uint, Tf32>((uint)bits));
-        if (typeof(T) == typeof(ulong)) return As<ulong, T>(bits);
-        if (typeof(T) == typeof(long)) return As<long, T>(unchecked((long)bits));
-        if (typeof(T) == typeof(double)) return As<double, T>(BitConverter.UInt64BitsToDouble(bits));
+        if (typeof(T) == typeof(Fp4E2M1)) return Unsafe.BitCast<byte, Fp4E2M1>((byte)(bits & NibbleMask));
+        if (typeof(T) == typeof(Fp6E2M3)) return Unsafe.BitCast<byte, Fp6E2M3>((byte)(bits & SixBitMask));
+        if (typeof(T) == typeof(Fp6E3M2)) return Unsafe.BitCast<byte, Fp6E3M2>((byte)(bits & SixBitMask));
+        if (typeof(T) == typeof(Fp8E4M3)) return Unsafe.BitCast<byte, Fp8E4M3>((byte)bits);
+        if (typeof(T) == typeof(Fp8E5M2)) return Unsafe.BitCast<byte, Fp8E5M2>((byte)bits);
+        if (typeof(T) == typeof(Fp8UE5M3)) return Unsafe.BitCast<byte, Fp8UE5M3>((byte)bits);
+        if (typeof(T) == typeof(Fp8E8M0)) return Unsafe.BitCast<byte, Fp8E8M0>((byte)bits);
+        if (typeof(T) == typeof(byte)) return (byte)bits;
+        if (typeof(T) == typeof(sbyte)) return unchecked((sbyte)bits);
+        if (typeof(T) == typeof(ushort)) return (ushort)bits;
+        if (typeof(T) == typeof(short)) return unchecked((short)bits);
+        if (typeof(T) == typeof(Half)) return BitConverter.UInt16BitsToHalf((ushort)bits);
+        if (typeof(T) == typeof(BFloat16)) return new BFloat16((ushort)bits);
+        if (typeof(T) == typeof(uint)) return (uint)bits;
+        if (typeof(T) == typeof(int)) return unchecked((int)bits);
+        if (typeof(T) == typeof(float)) return BitConverter.UInt32BitsToSingle((uint)bits);
+        if (typeof(T) == typeof(Tf32)) return Unsafe.BitCast<uint, Tf32>((uint)bits);
+        if (typeof(T) == typeof(ulong)) return bits;
+        if (typeof(T) == typeof(long)) return unchecked((long)bits);
+        if (typeof(T) == typeof(double)) return BitConverter.UInt64BitsToDouble(bits);
         throw new NotSupportedException($"repack is not supported for element type {typeof(T).Name}.");
     }
 
@@ -260,5 +263,6 @@ internal static class TileCast
         value < min ? min : value > max ? max : value;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static TTo As<TFrom, TTo>(TFrom value) => Unsafe.As<TFrom, TTo>(ref value);
+    private static TTo As<TFrom, TTo>(TFrom value) =>
+        value is TTo result ? result : throw new UnreachableException($"Expected {typeof(TTo).Name}.");
 }

@@ -31,15 +31,18 @@ public readonly record struct ptr<T>
 
     internal bool InBounds => Offset >= 0 && Offset < Memory.Length;
 
-    internal ref T ElementRef()
+    internal int ValidateOffset(string paramName)
     {
         if (!InBounds)
         {
-            throw new ArgumentOutOfRangeException(nameof(Offset), Offset, $"Pointer offset {Offset} is outside memory length {Memory.Length}.");
+            throw new ArgumentOutOfRangeException(paramName, Offset, $"Pointer offset {Offset} is outside memory length {Memory.Length}.");
         }
 
-        return ref Memory.Span[Offset];
+        return Offset;
     }
+
+    internal ref T ElementRef() =>
+        ref Memory.Span[ValidateOffset("address")];
 
     /// <summary>Returns a pointer offset forward by <paramref name="offset"/> elements.</summary>
     public static ptr<T> operator +(ptr<T> address, int offset) =>

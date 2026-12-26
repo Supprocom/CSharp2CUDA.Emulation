@@ -112,7 +112,7 @@ internal static class TileViewOps
         var result = new T[count];
         var local = new int[dims.Length];
         var memory = span.Data.Span;
-        var padValue = masked ? ResolvePad(hasPad, pad) : default!;
+        var padValue = masked ? ResolvePad(hasPad, pad) : TileArithmetic.ZeroUnchecked<T>();
         for (var i = 0; i < count; i++)
         {
             TileShape.Unravel(i, dims, local);
@@ -172,13 +172,13 @@ internal static class TileViewOps
         var result = new T[count];
         var local = new int[dims.Length];
         var memory = span.Data.Span;
-        var padValue = masked ? ResolvePad(hasPad, pad) : default!;
+        var padValue = masked ? ResolvePad(hasPad, pad) : TileArithmetic.ZeroUnchecked<T>();
         for (var i = 0; i < count; i++)
         {
             TileShape.Unravel(i, dims, local);
             if (TryLinearInBounds(span.Extents, extStrides, bases, local, memory.Length, out var linear))
             {
-                result[i] = TileAtomics.AtomicRead(ref memory[linear], order);
+                result[i] = TileAtomics.AtomicRead(span.Data, linear, order);
             }
             else
             {
@@ -211,7 +211,7 @@ internal static class TileViewOps
             TileShape.Unravel(i, dims, local);
             if (TryLinearInBounds(span.Extents, extStrides, bases, local, memory.Length, out var linear))
             {
-                TileAtomics.AtomicWrite(ref memory[linear], value[i], order);
+                TileAtomics.AtomicWrite(span.Data, linear, value[i], order);
             }
         }
     }
@@ -239,7 +239,7 @@ internal static class TileViewOps
             TileShape.Unravel(i, dims, local);
             if (TryLinearInBounds(span.Extents, extStrides, bases, local, memory.Length, out var linear))
             {
-                ApplyReduce(ref memory[linear], value[i], opKind);
+                ApplyReduce(span.Data, linear, value[i], opKind);
             }
         }
     }
@@ -247,30 +247,30 @@ internal static class TileViewOps
     internal static T ResolvePad<T>(bool hasPad, T pad) =>
         hasPad ? pad : TileArithmetic.Zero<T>();
 
-    private static void ApplyReduce<T>(ref T slot, T val, Op opKind)
+    private static void ApplyReduce<T>(Memory<T> memory, int offset, T val, Op opKind)
     {
         switch (opKind)
         {
             case Op.Add:
-                TileAtomics.ApplyAdd(ref slot, val);
+                TileAtomics.ApplyAdd(memory, offset, val);
                 break;
             case Op.Sub:
-                TileAtomics.ApplySub(ref slot, val);
+                TileAtomics.ApplySub(memory, offset, val);
                 break;
             case Op.And:
-                TileAtomics.ApplyAnd(ref slot, val);
+                TileAtomics.ApplyAnd(memory, offset, val);
                 break;
             case Op.Or:
-                TileAtomics.ApplyOr(ref slot, val);
+                TileAtomics.ApplyOr(memory, offset, val);
                 break;
             case Op.Xor:
-                TileAtomics.ApplyXor(ref slot, val);
+                TileAtomics.ApplyXor(memory, offset, val);
                 break;
             case Op.Min:
-                TileAtomics.ApplyMin(ref slot, val);
+                TileAtomics.ApplyMin(memory, offset, val);
                 break;
             default:
-                TileAtomics.ApplyMax(ref slot, val);
+                TileAtomics.ApplyMax(memory, offset, val);
                 break;
         }
     }

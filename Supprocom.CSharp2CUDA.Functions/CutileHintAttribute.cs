@@ -20,8 +20,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
     AllowMultiple = true)]
 public sealed class CutileHintAttribute : Attribute
 {
-    // UGG override: UGG7001
-    // Why: these are the fixed documented upper bounds for cutile::hint options in CUDA Tile C++ API Reference v13.5.
     private const int
         MaxCtaInCga = 16,
         MaxOccupancy = 32,

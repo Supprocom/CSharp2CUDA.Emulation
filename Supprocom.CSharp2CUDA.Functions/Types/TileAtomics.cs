@@ -1,4 +1,5 @@
-using System.Runtime.CompilerServices;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -37,113 +38,144 @@ internal static class TileAtomics
         ValidateScope(scope);
     }
 
-    internal static void ApplyAdd<T>(ref T address, T value)
+    internal static void ApplyAdd<T>(Memory<T> memory, int offset, T value)
     {
-        if (typeof(T) == typeof(int)) CudaCalls.atomicAdd(ref As<T, int>(ref address), Value<T, int>(value));
-        else if (typeof(T) == typeof(uint)) CudaCalls.atomicAdd(ref As<T, uint>(ref address), Value<T, uint>(value));
-        else if (typeof(T) == typeof(ulong)) CudaCalls.atomicAdd(ref As<T, ulong>(ref address), Value<T, ulong>(value));
-        else if (typeof(T) == typeof(float)) CudaCalls.atomicAdd(ref As<T, float>(ref address), Value<T, float>(value));
-        else if (typeof(T) == typeof(double)) CudaCalls.atomicAdd(ref As<T, double>(ref address), Value<T, double>(value));
-        else if (typeof(T) == typeof(Half)) CudaCalls.atomicAdd(ref As<T, Half>(ref address), Value<T, Half>(value));
-        else if (typeof(T) == typeof(Half2)) CudaCalls.atomicAdd(ref As<T, Half2>(ref address), Value<T, Half2>(value));
-        else if (typeof(T) == typeof(BFloat16)) CudaCalls.atomicAdd(ref As<T, BFloat16>(ref address), Value<T, BFloat16>(value));
-        else if (typeof(T) == typeof(BFloat16x2)) CudaCalls.atomicAdd(ref As<T, BFloat16x2>(ref address), Value<T, BFloat16x2>(value));
+        var (array, index) = RequireArray(memory, offset, "atomic_add");
+        if (array is int[] ia && value is int iv) CudaCalls.atomicAdd(ref ia[index], iv);
+        else if (array is uint[] ua && value is uint uv) CudaCalls.atomicAdd(ref ua[index], uv);
+        else if (array is ulong[] ula && value is ulong ulv) CudaCalls.atomicAdd(ref ula[index], ulv);
+        else if (array is float[] fa && value is float fv) CudaCalls.atomicAdd(ref fa[index], fv);
+        else if (array is double[] da && value is double dv) CudaCalls.atomicAdd(ref da[index], dv);
+        else if (array is Half[] ha && value is Half hv) CudaCalls.atomicAdd(ref ha[index], hv);
+        else if (array is Half2[] h2a && value is Half2 h2v) CudaCalls.atomicAdd(ref h2a[index], h2v);
+        else if (array is BFloat16[] bfa && value is BFloat16 bfv) CudaCalls.atomicAdd(ref bfa[index], bfv);
+        else if (array is BFloat16x2[] bf2a && value is BFloat16x2 bf2v) CudaCalls.atomicAdd(ref bf2a[index], bf2v);
         else throw Unsupported<T>("atomic_add");
     }
 
-    internal static void ApplySub<T>(ref T address, T value)
+    internal static void ApplySub<T>(Memory<T> memory, int offset, T value)
     {
-        if (typeof(T) == typeof(int)) CudaCalls.atomicSub(ref As<T, int>(ref address), Value<T, int>(value));
-        else if (typeof(T) == typeof(uint)) CudaCalls.atomicSub(ref As<T, uint>(ref address), Value<T, uint>(value));
+        var (array, index) = RequireArray(memory, offset, "atomic_sub");
+        if (array is int[] ia && value is int iv) CudaCalls.atomicSub(ref ia[index], iv);
+        else if (array is uint[] ua && value is uint uv) CudaCalls.atomicSub(ref ua[index], uv);
         else throw Unsupported<T>("atomic_sub");
     }
 
-    internal static void ApplyAnd<T>(ref T address, T value)
+    internal static void ApplyAnd<T>(Memory<T> memory, int offset, T value)
     {
-        if (typeof(T) == typeof(int)) CudaCalls.atomicAnd(ref As<T, int>(ref address), Value<T, int>(value));
-        else if (typeof(T) == typeof(uint)) CudaCalls.atomicAnd(ref As<T, uint>(ref address), Value<T, uint>(value));
-        else if (typeof(T) == typeof(ulong)) CudaCalls.atomicAnd(ref As<T, ulong>(ref address), Value<T, ulong>(value));
+        var (array, index) = RequireArray(memory, offset, "atomic_and");
+        if (array is int[] ia && value is int iv) CudaCalls.atomicAnd(ref ia[index], iv);
+        else if (array is uint[] ua && value is uint uv) CudaCalls.atomicAnd(ref ua[index], uv);
+        else if (array is ulong[] ula && value is ulong ulv) CudaCalls.atomicAnd(ref ula[index], ulv);
         else throw Unsupported<T>("atomic_and");
     }
 
-    internal static void ApplyOr<T>(ref T address, T value)
+    internal static void ApplyOr<T>(Memory<T> memory, int offset, T value)
     {
-        if (typeof(T) == typeof(int)) CudaCalls.atomicOr(ref As<T, int>(ref address), Value<T, int>(value));
-        else if (typeof(T) == typeof(uint)) CudaCalls.atomicOr(ref As<T, uint>(ref address), Value<T, uint>(value));
-        else if (typeof(T) == typeof(ulong)) CudaCalls.atomicOr(ref As<T, ulong>(ref address), Value<T, ulong>(value));
+        var (array, index) = RequireArray(memory, offset, "atomic_or");
+        if (array is int[] ia && value is int iv) CudaCalls.atomicOr(ref ia[index], iv);
+        else if (array is uint[] ua && value is uint uv) CudaCalls.atomicOr(ref ua[index], uv);
+        else if (array is ulong[] ula && value is ulong ulv) CudaCalls.atomicOr(ref ula[index], ulv);
         else throw Unsupported<T>("atomic_or");
     }
 
-    internal static void ApplyXor<T>(ref T address, T value)
+    internal static void ApplyXor<T>(Memory<T> memory, int offset, T value)
     {
-        if (typeof(T) == typeof(int)) CudaCalls.atomicXor(ref As<T, int>(ref address), Value<T, int>(value));
-        else if (typeof(T) == typeof(uint)) CudaCalls.atomicXor(ref As<T, uint>(ref address), Value<T, uint>(value));
-        else if (typeof(T) == typeof(ulong)) CudaCalls.atomicXor(ref As<T, ulong>(ref address), Value<T, ulong>(value));
+        var (array, index) = RequireArray(memory, offset, "atomic_xor");
+        if (array is int[] ia && value is int iv) CudaCalls.atomicXor(ref ia[index], iv);
+        else if (array is uint[] ua && value is uint uv) CudaCalls.atomicXor(ref ua[index], uv);
+        else if (array is ulong[] ula && value is ulong ulv) CudaCalls.atomicXor(ref ula[index], ulv);
         else throw Unsupported<T>("atomic_xor");
     }
 
-    internal static void ApplyMax<T>(ref T address, T value)
+    internal static void ApplyMax<T>(Memory<T> memory, int offset, T value)
     {
-        if (typeof(T) == typeof(int)) CudaCalls.atomicMax(ref As<T, int>(ref address), Value<T, int>(value));
-        else if (typeof(T) == typeof(uint)) CudaCalls.atomicMax(ref As<T, uint>(ref address), Value<T, uint>(value));
-        else if (typeof(T) == typeof(ulong)) CudaCalls.atomicMax(ref As<T, ulong>(ref address), Value<T, ulong>(value));
-        else if (typeof(T) == typeof(long)) CudaCalls.atomicMax(ref As<T, long>(ref address), Value<T, long>(value));
+        var (array, index) = RequireArray(memory, offset, "atomic_max");
+        if (array is int[] ia && value is int iv) CudaCalls.atomicMax(ref ia[index], iv);
+        else if (array is uint[] ua && value is uint uv) CudaCalls.atomicMax(ref ua[index], uv);
+        else if (array is ulong[] ula && value is ulong ulv) CudaCalls.atomicMax(ref ula[index], ulv);
+        else if (array is long[] la && value is long lv) CudaCalls.atomicMax(ref la[index], lv);
         else throw Unsupported<T>("atomic_max");
     }
 
-    internal static void ApplyMin<T>(ref T address, T value)
+    internal static void ApplyMin<T>(Memory<T> memory, int offset, T value)
     {
-        if (typeof(T) == typeof(int)) CudaCalls.atomicMin(ref As<T, int>(ref address), Value<T, int>(value));
-        else if (typeof(T) == typeof(uint)) CudaCalls.atomicMin(ref As<T, uint>(ref address), Value<T, uint>(value));
-        else if (typeof(T) == typeof(ulong)) CudaCalls.atomicMin(ref As<T, ulong>(ref address), Value<T, ulong>(value));
-        else if (typeof(T) == typeof(long)) CudaCalls.atomicMin(ref As<T, long>(ref address), Value<T, long>(value));
+        var (array, index) = RequireArray(memory, offset, "atomic_min");
+        if (array is int[] ia && value is int iv) CudaCalls.atomicMin(ref ia[index], iv);
+        else if (array is uint[] ua && value is uint uv) CudaCalls.atomicMin(ref ua[index], uv);
+        else if (array is ulong[] ula && value is ulong ulv) CudaCalls.atomicMin(ref ula[index], ulv);
+        else if (array is long[] la && value is long lv) CudaCalls.atomicMin(ref la[index], lv);
         else throw Unsupported<T>("atomic_min");
     }
 
-    internal static T AtomicRead<T>(ref T address, memory_order order)
+    internal static T AtomicRead<T>(Memory<T> memory, int offset, memory_order order)
     {
         if (order == memory_order.acquire)
         {
             Thread.MemoryBarrier();
         }
 
-        if (typeof(T) == typeof(int)) return AsVal<int, T>(Volatile.Read(ref As<T, int>(ref address)));
-        if (typeof(T) == typeof(uint)) return AsVal<uint, T>(Volatile.Read(ref As<T, uint>(ref address)));
-        if (typeof(T) == typeof(long)) return AsVal<long, T>(Volatile.Read(ref As<T, long>(ref address)));
-        if (typeof(T) == typeof(ulong)) return AsVal<ulong, T>(Volatile.Read(ref As<T, ulong>(ref address)));
-        if (typeof(T) == typeof(short)) return AsVal<short, T>(Volatile.Read(ref As<T, short>(ref address)));
-        if (typeof(T) == typeof(ushort)) return AsVal<ushort, T>(Volatile.Read(ref As<T, ushort>(ref address)));
-        if (typeof(T) == typeof(sbyte)) return AsVal<sbyte, T>(Volatile.Read(ref As<T, sbyte>(ref address)));
-        if (typeof(T) == typeof(byte)) return AsVal<byte, T>(Volatile.Read(ref As<T, byte>(ref address)));
-        if (typeof(T) == typeof(float)) return AsVal<float, T>(Volatile.Read(ref As<T, float>(ref address)));
-        if (typeof(T) == typeof(double)) return AsVal<double, T>(Volatile.Read(ref As<T, double>(ref address)));
-        var result = address;
+        if (MemoryMarshal.TryGetArray(memory, out var seg) && seg.Array is not null)
+        {
+            var index = seg.Offset + offset;
+            if (seg.Array is int[] ia) return Cast<int, T>(Volatile.Read(ref ia[index]));
+            if (seg.Array is uint[] ua) return Cast<uint, T>(Volatile.Read(ref ua[index]));
+            if (seg.Array is long[] la) return Cast<long, T>(Volatile.Read(ref la[index]));
+            if (seg.Array is ulong[] ula) return Cast<ulong, T>(Volatile.Read(ref ula[index]));
+            if (seg.Array is short[] sa) return Cast<short, T>(Volatile.Read(ref sa[index]));
+            if (seg.Array is ushort[] usa) return Cast<ushort, T>(Volatile.Read(ref usa[index]));
+            if (seg.Array is sbyte[] sba) return Cast<sbyte, T>(Volatile.Read(ref sba[index]));
+            if (seg.Array is byte[] ba) return Cast<byte, T>(Volatile.Read(ref ba[index]));
+            if (seg.Array is float[] fa) return Cast<float, T>(Volatile.Read(ref fa[index]));
+            if (seg.Array is double[] da) return Cast<double, T>(Volatile.Read(ref da[index]));
+        }
+
+        var result = memory.Span[offset];
         Thread.MemoryBarrier();
         return result;
     }
 
-    internal static void AtomicWrite<T>(ref T address, T value, memory_order order)
+    internal static void AtomicWrite<T>(Memory<T> memory, int offset, T value, memory_order order)
     {
-        if (typeof(T) == typeof(int)) Volatile.Write(ref As<T, int>(ref address), Value<T, int>(value));
-        else if (typeof(T) == typeof(uint)) Volatile.Write(ref As<T, uint>(ref address), Value<T, uint>(value));
-        else if (typeof(T) == typeof(long)) Volatile.Write(ref As<T, long>(ref address), Value<T, long>(value));
-        else if (typeof(T) == typeof(ulong)) Volatile.Write(ref As<T, ulong>(ref address), Value<T, ulong>(value));
-        else if (typeof(T) == typeof(short)) Volatile.Write(ref As<T, short>(ref address), Value<T, short>(value));
-        else if (typeof(T) == typeof(ushort)) Volatile.Write(ref As<T, ushort>(ref address), Value<T, ushort>(value));
-        else if (typeof(T) == typeof(sbyte)) Volatile.Write(ref As<T, sbyte>(ref address), Value<T, sbyte>(value));
-        else if (typeof(T) == typeof(byte)) Volatile.Write(ref As<T, byte>(ref address), Value<T, byte>(value));
-        else if (typeof(T) == typeof(float)) Volatile.Write(ref As<T, float>(ref address), Value<T, float>(value));
-        else if (typeof(T) == typeof(double)) Volatile.Write(ref As<T, double>(ref address), Value<T, double>(value));
+        if (MemoryMarshal.TryGetArray(memory, out var seg) && seg.Array is not null)
+        {
+            var index = seg.Offset + offset;
+            if (seg.Array is int[] ia && value is int iv) Volatile.Write(ref ia[index], iv);
+            else if (seg.Array is uint[] ua && value is uint uv) Volatile.Write(ref ua[index], uv);
+            else if (seg.Array is long[] la && value is long lv) Volatile.Write(ref la[index], lv);
+            else if (seg.Array is ulong[] ula && value is ulong ulv) Volatile.Write(ref ula[index], ulv);
+            else if (seg.Array is short[] sa && value is short sv) Volatile.Write(ref sa[index], sv);
+            else if (seg.Array is ushort[] usa && value is ushort usv) Volatile.Write(ref usa[index], usv);
+            else if (seg.Array is sbyte[] sba && value is sbyte sbv) Volatile.Write(ref sba[index], sbv);
+            else if (seg.Array is byte[] ba && value is byte bv) Volatile.Write(ref ba[index], bv);
+            else if (seg.Array is float[] fa && value is float fv) Volatile.Write(ref fa[index], fv);
+            else if (seg.Array is double[] da && value is double dv) Volatile.Write(ref da[index], dv);
+            else
+            {
+                Thread.MemoryBarrier();
+                memory.Span[offset] = value;
+            }
+        }
         else
         {
             Thread.MemoryBarrier();
-            address = value;
+            memory.Span[offset] = value;
         }
 
         if (order == memory_order.release)
         {
             Thread.MemoryBarrier();
         }
+    }
+
+    private static (Array Array, int Index) RequireArray<T>(Memory<T> memory, int offset, string op)
+    {
+        if (!MemoryMarshal.TryGetArray(memory, out var seg) || seg.Array is null)
+        {
+            throw new NotSupportedException($"{op} requires array-backed Memory<{typeof(T).Name}>.");
+        }
+
+        return (seg.Array, seg.Offset + offset);
     }
 
     private static void ValidateScope(thread_scope scope)
@@ -154,14 +186,8 @@ internal static class TileAtomics
         }
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ref TTo As<TFrom, TTo>(ref TFrom value) => ref Unsafe.As<TFrom, TTo>(ref value);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static TTo Value<TFrom, TTo>(TFrom value) => Unsafe.As<TFrom, TTo>(ref value);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static TTo AsVal<TFrom, TTo>(TFrom value) => Unsafe.As<TFrom, TTo>(ref value);
+    private static TTo Cast<TFrom, TTo>(TFrom value) =>
+        value is TTo result ? result : throw new UnreachableException($"Expected {typeof(TTo).Name}.");
 
     private static NotSupportedException Unsupported<T>(string op) =>
         new($"{op} is not supported for element type {typeof(T).Name}.");
