@@ -44,7 +44,8 @@ internal static partial class CoreMathLog
         NegativeNanExponent = 0xc00, // the exponent field of a negative NaN or -infinity
         SubnormalExponent = -0x3ff; // zero and the subnormal numbers
 
-    // these are the error bounds and constants of CORE-MATH's log; with other values, the result is no longer correctly rounded.
+    // UGG override: UGG7001
+    // Why: these are the error bounds and constants of CORE-MATH's log; with other values, the result is no longer correctly rounded.
     private const double
         ZeroLogArgument = 1.0, // the only argument whose logarithm is exact
         NearOneError = 7.877406409464993e-19, // the error bound of the series, times x - 1

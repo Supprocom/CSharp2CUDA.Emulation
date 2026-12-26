@@ -36,7 +36,8 @@ internal static partial class CoreMathLog2
     // Why: this is the exponent field of CORE-MATH's log2 from which on an argument takes the special path; with another value, the result is wrong.
     private const int SpecialExponent = 0x7ff; // infinity, NaN and, with the sign bit, every negative number
 
-    // these are the reduction constants and error bound of CORE-MATH's log2; with other values, the result is no longer correctly rounded.
+    // UGG override: UGG7001
+    // Why: these are the reduction constants and error bound of CORE-MATH's log2; with other values, the result is no longer correctly rounded.
     private const double
         InverseLn2High = 1.4426956176757812, // 1/ln 2, high bits
         InverseLn2Low = -3.9979799673326663e-07, // the rest of 1/ln 2
