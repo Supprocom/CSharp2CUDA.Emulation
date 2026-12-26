@@ -1,5 +1,7 @@
+using System.Buffers.Binary;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -19,8 +21,6 @@ internal static unsafe class TextureSampler
         MaxS8 = 127,
         MaxS16 = 32767;
 
-    // UGG override: UGG7001
-    // Why: fixed 8-bit fixed-point filter step count (2^8) mandated by CUDA's linear filtering formula.
     private const ulong FilterSteps = 256UL;
 
     // UGG override: UGG7001
@@ -32,25 +32,43 @@ internal static unsafe class TextureSampler
         MaxS16F = 32767.0f;
 
     // UGG override: UGG7001
-    // Why: these are the fixed double-precision 8-bit fixed-point quantization factor and half-step offset.
+    // Why: these are the fixed double-precision 8-bit fixed-point quantization factor, half-step offset, and conservative lower clamp bound.
     private const double
         FilterScale = 256.0,
-        HalfStep = 0.5;
+        HalfStep = 0.5,
+        ClampLowBound = -1.0 - HalfStep;
 
-    // UGG override: UGG7001
-    // Why: these are the fixed IEEE 754 binary32 layout constants for exact rational cubemap projection.
     private const int
         FloatExpShift = 23,
         FloatExpMask = 0xFF,
         FloatSubnormalExp = -149,
         FloatNormalBias = 150;
 
-    // UGG override: UGG7001
-    // Why: these are the fixed IEEE 754 binary32 sign, fraction, and implicit-bit masks.
     private const uint
         FloatSignMask = 0x80000000U,
         FloatMantMask = 0x7FFFFFU,
         FloatImplicitBit = 0x800000U;
+
+    private const int
+        Disabled = 0,
+        BorderIndex = -1,
+        ScalarComponents = 1,
+        PairComponents = 2,
+        QuadComponents = 4,
+        SrgbComponentCount = 3,
+        LinearTapsPerAxis = 2,
+        ChannelY = 1,
+        ChannelZ = 2;
+
+    private enum CubeFace
+    {
+        PositiveX = 0,
+        NegativeX = 1,
+        PositiveY = 2,
+        NegativeY = 3,
+        PositiveZ = 4,
+        NegativeZ = 5,
+    }
 
     internal enum TexDimension
     {
@@ -74,6 +92,7 @@ internal static unsafe class TextureSampler
         UInt,
     }
 
+    [StructLayout(LayoutKind.Auto)]
     internal readonly struct TexCoords(float x, float y, float z, int layer)
     {
         public readonly float X = x;
@@ -106,6 +125,7 @@ internal static unsafe class TextureSampler
         public readonly cudaChannelFormatDesc ChannelDesc = channelDesc;
     }
 
+    [StructLayout(LayoutKind.Auto)]
     private readonly struct AxisSample(int index0, int index1, ulong weight0, ulong weight1)
     {
         public readonly int Index0 = index0;
@@ -114,6 +134,7 @@ internal static unsafe class TextureSampler
         public readonly ulong Weight1 = weight1;
     }
 
+    [StructLayout(LayoutKind.Auto)]
     private readonly struct CubeSelection(int face, double m, double s, double t)
     {
         public readonly int Face = face;
@@ -125,12 +146,6 @@ internal static unsafe class TextureSampler
     /// <summary>Hook for sparse page residency checks; returns <see langword="true"/> for resident texels.</summary>
     internal static bool TryReadSparseTexel(in TexPlane plane, int x, int y, int z, out byte* texel)
     {
-        if (plane.Data is null)
-        {
-            texel = null;
-            return false;
-        }
-
         texel = plane.Data
             + ((nuint)z * plane.SlicePitchBytes)
             + ((nuint)y * plane.RowPitchBytes)
@@ -141,7 +156,7 @@ internal static unsafe class TextureSampler
     /// <summary>Decodes one floating-point component from a resident texel pointer.</summary>
     internal static float DecodeTexel(
         byte* texel,
-        in cudaChannelFormatDesc desc,
+        cudaChannelFormatDesc desc,
         cudaTextureReadMode readMode,
         bool sRgb,
         int component)
@@ -149,12 +164,12 @@ internal static unsafe class TextureSampler
         return desc.f switch
         {
             cudaChannelFormatKind.cudaChannelFormatKindFloat => desc.x == Bits16
-                ? (float)BitConverter.UInt16BitsToHalf(Unsafe.ReadUnaligned<ushort>(texel + (component * 2)))
-                : Unsafe.ReadUnaligned<float>(texel + (component * 4)),
+                ? (float)BitConverter.UInt16BitsToHalf(ReadU16(texel, component))
+                : ReadF32(texel, component),
             cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X1
                 or cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X2
                 or cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X4 =>
-                DecodeUnsigned8Normalized(texel[component], sRgb && component < 3),
+                DecodeUnsigned8Normalized(texel[component], sRgb && component < SrgbComponentCount),
             cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized8X1
                 or cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized8X2
                 or cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized8X4 =>
@@ -162,37 +177,49 @@ internal static unsafe class TextureSampler
             cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized16X1
                 or cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized16X2
                 or cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized16X4 =>
-                Unsafe.ReadUnaligned<ushort>(texel + (component * 2)) / MaxU16F,
+                ReadU16(texel, component) / MaxU16F,
             cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized16X1
                 or cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized16X2
                 or cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized16X4 =>
-                DecodeSigned16Normalized(Unsafe.ReadUnaligned<short>(texel + (component * 2))),
+                DecodeSigned16Normalized(ReadS16(texel, component)),
             cudaChannelFormatKind.cudaChannelFormatKindUnsigned when readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat =>
                 desc.x == Bits8
-                    ? DecodeUnsigned8Normalized(texel[component], sRgb && component < 3)
-                    : Unsafe.ReadUnaligned<ushort>(texel + (component * 2)) / MaxU16F,
+                    ? DecodeUnsigned8Normalized(texel[component], sRgb && component < SrgbComponentCount)
+                    : ReadU16(texel, component) / MaxU16F,
             cudaChannelFormatKind.cudaChannelFormatKindSigned when readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat =>
                 desc.x == Bits8
                     ? DecodeSigned8Normalized(unchecked((sbyte)texel[component]))
-                    : DecodeSigned16Normalized(Unsafe.ReadUnaligned<short>(texel + (component * 2))),
+                    : DecodeSigned16Normalized(ReadS16(texel, component)),
             _ => throw new InvalidOperationException("Unsupported floating-point texture channel format."),
         };
     }
 
-    internal static uint DecodeRawComponent(byte* texel, in cudaChannelFormatDesc desc, int component) =>
+    internal static uint DecodeRawComponent(byte* texel, cudaChannelFormatDesc desc, int component) =>
         desc.x switch
         {
             Bits8 => texel[component],
-            Bits16 => Unsafe.ReadUnaligned<ushort>(texel + (component * 2)),
-            _ => Unsafe.ReadUnaligned<uint>(texel + (component * 4)),
+            Bits16 => ReadU16(texel, component),
+            _ => ReadU32(texel, component),
         };
+
+    private static ushort ReadU16(byte* texel, int component) =>
+        BinaryPrimitives.ReadUInt16LittleEndian(new ReadOnlySpan<byte>(texel + (component * sizeof(ushort)), sizeof(ushort)));
+
+    private static short ReadS16(byte* texel, int component) =>
+        BinaryPrimitives.ReadInt16LittleEndian(new ReadOnlySpan<byte>(texel + (component * sizeof(short)), sizeof(short)));
+
+    private static uint ReadU32(byte* texel, int component) =>
+        BinaryPrimitives.ReadUInt32LittleEndian(new ReadOnlySpan<byte>(texel + (component * sizeof(uint)), sizeof(uint)));
+
+    private static float ReadF32(byte* texel, int component) =>
+        BinaryPrimitives.ReadSingleLittleEndian(new ReadOnlySpan<byte>(texel + (component * sizeof(float)), sizeof(float)));
 
     internal static T Fetch1D<T>(cudaTextureObject_t texObj, int x)
         where T : unmanaged
     {
         var entry = TextureRegistry.GetTextureObject(texObj.Handle);
-        var kind = ValidateReturnType<T>(entry, "texObj");
-        var plane = GetLinearOrBasePlane(entry, "texObj");
+        var kind = ValidateReturnType<T>(entry, nameof(texObj));
+        var plane = GetLinearOrBasePlane(entry, nameof(texObj));
         if (plane.Width == 0 || x < 0 || (ulong)x >= plane.Width)
         {
             if (plane.Width == 0 || entry.TextureDesc.addressMode[0] == cudaTextureAddressMode.cudaAddressModeBorder)
@@ -210,7 +237,7 @@ internal static unsafe class TextureSampler
 
         if (kind == TexResultKind.Float)
         {
-            var sRgb = entry.TextureDesc.sRGB != 0 && IsSrgbEligible(in entry.ChannelDesc, entry.TextureDesc.readMode);
+            var sRgb = entry.TextureDesc.sRGB != Disabled && IsSrgbEligible(entry.ChannelDesc, entry.TextureDesc.readMode);
             return ReadAndPackFloat<T>(texel, entry, sRgb);
         }
 
@@ -227,7 +254,7 @@ internal static unsafe class TextureSampler
         where T : unmanaged
     {
         var entry = TextureRegistry.GetTextureObject(texObj.Handle);
-        var kind = ValidateReturnType<T>(entry, "texObj");
+        var kind = ValidateReturnType<T>(entry, nameof(texObj));
         isResident = true;
         if (entry.MipmappedEntry is { } mip)
         {
@@ -235,7 +262,7 @@ internal static unsafe class TextureSampler
             return SampleMipmapped<T>(entry, mip, dim, in coords, kind, rawLevel, ref isResident);
         }
 
-        var plane = GetBasePlane(entry, "texObj");
+        var plane = GetBasePlane(entry, nameof(texObj));
         return SamplePlane<T>(entry, in plane, dim, in coords, kind, ref isResident);
     }
 
@@ -249,7 +276,7 @@ internal static unsafe class TextureSampler
         where T : unmanaged
     {
         var entry = TextureRegistry.GetTextureObject(texObj.Handle);
-        var kind = ValidateReturnType<T>(entry, "texObj");
+        var kind = ValidateReturnType<T>(entry, nameof(texObj));
         isResident = true;
         if (entry.MipmappedEntry is { } mip)
         {
@@ -257,7 +284,7 @@ internal static unsafe class TextureSampler
             return SampleMipmapped<T>(entry, mip, dim, in coords, kind, level, ref isResident);
         }
 
-        var plane = GetBasePlane(entry, "texObj");
+        var plane = GetBasePlane(entry, nameof(texObj));
         return SamplePlane<T>(entry, in plane, dim, in coords, kind, ref isResident);
     }
 
@@ -274,19 +301,19 @@ internal static unsafe class TextureSampler
             || entry.ArrayEntry is not { Is1D: false, Is3D: false, IsLayered: false, IsCubemap: false } arr
             || (arr.Flags & CudaCalls.cudaArrayTextureGather) == 0)
         {
-            throw new ArgumentException("tex2Dgather requires a 2D CUDA array created with cudaArrayTextureGather.", "texObj");
+            throw new ArgumentException("tex2Dgather requires a 2D CUDA array created with cudaArrayTextureGather.", nameof(texObj));
         }
 
-        var kind = ValidateGatherReturnType<T>(entry, "texObj");
+        var kind = ValidateGatherReturnType<T>(entry, nameof(texObj));
         if ((uint)comp >= (uint)entry.ComponentCount)
         {
-            throw new ArgumentException("Component index is out of range for the texture channel format.", "comp");
+            throw new ArgumentException("Component index is out of range for the texture channel format.", nameof(comp));
         }
 
         var plane = PlaneFromArray(arr);
         var am0 = entry.TextureDesc.addressMode[0];
         var am1 = entry.TextureDesc.addressMode[1];
-        var normalized = entry.TextureDesc.normalizedCoords != 0;
+        var normalized = entry.TextureDesc.normalizedCoords != Disabled;
         var i = ComputeLinearBaseIndex(x, arr.Width, am0, normalized);
         var j = ComputeLinearBaseIndex(y, arr.Height, am1, normalized);
         var i0 = ApplyAddressMode(i, (long)arr.Width, am0);
@@ -297,19 +324,19 @@ internal static unsafe class TextureSampler
         isResident = true;
         if (kind == TexResultKind.Float)
         {
-            var sRgb = entry.TextureDesc.sRGB != 0 && IsSrgbEligible(in entry.ChannelDesc, entry.TextureDesc.readMode);
-            var rx = ReadSingleFloat(in plane, in entry.TextureDesc, i0, j1, 0, comp, sRgb, ref isResident);
-            var ry = ReadSingleFloat(in plane, in entry.TextureDesc, i1, j1, 0, comp, sRgb, ref isResident);
-            var rz = ReadSingleFloat(in plane, in entry.TextureDesc, i1, j0, 0, comp, sRgb, ref isResident);
-            var rw = ReadSingleFloat(in plane, in entry.TextureDesc, i0, j0, 0, comp, sRgb, ref isResident);
+            var sRgb = entry.TextureDesc.sRGB != Disabled && IsSrgbEligible(entry.ChannelDesc, entry.TextureDesc.readMode);
+            var rx = ReadSingleFloat(in plane, entry.TextureDesc, i0, j1, 0, comp, sRgb, ref isResident);
+            var ry = ReadSingleFloat(in plane, entry.TextureDesc, i1, j1, 0, comp, sRgb, ref isResident);
+            var rz = ReadSingleFloat(in plane, entry.TextureDesc, i1, j0, 0, comp, sRgb, ref isResident);
+            var rw = ReadSingleFloat(in plane, entry.TextureDesc, i0, j0, 0, comp, sRgb, ref isResident);
             var vec = new float4 { x = rx, y = ry, z = rz, w = rw };
-            return Unsafe.As<float4, T>(ref vec);
+            return PackSingle<float4, T>(vec);
         }
 
-        var ix = ReadSingleRaw(in plane, in entry.TextureDesc, i0, j1, 0, comp, ref isResident);
-        var iy = ReadSingleRaw(in plane, in entry.TextureDesc, i1, j1, 0, comp, ref isResident);
-        var iz = ReadSingleRaw(in plane, in entry.TextureDesc, i1, j0, 0, comp, ref isResident);
-        var iw = ReadSingleRaw(in plane, in entry.TextureDesc, i0, j0, 0, comp, ref isResident);
+        var ix = ReadSingleRaw(in plane, entry.TextureDesc, i0, j1, 0, comp, ref isResident);
+        var iy = ReadSingleRaw(in plane, entry.TextureDesc, i1, j1, 0, comp, ref isResident);
+        var iz = ReadSingleRaw(in plane, entry.TextureDesc, i1, j0, 0, comp, ref isResident);
+        var iw = ReadSingleRaw(in plane, entry.TextureDesc, i0, j0, 0, comp, ref isResident);
         return PackInt<T>(kind, 4, ix, iy, iz, iw);
     }
 
@@ -324,7 +351,7 @@ internal static unsafe class TextureSampler
         where T : unmanaged
     {
         var lastLevel = mip.LevelEntries.Length - 1;
-        var clamped = ClampLod(rawLevel, in entry.TextureDesc, lastLevel);
+        var clamped = ClampLod(rawLevel, entry.TextureDesc, lastLevel);
         if (entry.TextureDesc.mipmapFilterMode == cudaTextureFilterMode.cudaFilterModePoint || kind != TexResultKind.Float)
         {
             var chosen = (int)Math.Floor(clamped + HalfStep);
@@ -346,7 +373,7 @@ internal static unsafe class TextureSampler
         var w1 = f;
         var plane0 = PlaneFromArray(mip.LevelEntries[d0]);
         var plane1 = PlaneFromArray(mip.LevelEntries[d1]);
-        var sRgb = entry.TextureDesc.sRGB != 0 && IsSrgbEligible(in entry.ChannelDesc, entry.TextureDesc.readMode);
+        var sRgb = entry.TextureDesc.sRGB != Disabled && IsSrgbEligible(entry.ChannelDesc, entry.TextureDesc.readMode);
         var spatialShift = GetSpatialWeightShift(dim, entry.TextureDesc.filterMode == cudaTextureFilterMode.cudaFilterModeLinear);
 
         var c0 = 0.0f;
@@ -358,12 +385,12 @@ internal static unsafe class TextureSampler
             var acc = TexAccumulator.Create();
             if (w0 != 0)
             {
-                AccumulatePlaneComponent(in plane0, in entry.TextureDesc, dim, in coords, comp, sRgb, w0, ref acc, ref isResident);
+                AccumulatePlaneComponent(in plane0, entry.TextureDesc, dim, in coords, comp, sRgb, w0, ref acc, ref isResident);
             }
 
             if (w1 != 0)
             {
-                AccumulatePlaneComponent(in plane1, in entry.TextureDesc, dim, in coords, comp, sRgb, w1, ref acc, ref isResident);
+                AccumulatePlaneComponent(in plane1, entry.TextureDesc, dim, in coords, comp, sRgb, w1, ref acc, ref isResident);
             }
 
             var val = acc.Finish(spatialShift + FilterShift);
@@ -384,14 +411,14 @@ internal static unsafe class TextureSampler
     {
         if (kind != TexResultKind.Float)
         {
-            return SamplePlaneInt<T>(in plane, in entry.TextureDesc, dim, in coords, kind, ref isResident);
+            return SamplePlaneInt<T>(in plane, entry.TextureDesc, dim, in coords, kind, ref isResident);
         }
 
-        var sRgb = entry.TextureDesc.sRGB != 0 && IsSrgbEligible(in entry.ChannelDesc, entry.TextureDesc.readMode);
+        var sRgb = entry.TextureDesc.sRGB != Disabled && IsSrgbEligible(entry.ChannelDesc, entry.TextureDesc.readMode);
         var linear = entry.TextureDesc.filterMode == cudaTextureFilterMode.cudaFilterModeLinear;
         if (!linear)
         {
-            return SamplePlanePointFloat<T>(in plane, in entry.TextureDesc, dim, in coords, sRgb, ref isResident);
+            return SamplePlanePointFloat<T>(in plane, entry.TextureDesc, dim, in coords, sRgb, ref isResident);
         }
 
         var weightShift = GetSpatialWeightShift(dim, linear: true);
@@ -402,7 +429,7 @@ internal static unsafe class TextureSampler
         for (var comp = 0; comp < entry.ComponentCount; comp++)
         {
             var acc = TexAccumulator.Create();
-            AccumulatePlaneComponent(in plane, in entry.TextureDesc, dim, in coords, comp, sRgb, 1UL, ref acc, ref isResident);
+            AccumulatePlaneComponent(in plane, entry.TextureDesc, dim, in coords, comp, sRgb, 1UL, ref acc, ref isResident);
             SetFloatComponent(comp, acc.Finish(weightShift), ref c0, ref c1, ref c2, ref c3);
         }
 
@@ -411,21 +438,21 @@ internal static unsafe class TextureSampler
 
     private static T SamplePlanePointFloat<T>(
         in TexPlane plane,
-        in cudaTextureDesc texDesc,
+        cudaTextureDesc texDesc,
         TexDimension dim,
         in TexCoords coords,
         bool sRgb,
         ref bool isResident)
         where T : unmanaged
     {
-        ResolvePointTexel(in plane, in texDesc, dim, in coords, out var ix, out var iy, out var iz);
+        ResolvePointTexel(in plane, texDesc, dim, in coords, out var ix, out var iy, out var iz);
         var c0 = 0.0f;
         var c1 = 0.0f;
         var c2 = 0.0f;
         var c3 = 0.0f;
         for (var comp = 0; comp < plane.ComponentCount; comp++)
         {
-            var val = ReadSingleFloat(in plane, in texDesc, ix, iy, iz, comp, sRgb, ref isResident);
+            var val = ReadSingleFloat(in plane, texDesc, ix, iy, iz, comp, sRgb, ref isResident);
             SetFloatComponent(comp, val, ref c0, ref c1, ref c2, ref c3);
         }
 
@@ -434,21 +461,21 @@ internal static unsafe class TextureSampler
 
     private static T SamplePlaneInt<T>(
         in TexPlane plane,
-        in cudaTextureDesc texDesc,
+        cudaTextureDesc texDesc,
         TexDimension dim,
         in TexCoords coords,
         TexResultKind kind,
         ref bool isResident)
         where T : unmanaged
     {
-        ResolvePointTexel(in plane, in texDesc, dim, in coords, out var ix, out var iy, out var iz);
+        ResolvePointTexel(in plane, texDesc, dim, in coords, out var ix, out var iy, out var iz);
         var c0 = 0U;
         var c1 = 0U;
         var c2 = 0U;
         var c3 = 0U;
         for (var comp = 0; comp < plane.ComponentCount; comp++)
         {
-            var val = ReadSingleRaw(in plane, in texDesc, ix, iy, iz, comp, ref isResident);
+            var val = ReadSingleRaw(in plane, texDesc, ix, iy, iz, comp, ref isResident);
             SetRawComponent(comp, val, ref c0, ref c1, ref c2, ref c3);
         }
 
@@ -457,18 +484,18 @@ internal static unsafe class TextureSampler
 
     private static void ResolvePointTexel(
         in TexPlane plane,
-        in cudaTextureDesc texDesc,
+        cudaTextureDesc texDesc,
         TexDimension dim,
         in TexCoords coords,
         out int ix,
         out int iy,
         out int iz)
     {
-        var norm = texDesc.normalizedCoords != 0;
+        var norm = texDesc.normalizedCoords != Disabled;
         if (dim is TexDimension.Cubemap or TexDimension.CubemapLayered)
         {
             var sel = SelectCubeFace(coords.X, coords.Y, coords.Z);
-            var seamless = texDesc.seamlessCubemap != 0;
+            var seamless = texDesc.seamlessCubemap != Disabled;
             ix = ComputeCubeAxis(sel.S, sel.M, plane.Width, texDesc.addressMode[0], linear: false, seamless).Index0;
             iy = ComputeCubeAxis(sel.T, sel.M, plane.Width, texDesc.addressMode[1], linear: false, seamless).Index0;
             iz = dim == TexDimension.CubemapLayered ? ClampCubeOffset(coords.Layer, plane.Slices) + sel.Face : sel.Face;
@@ -489,7 +516,7 @@ internal static unsafe class TextureSampler
 
     private static void AccumulatePlaneComponent(
         in TexPlane plane,
-        in cudaTextureDesc texDesc,
+        cudaTextureDesc texDesc,
         TexDimension dim,
         in TexCoords coords,
         int comp,
@@ -502,11 +529,11 @@ internal static unsafe class TextureSampler
         if (dim is TexDimension.Cubemap or TexDimension.CubemapLayered)
         {
             var cubeOffset = dim == TexDimension.CubemapLayered ? ClampCubeOffset(coords.Layer, plane.Slices) : 0;
-            AccumulateCubeComponent(in plane, in texDesc, in coords, cubeOffset, comp, sRgb, levelWeight, linear, ref acc, ref isResident);
+            AccumulateCubeComponent(in plane, texDesc, in coords, cubeOffset, comp, sRgb, levelWeight, linear, ref acc, ref isResident);
             return;
         }
 
-        var norm = texDesc.normalizedCoords != 0;
+        var norm = texDesc.normalizedCoords != Disabled;
         var ax = ComputeAxis(coords.X, plane.Width, texDesc.addressMode[0], norm, linear);
         var ay = dim is TexDimension.Dim1D or TexDimension.Dim1DLayered
             ? new AxisSample(0, 0, 1UL, 0UL)
@@ -517,12 +544,12 @@ internal static unsafe class TextureSampler
             TexDimension.Dim1DLayered or TexDimension.Dim2DLayered => new AxisSample(ClampLayer(coords.Layer, plane.Slices), 0, 1UL, 0UL),
             _ => new AxisSample(0, 0, 1UL, 0UL),
         };
-        AccumulateGrid(in plane, in texDesc, in ax, in ay, in az, comp, sRgb, levelWeight, ref acc, ref isResident);
+        AccumulateGrid(in plane, texDesc, in ax, in ay, in az, comp, sRgb, levelWeight, ref acc, ref isResident);
     }
 
     private static void AccumulateGrid(
         in TexPlane plane,
-        in cudaTextureDesc texDesc,
+        cudaTextureDesc texDesc,
         in AxisSample ax,
         in AxisSample ay,
         in AxisSample az,
@@ -532,7 +559,7 @@ internal static unsafe class TextureSampler
         ref TexAccumulator acc,
         ref bool isResident)
     {
-        for (var kz = 0; kz < 2; kz++)
+        for (var kz = 0; kz < LinearTapsPerAxis; kz++)
         {
             var wz = kz == 0 ? az.Weight0 : az.Weight1;
             if (wz == 0)
@@ -542,7 +569,7 @@ internal static unsafe class TextureSampler
 
             var iz = kz == 0 ? az.Index0 : az.Index1;
             var wlz = levelWeight * wz;
-            for (var ky = 0; ky < 2; ky++)
+            for (var ky = 0; ky < LinearTapsPerAxis; ky++)
             {
                 var wy = ky == 0 ? ay.Weight0 : ay.Weight1;
                 if (wy == 0)
@@ -552,7 +579,7 @@ internal static unsafe class TextureSampler
 
                 var iy = ky == 0 ? ay.Index0 : ay.Index1;
                 var wlzy = wlz * wy;
-                for (var kx = 0; kx < 2; kx++)
+                for (var kx = 0; kx < LinearTapsPerAxis; kx++)
                 {
                     var wx = kx == 0 ? ax.Weight0 : ax.Weight1;
                     if (wx == 0)
@@ -561,7 +588,7 @@ internal static unsafe class TextureSampler
                     }
 
                     var ix = kx == 0 ? ax.Index0 : ax.Index1;
-                    var val = ReadSingleFloat(in plane, in texDesc, ix, iy, iz, comp, sRgb, ref isResident);
+                    var val = ReadSingleFloat(in plane, texDesc, ix, iy, iz, comp, sRgb, ref isResident);
                     acc.AddTerm(val, wlzy * wx);
                 }
             }
@@ -570,7 +597,7 @@ internal static unsafe class TextureSampler
 
     private static void AccumulateCubeComponent(
         in TexPlane plane,
-        in cudaTextureDesc texDesc,
+        cudaTextureDesc texDesc,
         in TexCoords coords,
         int cubeOffset,
         int comp,
@@ -581,18 +608,18 @@ internal static unsafe class TextureSampler
         ref bool isResident)
     {
         var sel = SelectCubeFace(coords.X, coords.Y, coords.Z);
-        var seamless = texDesc.seamlessCubemap != 0;
+        var seamless = texDesc.seamlessCubemap != Disabled;
         var ax = ComputeCubeAxis(sel.S, sel.M, plane.Width, texDesc.addressMode[0], linear, seamless);
         var ay = ComputeCubeAxis(sel.T, sel.M, plane.Width, texDesc.addressMode[1], linear, seamless);
         if (!seamless || !linear)
         {
             var az = new AxisSample(cubeOffset + sel.Face, 0, 1UL, 0UL);
-            AccumulateGrid(in plane, in texDesc, in ax, in ay, in az, comp, sRgb, levelWeight, ref acc, ref isResident);
+            AccumulateGrid(in plane, texDesc, in ax, in ay, in az, comp, sRgb, levelWeight, ref acc, ref isResident);
             return;
         }
 
         var size = (int)plane.Width;
-        for (var ky = 0; ky < 2; ky++)
+        for (var ky = 0; ky < LinearTapsPerAxis; ky++)
         {
             var wy = ky == 0 ? ay.Weight0 : ay.Weight1;
             if (wy == 0)
@@ -601,7 +628,7 @@ internal static unsafe class TextureSampler
             }
 
             var iv = ky == 0 ? ay.Index0 : ay.Index1;
-            for (var kx = 0; kx < 2; kx++)
+            for (var kx = 0; kx < LinearTapsPerAxis; kx++)
             {
                 var wx = kx == 0 ? ax.Weight0 : ax.Weight1;
                 if (wx == 0)
@@ -611,14 +638,14 @@ internal static unsafe class TextureSampler
 
                 var iu = kx == 0 ? ax.Index0 : ax.Index1;
                 AccumulateSeamlessCubeTexel(
-                    in plane, in texDesc, sel.Face, cubeOffset, iu, iv, size, comp, sRgb, levelWeight * wy * wx, ref acc, ref isResident);
+                    in plane, texDesc, sel.Face, cubeOffset, iu, iv, size, comp, sRgb, levelWeight * wy * wx, ref acc, ref isResident);
             }
         }
     }
 
     private static void AccumulateSeamlessCubeTexel(
         in TexPlane plane,
-        in cudaTextureDesc texDesc,
+        cudaTextureDesc texDesc,
         int face,
         int cubeOffset,
         int iu,
@@ -634,7 +661,7 @@ internal static unsafe class TextureSampler
         var outV = (uint)iv >= (uint)size;
         if (!outU && !outV)
         {
-            var val = ReadSingleFloat(in plane, in texDesc, iu, iv, cubeOffset + face, comp, sRgb, ref isResident);
+            var val = ReadSingleFloat(in plane, texDesc, iu, iv, cubeOffset + face, comp, sRgb, ref isResident);
             acc.AddTerm(val, weight);
             return;
         }
@@ -643,11 +670,11 @@ internal static unsafe class TextureSampler
         {
             var cu = iu < 0 ? 0 : size - 1;
             var cv = iv < 0 ? 0 : size - 1;
-            var v0 = ReadSingleFloat(in plane, in texDesc, cu, cv, cubeOffset + face, comp, sRgb, ref isResident);
+            var v0 = ReadSingleFloat(in plane, texDesc, cu, cv, cubeOffset + face, comp, sRgb, ref isResident);
             MapSeamlessNeighbor(face, iu, cv, size, out var f1, out var u1, out var v1Idx);
-            var v1 = ReadSingleFloat(in plane, in texDesc, u1, v1Idx, cubeOffset + f1, comp, sRgb, ref isResident);
+            var v1 = ReadSingleFloat(in plane, texDesc, u1, v1Idx, cubeOffset + f1, comp, sRgb, ref isResident);
             MapSeamlessNeighbor(face, cu, iv, size, out var f2, out var u2, out var v2Idx);
-            var v2 = ReadSingleFloat(in plane, in texDesc, u2, v2Idx, cubeOffset + f2, comp, sRgb, ref isResident);
+            var v2 = ReadSingleFloat(in plane, texDesc, u2, v2Idx, cubeOffset + f2, comp, sRgb, ref isResident);
             acc.AddCornerTerm(v0, weight);
             acc.AddCornerTerm(v1, weight);
             acc.AddCornerTerm(v2, weight);
@@ -655,7 +682,7 @@ internal static unsafe class TextureSampler
         }
 
         MapSeamlessNeighbor(face, iu, iv, size, out var nf, out var nu, out var nv);
-        var neighborVal = ReadSingleFloat(in plane, in texDesc, nu, nv, cubeOffset + nf, comp, sRgb, ref isResident);
+        var neighborVal = ReadSingleFloat(in plane, texDesc, nu, nv, cubeOffset + nf, comp, sRgb, ref isResident);
         acc.AddTerm(neighborVal, weight);
     }
 
@@ -664,13 +691,13 @@ internal static unsafe class TextureSampler
         var sN = (2L * iu) + 1L - size;
         var tN = (2L * iv) + 1L - size;
         var mN = (long)size;
-        var (dx, dy, dz) = face switch
+        var (dx, dy, dz) = (CubeFace)face switch
         {
-            0 => (mN, -tN, -sN),
-            1 => (-mN, -tN, sN),
-            2 => (sN, mN, tN),
-            3 => (sN, -mN, -tN),
-            4 => (sN, -tN, mN),
+            CubeFace.PositiveX => (mN, -tN, -sN),
+            CubeFace.NegativeX => (-mN, -tN, sN),
+            CubeFace.PositiveY => (sN, mN, tN),
+            CubeFace.NegativeY => (sN, -mN, -tN),
+            CubeFace.PositiveZ => (sN, -tN, mN),
             _ => (-sN, -tN, -mN),
         };
 
@@ -763,17 +790,17 @@ internal static unsafe class TextureSampler
     }
 
     private static (double Ds, double Dt) ProjectCubeGradient(int face, float4 d) =>
-        face switch
+        (CubeFace)face switch
         {
-            0 => (-(double)d.z, -(double)d.y),
-            1 => ((double)d.z, -(double)d.y),
-            2 => ((double)d.x, (double)d.z),
-            3 => ((double)d.x, -(double)d.z),
-            4 => ((double)d.x, -(double)d.y),
+            CubeFace.PositiveX => (-(double)d.z, -(double)d.y),
+            CubeFace.NegativeX => ((double)d.z, -(double)d.y),
+            CubeFace.PositiveY => ((double)d.x, (double)d.z),
+            CubeFace.NegativeY => ((double)d.x, -(double)d.z),
+            CubeFace.PositiveZ => ((double)d.x, -(double)d.y),
             _ => (-(double)d.x, -(double)d.y),
         };
 
-    private static double ClampLod(double rawLevel, in cudaTextureDesc texDesc, int lastLevel)
+    private static double ClampLod(double rawLevel, cudaTextureDesc texDesc, int lastLevel)
     {
         var level = double.IsNaN(rawLevel) ? 0.0 : rawLevel;
         level += texDesc.mipmapLevelBias;
@@ -920,7 +947,7 @@ internal static unsafe class TextureSampler
         var b = c - HalfStep;
         if (mode is cudaTextureAddressMode.cudaAddressModeClamp or cudaTextureAddressMode.cudaAddressModeBorder)
         {
-            if (b < -1.0 - HalfStep)
+            if (b < ClampLowBound)
             {
                 var edge = ApplyAddressMode(-1L, (long)size, mode);
                 return new AxisSample(edge, edge, FilterSteps, 0UL);
@@ -952,7 +979,7 @@ internal static unsafe class TextureSampler
         var b = c - HalfStep;
         if (mode is cudaTextureAddressMode.cudaAddressModeClamp or cudaTextureAddressMode.cudaAddressModeBorder)
         {
-            if (b < -1.0 - HalfStep)
+            if (b < ClampLowBound)
             {
                 return -2L;
             }
@@ -1042,7 +1069,7 @@ internal static unsafe class TextureSampler
 
         return mode switch
         {
-            cudaTextureAddressMode.cudaAddressModeBorder => -1,
+            cudaTextureAddressMode.cudaAddressModeBorder => BorderIndex,
             cudaTextureAddressMode.cudaAddressModeWrap => (int)PositiveMod(index, size),
             cudaTextureAddressMode.cudaAddressModeMirror => MirrorIndex(index, size),
             _ => index < 0 ? 0 : (int)(size - 1L),
@@ -1071,7 +1098,7 @@ internal static unsafe class TextureSampler
 
     private static float ReadSingleFloat(
         in TexPlane plane,
-        in cudaTextureDesc texDesc,
+        cudaTextureDesc texDesc,
         int x,
         int y,
         int z,
@@ -1090,12 +1117,12 @@ internal static unsafe class TextureSampler
             return 0.0f;
         }
 
-        return DecodeTexel(texel, in plane.ChannelDesc, texDesc.readMode, sRgb, comp);
+        return DecodeTexel(texel, plane.ChannelDesc, texDesc.readMode, sRgb, comp);
     }
 
     private static uint ReadSingleRaw(
         in TexPlane plane,
-        in cudaTextureDesc texDesc,
+        cudaTextureDesc texDesc,
         int x,
         int y,
         int z,
@@ -1113,7 +1140,7 @@ internal static unsafe class TextureSampler
             return 0U;
         }
 
-        return DecodeRawComponent(texel, in plane.ChannelDesc, comp);
+        return DecodeRawComponent(texel, plane.ChannelDesc, comp);
     }
 
     private static T ReadAndPackFloat<T>(byte* texel, TextureObjectEntry entry, bool sRgb)
@@ -1125,7 +1152,7 @@ internal static unsafe class TextureSampler
         var c3 = 0.0f;
         for (var comp = 0; comp < entry.ComponentCount; comp++)
         {
-            var val = DecodeTexel(texel, in entry.ChannelDesc, entry.TextureDesc.readMode, sRgb, comp);
+            var val = DecodeTexel(texel, entry.ChannelDesc, entry.TextureDesc.readMode, sRgb, comp);
             SetFloatComponent(comp, val, ref c0, ref c1, ref c2, ref c3);
         }
 
@@ -1141,7 +1168,7 @@ internal static unsafe class TextureSampler
         var c3 = 0U;
         for (var comp = 0; comp < entry.ComponentCount; comp++)
         {
-            var val = DecodeRawComponent(texel, in entry.ChannelDesc, comp);
+            var val = DecodeRawComponent(texel, entry.ChannelDesc, comp);
             SetRawComponent(comp, val, ref c0, ref c1, ref c2, ref c3);
         }
 
@@ -1221,7 +1248,7 @@ internal static unsafe class TextureSampler
     private static TexResultKind ValidateReturnType<T>(TextureObjectEntry entry, string paramName)
         where T : unmanaged
     {
-        var kind = GetResultKind(in entry.ChannelDesc, entry.TextureDesc.readMode);
+        var kind = GetResultKind(entry.ChannelDesc, entry.TextureDesc.readMode);
         if (!IsValidReturnType<T>(kind, entry.ComponentCount))
         {
             throw new ArgumentException("Generic return type does not match the texture channel format and read mode.", paramName);
@@ -1233,7 +1260,7 @@ internal static unsafe class TextureSampler
     private static TexResultKind ValidateGatherReturnType<T>(TextureObjectEntry entry, string paramName)
         where T : unmanaged
     {
-        var kind = GetResultKind(in entry.ChannelDesc, entry.TextureDesc.readMode);
+        var kind = GetResultKind(entry.ChannelDesc, entry.TextureDesc.readMode);
         if (!IsValidGatherReturnType<T>(kind))
         {
             throw new ArgumentException("Generic return type does not match the texture gather return type.", paramName);
@@ -1242,7 +1269,7 @@ internal static unsafe class TextureSampler
         return kind;
     }
 
-    private static TexResultKind GetResultKind(in cudaChannelFormatDesc desc, cudaTextureReadMode readMode) =>
+    private static TexResultKind GetResultKind(cudaChannelFormatDesc desc, cudaTextureReadMode readMode) =>
         desc.f switch
         {
             cudaChannelFormatKind.cudaChannelFormatKindSigned => desc.x switch
@@ -1260,7 +1287,7 @@ internal static unsafe class TextureSampler
             _ => TexResultKind.Float,
         };
 
-    private static bool IsSrgbEligible(in cudaChannelFormatDesc desc, cudaTextureReadMode readMode) =>
+    private static bool IsSrgbEligible(cudaChannelFormatDesc desc, cudaTextureReadMode readMode) =>
         desc.f switch
         {
             cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X1
@@ -1276,27 +1303,27 @@ internal static unsafe class TextureSampler
     {
         return (kind, componentCount) switch
         {
-            (TexResultKind.Float, 1) => typeof(T) == typeof(float) || typeof(T) == typeof(float1),
-            (TexResultKind.Float, 2) => typeof(T) == typeof(float2),
-            (TexResultKind.Float, 4) => typeof(T) == typeof(float4),
-            (TexResultKind.SByte, 1) => typeof(T) == typeof(sbyte) || typeof(T) == typeof(char1),
-            (TexResultKind.SByte, 2) => typeof(T) == typeof(char2),
-            (TexResultKind.SByte, 4) => typeof(T) == typeof(char4),
-            (TexResultKind.Byte, 1) => typeof(T) == typeof(byte) || typeof(T) == typeof(uchar1),
-            (TexResultKind.Byte, 2) => typeof(T) == typeof(uchar2),
-            (TexResultKind.Byte, 4) => typeof(T) == typeof(uchar4),
-            (TexResultKind.Short, 1) => typeof(T) == typeof(short) || typeof(T) == typeof(short1),
-            (TexResultKind.Short, 2) => typeof(T) == typeof(short2),
-            (TexResultKind.Short, 4) => typeof(T) == typeof(short4),
-            (TexResultKind.UShort, 1) => typeof(T) == typeof(ushort) || typeof(T) == typeof(ushort1),
-            (TexResultKind.UShort, 2) => typeof(T) == typeof(ushort2),
-            (TexResultKind.UShort, 4) => typeof(T) == typeof(ushort4),
-            (TexResultKind.Int, 1) => typeof(T) == typeof(int) || typeof(T) == typeof(int1),
-            (TexResultKind.Int, 2) => typeof(T) == typeof(int2),
-            (TexResultKind.Int, 4) => typeof(T) == typeof(int4),
-            (TexResultKind.UInt, 1) => typeof(T) == typeof(uint) || typeof(T) == typeof(uint1),
-            (TexResultKind.UInt, 2) => typeof(T) == typeof(uint2),
-            (TexResultKind.UInt, 4) => typeof(T) == typeof(uint4),
+            (TexResultKind.Float, ScalarComponents) => typeof(T) == typeof(float) || typeof(T) == typeof(float1),
+            (TexResultKind.Float, PairComponents) => typeof(T) == typeof(float2),
+            (TexResultKind.Float, QuadComponents) => typeof(T) == typeof(float4),
+            (TexResultKind.SByte, ScalarComponents) => typeof(T) == typeof(sbyte) || typeof(T) == typeof(char1),
+            (TexResultKind.SByte, PairComponents) => typeof(T) == typeof(char2),
+            (TexResultKind.SByte, QuadComponents) => typeof(T) == typeof(char4),
+            (TexResultKind.Byte, ScalarComponents) => typeof(T) == typeof(byte) || typeof(T) == typeof(uchar1),
+            (TexResultKind.Byte, PairComponents) => typeof(T) == typeof(uchar2),
+            (TexResultKind.Byte, QuadComponents) => typeof(T) == typeof(uchar4),
+            (TexResultKind.Short, ScalarComponents) => typeof(T) == typeof(short) || typeof(T) == typeof(short1),
+            (TexResultKind.Short, PairComponents) => typeof(T) == typeof(short2),
+            (TexResultKind.Short, QuadComponents) => typeof(T) == typeof(short4),
+            (TexResultKind.UShort, ScalarComponents) => typeof(T) == typeof(ushort) || typeof(T) == typeof(ushort1),
+            (TexResultKind.UShort, PairComponents) => typeof(T) == typeof(ushort2),
+            (TexResultKind.UShort, QuadComponents) => typeof(T) == typeof(ushort4),
+            (TexResultKind.Int, ScalarComponents) => typeof(T) == typeof(int) || typeof(T) == typeof(int1),
+            (TexResultKind.Int, PairComponents) => typeof(T) == typeof(int2),
+            (TexResultKind.Int, QuadComponents) => typeof(T) == typeof(int4),
+            (TexResultKind.UInt, ScalarComponents) => typeof(T) == typeof(uint) || typeof(T) == typeof(uint1),
+            (TexResultKind.UInt, PairComponents) => typeof(T) == typeof(uint2),
+            (TexResultKind.UInt, QuadComponents) => typeof(T) == typeof(uint4),
             _ => false,
         };
     }
@@ -1320,25 +1347,25 @@ internal static unsafe class TextureSampler
     private static T PackFloat<T>(int componentCount, float c0, float c1, float c2, float c3)
         where T : unmanaged
     {
-        if (componentCount == 1)
+        if (componentCount == ScalarComponents)
         {
-            return Unsafe.As<float, T>(ref c0);
+            return PackSingle<float, T>(c0);
         }
 
-        if (componentCount == 2)
+        if (componentCount == PairComponents)
         {
             var v2 = new float2 { x = c0, y = c1 };
-            return Unsafe.As<float2, T>(ref v2);
+            return PackSingle<float2, T>(v2);
         }
 
         var v4 = new float4 { x = c0, y = c1, z = c2, w = c3 };
-        return Unsafe.As<float4, T>(ref v4);
+        return PackSingle<float4, T>(v4);
     }
 
     private static T PackInt<T>(TexResultKind kind, int componentCount, uint c0, uint c1, uint c2, uint c3)
         where T : unmanaged
     {
-        if (componentCount == 1)
+        if (componentCount == ScalarComponents)
         {
             return kind switch
             {
@@ -1351,7 +1378,7 @@ internal static unsafe class TextureSampler
             };
         }
 
-        if (componentCount == 2)
+        if (componentCount == PairComponents)
         {
             return kind switch
             {
@@ -1378,7 +1405,7 @@ internal static unsafe class TextureSampler
     private static T PackSingle<TSource, T>(TSource value)
         where TSource : unmanaged
         where T : unmanaged =>
-        Unsafe.As<TSource, T>(ref value);
+        Unsafe.BitCast<TSource, T>(value);
 
     private static void SetFloatComponent(int comp, float value, ref float c0, ref float c1, ref float c2, ref float c3)
     {
@@ -1387,10 +1414,10 @@ internal static unsafe class TextureSampler
             case 0:
                 c0 = value;
                 break;
-            case 1:
+            case ChannelY:
                 c1 = value;
                 break;
-            case 2:
+            case ChannelZ:
                 c2 = value;
                 break;
             default:
@@ -1406,10 +1433,10 @@ internal static unsafe class TextureSampler
             case 0:
                 c0 = value;
                 break;
-            case 1:
+            case ChannelY:
                 c1 = value;
                 break;
-            case 2:
+            case ChannelZ:
                 c2 = value;
                 break;
             default:

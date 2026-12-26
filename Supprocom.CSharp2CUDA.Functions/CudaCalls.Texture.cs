@@ -42,15 +42,35 @@ public static partial class CudaCalls
         where T : unmanaged =>
         TextureSampler.Sample<T>(texObj, TextureSampler.TexDimension.Dim2D, new TextureSampler.TexCoords(x, y, 0.0f, 0), hasLevel: false, 0.0f, out isResident);
 
+    /// <summary>Gathers component 0 of the four texels used for bilinear filtering at (<paramref name="x"/>, <paramref name="y"/>).</summary>
+    /// <remarks>
+    /// <para>Result: exact component values from the four texels selected using the 8-bit rounded bilinear indices <c>(i, j)</c>, regardless of <c>filterMode</c>, returned in the order <c>(i, j+1), (i+1, j+1), (i+1, j), (i, j)</c> (each resolved through the address mode). Requires a 2D array created with <see cref="cudaArrayTextureGather"/> and a 4-component return vector matching the scalar result type. CUDA does not document the return component order; this matches Direct3D and OpenGL gather order.</para>
+    /// <para>Source: CUDA Programming Guide, "Texture Fetching" (<c>tex2Dgather</c>); Direct3D/OpenGL gather component ordering.</para>
+    /// </remarks>
+    [CudaName("tex2Dgather")]
+    public static T tex2Dgather<T>(cudaTextureObject_t texObj, float x, float y)
+        where T : unmanaged =>
+        TextureSampler.Gather2D<T>(texObj, x, y, 0, out _);
+
     /// <summary>Gathers component <paramref name="comp"/> of the four texels used for bilinear filtering at (<paramref name="x"/>, <paramref name="y"/>).</summary>
     /// <remarks>
     /// <para>Result: exact component values from the four texels selected using the 8-bit rounded bilinear indices <c>(i, j)</c>, regardless of <c>filterMode</c>, returned in the order <c>(i, j+1), (i+1, j+1), (i+1, j), (i, j)</c> (each resolved through the address mode). Requires a 2D array created with <see cref="cudaArrayTextureGather"/> and a 4-component return vector matching the scalar result type. CUDA does not document the return component order; this matches Direct3D and OpenGL gather order.</para>
     /// <para>Source: CUDA Programming Guide, "Texture Fetching" (<c>tex2Dgather</c>); Direct3D/OpenGL gather component ordering.</para>
     /// </remarks>
     [CudaName("tex2Dgather")]
-    public static T tex2Dgather<T>(cudaTextureObject_t texObj, float x, float y, int comp = 0)
+    public static T tex2Dgather<T>(cudaTextureObject_t texObj, float x, float y, int comp)
         where T : unmanaged =>
         TextureSampler.Gather2D<T>(texObj, x, y, comp, out _);
+
+    /// <summary>Gathers component 0 of the four bilinear-neighborhood texels and reports residency in <paramref name="isResident"/>.</summary>
+    /// <remarks>
+    /// <para>Result: exact component values returned in the order <c>(i, j+1), (i+1, j+1), (i+1, j), (i, j)</c>, using the 8-bit rounded bilinear indices regardless of <c>filterMode</c>. Non-sparse arrays are wholly in memory so <paramref name="isResident"/> is always <see langword="true"/>. CUDA does not document the return component order; this matches Direct3D and OpenGL gather order.</para>
+    /// <para>Source: CUDA Programming Guide, "Texture Fetching" (<c>tex2Dgather</c>); Direct3D/OpenGL gather component ordering.</para>
+    /// </remarks>
+    [CudaName("tex2Dgather")]
+    public static T tex2Dgather<T>(cudaTextureObject_t texObj, float x, float y, out bool isResident)
+        where T : unmanaged =>
+        TextureSampler.Gather2D<T>(texObj, x, y, 0, out isResident);
 
     /// <summary>Gathers component <paramref name="comp"/> of the four bilinear-neighborhood texels and reports residency in <paramref name="isResident"/>.</summary>
     /// <remarks>
@@ -58,7 +78,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Programming Guide, "Texture Fetching" (<c>tex2Dgather</c>); Direct3D/OpenGL gather component ordering.</para>
     /// </remarks>
     [CudaName("tex2Dgather")]
-    public static T tex2Dgather<T>(cudaTextureObject_t texObj, float x, float y, out bool isResident, int comp = 0)
+    public static T tex2Dgather<T>(cudaTextureObject_t texObj, float x, float y, out bool isResident, int comp)
         where T : unmanaged =>
         TextureSampler.Gather2D<T>(texObj, x, y, comp, out isResident);
 
