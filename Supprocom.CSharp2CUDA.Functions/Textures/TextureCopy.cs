@@ -13,6 +13,7 @@ internal static unsafe class TextureCopy
         nuint width,
         nuint height,
         cudaMemcpyKind kind,
+        string dstParamName,
         string widthParamName,
         string heightParamName,
         string pitchParamName,
@@ -21,6 +22,11 @@ internal static unsafe class TextureCopy
     {
         TextureValidation.ValidateMemcpyKind(kind, kindParamName);
         var arrayEntry = TextureRegistry.GetArray(dst.Handle);
+        if (!arrayEntry.IsParentCopyAllowed)
+        {
+            throw new ArgumentException("Copy to this multi-planar parent array must be performed through cudaArrayGetPlane.", dstParamName);
+        }
+
         Validate2DBounds(
             arrayEntry,
             wOffset,
@@ -40,9 +46,8 @@ internal static unsafe class TextureCopy
 
         for (nuint row = 0; row < height; row++)
         {
-            var dstRow = arrayEntry.Data + ((hOffset + row) * arrayEntry.RowPitchBytes) + wOffset;
             var srcRow = (byte*)src + (row * spitch);
-            NativeMemory.Copy(srcRow, dstRow, width);
+            WriteArrayRow(arrayEntry, wOffset, hOffset + row, 0, srcRow, width);
         }
     }
 
@@ -55,6 +60,7 @@ internal static unsafe class TextureCopy
         nuint width,
         nuint height,
         cudaMemcpyKind kind,
+        string srcArrayParamName,
         string widthParamName,
         string heightParamName,
         string pitchParamName,
@@ -63,6 +69,11 @@ internal static unsafe class TextureCopy
     {
         TextureValidation.ValidateMemcpyKind(kind, kindParamName);
         var arrayEntry = TextureRegistry.GetArray(src.Handle);
+        if (!arrayEntry.IsParentCopyAllowed)
+        {
+            throw new ArgumentException("Copy from this multi-planar parent array must be performed through cudaArrayGetPlane.", srcArrayParamName);
+        }
+
         Validate2DBounds(
             arrayEntry,
             wOffset,
@@ -82,9 +93,64 @@ internal static unsafe class TextureCopy
 
         for (nuint row = 0; row < height; row++)
         {
-            var srcRow = arrayEntry.Data + ((hOffset + row) * arrayEntry.RowPitchBytes) + wOffset;
             var dstRow = (byte*)dst + (row * dpitch);
-            NativeMemory.Copy(srcRow, dstRow, width);
+            ReadArrayRow(arrayEntry, wOffset, hOffset + row, 0, dstRow, width);
+        }
+    }
+
+    public static void Copy2DArrayToArray(
+        cudaArray_t dst,
+        nuint wOffsetDst,
+        nuint hOffsetDst,
+        cudaArray_t src,
+        nuint wOffsetSrc,
+        nuint hOffsetSrc,
+        nuint width,
+        nuint height,
+        cudaMemcpyKind kind,
+        string dstParamName,
+        string srcParamName,
+        string widthParamName,
+        string heightParamName,
+        string kindParamName)
+    {
+        TextureValidation.ValidateMemcpyKind(kind, kindParamName);
+        var dstEntry = TextureRegistry.GetArray(dst.Handle);
+        var srcEntry = TextureRegistry.GetArray(src.Handle);
+        if (!dstEntry.IsParentCopyAllowed)
+        {
+            throw new ArgumentException("Copy to this multi-planar parent array must be performed through cudaArrayGetPlane.", dstParamName);
+        }
+
+        if (!srcEntry.IsParentCopyAllowed)
+        {
+            throw new ArgumentException("Copy from this multi-planar parent array must be performed through cudaArrayGetPlane.", srcParamName);
+        }
+
+        Validate2DArrayBounds(dstEntry, wOffsetDst, hOffsetDst, width, height, widthParamName, heightParamName);
+        Validate2DArrayBounds(srcEntry, wOffsetSrc, hOffsetSrc, width, height, widthParamName, heightParamName);
+        if (width == 0 || height == 0)
+        {
+            return;
+        }
+
+        var bufferBytes = MultiplyChecked(width, height, widthParamName);
+        var temp = (byte*)NativeMemory.Alloc(bufferBytes);
+        try
+        {
+            for (nuint row = 0; row < height; row++)
+            {
+                ReadArrayRow(srcEntry, wOffsetSrc, hOffsetSrc + row, 0, temp + (row * width), width);
+            }
+
+            for (nuint row = 0; row < height; row++)
+            {
+                WriteArrayRow(dstEntry, wOffsetDst, hOffsetDst + row, 0, temp + (row * width), width);
+            }
+        }
+        finally
+        {
+            NativeMemory.Free(temp);
         }
     }
 
@@ -110,7 +176,64 @@ internal static unsafe class TextureCopy
             return;
         }
 
-        Copy3DBox(in src, srcXBytes, p.srcPos, in dst, dstXBytes, p.dstPos, widthBytes, p.extent);
+        Copy3DBox(in src, srcXBytes, p.srcPos, in dst, dstXBytes, p.dstPos, widthBytes, p.extent, paramName);
+    }
+
+    private static void WriteArrayRow(TextureArrayEntry dst, nuint wOffset, nuint row, nuint slice, byte* srcRow, nuint width)
+    {
+        var dstRow = dst.Data + (slice * dst.SlicePitchBytes) + (row * dst.RowPitchBytes) + wOffset;
+        if (!dst.IsSparse || dst.Sparse is null)
+        {
+            NativeMemory.Copy(srcRow, dstRow, width);
+            return;
+        }
+
+        var elemSize = dst.ElementSize;
+        for (nuint b = 0; b < width; b++)
+        {
+            var x = (wOffset + b) / elemSize;
+            if (dst.Sparse.IsTexelMapped(x, row, slice))
+            {
+                dstRow[b] = srcRow[b];
+            }
+        }
+    }
+
+    private static void ReadArrayRow(TextureArrayEntry src, nuint wOffset, nuint row, nuint slice, byte* dstRow, nuint width)
+    {
+        var srcRow = src.Data + (slice * src.SlicePitchBytes) + (row * src.RowPitchBytes) + wOffset;
+        if (!src.IsSparse || src.Sparse is null)
+        {
+            NativeMemory.Copy(srcRow, dstRow, width);
+            return;
+        }
+
+        var elemSize = src.ElementSize;
+        for (nuint b = 0; b < width; b++)
+        {
+            var x = (wOffset + b) / elemSize;
+            dstRow[b] = src.Sparse.IsTexelMapped(x, row, slice) ? srcRow[b] : (byte)0;
+        }
+    }
+
+    private static void Validate2DArrayBounds(
+        TextureArrayEntry arrayEntry,
+        nuint wOffset,
+        nuint hOffset,
+        nuint width,
+        nuint height,
+        string widthParamName,
+        string heightParamName)
+    {
+        if (wOffset > arrayEntry.RowPitchBytes || width > arrayEntry.RowPitchBytes - wOffset)
+        {
+            throw new ArgumentException("Copy width exceeds the array row bounds.", widthParamName);
+        }
+
+        if (hOffset > arrayEntry.StorageRows || height > arrayEntry.StorageRows - hOffset)
+        {
+            throw new ArgumentException("Copy height exceeds the array height bounds.", heightParamName);
+        }
     }
 
     private static void Validate2DBounds(
@@ -126,16 +249,7 @@ internal static unsafe class TextureCopy
         string pitchParamName,
         string bufferParamName)
     {
-        if (wOffset > arrayEntry.RowPitchBytes || width > arrayEntry.RowPitchBytes - wOffset)
-        {
-            throw new ArgumentException("Copy width exceeds the array row bounds.", widthParamName);
-        }
-
-        if (hOffset > arrayEntry.Height || height > arrayEntry.Height - hOffset)
-        {
-            throw new ArgumentException("Copy height exceeds the array height bounds.", heightParamName);
-        }
-
+        Validate2DArrayBounds(arrayEntry, wOffset, hOffset, width, height, widthParamName, heightParamName);
         if (width != 0 && height != 0)
         {
             if (buffer is null)
@@ -162,7 +276,12 @@ internal static unsafe class TextureCopy
         if (hasArray)
         {
             var entry = TextureRegistry.GetArray(array.Handle);
-            return new CopyEndpoint(entry, entry.Data, entry.RowPitchBytes, entry.Height, entry.Slices);
+            if (!entry.IsParentCopyAllowed)
+            {
+                throw new ArgumentException("Copy on this multi-planar parent array must be performed through cudaArrayGetPlane.", paramName);
+            }
+
+            return new CopyEndpoint(entry, entry.Data, entry.RowPitchBytes, entry.StorageRows, entry.Slices);
         }
 
         return new CopyEndpoint(null, (byte*)pitchedPtr.ptr, pitchedPtr.pitch, pitchedPtr.ysize, 0);
@@ -204,6 +323,29 @@ internal static unsafe class TextureCopy
         nuint dstXBytes,
         cudaPos dstPos,
         nuint widthBytes,
+        cudaExtent extent,
+        string paramName)
+    {
+        var needsTemp = (src.Array is not null && src.Array.IsSparse)
+            || (dst.Array is not null && dst.Array.IsSparse)
+            || src.BasePointer == dst.BasePointer;
+        if (!needsTemp)
+        {
+            Copy3DDirect(in src, srcXBytes, srcPos, in dst, dstXBytes, dstPos, widthBytes, extent);
+            return;
+        }
+
+        Copy3DBuffered(in src, srcXBytes, srcPos, in dst, dstXBytes, dstPos, widthBytes, extent, paramName);
+    }
+
+    private static void Copy3DDirect(
+        in CopyEndpoint src,
+        nuint srcXBytes,
+        cudaPos srcPos,
+        in CopyEndpoint dst,
+        nuint dstXBytes,
+        cudaPos dstPos,
+        nuint widthBytes,
         cudaExtent extent)
     {
         var srcSliceBytes = src.RowPitchBytes * src.SliceRows;
@@ -214,10 +356,67 @@ internal static unsafe class TextureCopy
             var dstSlice = dst.BasePointer + ((dstPos.z + z) * dstSliceBytes);
             for (nuint y = 0; y < extent.height; y++)
             {
-                var srcRow = srcSlice + ((srcPos.y + y) * src.RowPitchBytes) + srcXBytes;
-                var dstRow = dstSlice + ((dstPos.y + y) * dst.RowPitchBytes) + dstXBytes;
-                NativeMemory.Copy(srcRow, dstRow, widthBytes);
+                NativeMemory.Copy(
+                    srcSlice + ((srcPos.y + y) * src.RowPitchBytes) + srcXBytes,
+                    dstSlice + ((dstPos.y + y) * dst.RowPitchBytes) + dstXBytes,
+                    widthBytes);
             }
+        }
+    }
+
+    private static void Copy3DBuffered(
+        in CopyEndpoint src,
+        nuint srcXBytes,
+        cudaPos srcPos,
+        in CopyEndpoint dst,
+        nuint dstXBytes,
+        cudaPos dstPos,
+        nuint widthBytes,
+        cudaExtent extent,
+        string paramName)
+    {
+        var sliceBytes = MultiplyChecked(widthBytes, extent.height, paramName);
+        var totalBytes = MultiplyChecked(sliceBytes, extent.depth, paramName);
+        var boxBuf = (byte*)NativeMemory.Alloc(totalBytes);
+        try
+        {
+            var srcSliceBytes = src.RowPitchBytes * src.SliceRows;
+            var dstSliceBytes = dst.RowPitchBytes * dst.SliceRows;
+            for (nuint z = 0; z < extent.depth; z++)
+            {
+                for (nuint y = 0; y < extent.height; y++)
+                {
+                    var dstBuf = boxBuf + (z * sliceBytes) + (y * widthBytes);
+                    if (src.Array is not null)
+                    {
+                        ReadArrayRow(src.Array, srcXBytes, srcPos.y + y, srcPos.z + z, dstBuf, widthBytes);
+                    }
+                    else
+                    {
+                        NativeMemory.Copy(src.BasePointer + ((srcPos.z + z) * srcSliceBytes) + ((srcPos.y + y) * src.RowPitchBytes) + srcXBytes, dstBuf, widthBytes);
+                    }
+                }
+            }
+
+            for (nuint z = 0; z < extent.depth; z++)
+            {
+                for (nuint y = 0; y < extent.height; y++)
+                {
+                    var srcBuf = boxBuf + (z * sliceBytes) + (y * widthBytes);
+                    if (dst.Array is not null)
+                    {
+                        WriteArrayRow(dst.Array, dstXBytes, dstPos.y + y, dstPos.z + z, srcBuf, widthBytes);
+                    }
+                    else
+                    {
+                        NativeMemory.Copy(srcBuf, dst.BasePointer + ((dstPos.z + z) * dstSliceBytes) + ((dstPos.y + y) * dst.RowPitchBytes) + dstXBytes, widthBytes);
+                    }
+                }
+            }
+        }
+        finally
+        {
+            NativeMemory.Free(boxBuf);
         }
     }
 

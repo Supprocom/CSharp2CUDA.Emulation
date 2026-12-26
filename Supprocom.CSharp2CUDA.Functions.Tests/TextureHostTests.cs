@@ -323,9 +323,9 @@ public sealed class TextureHostTests
             Assert.Equal(1.5f, entry.TextureDesc.borderColor[0]);
             Assert.Equal(16U, entry.TextureDesc.maxAnisotropy);
 
-            var dummy = 0;
-            var dummyAddress = (nint)(&dummy);
-            Assert.Throws<NotSupportedException>(() => cudaCreateTextureObject(out _, in resDesc, in texDesc, (void*)dummyAddress));
+            var emptyView = default(cudaResourceViewDesc);
+            var viewAddress = (nint)(&emptyView);
+            Assert.Throws<ArgumentException>("pResViewDesc", () => cudaCreateTextureObject(out _, in resDesc, in texDesc, (void*)viewAddress));
         }
         finally
         {
@@ -342,7 +342,7 @@ public sealed class TextureHostTests
         Assert.Throws<ArgumentException>("extent", () => cudaMalloc3DArray(out _, in desc, make_cudaExtent(4, 4, 7), cudaArrayCubemap | cudaArrayLayered));
         Assert.Throws<ArgumentException>("extent", () => cudaMalloc3DArray(out _, in desc, make_cudaExtent(4, 0, 0), cudaArrayLayered));
         Assert.Throws<ArgumentException>("desc", () => cudaMallocArray(out _, cudaCreateChannelDesc(0, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindNone), 4));
-        Assert.Throws<ArgumentException>("desc", () => cudaMallocArray(out _, cudaCreateChannelDesc(8, 8, 8, 0, (cudaChannelFormatKind)4), 4));
+        Assert.Throws<ArgumentException>("desc", () => cudaMallocArray(out _, cudaCreateChannelDesc(8, 8, 8, 0, (cudaChannelFormatKind)46), 4));
 
         cudaFreeArray(default);
         cudaFreeMipmappedArray(default);

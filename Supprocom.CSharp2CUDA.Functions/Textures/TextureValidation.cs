@@ -5,12 +5,22 @@ namespace Supprocom.CSharp2CUDA.Functions;
 internal static class TextureValidation
 {
     // UGG override: UGG7001
-    // Why: these are the fixed channel bit widths and bits-per-byte count specified by the CUDA Runtime API.
+    // Why: these are the fixed channel bit widths, block dimensions, block byte sizes, and bits-per-byte counts specified by CUDA and Khronos DFS v1.3.1.
     private const int
+        ChannelBits2 = 2,
         ChannelBits8 = 8,
+        ChannelBits10 = 10,
         ChannelBits16 = 16,
         ChannelBits32 = 32,
-        BitsPerByte = 8;
+        BitsPerByte = 8,
+        BcBlockDimension = 4,
+        BcBlockBytesSmall = 8,
+        BcBlockBytesLarge = 16,
+        Packed422ElementBytes = 2,
+        Packed444ElementBytes = 4,
+        Packed1010102ElementBytes = 4,
+        PackedComponents = 4,
+        PlanarComponents = 3;
 
     // UGG override: UGG7001
     // Why: a cubemap always has 6 faces.
@@ -26,7 +36,69 @@ internal static class TextureValidation
         CudaCalls.cudaArrayLayered
         | CudaCalls.cudaArraySurfaceLoadStore
         | CudaCalls.cudaArrayCubemap
-        | CudaCalls.cudaArrayTextureGather;
+        | CudaCalls.cudaArrayTextureGather
+        | CudaCalls.cudaArraySparse;
+
+    internal readonly record struct PlaneSpec(
+        nuint OffsetBytes,
+        nuint Width,
+        nuint Height,
+        nuint RowPitchBytes,
+        int BitsPerChannel,
+        int Channels,
+        nuint ElementSize);
+
+    public static bool IsBlockCompressed(cudaChannelFormatKind kind) =>
+        kind is >= cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1
+            and <= cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7SRGB;
+
+    public static bool IsMultiPlanar(cudaChannelFormatKind kind) =>
+        kind == cudaChannelFormatKind.cudaChannelFormatKindNV12
+        || kind is >= cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar420
+            and <= cudaChannelFormatKind.cudaChannelFormatKindUnsigned16Planar444;
+
+    public static bool IsParentCopyAllowed(cudaChannelFormatKind kind) =>
+        kind is cudaChannelFormatKind.cudaChannelFormatKindNV12
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar420
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned16SemiPlanar420;
+
+    public static bool IsPacked422(cudaChannelFormatKind kind) =>
+        kind == cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Packed422;
+
+    public static bool IsPacked444(cudaChannelFormatKind kind) =>
+        kind == cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Packed444;
+
+    public static bool Is1010102(cudaChannelFormatKind kind) =>
+        kind == cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized1010102;
+
+    public static nuint GetBlockBytes(cudaChannelFormatKind kind) => kind switch
+    {
+        cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1SRGB
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed4
+            or cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed4 => BcBlockBytesSmall,
+        cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2SRGB
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3SRGB
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed5
+            or cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed5
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed6H
+            or cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed6H
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7SRGB => BcBlockBytesLarge,
+        _ => 0,
+    };
+
+    public static bool IsChannelElementType<T>() =>
+        typeof(T) == typeof(sbyte) || typeof(T) == typeof(char1) || typeof(T) == typeof(char2) || typeof(T) == typeof(char4)
+        || typeof(T) == typeof(byte) || typeof(T) == typeof(uchar1) || typeof(T) == typeof(uchar2) || typeof(T) == typeof(uchar4)
+        || typeof(T) == typeof(short) || typeof(T) == typeof(short1) || typeof(T) == typeof(short2) || typeof(T) == typeof(short4)
+        || typeof(T) == typeof(ushort) || typeof(T) == typeof(ushort1) || typeof(T) == typeof(ushort2) || typeof(T) == typeof(ushort4)
+        || typeof(T) == typeof(int) || typeof(T) == typeof(int1) || typeof(T) == typeof(int2) || typeof(T) == typeof(int4)
+        || typeof(T) == typeof(uint) || typeof(T) == typeof(uint1) || typeof(T) == typeof(uint2) || typeof(T) == typeof(uint4)
+        || typeof(T) == typeof(float) || typeof(T) == typeof(float1) || typeof(T) == typeof(float2) || typeof(T) == typeof(float4)
+        || typeof(T) == typeof(Half) || typeof(T) == typeof(Half2);
 
     public static void ValidateChannelDesc(
         in cudaChannelFormatDesc desc,
@@ -39,7 +111,42 @@ internal static class TextureValidation
             throw new ArgumentException("Invalid or unsupported channel format descriptor.", paramName);
         }
 
-        componentCount = desc.y == 0 ? 1 : desc.z == 0 ? 2 : 4;
+        if (IsBlockCompressed(desc.f))
+        {
+            elementSize = GetBlockBytes(desc.f);
+            componentCount = desc.y == 0 ? 1 : desc.z == 0 ? 2 : desc.w == 0 ? PlanarComponents : PackedComponents;
+            return;
+        }
+
+        if (Is1010102(desc.f))
+        {
+            elementSize = Packed1010102ElementBytes;
+            componentCount = PackedComponents;
+            return;
+        }
+
+        if (IsPacked422(desc.f))
+        {
+            elementSize = Packed422ElementBytes;
+            componentCount = PackedComponents;
+            return;
+        }
+
+        if (IsPacked444(desc.f))
+        {
+            elementSize = Packed444ElementBytes;
+            componentCount = PackedComponents;
+            return;
+        }
+
+        if (IsMultiPlanar(desc.f))
+        {
+            elementSize = (nuint)(desc.x / BitsPerByte);
+            componentCount = PlanarComponents;
+            return;
+        }
+
+        componentCount = desc.y == 0 ? 1 : desc.z == 0 ? 2 : PackedComponents;
         elementSize = (nuint)(componentCount * (desc.x / BitsPerByte));
     }
 
@@ -51,7 +158,11 @@ internal static class TextureValidation
         }
     }
 
-    public static void ValidateArrayExtent(in cudaExtent extent, uint flags, string paramName)
+    public static void ValidateArrayExtent(
+        in cudaExtent extent,
+        uint flags,
+        cudaChannelFormatKind kind,
+        string paramName)
     {
         if (extent.width == 0)
         {
@@ -60,6 +171,31 @@ internal static class TextureValidation
 
         var isLayered = (flags & CudaCalls.cudaArrayLayered) != 0;
         var isCubemap = (flags & CudaCalls.cudaArrayCubemap) != 0;
+        var isSparse = (flags & CudaCalls.cudaArraySparse) != 0;
+
+        if (IsMultiPlanar(kind))
+        {
+            ValidatePlanarExtent(in extent, kind, isLayered, isCubemap, isSparse, paramName);
+            return;
+        }
+
+        if (IsBlockCompressed(kind))
+        {
+            if (isSparse)
+            {
+                throw new ArgumentException("Sparse allocation is not supported for block-compressed arrays.", nameof(flags));
+            }
+
+            if (extent.width % BcBlockDimension != 0 || extent.height == 0 || extent.height % BcBlockDimension != 0)
+            {
+                throw new ArgumentException("Block-compressed array width and height must be positive multiples of 4.", paramName);
+            }
+        }
+        else if (IsPacked422(kind) && extent.width % 2 != 0)
+        {
+            throw new ArgumentException("Packed 4:2:2 array width must be even.", paramName);
+        }
+
         if (isCubemap)
         {
             ValidateCubemapExtent(in extent, isLayered, paramName);
@@ -77,28 +213,79 @@ internal static class TextureValidation
         }
     }
 
-    public static nuint ComputeArrayBytes(in cudaExtent extent, nuint elementSize, string paramName)
+    public static nuint ComputeArrayStorage(
+        in cudaExtent extent,
+        cudaChannelFormatKind kind,
+        nuint elementSize,
+        string paramName,
+        out nuint rowPitchBytes,
+        out nuint storageRows,
+        out nuint blockBytes)
     {
-        var rows = extent.height == 0 ? 1 : extent.height;
         var slices = extent.depth == 0 ? 1 : extent.depth;
-        if (elementSize > nuint.MaxValue / extent.width)
+        if (IsBlockCompressed(kind))
         {
-            throw new ArgumentException("Array size overflows addressable memory.", paramName);
+            blockBytes = GetBlockBytes(kind);
+            var blocksX = ((extent.width - 1) / BcBlockDimension) + 1;
+            var blocksY = ((extent.height - 1) / BcBlockDimension) + 1;
+            rowPitchBytes = MultiplyChecked(blocksX, blockBytes, paramName);
+            storageRows = blocksY;
+            var bcSlice = MultiplyChecked(rowPitchBytes, storageRows, paramName);
+            return MultiplyChecked(bcSlice, slices, paramName);
         }
 
-        var rowBytes = extent.width * elementSize;
-        if (rows > nuint.MaxValue / rowBytes)
+        blockBytes = 0;
+        var rows = extent.height == 0 ? 1 : extent.height;
+        rowPitchBytes = MultiplyChecked(extent.width, elementSize, paramName);
+        storageRows = rows;
+        var sliceBytes = MultiplyChecked(rowPitchBytes, storageRows, paramName);
+        return MultiplyChecked(sliceBytes, slices, paramName);
+    }
+
+    public static PlaneSpec[] ComputePlanarLayout(
+        in cudaChannelFormatDesc desc,
+        in cudaExtent extent,
+        string paramName,
+        out nuint totalBytes,
+        out nuint parentRowPitchBytes,
+        out nuint parentStorageRows)
+    {
+        var bits = desc.x;
+        var sampleBytes = (nuint)(bits / BitsPerByte);
+        var w = extent.width;
+        var h = extent.height;
+        var (subX, subY, semiPlanar) = GetSubsampling(desc.f);
+        var chromaW = w / subX;
+        var chromaH = h / subY;
+        var yRowBytes = MultiplyChecked(w, sampleBytes, paramName);
+        var ySize = MultiplyChecked(yRowBytes, h, paramName);
+        parentRowPitchBytes = yRowBytes;
+
+        if (semiPlanar)
         {
-            throw new ArgumentException("Array size overflows addressable memory.", paramName);
+            var uvElem = MultiplyChecked(sampleBytes, 2, paramName);
+            var uvRowBytes = MultiplyChecked(chromaW, uvElem, paramName);
+            var uvSize = MultiplyChecked(uvRowBytes, chromaH, paramName);
+            totalBytes = AddChecked(ySize, uvSize, paramName);
+            parentStorageRows = AddChecked(h, chromaH, paramName);
+            return
+            [
+                new(0, w, h, yRowBytes, bits, 1, sampleBytes),
+                new(ySize, chromaW, chromaH, uvRowBytes, bits, 2, uvElem),
+            ];
         }
 
-        var sliceBytes = rowBytes * rows;
-        if (slices > nuint.MaxValue / sliceBytes)
-        {
-            throw new ArgumentException("Array size overflows addressable memory.", paramName);
-        }
-
-        return sliceBytes * slices;
+        var cRowBytes = MultiplyChecked(chromaW, sampleBytes, paramName);
+        var cSize = MultiplyChecked(cRowBytes, chromaH, paramName);
+        var vOffset = AddChecked(ySize, cSize, paramName);
+        totalBytes = AddChecked(vOffset, cSize, paramName);
+        parentStorageRows = h;
+        return
+        [
+            new(0, w, h, yRowBytes, bits, 1, sampleBytes),
+            new(ySize, chromaW, chromaH, cRowBytes, bits, 1, sampleBytes),
+            new(vOffset, chromaW, chromaH, cRowBytes, bits, 1, sampleBytes),
+        ];
     }
 
     public static uint ComputeLevelCount(in cudaExtent extent, uint flags, uint requestedLevels)
@@ -172,8 +359,10 @@ internal static class TextureValidation
     }
 
     public static bool ReturnsIntegerType(in cudaChannelFormatDesc desc, cudaTextureReadMode readMode) =>
-        desc.f is cudaChannelFormatKind.cudaChannelFormatKindSigned or cudaChannelFormatKind.cudaChannelFormatKindUnsigned
-        && (desc.x == ChannelBits32 || readMode == cudaTextureReadMode.cudaReadModeElementType);
+        (desc.f is cudaChannelFormatKind.cudaChannelFormatKindSigned or cudaChannelFormatKind.cudaChannelFormatKindUnsigned
+            && (desc.x == ChannelBits32 || readMode == cudaTextureReadMode.cudaReadModeElementType))
+        || (desc.f == cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Packed444
+            && readMode == cudaTextureReadMode.cudaReadModeElementType);
 
     private static bool IsValidChannelDesc(in cudaChannelFormatDesc desc) => desc.f switch
     {
@@ -181,6 +370,21 @@ internal static class TextureValidation
             desc.x is ChannelBits8 or ChannelBits16 or ChannelBits32 && IsUniformTuple(in desc, desc.x),
         cudaChannelFormatKind.cudaChannelFormatKindFloat =>
             desc.x is ChannelBits16 or ChannelBits32 && IsUniformTuple(in desc, desc.x),
+        cudaChannelFormatKind.cudaChannelFormatKindNV12
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar420
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar422
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar444
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Planar420
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Planar422
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Planar444 =>
+            desc is { x: ChannelBits8, y: ChannelBits8, z: ChannelBits8, w: 0 },
+        cudaChannelFormatKind.cudaChannelFormatKindUnsigned16SemiPlanar420
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned16SemiPlanar422
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned16SemiPlanar444
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned16Planar420
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned16Planar422
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned16Planar444 =>
+            desc is { x: ChannelBits16, y: ChannelBits16, z: ChannelBits16, w: 0 },
         cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X1
             or cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized8X1 =>
             desc is { x: ChannelBits8, y: 0, z: 0, w: 0 },
@@ -199,8 +403,77 @@ internal static class TextureValidation
         cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized16X4
             or cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized16X4 =>
             desc is { x: ChannelBits16, y: ChannelBits16, z: ChannelBits16, w: ChannelBits16 },
+        _ => IsValidExtendedChannelDesc(in desc),
+    };
+
+    private static bool IsValidExtendedChannelDesc(in cudaChannelFormatDesc desc) => desc.f switch
+    {
+        cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1
+        cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1SRGB
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2SRGB
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3SRGB
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7SRGB
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Packed422
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Packed444 =>
+            desc is { x: ChannelBits8, y: ChannelBits8, z: ChannelBits8, w: ChannelBits8 },
+        cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed4
+            or cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed4 =>
+            desc is { x: ChannelBits8, y: 0, z: 0, w: 0 },
+        cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed5
+            or cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed5 =>
+            desc is { x: ChannelBits8, y: ChannelBits8, z: 0, w: 0 },
+        cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed6H
+            or cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed6H =>
+            desc is { x: ChannelBits16, y: ChannelBits16, z: ChannelBits16, w: 0 },
+        cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized1010102 =>
+            desc is { x: ChannelBits10, y: ChannelBits10, z: ChannelBits10, w: ChannelBits2 },
         _ => false,
     };
+
+    private static (nuint SubX, nuint SubY, bool SemiPlanar) GetSubsampling(cudaChannelFormatKind kind) => kind switch
+    {
+        cudaChannelFormatKind.cudaChannelFormatKindNV12
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar420
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned16SemiPlanar420 => (2, 2, true),
+        cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar422
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned16SemiPlanar422 => (2, 1, true),
+        cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar444
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned16SemiPlanar444 => (1, 1, true),
+        cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Planar420
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned16Planar420 => (2, 2, false),
+        cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Planar422
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsigned16Planar422 => (2, 1, false),
+        _ => (1, 1, false),
+    };
+
+    private static void ValidatePlanarExtent(
+        in cudaExtent extent,
+        cudaChannelFormatKind kind,
+        bool isLayered,
+        bool isCubemap,
+        bool isSparse,
+        string paramName)
+    {
+        if (isLayered || isCubemap || isSparse)
+        {
+            throw new ArgumentException("Multi-planar arrays do not support layered, cubemap, or sparse flags.", paramName);
+        }
+
+        if (extent.height == 0 || extent.depth != 0)
+        {
+            throw new ArgumentException("Multi-planar arrays must be 2D.", paramName);
+        }
+
+        var (subX, subY, _) = GetSubsampling(kind);
+        if (extent.width % subX != 0 || extent.height % subY != 0)
+        {
+            throw new ArgumentException("Multi-planar array dimensions must be divisible by chroma subsampling.", paramName);
+        }
+    }
 
     private static bool IsUniformTuple(in cudaChannelFormatDesc desc, int width) =>
         (desc.y == 0 && desc.z == 0 && desc.w == 0)
@@ -231,6 +504,26 @@ internal static class TextureValidation
     {
         var shifted = size >> level;
         return shifted == 0 ? 1 : shifted;
+    }
+
+    private static nuint MultiplyChecked(nuint left, nuint right, string paramName)
+    {
+        if (left != 0 && right > nuint.MaxValue / left)
+        {
+            throw new ArgumentException("Array size overflows addressable memory.", paramName);
+        }
+
+        return left * right;
+    }
+
+    private static nuint AddChecked(nuint left, nuint right, string paramName)
+    {
+        if (right > nuint.MaxValue - left)
+        {
+            throw new ArgumentException("Array size overflows addressable memory.", paramName);
+        }
+
+        return left + right;
     }
 
     private static void ValidateTextureEnums(in cudaTextureDesc texDesc, string paramName)
