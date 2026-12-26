@@ -111,6 +111,10 @@ public sealed class VectorTests
         "make_cuDoubleComplex",
         "make_half2",
         "make_bfloat162",
+        "make_pipeline",
+        "make_cudaExtent",
+        "make_cudaPos",
+        "make_cudaPitchedPtr",
     };
 
     [Fact]
