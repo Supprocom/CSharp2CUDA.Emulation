@@ -70,8 +70,11 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Programming Guide 13.5, §4.2.4.1 "Conditional Graph Nodes"; CUDA Runtime API 13.5, <c>cudaGraphSetConditional</c>.</para>
     /// </remarks>
     [CudaName("cudaGraphSetConditional")]
-    public static void cudaGraphSetConditional(cudaGraphConditionalHandle handle, uint value) =>
+    public static void cudaGraphSetConditional(cudaGraphConditionalHandle handle, uint value)
+    {
+        ArgumentNullException.ThrowIfNull(handle);
         handle.SetFromDevice(value);
+    }
 
     /// <summary>Queues a device-side launch of <paramref name="graphExec"/> to run after the current grid completes.</summary>
     /// <param name="graphExec">Executable graph handle created on the host.</param>
