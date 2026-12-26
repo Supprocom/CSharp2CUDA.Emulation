@@ -28,5 +28,30 @@ dotnet_diagnostic.VSTHRD200.severity = warning
 dotnet_diagnostic.CA1707.severity = none
 
 [Supprocom.CSharp2CUDA.Functions/Types/*.cs]
-# These types and their members carry CUDA's own names, such as long4_32a and __half_raw.
+# These types and their members carry CUDA's own names, such as long4_32a, __half_raw, wmma, ct, and plus.
 dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CS8981.severity = none
+
+[Supprocom.CSharp2CUDA.Functions/Types/{cudaChannelFormatKind,cudaResourceType,wmma}.cs]
+# CUDA's own enum value names carry the enum prefix, such as cudaChannelFormatKindFloat and bmmaBitOpXOR.
+dotnet_diagnostic.CA1712.severity = none
+
+[Supprocom.CSharp2CUDA.Functions/Types/{CudaBarrier,cluster_group,grid_group,thread_block,wmma}.cs]
+# CUDA nests arrival_token and nvcuda::wmma members inside their enclosing types.
+dotnet_diagnostic.CA1034.severity = none
+
+[Supprocom.CSharp2CUDA.Functions/Types/{CUmemOperationType,wmma}.cs]
+# CUDA defines no zero enumerator for CUmemOperationType, bmmaBitOp, or bmmaAccumulateOp.
+dotnet_diagnostic.CA1008.severity = none
+
+[Supprocom.CSharp2CUDA.Functions/Types/wmma.cs]
+# CUDA defines num_elements and num_storage_elements as static members on wmma::fragment.
+dotnet_diagnostic.CA1000.severity = none
+
+[Supprocom.CSharp2CUDA.Functions/Types/{ct,ct.*,shape}.cs]
+# Matches CUDA Tile C++ generic shape/dimension parameters (S, D0..D3).
+dotnet_diagnostic.CA1715.severity = none
+
+[Supprocom.CSharp2CUDA.Functions/Types/cudaPitchedPtr.cs]
+# CUDA's own field name is ptr.
+dotnet_diagnostic.CA1720.severity = none
