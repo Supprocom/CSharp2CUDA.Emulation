@@ -330,11 +330,164 @@ Supprocom.CSharp2CUDA.Functions.__nv_fp8_interpretation_t.__NV_E5M2 = 1 -> Suppr
 Supprocom.CSharp2CUDA.Functions.__nv_saturation_t
 Supprocom.CSharp2CUDA.Functions.__nv_saturation_t.__NV_NOSAT = 0 -> Supprocom.CSharp2CUDA.Functions.__nv_saturation_t
 Supprocom.CSharp2CUDA.Functions.__nv_saturation_t.__NV_SATFINITE = 1 -> Supprocom.CSharp2CUDA.Functions.__nv_saturation_t
+Supprocom.CSharp2CUDA.Functions.cudaArray_t
+Supprocom.CSharp2CUDA.Functions.cudaArray_t.Equals(Supprocom.CSharp2CUDA.Functions.cudaArray_t other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaArray_t.cudaArray_t() -> void
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc.Equals(Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc.cudaChannelFormatDesc() -> void
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc.f -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc.w -> int
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc.x -> int
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc.y -> int
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc.z -> int
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindFloat = 2 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindNone = 3 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindSigned = 0 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized16X1 = 14 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized16X2 = 15 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized16X4 = 16 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized8X1 = 11 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized8X2 = 12 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized8X4 = 13 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindUnsigned = 1 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized16X1 = 8 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized16X2 = 9 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized16X4 = 10 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X1 = 5 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X2 = 6 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X4 = 7 -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind
+Supprocom.CSharp2CUDA.Functions.cudaExtent
+Supprocom.CSharp2CUDA.Functions.cudaExtent.Equals(Supprocom.CSharp2CUDA.Functions.cudaExtent other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaExtent.cudaExtent() -> void
+Supprocom.CSharp2CUDA.Functions.cudaExtent.depth -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaExtent.height -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaExtent.width -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms
+Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.Equals(Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.cudaMemcpy3DParms() -> void
+Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.dstArray -> Supprocom.CSharp2CUDA.Functions.cudaArray_t
+Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.dstPos -> Supprocom.CSharp2CUDA.Functions.cudaPos
+Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.dstPtr -> Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr
+Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.extent -> Supprocom.CSharp2CUDA.Functions.cudaExtent
+Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.kind -> Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind
+Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.srcArray -> Supprocom.CSharp2CUDA.Functions.cudaArray_t
+Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.srcPos -> Supprocom.CSharp2CUDA.Functions.cudaPos
+Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.srcPtr -> Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr
+Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind
+Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind.cudaMemcpyDefault = 4 -> Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind
+Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind.cudaMemcpyDeviceToDevice = 3 -> Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind
+Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind.cudaMemcpyDeviceToHost = 2 -> Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind
+Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind.cudaMemcpyHostToDevice = 1 -> Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind
+Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind.cudaMemcpyHostToHost = 0 -> Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind
+Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t
+Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t.Equals(Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t.cudaMipmappedArray_t() -> void
+Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr
+Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr.Equals(Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr.cudaPitchedPtr() -> void
+Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr.pitch -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr.ptr -> void*
+Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr.xsize -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr.ysize -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaPos
+Supprocom.CSharp2CUDA.Functions.cudaPos.Equals(Supprocom.CSharp2CUDA.Functions.cudaPos other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaPos.cudaPos() -> void
+Supprocom.CSharp2CUDA.Functions.cudaPos.x -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaPos.y -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaPos.z -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaResourceArray
+Supprocom.CSharp2CUDA.Functions.cudaResourceArray.Equals(Supprocom.CSharp2CUDA.Functions.cudaResourceArray other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaResourceArray.array -> Supprocom.CSharp2CUDA.Functions.cudaArray_t
+Supprocom.CSharp2CUDA.Functions.cudaResourceArray.cudaResourceArray() -> void
+Supprocom.CSharp2CUDA.Functions.cudaResourceDesc
+Supprocom.CSharp2CUDA.Functions.cudaResourceDesc.Equals(Supprocom.CSharp2CUDA.Functions.cudaResourceDesc other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaResourceDesc.cudaResourceDesc() -> void
+Supprocom.CSharp2CUDA.Functions.cudaResourceDesc.res -> Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes
+Supprocom.CSharp2CUDA.Functions.cudaResourceDesc.resType -> Supprocom.CSharp2CUDA.Functions.cudaResourceType
+Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes
+Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes.Equals(Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes.array -> Supprocom.CSharp2CUDA.Functions.cudaResourceArray
+Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes.cudaResourceDescRes() -> void
+Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes.linear -> Supprocom.CSharp2CUDA.Functions.cudaResourceLinear
+Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes.mipmap -> Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap
+Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes.pitch2D -> Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D
+Supprocom.CSharp2CUDA.Functions.cudaResourceLinear
+Supprocom.CSharp2CUDA.Functions.cudaResourceLinear.Equals(Supprocom.CSharp2CUDA.Functions.cudaResourceLinear other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaResourceLinear.cudaResourceLinear() -> void
+Supprocom.CSharp2CUDA.Functions.cudaResourceLinear.desc -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc
+Supprocom.CSharp2CUDA.Functions.cudaResourceLinear.devPtr -> void*
+Supprocom.CSharp2CUDA.Functions.cudaResourceLinear.sizeInBytes -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap
+Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap.Equals(Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap.cudaResourceMipmap() -> void
+Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap.mipmap -> Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t
+Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D
+Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D.Equals(Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D.cudaResourcePitch2D() -> void
+Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D.desc -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc
+Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D.devPtr -> void*
+Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D.height -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D.pitchInBytes -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D.width -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaResourceType
+Supprocom.CSharp2CUDA.Functions.cudaResourceType.cudaResourceTypeArray = 0 -> Supprocom.CSharp2CUDA.Functions.cudaResourceType
+Supprocom.CSharp2CUDA.Functions.cudaResourceType.cudaResourceTypeLinear = 2 -> Supprocom.CSharp2CUDA.Functions.cudaResourceType
+Supprocom.CSharp2CUDA.Functions.cudaResourceType.cudaResourceTypeMipmappedArray = 1 -> Supprocom.CSharp2CUDA.Functions.cudaResourceType
+Supprocom.CSharp2CUDA.Functions.cudaResourceType.cudaResourceTypePitch2D = 3 -> Supprocom.CSharp2CUDA.Functions.cudaResourceType
 Supprocom.CSharp2CUDA.Functions.cudaRoundMode
 Supprocom.CSharp2CUDA.Functions.cudaRoundMode.cudaRoundMinInf = 3 -> Supprocom.CSharp2CUDA.Functions.cudaRoundMode
 Supprocom.CSharp2CUDA.Functions.cudaRoundMode.cudaRoundNearest = 0 -> Supprocom.CSharp2CUDA.Functions.cudaRoundMode
 Supprocom.CSharp2CUDA.Functions.cudaRoundMode.cudaRoundPosInf = 2 -> Supprocom.CSharp2CUDA.Functions.cudaRoundMode
 Supprocom.CSharp2CUDA.Functions.cudaRoundMode.cudaRoundZero = 1 -> Supprocom.CSharp2CUDA.Functions.cudaRoundMode
+Supprocom.CSharp2CUDA.Functions.cudaSurfaceBoundaryMode
+Supprocom.CSharp2CUDA.Functions.cudaSurfaceBoundaryMode.cudaBoundaryModeClamp = 1 -> Supprocom.CSharp2CUDA.Functions.cudaSurfaceBoundaryMode
+Supprocom.CSharp2CUDA.Functions.cudaSurfaceBoundaryMode.cudaBoundaryModeTrap = 2 -> Supprocom.CSharp2CUDA.Functions.cudaSurfaceBoundaryMode
+Supprocom.CSharp2CUDA.Functions.cudaSurfaceBoundaryMode.cudaBoundaryModeZero = 0 -> Supprocom.CSharp2CUDA.Functions.cudaSurfaceBoundaryMode
+Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t
+Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t.Equals(Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t.cudaSurfaceObject_t() -> void
+Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode.cudaAddressModeBorder = 3 -> Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode.cudaAddressModeClamp = 1 -> Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode.cudaAddressModeMirror = 2 -> Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode.cudaAddressModeWrap = 0 -> Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3
+Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3.Equals(Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3 other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3.cudaTextureAddressMode3() -> void
+Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3.this[int index].get -> Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3.this[int index].set -> void
+Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4
+Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4.Equals(Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4 other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4.cudaTextureBorderColor4() -> void
+Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4.this[int index].get -> float
+Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4.this[int index].set -> void
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.Equals(Supprocom.CSharp2CUDA.Functions.cudaTextureDesc other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.addressMode -> Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.borderColor -> Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.cudaTextureDesc() -> void
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.disableTrilinearOptimization -> int
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.filterMode -> Supprocom.CSharp2CUDA.Functions.cudaTextureFilterMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.maxAnisotropy -> uint
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.maxMipmapLevelClamp -> float
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.minMipmapLevelClamp -> float
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.mipmapFilterMode -> Supprocom.CSharp2CUDA.Functions.cudaTextureFilterMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.mipmapLevelBias -> float
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.normalizedCoords -> int
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.readMode -> Supprocom.CSharp2CUDA.Functions.cudaTextureReadMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.sRGB -> int
+Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.seamlessCubemap -> int
+Supprocom.CSharp2CUDA.Functions.cudaTextureFilterMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureFilterMode.cudaFilterModeLinear = 1 -> Supprocom.CSharp2CUDA.Functions.cudaTextureFilterMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureFilterMode.cudaFilterModePoint = 0 -> Supprocom.CSharp2CUDA.Functions.cudaTextureFilterMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t
+Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t.Equals(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t.cudaTextureObject_t() -> void
+Supprocom.CSharp2CUDA.Functions.cudaTextureReadMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureReadMode.cudaReadModeElementType = 0 -> Supprocom.CSharp2CUDA.Functions.cudaTextureReadMode
+Supprocom.CSharp2CUDA.Functions.cudaTextureReadMode.cudaReadModeNormalizedFloat = 1 -> Supprocom.CSharp2CUDA.Functions.cudaTextureReadMode
 Supprocom.CSharp2CUDA.Functions.double4_16a
 Supprocom.CSharp2CUDA.Functions.double4_16a.Equals(Supprocom.CSharp2CUDA.Functions.double4_16a other) -> bool
 Supprocom.CSharp2CUDA.Functions.double4_16a.double4_16a() -> void
@@ -460,6 +613,11 @@ const Supprocom.CSharp2CUDA.Functions.CudaCalls.__NV_THREAD_SCOPE_CLUSTER = 2 ->
 const Supprocom.CSharp2CUDA.Functions.CudaCalls.__NV_THREAD_SCOPE_DEVICE = 3 -> int
 const Supprocom.CSharp2CUDA.Functions.CudaCalls.__NV_THREAD_SCOPE_SYSTEM = 4 -> int
 const Supprocom.CSharp2CUDA.Functions.CudaCalls.__NV_THREAD_SCOPE_THREAD = 0 -> int
+const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaArrayCubemap = 4 -> uint
+const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaArrayDefault = 0 -> uint
+const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaArrayLayered = 1 -> uint
+const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaArraySurfaceLoadStore = 2 -> uint
+const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaArrayTextureGather = 8 -> uint
 override Supprocom.CSharp2CUDA.Functions.BFloat16.Equals(object? obj) -> bool
 override Supprocom.CSharp2CUDA.Functions.BFloat16.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.BFloat16.ToString() -> string!
@@ -500,6 +658,34 @@ override Supprocom.CSharp2CUDA.Functions.__nv_bfloat162_raw.Equals(object? obj) 
 override Supprocom.CSharp2CUDA.Functions.__nv_bfloat162_raw.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.__nv_bfloat16_raw.Equals(object? obj) -> bool
 override Supprocom.CSharp2CUDA.Functions.__nv_bfloat16_raw.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaArray_t.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaExtent.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaPos.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaResourceArray.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.cudaResourceArray.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaResourceDesc.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.cudaResourceDesc.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaResourceLinear.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.cudaResourceLinear.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.double4_16a.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.double4_32a.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.long1.GetHashCode() -> int
@@ -1761,6 +1947,25 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuConjf(Supprocom.CSharp2CUDA.F
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuCreal(Supprocom.CSharp2CUDA.Functions.double2 z) -> double
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuCrealf(Supprocom.CSharp2CUDA.Functions.float2 z) -> float
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuCsub(Supprocom.CSharp2CUDA.Functions.double2 x, Supprocom.CSharp2CUDA.Functions.double2 y) -> Supprocom.CSharp2CUDA.Functions.double2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaCreateChannelDesc(int x, int y, int z, int w, Supprocom.CSharp2CUDA.Functions.cudaChannelFormatKind f) -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaCreateChannelDesc<T>() -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaCreateChannelDescHalf() -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaCreateChannelDescHalf1() -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaCreateChannelDescHalf2() -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaCreateChannelDescHalf4() -> Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaCreateSurfaceObject(out Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t pSurfObject, in Supprocom.CSharp2CUDA.Functions.cudaResourceDesc pResDesc) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaCreateTextureObject(out Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t pTexObject, in Supprocom.CSharp2CUDA.Functions.cudaResourceDesc pResDesc, in Supprocom.CSharp2CUDA.Functions.cudaTextureDesc pTexDesc, void* pResViewDesc = null) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaDestroySurfaceObject(Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t surfObject) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaDestroyTextureObject(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObject) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaFreeArray(Supprocom.CSharp2CUDA.Functions.cudaArray_t array) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaFreeMipmappedArray(Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t mipmappedArray) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaGetMipmappedArrayLevel(out Supprocom.CSharp2CUDA.Functions.cudaArray_t levelArray, Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t mipmappedArray, uint level) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMalloc3DArray(out Supprocom.CSharp2CUDA.Functions.cudaArray_t array, in Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc desc, Supprocom.CSharp2CUDA.Functions.cudaExtent extent, uint flags = 0) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMallocArray(out Supprocom.CSharp2CUDA.Functions.cudaArray_t array, in Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc desc, nuint width, nuint height = 0, uint flags = 0) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMallocMipmappedArray(out Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t mipmappedArray, in Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc desc, Supprocom.CSharp2CUDA.Functions.cudaExtent extent, uint numLevels, uint flags = 0) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMemcpy2DFromArray(void* dst, nuint dpitch, Supprocom.CSharp2CUDA.Functions.cudaArray_t src, nuint wOffset, nuint hOffset, nuint width, nuint height, Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind kind) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMemcpy2DToArray(Supprocom.CSharp2CUDA.Functions.cudaArray_t dst, nuint wOffset, nuint hOffset, void* src, nuint spitch, nuint width, nuint height, Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind kind) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMemcpy3D(in Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms p) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_aligned_alloc(nuint align, nuint size) -> void*
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_calloc(nuint num, nuint size) -> void*
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_free(void* address) -> void
@@ -1848,6 +2053,9 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_bfloat162(Supprocom.CSharp
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_cuComplex(float x, float y) -> Supprocom.CSharp2CUDA.Functions.float2
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_cuDoubleComplex(double r, double i) -> Supprocom.CSharp2CUDA.Functions.double2
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_cuFloatComplex(float r, float i) -> Supprocom.CSharp2CUDA.Functions.float2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_cudaExtent(nuint w, nuint h, nuint d) -> Supprocom.CSharp2CUDA.Functions.cudaExtent
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_cudaPitchedPtr(void* d, nuint p, nuint xsz, nuint ysz) -> Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_cudaPos(nuint x, nuint y, nuint z) -> Supprocom.CSharp2CUDA.Functions.cudaPos
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_double4_16a(double x, double y, double z, double w) -> Supprocom.CSharp2CUDA.Functions.double4_16a
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_double4_32a(double x, double y, double z, double w) -> Supprocom.CSharp2CUDA.Functions.double4_32a
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_half2(System.Half x, System.Half y) -> Supprocom.CSharp2CUDA.Functions.Half2
@@ -2062,6 +2270,42 @@ static Supprocom.CSharp2CUDA.Functions.__nv_bfloat162_raw.operator !=(Supprocom.
 static Supprocom.CSharp2CUDA.Functions.__nv_bfloat162_raw.operator ==(Supprocom.CSharp2CUDA.Functions.__nv_bfloat162_raw left, Supprocom.CSharp2CUDA.Functions.__nv_bfloat162_raw right) -> bool
 static Supprocom.CSharp2CUDA.Functions.__nv_bfloat16_raw.operator !=(Supprocom.CSharp2CUDA.Functions.__nv_bfloat16_raw left, Supprocom.CSharp2CUDA.Functions.__nv_bfloat16_raw right) -> bool
 static Supprocom.CSharp2CUDA.Functions.__nv_bfloat16_raw.operator ==(Supprocom.CSharp2CUDA.Functions.__nv_bfloat16_raw left, Supprocom.CSharp2CUDA.Functions.__nv_bfloat16_raw right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaArray_t.operator !=(Supprocom.CSharp2CUDA.Functions.cudaArray_t left, Supprocom.CSharp2CUDA.Functions.cudaArray_t right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaArray_t.operator ==(Supprocom.CSharp2CUDA.Functions.cudaArray_t left, Supprocom.CSharp2CUDA.Functions.cudaArray_t right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc.operator !=(Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc left, Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc.operator ==(Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc left, Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaExtent.operator !=(Supprocom.CSharp2CUDA.Functions.cudaExtent left, Supprocom.CSharp2CUDA.Functions.cudaExtent right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaExtent.operator ==(Supprocom.CSharp2CUDA.Functions.cudaExtent left, Supprocom.CSharp2CUDA.Functions.cudaExtent right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.operator !=(Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms left, Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms.operator ==(Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms left, Supprocom.CSharp2CUDA.Functions.cudaMemcpy3DParms right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t.operator !=(Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t left, Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t.operator ==(Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t left, Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr.operator !=(Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr left, Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr.operator ==(Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr left, Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaPos.operator !=(Supprocom.CSharp2CUDA.Functions.cudaPos left, Supprocom.CSharp2CUDA.Functions.cudaPos right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaPos.operator ==(Supprocom.CSharp2CUDA.Functions.cudaPos left, Supprocom.CSharp2CUDA.Functions.cudaPos right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaResourceArray.operator !=(Supprocom.CSharp2CUDA.Functions.cudaResourceArray left, Supprocom.CSharp2CUDA.Functions.cudaResourceArray right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaResourceArray.operator ==(Supprocom.CSharp2CUDA.Functions.cudaResourceArray left, Supprocom.CSharp2CUDA.Functions.cudaResourceArray right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaResourceDesc.operator !=(Supprocom.CSharp2CUDA.Functions.cudaResourceDesc left, Supprocom.CSharp2CUDA.Functions.cudaResourceDesc right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaResourceDesc.operator ==(Supprocom.CSharp2CUDA.Functions.cudaResourceDesc left, Supprocom.CSharp2CUDA.Functions.cudaResourceDesc right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes.operator !=(Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes left, Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes.operator ==(Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes left, Supprocom.CSharp2CUDA.Functions.cudaResourceDescRes right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaResourceLinear.operator !=(Supprocom.CSharp2CUDA.Functions.cudaResourceLinear left, Supprocom.CSharp2CUDA.Functions.cudaResourceLinear right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaResourceLinear.operator ==(Supprocom.CSharp2CUDA.Functions.cudaResourceLinear left, Supprocom.CSharp2CUDA.Functions.cudaResourceLinear right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap.operator !=(Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap left, Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap.operator ==(Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap left, Supprocom.CSharp2CUDA.Functions.cudaResourceMipmap right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D.operator !=(Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D left, Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D.operator ==(Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D left, Supprocom.CSharp2CUDA.Functions.cudaResourcePitch2D right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t.operator !=(Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t left, Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t.operator ==(Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t left, Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3.operator !=(Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3 left, Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3.operator ==(Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3 left, Supprocom.CSharp2CUDA.Functions.cudaTextureAddressMode3 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4.operator !=(Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4 left, Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4.operator ==(Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4 left, Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.operator !=(Supprocom.CSharp2CUDA.Functions.cudaTextureDesc left, Supprocom.CSharp2CUDA.Functions.cudaTextureDesc right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.operator ==(Supprocom.CSharp2CUDA.Functions.cudaTextureDesc left, Supprocom.CSharp2CUDA.Functions.cudaTextureDesc right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t.operator !=(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t left, Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t.operator ==(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t left, Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t right) -> bool
 static Supprocom.CSharp2CUDA.Functions.double4_16a.operator !=(Supprocom.CSharp2CUDA.Functions.double4_16a left, Supprocom.CSharp2CUDA.Functions.double4_16a right) -> bool
 static Supprocom.CSharp2CUDA.Functions.double4_16a.operator ==(Supprocom.CSharp2CUDA.Functions.double4_16a left, Supprocom.CSharp2CUDA.Functions.double4_16a right) -> bool
 static Supprocom.CSharp2CUDA.Functions.double4_32a.operator !=(Supprocom.CSharp2CUDA.Functions.double4_32a left, Supprocom.CSharp2CUDA.Functions.double4_32a right) -> bool
@@ -2150,6 +2394,22 @@ static Supprocom.CSharp2CUDA.Functions.ulonglong4_32a.operator ==(Supprocom.CSha
 ~override Supprocom.CSharp2CUDA.Functions.Half2.ToString() -> string
 ~override Supprocom.CSharp2CUDA.Functions.Tf32.Equals(object obj) -> bool
 ~override Supprocom.CSharp2CUDA.Functions.Tf32.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.cudaArray_t.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.cudaArray_t.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.cudaChannelFormatDesc.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.cudaExtent.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.cudaExtent.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.cudaPos.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.cudaPos.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.cudaSurfaceObject_t.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t.ToString() -> string
 ~override Supprocom.CSharp2CUDA.Functions.double4_16a.Equals(object obj) -> bool
 ~override Supprocom.CSharp2CUDA.Functions.double4_16a.ToString() -> string
 ~override Supprocom.CSharp2CUDA.Functions.double4_32a.Equals(object obj) -> bool
