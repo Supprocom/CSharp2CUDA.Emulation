@@ -10,6 +10,14 @@ namespace Supprocom.CSharp2CUDA.Functions;
 [StructLayout(LayoutKind.Sequential)]
 public struct cudaTextureBorderColor4 : IEquatable<cudaTextureBorderColor4>
 {
+    // UGG override: UGG7001
+    // Why: these are the fixed zero-based element indices (r, g, b, a) of CUDA's 4-element borderColor array.
+    private const int
+        IndexR = 0,
+        IndexG = 1,
+        IndexB = 2,
+        IndexA = 3;
+
     private float _e0;
     private float _e1;
     private float _e2;
@@ -20,10 +28,10 @@ public struct cudaTextureBorderColor4 : IEquatable<cudaTextureBorderColor4>
     {
         readonly get => index switch
         {
-            0 => _e0,
-            1 => _e1,
-            2 => _e2,
-            3 => _e3,
+            IndexR => _e0,
+            IndexG => _e1,
+            IndexB => _e2,
+            IndexA => _e3,
             _ => throw new ArgumentOutOfRangeException(nameof(index)),
         };
 
@@ -31,16 +39,16 @@ public struct cudaTextureBorderColor4 : IEquatable<cudaTextureBorderColor4>
         {
             switch (index)
             {
-                case 0:
+                case IndexR:
                     _e0 = value;
                     break;
-                case 1:
+                case IndexG:
                     _e1 = value;
                     break;
-                case 2:
+                case IndexB:
                     _e2 = value;
                     break;
-                case 3:
+                case IndexA:
                     _e3 = value;
                     break;
                 default:
