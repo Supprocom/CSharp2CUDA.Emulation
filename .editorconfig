@@ -26,3 +26,7 @@ dotnet_diagnostic.VSTHRD200.severity = warning
 [Supprocom.CSharp2CUDA.Functions/Cuda*.cs]
 # These members and their parameters carry CUDA's own names, such as __clz.
 dotnet_diagnostic.CA1707.severity = none
+
+[Supprocom.CSharp2CUDA.Functions/Types/*.cs]
+# These types and their members carry CUDA's own names, such as long4_32a and __half_raw.
+dotnet_diagnostic.CA1707.severity = none

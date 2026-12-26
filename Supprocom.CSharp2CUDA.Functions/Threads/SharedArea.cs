@@ -88,6 +88,12 @@ internal sealed class SharedArea(int dynamicBytes)
     private T[] Allocate<T>(int length)
         where T : unmanaged
     {
+        if (length == 0)
+        {
+            return [];
+        }
+
+        var byteLength = checked(length * Unsafe.SizeOf<T>());
         var alignment = Unsafe.SizeOf<AfterByte<T>>() - Unsafe.SizeOf<T>();
         var elsewhere = new List<Array>();
         var array = GC.AllocateArray<T>(length, pinned: true);
@@ -100,7 +106,7 @@ internal sealed class SharedArea(int dynamicBytes)
             start = Marshal.UnsafeAddrOfPinnedArrayElement(array, 0);
         }
 
-        Volatile.Write(ref _arrays, [.. _arrays, (array, start, length * Unsafe.SizeOf<T>())]);
+        Volatile.Write(ref _arrays, [.. _arrays, (array, start, byteLength)]);
         return array;
     }
 

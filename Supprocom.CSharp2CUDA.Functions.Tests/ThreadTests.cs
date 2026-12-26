@@ -74,6 +74,10 @@ public sealed class ThreadTests
     }
 
     [Fact]
+    public void ABlockWhoseThreadCountOverflowsThrowsOverflowException() =>
+        Assert.Throws<OverflowException>(() => launch(new dim3(1), new dim3(65536, 65536, 1), () => { }));
+
+    [Fact]
     public void WhatExistsOnlyInALaunchThrowsOutsideIt()
     {
         Action[] calls =

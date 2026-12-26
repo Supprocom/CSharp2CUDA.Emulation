@@ -30,7 +30,8 @@ internal sealed class ThreadBlock : IDisposable
         Shared = new SharedArea(sharedBytes);
         _kernel = kernel;
 
-        _threads = new CudaThread[checked((int)(block.x * block.y * block.z))];
+        var threadCount = checked((int)((ulong)block.x * block.y * block.z));
+        _threads = new CudaThread[threadCount];
         for (var i = 0; i < _threads.Length; i++)
         {
             var index = (uint)i;

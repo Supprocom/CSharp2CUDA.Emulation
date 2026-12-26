@@ -159,6 +159,18 @@ public sealed unsafe class SharedMemoryTests
     }
 
     [Fact]
+    public void ZeroLengthAlignedSharedAllocationsReturnEmptySpans()
+    {
+        var lengths = new List<int>();
+
+        launch(1, 1, 0, () => lengths.Add(sharedDynamic<float4>().Length));
+        launch(1, 1, 8, () => lengths.Add(sharedDynamic<float4>().Length));
+        launch(1, 1, () => lengths.Add(sharedArray<float4>("empty", 0).Length));
+
+        Assert.Equal([0, 0, 0], lengths);
+    }
+
+    [Fact]
     public void DynamicMemoryHasOneTypeInABlock()
     {
         var error = Assert.Throws<InvalidOperationException>(() => launch(1, 1, 16, () =>
