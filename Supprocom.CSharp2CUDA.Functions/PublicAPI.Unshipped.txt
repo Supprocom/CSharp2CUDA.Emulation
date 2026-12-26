@@ -362,6 +362,186 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.__cvta_shared_to_generic(nuint 
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__float2bfloat16(float a) -> Supprocom.CSharp2CUDA.Functions.BFloat16
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__float_to_tf32(float value) -> float
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__func__(string! member = "") -> System.ReadOnlySpan<byte>
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__h2div(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__h2div(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__habs(Supprocom.CSharp2CUDA.Functions.BFloat16 a) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__habs(System.Half a) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__habs2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__habs2(Supprocom.CSharp2CUDA.Functions.Half2 a) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hadd(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hadd(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hadd2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hadd2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hadd2_rn(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hadd2_rn(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hadd2_sat(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hadd2_sat(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hadd_rn(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hadd_rn(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hadd_sat(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hadd_sat(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbeq2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbeq2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbequ2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbequ2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbge2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbge2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbgeu2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbgeu2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbgt2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbgt2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbgtu2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbgtu2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hble2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hble2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbleu2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbleu2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hblt2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hblt2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbltu2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbltu2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbne2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbne2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbneu2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hbneu2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hcmadd(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b, Supprocom.CSharp2CUDA.Functions.BFloat16x2 c) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hcmadd(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b, Supprocom.CSharp2CUDA.Functions.Half2 c) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hdiv(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hdiv(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__heq(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__heq(System.Half a, System.Half b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__heq2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__heq2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__heq2_mask(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__heq2_mask(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hequ(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hequ(System.Half a, System.Half b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hequ2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hequ2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hequ2_mask(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hequ2_mask(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hfma(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b, Supprocom.CSharp2CUDA.Functions.BFloat16 c) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hfma(System.Half a, System.Half b, System.Half c) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hfma2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b, Supprocom.CSharp2CUDA.Functions.BFloat16x2 c) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hfma2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b, Supprocom.CSharp2CUDA.Functions.Half2 c) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hfma2_relu(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b, Supprocom.CSharp2CUDA.Functions.BFloat16x2 c) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hfma2_relu(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b, Supprocom.CSharp2CUDA.Functions.Half2 c) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hfma2_sat(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b, Supprocom.CSharp2CUDA.Functions.BFloat16x2 c) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hfma2_sat(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b, Supprocom.CSharp2CUDA.Functions.Half2 c) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hfma_relu(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b, Supprocom.CSharp2CUDA.Functions.BFloat16 c) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hfma_relu(System.Half a, System.Half b, System.Half c) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hfma_sat(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b, Supprocom.CSharp2CUDA.Functions.BFloat16 c) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hfma_sat(System.Half a, System.Half b, System.Half c) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hge(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hge(System.Half a, System.Half b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hge2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hge2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hge2_mask(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hge2_mask(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgeu(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgeu(System.Half a, System.Half b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgeu2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgeu2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgeu2_mask(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgeu2_mask(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgt(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgt(System.Half a, System.Half b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgt2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgt2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgt2_mask(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgt2_mask(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgtu(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgtu(System.Half a, System.Half b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgtu2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgtu2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgtu2_mask(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hgtu2_mask(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hisinf(Supprocom.CSharp2CUDA.Functions.BFloat16 a) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hisinf(System.Half a) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hisnan(Supprocom.CSharp2CUDA.Functions.BFloat16 a) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hisnan(System.Half a) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hisnan2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hisnan2(Supprocom.CSharp2CUDA.Functions.Half2 a) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hle(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hle(System.Half a, System.Half b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hle2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hle2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hle2_mask(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hle2_mask(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hleu(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hleu(System.Half a, System.Half b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hleu2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hleu2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hleu2_mask(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hleu2_mask(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hlt(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hlt(System.Half a, System.Half b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hlt2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hlt2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hlt2_mask(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hlt2_mask(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hltu(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hltu(System.Half a, System.Half b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hltu2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hltu2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hltu2_mask(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hltu2_mask(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmax(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmax(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmax2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmax2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmax2_nan(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmax2_nan(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmax_nan(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmax_nan(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmin(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmin(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmin2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmin2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmin2_nan(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmin2_nan(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmin_nan(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmin_nan(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmul(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmul(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmul2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmul2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmul2_rn(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmul2_rn(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmul2_sat(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmul2_sat(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmul_rn(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmul_rn(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmul_sat(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hmul_sat(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hne(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hne(System.Half a, System.Half b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hne2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hne2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hne2_mask(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hne2_mask(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hneg(Supprocom.CSharp2CUDA.Functions.BFloat16 a) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hneg(System.Half a) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hneg2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hneg2(Supprocom.CSharp2CUDA.Functions.Half2 a) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hneu(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hneu(System.Half a, System.Half b) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hneu2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hneu2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hneu2_mask(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hneu2_mask(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hsub(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hsub(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hsub2(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hsub2(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hsub2_rn(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hsub2_rn(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hsub2_sat(Supprocom.CSharp2CUDA.Functions.BFloat16x2 a, Supprocom.CSharp2CUDA.Functions.BFloat16x2 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hsub2_sat(Supprocom.CSharp2CUDA.Functions.Half2 a, Supprocom.CSharp2CUDA.Functions.Half2 b) -> Supprocom.CSharp2CUDA.Functions.Half2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hsub_rn(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hsub_rn(System.Half a, System.Half b) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hsub_sat(Supprocom.CSharp2CUDA.Functions.BFloat16 a, Supprocom.CSharp2CUDA.Functions.BFloat16 b) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__hsub_sat(System.Half a, System.Half b) -> System.Half
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__isConstant(void* address) -> uint
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__isConstant<T>(ref T address) -> uint
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__isGlobal(void* address) -> uint
