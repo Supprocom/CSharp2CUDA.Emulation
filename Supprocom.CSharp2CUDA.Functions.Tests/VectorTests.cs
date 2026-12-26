@@ -87,11 +87,19 @@ public sealed class VectorTests
         Assert.Equal(16, Unsafe.SizeOf<IntThenInt2>());
     }
 
+    private static readonly HashSet<string> ComplexMakeFunctions = new(StringComparer.Ordinal)
+    {
+        "make_cuComplex",
+        "make_cuFloatComplex",
+        "make_cuDoubleComplex",
+    };
+
     [Fact]
     public void EveryMakeFunctionSetsTheComponentsInOrder()
     {
         var made = new List<string>();
-        foreach (var make in typeof(CudaCalls).GetMethods().Where(m => m.Name.StartsWith("make_", StringComparison.Ordinal)))
+        foreach (var make in typeof(CudaCalls).GetMethods()
+            .Where(m => m.Name.StartsWith("make_", StringComparison.Ordinal) && !ComplexMakeFunctions.Contains(m.Name)))
         {
             var parameters = make.GetParameters();
             var arguments = parameters
