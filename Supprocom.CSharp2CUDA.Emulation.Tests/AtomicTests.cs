@@ -63,29 +63,34 @@ public sealed class AtomicTests
     {
         var all = typeof(CudaCalls).GetMethods().Where(m => m.Name.StartsWith("atomic", StringComparison.Ordinal)).ToArray();
         var plain = all.Where(m => !m.Name.Contains('_', StringComparison.Ordinal)).ToArray();
-        Assert.Equal(3 * plain.Length, all.Length);
-        foreach (var method in plain)
+        var nonGeneric = plain.Where(m => !m.IsGenericMethodDefinition).ToArray();
+        var generic = plain.Where(m => m.IsGenericMethodDefinition).ToArray();
+        Assert.Equal((3 * nonGeneric.Length) + (2 * generic.Length), all.Length);
+        foreach (var method in nonGeneric)
         {
             var parameters = method.GetParameters().Select(p => p.ParameterType).ToArray();
-            var type = parameters[0].GetElementType()!;
-            object[] values = [.. (int[])[0, 1, 2, 5, 100]];
             foreach (var suffix in (string[])["_block", "_system"])
             {
                 var other = typeof(CudaCalls).GetMethod(method.Name + suffix, parameters)!;
                 Assert.Equal(method.Name + suffix, other.GetCustomAttribute<CudaNameAttribute>()!.Name);
-                foreach (var old in values)
-                {
-                    foreach (var val in values)
-                    {
-                        object?[] expected = [.. parameters.Select((_, i) => Convert.ChangeType(i == 0 ? old : val, type, CultureInfo.InvariantCulture))];
-                        object?[] actual = [.. expected];
-
-                        // atomicCAS: compare against val, so that both outcomes occur.
-                        Assert.Equal(method.Invoke(null, expected), other.Invoke(null, actual));
-                        Assert.Equal(expected[0], actual[0]);
-                    }
-                }
+                AssertSameBehavior(method, other);
             }
+        }
+
+        foreach (var method in generic)
+        {
+            var paramCount = method.GetParameters().Length;
+            Assert.DoesNotContain(
+                all,
+                m => string.Equals(m.Name, method.Name + "_system", StringComparison.Ordinal)
+                    && m.IsGenericMethodDefinition
+                    && m.GetParameters().Length == paramCount);
+            var block = all.Single(
+                m => string.Equals(m.Name, method.Name + "_block", StringComparison.Ordinal)
+                    && m.IsGenericMethodDefinition
+                    && m.GetParameters().Length == paramCount);
+            Assert.Equal(method.Name + "_block", block.GetCustomAttribute<CudaNameAttribute>()!.Name);
+            AssertSameBehavior(method.MakeGenericMethod(typeof(UInt128)), block.MakeGenericMethod(typeof(UInt128)));
         }
     }
 
@@ -315,6 +320,55 @@ public sealed class AtomicTests
                 }
             }
         }
+    }
+
+    private static void AssertSameBehavior(MethodInfo plain, MethodInfo scoped)
+    {
+        var parameters = plain.GetParameters().Select(p => p.ParameterType).ToArray();
+        var type = parameters[0].GetElementType()!;
+        int[] values = [0, 1, 2, 5, 100];
+        foreach (var old in values)
+        {
+            foreach (var val in values)
+            {
+                object?[] expected = [.. parameters.Select((_, i) => AtomicSample(type, i == 0 ? old : val))];
+                object?[] actual = [.. expected];
+
+                // atomicCAS: compare against val, so that both outcomes occur.
+                Assert.Equal(plain.Invoke(null, expected), scoped.Invoke(null, actual));
+                Assert.Equal(expected[0], actual[0]);
+            }
+        }
+    }
+
+    private static object AtomicSample(Type type, int value)
+    {
+        if (type == typeof(Half))
+        {
+            return (Half)value;
+        }
+
+        if (type == typeof(Half2))
+        {
+            return new Half2 { x = (Half)value, y = (Half)(value + 1) };
+        }
+
+        if (type == typeof(BFloat16))
+        {
+            return CudaCalls.__float2bfloat16(value);
+        }
+
+        if (type == typeof(BFloat16x2))
+        {
+            return new BFloat16x2 { x = CudaCalls.__float2bfloat16(value), y = CudaCalls.__float2bfloat16(value + 1) };
+        }
+
+        if (type == typeof(UInt128))
+        {
+            return (UInt128)value;
+        }
+
+        return Convert.ChangeType(value, type, CultureInfo.InvariantCulture);
     }
 
     private static void AreTheValues<T>(T[] seen, ulong first, ulong step)

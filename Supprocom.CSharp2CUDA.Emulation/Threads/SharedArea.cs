@@ -53,10 +53,13 @@ internal sealed class SharedArea(int dynamicBytes)
     }
 
     /// <summary>Whether the location lies in one of the arrays.</summary>
-    public unsafe bool Contains<T>(ref readonly T location)
-    {
+    public unsafe bool Contains<T>(ref readonly T location) =>
         // The arrays are pinned, so this holds for a location elsewhere too, wherever the collector moves it.
-        var address = (nint)Unsafe.AsPointer(ref Unsafe.AsRef(in location));
+        Contains((nint)Unsafe.AsPointer(ref Unsafe.AsRef(in location)));
+
+    /// <summary>Whether the address lies in one of the arrays.</summary>
+    public bool Contains(nint address)
+    {
         foreach (var (_, start, bytes) in Volatile.Read(ref _arrays))
         {
             if (address >= start && address < start + bytes)

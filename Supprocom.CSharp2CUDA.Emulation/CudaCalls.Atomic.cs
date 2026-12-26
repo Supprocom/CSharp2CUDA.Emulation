@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace Supprocom.CSharp2CUDA.Emulation;
 
@@ -867,6 +868,74 @@ public static partial class CudaCalls
     [CudaName("atomicXor_system")]
     public static ulong atomicXor_system(ref ulong address, ulong val) =>
         atomicXor(ref address, val);
+
+    /// <summary>Atomically stores val in a 128-bit location and returns the old value.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA C++ Programming Guide, Legacy Atomic Functions (128-bit atomics, CUDA 12.3+, compute capability 9.x and higher).
+    /// Throws <see cref="ArgumentException"/> when <typeparamref name="T"/> is not 16 bytes wide.
+    /// There is no <c>_system</c> overload for 128-bit <c>atomicExch</c> in CUDA.
+    /// </remarks>
+    [CudaName("atomicExch")]
+    public static T atomicExch<T>(ref T address, T val)
+        where T : unmanaged
+    {
+        if (Unsafe.SizeOf<T>() != Unsafe.SizeOf<UInt128>())
+        {
+            throw new ArgumentException(
+                $"128-bit atomic requires a {Unsafe.SizeOf<UInt128>()}-byte type, not {typeof(T)} ({Unsafe.SizeOf<T>()} bytes).",
+                nameof(address));
+        }
+
+        return Atomic128.Exchange(ref address, val);
+    }
+
+    /// <summary>The same as 128-bit atomicExch: the block scope makes no difference on the processor.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA C++ Programming Guide, Legacy Atomic Functions (128-bit atomics, CUDA 12.3+, compute capability 9.x and higher).
+    /// Throws <see cref="ArgumentException"/> when <typeparamref name="T"/> is not 16 bytes wide.
+    /// There is no <c>_system</c> overload for 128-bit <c>atomicExch</c> in CUDA.
+    /// </remarks>
+    [CudaName("atomicExch_block")]
+    public static T atomicExch_block<T>(ref T address, T val)
+        where T : unmanaged =>
+        atomicExch(ref address, val);
+
+    /// <summary>Atomically stores val in a 128-bit location if its bits equal compare, and returns the old value.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA C++ Programming Guide, Legacy Atomic Functions (128-bit atomics, CUDA 12.3+, compute capability 9.x and higher).
+    /// Throws <see cref="ArgumentException"/> when <typeparamref name="T"/> is not 16 bytes wide.
+    /// Comparison is bitwise, so identical bit patterns match including NaN payloads.
+    /// There is no <c>_system</c> overload for 128-bit <c>atomicCAS</c> in CUDA.
+    /// </remarks>
+    [CudaName("atomicCAS")]
+    public static T atomicCAS<T>(ref T address, T compare, T val)
+        where T : unmanaged
+    {
+        if (Unsafe.SizeOf<T>() != Unsafe.SizeOf<UInt128>())
+        {
+            throw new ArgumentException(
+                $"128-bit atomic requires a {Unsafe.SizeOf<UInt128>()}-byte type, not {typeof(T)} ({Unsafe.SizeOf<T>()} bytes).",
+                nameof(address));
+        }
+
+        return Atomic128.CompareExchange(ref address, compare, val);
+    }
+
+    /// <summary>The same as 128-bit atomicCAS: the block scope makes no difference on the processor.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA C++ Programming Guide, Legacy Atomic Functions (128-bit atomics, CUDA 12.3+, compute capability 9.x and higher).
+    /// Throws <see cref="ArgumentException"/> when <typeparamref name="T"/> is not 16 bytes wide.
+    /// Comparison is bitwise, so identical bit patterns match including NaN payloads.
+    /// There is no <c>_system</c> overload for 128-bit <c>atomicCAS</c> in CUDA.
+    /// </remarks>
+    [CudaName("atomicCAS_block")]
+    public static T atomicCAS_block<T>(ref T address, T compare, T val)
+        where T : unmanaged =>
+        atomicCAS(ref address, compare, val);
 
     // For the operations Interlocked has no call for: compute from what was read, and store only if it is still there.
     private static T Update<T>(ref T address, T val, Func<T, T, T> next)

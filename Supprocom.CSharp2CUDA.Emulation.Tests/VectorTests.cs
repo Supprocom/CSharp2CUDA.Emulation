@@ -24,7 +24,15 @@ public sealed class VectorTests
         (typeof(float1), 4, 4), (typeof(float2), 8, 8), (typeof(float3), 12, 4), (typeof(float4), 16, 16),
         (typeof(double1), 8, 8), (typeof(double2), 16, 16), (typeof(double3), 24, 8), (typeof(double4), 32, 16),
         (typeof(dim3), 12, 4),
+        (typeof(Half2), 4, 4),
+        (typeof(BFloat16x2), 4, 4),
     ];
+
+    private static readonly Dictionary<Type, string> NonBuiltInCudaNames = new()
+    {
+        [typeof(Half2)] = "__half2",
+        [typeof(BFloat16x2)] = "__nv_bfloat162",
+    };
 
     public static TheoryData<Type, int, int> Layouts()
     {
@@ -60,7 +68,11 @@ public sealed class VectorTests
         Assert.Equal(
             Table.Select(row => row.Type.Name).Order(StringComparer.Ordinal),
             structs.Select(type => type.Name).Order(StringComparer.Ordinal));
-        Assert.All(structs, type => Assert.Equal(type.Name, type.GetCustomAttribute<CudaNameAttribute>()!.Name));
+        Assert.All(
+            structs,
+            type => Assert.Equal(
+                NonBuiltInCudaNames.GetValueOrDefault(type, type.Name),
+                type.GetCustomAttribute<CudaNameAttribute>()!.Name));
     }
 
     [Fact]
@@ -96,7 +108,11 @@ public sealed class VectorTests
         }
 
         Assert.Equal(
-            Table.Select(row => row.Type.Name).Where(n => !string.Equals(n, "dim3", StringComparison.Ordinal)).Order(StringComparer.Ordinal),
+            Table
+                .Select(row => row.Type)
+                .Where(type => !string.Equals(type.Name, "dim3", StringComparison.Ordinal) && !NonBuiltInCudaNames.ContainsKey(type))
+                .Select(type => type.Name)
+                .Order(StringComparer.Ordinal),
             made.Order(StringComparer.Ordinal));
     }
 
