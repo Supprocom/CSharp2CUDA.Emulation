@@ -1,11 +1,15 @@
+using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class CudaCalls
 {
+    private const int MinShuffleWidth = 1;
+
     /// <summary>Returns a 32-bit mask with bits set for every lane strictly below the calling thread's lane index.</summary>
     /// <remarks>
     /// <para>Requires a running thread inside <c>launch</c>; throws <see cref="InvalidOperationException"/> otherwise.</para>
@@ -137,7 +141,7 @@ public static partial class CudaCalls
     {
         const string call = "cuda::device::warp_shuffle_xor";
         ValidateShuffleWidth(call, width);
-        var minXor = width == 1 ? 0 : 1;
+        var minXor = width == MinShuffleWidth ? 0 : MinShuffleWidth;
         if (xor_mask < minXor || xor_mask >= width)
         {
             throw new ArgumentOutOfRangeException(
@@ -149,6 +153,17 @@ public static partial class CudaCalls
         return ShuffleResult(ShuffleKind.Xor, call, data, xor_mask, lane_mask, width);
     }
 
+    /// <summary>Reports whether every participating lane in the warp holds the same bitwise value.</summary>
+    /// <remarks>
+    /// <para>Uses a lane mask of all 32 lanes (<c>0xFFFFFFFF</c>). For <see cref="bool"/>, evaluates participation with <c>__ballot_sync</c> semantics; for all other unmanaged types, compares every value byte using <c>__match_all_sync</c>.</para>
+    /// <para>Result: exact bitwise equality across all participating lanes.</para>
+    /// <para>Source: libcu++ public documentation (<c>cuda::device::warp_match_all</c>); PTX ISA 9.5, <c>match.sync</c> and <c>vote.sync</c>.</para>
+    /// </remarks>
+    [CudaName("cuda::device::warp_match_all")]
+    public static bool warp_match_all<T>(in T value)
+        where T : unmanaged =>
+        warp_match_all(in value, uint.MaxValue);
+
     /// <summary>Reports whether every participating lane in <paramref name="lane_mask"/> holds the same bitwise value.</summary>
     /// <remarks>
     /// <para>Throws <see cref="InvalidOperationException"/> if <paramref name="lane_mask"/> is 0 or omits the calling lane. For <see cref="bool"/>, evaluates participation with <c>__ballot_sync</c> semantics; for all other unmanaged types, compares every value byte using <c>__match_all_sync</c>.</para>
@@ -156,7 +171,7 @@ public static partial class CudaCalls
     /// <para>Source: libcu++ public documentation (<c>cuda::device::warp_match_all</c>); PTX ISA 9.5, <c>match.sync</c> and <c>vote.sync</c>.</para>
     /// </remarks>
     [CudaName("cuda::device::warp_match_all")]
-    public static bool warp_match_all<T>(in T value, uint lane_mask = uint.MaxValue)
+    public static bool warp_match_all<T>(in T value, uint lane_mask)
         where T : unmanaged
     {
         if (lane_mask == 0u)
@@ -165,7 +180,7 @@ public static partial class CudaCalls
         }
 
         return typeof(T) == typeof(bool)
-            ? MatchAllBool(lane_mask, Unsafe.As<T, bool>(ref Unsafe.AsRef(in value)))
+            ? MatchAllBool(lane_mask, Unsafe.BitCast<T, bool>(value))
             : MatchAllBytes(in value, lane_mask);
     }
 
@@ -257,7 +272,7 @@ public static partial class CudaCalls
 
     private static void ValidateShuffleWidth(string call, int width)
     {
-        if (width < 1 || width > ThreadBlock.WarpSize || !BitOperations.IsPow2(width))
+        if (width < MinShuffleWidth || width > ThreadBlock.WarpSize || !BitOperations.IsPow2(width))
         {
             throw new InvalidOperationException($"{call}: width {width} must be a power of 2 in [1, {ThreadBlock.WarpSize}].");
         }
@@ -313,7 +328,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         T value = default;
-        Unsafe.InitBlockUnaligned(ref Unsafe.As<T, byte>(ref value), byte.MaxValue, (uint)Unsafe.SizeOf<T>());
+        MemoryMarshal.AsBytes(MemoryMarshal.CreateSpan(ref value, 1)).Fill(byte.MaxValue);
         return value;
     }
 
@@ -337,47 +352,40 @@ public static partial class CudaCalls
     private static bool MatchAllBytes<T>(in T value, uint laneMask)
         where T : unmanaged
     {
-        var size = Unsafe.SizeOf<T>();
-        ref var start = ref Unsafe.As<T, byte>(ref Unsafe.AsRef(in value));
-        if (size == sizeof(uint))
+        var bytes = MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in value));
+        if (bytes.Length == sizeof(uint))
         {
-            _ = __match_all_sync(laneMask, Unsafe.ReadUnaligned<uint>(ref start), out var pred);
+            _ = __match_all_sync(laneMask, BinaryPrimitives.ReadUInt32LittleEndian(bytes), out var pred);
             return pred != 0;
         }
 
-        if (size == sizeof(ulong))
+        if (bytes.Length == sizeof(ulong))
         {
-            _ = __match_all_sync(laneMask, Unsafe.ReadUnaligned<ulong>(ref start), out var pred);
+            _ = __match_all_sync(laneMask, BinaryPrimitives.ReadUInt64LittleEndian(bytes), out var pred);
             return pred != 0;
         }
 
         var allMatch = true;
-        var offset = 0;
-        var remaining = size;
-        while (remaining >= sizeof(ulong))
+        while (bytes.Length >= sizeof(ulong))
         {
-            _ = __match_all_sync(laneMask, Unsafe.ReadUnaligned<ulong>(ref Unsafe.Add(ref start, offset)), out var pred);
+            _ = __match_all_sync(laneMask, BinaryPrimitives.ReadUInt64LittleEndian(bytes), out var pred);
             allMatch &= pred != 0;
-            offset += sizeof(ulong);
-            remaining -= sizeof(ulong);
+            bytes = bytes[sizeof(ulong)..];
         }
 
-        if (remaining >= sizeof(uint))
+        if (bytes.Length >= sizeof(uint))
         {
-            _ = __match_all_sync(laneMask, Unsafe.ReadUnaligned<uint>(ref Unsafe.Add(ref start, offset)), out var pred);
+            _ = __match_all_sync(laneMask, BinaryPrimitives.ReadUInt32LittleEndian(bytes), out var pred);
             allMatch &= pred != 0;
-            offset += sizeof(uint);
-            remaining -= sizeof(uint);
+            bytes = bytes[sizeof(uint)..];
         }
 
-        if (remaining > 0)
+        if (!bytes.IsEmpty)
         {
-            var tail = 0u;
-            Unsafe.CopyBlockUnaligned(
-                ref Unsafe.As<uint, byte>(ref tail),
-                ref Unsafe.Add(ref start, offset),
-                (uint)remaining);
-            _ = __match_all_sync(laneMask, tail, out var pred);
+            Span<byte> tail = stackalloc byte[sizeof(uint)];
+            tail.Clear();
+            bytes.CopyTo(tail);
+            _ = __match_all_sync(laneMask, BinaryPrimitives.ReadUInt32LittleEndian(tail), out var pred);
             allMatch &= pred != 0;
         }
 

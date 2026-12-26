@@ -12,8 +12,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct arch_traits
 {
-    // UGG override: UGG7001
-    // Why: these are the fixed compute capability 9.0 (sm_90) architectural limits published in the CUDA C++ Programming Guide and Hopper Tuning Guide; other values no longer describe sm_90.
     private const int
         Sm90MaxThreadsPerBlock = 1024,
         Sm90MaxThreadsPerMultiprocessor = 2048,
