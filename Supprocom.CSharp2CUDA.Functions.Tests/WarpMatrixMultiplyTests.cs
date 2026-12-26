@@ -309,21 +309,21 @@ public sealed class WarpMatrixMultiplyTests
     [Fact]
     public void All16x16x16CombinationsMatchTripleLoop()
     {
-        VerifyHalfFloat<wmma.m16n16k16>(16, 16, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifyHalfFloat<wmma.m32n8k16>(32, 8, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifyHalfFloat<wmma.m8n32k16>(8, 32, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifyHalfHalf<wmma.m16n16k16>(16, 16, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifyHalfHalf<wmma.m32n8k16>(32, 8, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifyHalfHalf<wmma.m8n32k16>(8, 32, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifyBFloat16Float<wmma.m16n16k16>(16, 16, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifyBFloat16Float<wmma.m32n8k16>(32, 8, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifyBFloat16Float<wmma.m8n32k16>(8, 32, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifyByteInt<wmma.m16n16k16>(16, 16, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifyByteInt<wmma.m32n8k16>(32, 8, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifyByteInt<wmma.m8n32k16>(8, 32, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifySByteInt<wmma.m16n16k16>(16, 16, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifySByteInt<wmma.m32n8k16>(32, 8, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
-        VerifySByteInt<wmma.m8n32k16>(8, 32, 16, static (ref d, in a, in b, in c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifyHalfFloat<wmma.m16n16k16>(16, 16, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifyHalfFloat<wmma.m32n8k16>(32, 8, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifyHalfFloat<wmma.m8n32k16>(8, 32, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifyHalfHalf<wmma.m16n16k16>(16, 16, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifyHalfHalf<wmma.m32n8k16>(32, 8, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifyHalfHalf<wmma.m8n32k16>(8, 32, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifyBFloat16Float<wmma.m16n16k16>(16, 16, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifyBFloat16Float<wmma.m32n8k16>(32, 8, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifyBFloat16Float<wmma.m8n32k16>(8, 32, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifyByteInt<wmma.m16n16k16>(16, 16, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifyByteInt<wmma.m32n8k16>(32, 8, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifyByteInt<wmma.m8n32k16>(8, 32, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifySByteInt<wmma.m16n16k16>(16, 16, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifySByteInt<wmma.m32n8k16>(32, 8, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
+        VerifySByteInt<wmma.m8n32k16>(8, 32, 16, static (ref d, ref readonly a, ref readonly b, ref readonly c) => wmma.mma_sync(ref d, in a, in b, in c));
     }
 
     [Fact]
@@ -448,9 +448,9 @@ public sealed class WarpMatrixMultiplyTests
 
     private delegate void MmaOp<TShape, TA, TB, TAcc>(
         ref wmma.fragment<wmma.accumulator, TShape, TAcc, wmma.no_layout> d,
-        in wmma.fragment<wmma.matrix_a, TShape, TA, wmma.row_major> a,
-        in wmma.fragment<wmma.matrix_b, TShape, TB, wmma.row_major> b,
-        in wmma.fragment<wmma.accumulator, TShape, TAcc, wmma.no_layout> c)
+        ref readonly wmma.fragment<wmma.matrix_a, TShape, TA, wmma.row_major> a,
+        ref readonly wmma.fragment<wmma.matrix_b, TShape, TB, wmma.row_major> b,
+        ref readonly wmma.fragment<wmma.accumulator, TShape, TAcc, wmma.no_layout> c)
         where TShape : struct
         where TA : unmanaged
         where TB : unmanaged

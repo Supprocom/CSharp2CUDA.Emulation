@@ -344,7 +344,7 @@ public static partial class wmma
 
         internal readonly Storage16<T> CopyStorage() => _data;
 
-        internal void WriteStorage(in Storage16<T> source) => _data = source;
+        internal void WriteStorage(Storage16<T> source) => _data = source;
 
         /// <summary>Compares the active storage elements of two fragments for equality.</summary>
         public readonly bool Equals(fragment<TUse, TShape, T, TLayout> other)
@@ -374,9 +374,9 @@ public static partial class wmma
             ReadOnlySpan<T> span = _data;
             var count = num_storage_elements;
             var hash = new HashCode();
-            for (var i = 0; i < count; i++)
+            foreach (var item in span[..count])
             {
-                hash.Add(span[i]);
+                hash.Add(item);
             }
 
             return hash.ToHashCode();

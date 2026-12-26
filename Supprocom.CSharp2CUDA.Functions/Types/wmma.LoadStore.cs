@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class wmma
@@ -219,7 +221,7 @@ public static partial class wmma
         var rowMajor = IsRowMajorLayout(layout);
         var kind = FragmentInfo.FragmentKind<accumulator, TShape, T>();
         var result = LoadElements(in mptr, count, rows, cols, ldm, rowMajor, layout, kind);
-        a.WriteStorage(in result);
+        a.WriteStorage(result);
     }
 
     /// <summary>Cooperatively stores an <see cref="accumulator"/> fragment across all 32 lanes of the warp.</summary>
@@ -236,7 +238,7 @@ public static partial class wmma
     [CudaName("nvcuda::wmma::store_matrix_sync")]
     public static void store_matrix_sync<TShape, T>(
         ref T mptr,
-        in fragment<accumulator, TShape, T, no_layout> a,
+        ref readonly fragment<accumulator, TShape, T, no_layout> a,
         uint ldm,
         layout_t layout)
         where TShape : struct
@@ -249,7 +251,7 @@ public static partial class wmma
         var rowMajor = IsRowMajorLayout(layout);
         var kind = FragmentInfo.FragmentKind<accumulator, TShape, T>();
         var storage = a.CopyStorage();
-        StoreElements(ref mptr, in storage, count, rows, cols, ldm, rowMajor, layout, kind);
+        StoreElements(ref mptr, storage, count, rows, cols, ldm, rowMajor, layout, kind);
     }
 
     /// <summary>Fills every storage element of the calling lane's fragment with <paramref name="v"/> (per lane, no warp barrier).</summary>
@@ -336,7 +338,7 @@ public static partial class wmma
         var layout = rowMajor ? layout_t.mem_row_major : layout_t.mem_col_major;
         var kind = FragmentInfo.FragmentKind<TUse, TShape, T>();
         var result = LoadElements(in mptr, count, rows, cols, ldm, rowMajor, layout, kind);
-        a.WriteStorage(in result);
+        a.WriteStorage(result);
     }
 
     private static void LoadTf32MatrixCore<TUse, TLayout>(
@@ -361,7 +363,7 @@ public static partial class wmma
             dstSpan[i] = new precision_tf32(src[i]);
         }
 
-        a.WriteStorage(in dst);
+        a.WriteStorage(dst);
     }
 
     private static void LoadPackedU4Core<TUse, TLayout>(
@@ -381,7 +383,7 @@ public static partial class wmma
         Storage16<precision_u4> dst = default;
         Span<precision_u4> span = dst;
         span[0] = new precision_u4(word);
-        a.WriteStorage(in dst);
+        a.WriteStorage(dst);
     }
 
     private static void LoadPackedB1Core<TUse, TLayout>(
@@ -401,7 +403,7 @@ public static partial class wmma
         Storage16<precision_b1> dst = default;
         Span<precision_b1> span = dst;
         span[0] = new precision_b1(word);
-        a.WriteStorage(in dst);
+        a.WriteStorage(dst);
     }
 
     private static void LoadPackedIntCore<TUse, TLayout>(
@@ -421,7 +423,7 @@ public static partial class wmma
         Storage16<precision_s4> dst = default;
         Span<precision_s4> span = dst;
         span[0] = new precision_s4(word);
-        a.WriteStorage(in dst);
+        a.WriteStorage(dst);
     }
 
     private static void FillStorage<TUse, TShape, T, TLayout>(
@@ -435,12 +437,9 @@ public static partial class wmma
         var count = FragmentInfo.GetNumStorageElements<TUse, TShape, T>();
         Storage16<T> dst = default;
         Span<T> span = dst;
-        for (var i = 0; i < count; i++)
-        {
-            span[i] = v;
-        }
+        span[..count].Fill(v);
 
-        a.WriteStorage(in dst);
+        a.WriteStorage(dst);
     }
 
     private static unsafe Storage16<T> LoadElements<T>(
@@ -495,7 +494,7 @@ public static partial class wmma
 
     private static unsafe void StoreElements<T>(
         ref T mptr,
-        in Storage16<T> storage,
+        Storage16<T> storage,
         int count,
         int rows,
         int cols,
@@ -576,6 +575,7 @@ public static partial class wmma
             _ => throw new ArgumentOutOfRangeException(nameof(layout), layout, "Expected mem_row_major or mem_col_major."),
         };
 
+    [StructLayout(LayoutKind.Auto)]
     private readonly struct WarpLoadArgs(ulong address, uint ldm, int layout, int kind)
     {
         public readonly ulong Address = address;
