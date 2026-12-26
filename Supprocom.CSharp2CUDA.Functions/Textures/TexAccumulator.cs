@@ -28,8 +28,6 @@ internal struct TexAccumulator
         FloatNormalBias = 150,
         SubnormalShiftBase = 149;
 
-    // UGG override: UGG7001
-    // Why: these are the fixed IEEE 754 binary32 sign, magnitude, fraction, and implicit leading-bit masks.
     private const uint
         FloatSignMask = 0x80000000U,
         FloatMagnitudeMask = 0x7FFFFFFFU,
@@ -74,11 +72,11 @@ internal struct TexAccumulator
         {
             MultiplyByThree(ref _pos);
             MultiplyByThree(ref _neg);
-            AddWords(ref _pos, in _pos3);
-            AddWords(ref _neg, in _neg3);
+            AddWords(ref _pos, _pos3);
+            AddWords(ref _neg, _neg3);
         }
 
-        var cmp = CompareWords(in _pos, in _neg);
+        var cmp = CompareWords(_pos, _neg);
         if (cmp == 0)
         {
             return _activeCount > 0 && _allNegZero ? -0.0f : 0.0f;
@@ -88,11 +86,11 @@ internal struct TexAccumulator
         AccWords mag = default;
         if (negative)
         {
-            SubtractWords(in _neg, in _pos, ref mag);
+            SubtractWords(_neg, _pos, ref mag);
         }
         else
         {
-            SubtractWords(in _pos, in _neg, ref mag);
+            SubtractWords(_pos, _neg, ref mag);
         }
 
         var commonExp = FloatSubnormalExponent - weightShift;
@@ -102,16 +100,13 @@ internal struct TexAccumulator
             commonExp -= DivideByThree(ref mag, out sticky);
         }
 
-        ExtractSignificand(in mag, commonExp, ref sticky, out var sig, out var exp);
+        ExtractSignificand(mag, commonExp, ref sticky, out var sig, out var exp);
         return ExactRounding.ToSingle(negative, sig, exp, sticky, ExactRounding.Mode.NearestEven);
     }
 
     private void AddTermTo(float value, ulong weight, bool isCorner)
     {
-        if (weight == 0)
-        {
-            return;
-        }
+        ArgumentOutOfRangeException.ThrowIfZero(weight);
 
         _activeCount++;
         if (float.IsNaN(value))
@@ -208,7 +203,7 @@ internal struct TexAccumulator
         }
     }
 
-    private static void AddWords(ref AccWords dst, in AccWords src)
+    private static void AddWords(ref AccWords dst, AccWords src)
     {
         ulong carry = 0;
         for (var i = 0; i < WordCount; i++)
@@ -219,7 +214,7 @@ internal struct TexAccumulator
         }
     }
 
-    private static int CompareWords(in AccWords left, in AccWords right)
+    private static int CompareWords(AccWords left, AccWords right)
     {
         for (var i = WordCount - 1; i >= 0; i--)
         {
@@ -232,7 +227,7 @@ internal struct TexAccumulator
         return 0;
     }
 
-    private static void SubtractWords(in AccWords larger, in AccWords smaller, ref AccWords diff)
+    private static void SubtractWords(AccWords larger, AccWords smaller, ref AccWords diff)
     {
         ulong borrow = 0;
         for (var i = 0; i < WordCount; i++)
@@ -246,10 +241,11 @@ internal struct TexAccumulator
 
     private static int DivideByThree(ref AccWords mag, out bool sticky)
     {
-        var bitLen = GetBitLength(in mag);
-        var extraShift = bitLen < MinDivideBits ? MinDivideBits - bitLen : 0;
-        if (extraShift > 0)
+        var bitLen = GetBitLength(mag);
+        var extraShift = 0;
+        if (bitLen < MinDivideBits)
         {
+            extraShift = MinDivideBits - bitLen;
             ShiftLeft(ref mag, extraShift);
         }
 
@@ -289,13 +285,13 @@ internal struct TexAccumulator
     }
 
     private static void ExtractSignificand(
-        in AccWords mag,
+        AccWords mag,
         int commonExp,
         ref bool sticky,
         out UInt128 sig,
         out int exp)
     {
-        var bitLen = GetBitLength(in mag);
+        var bitLen = GetBitLength(mag);
         if (bitLen <= MaxBits)
         {
             sig = ((UInt128)mag[1] << WordBits) | mag[0];
@@ -334,7 +330,7 @@ internal struct TexAccumulator
         exp = commonExp + shift;
     }
 
-    private static int GetBitLength(in AccWords acc)
+    private static int GetBitLength(AccWords acc)
     {
         for (var i = WordCount - 1; i >= 0; i--)
         {
