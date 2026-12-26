@@ -56,6 +56,8 @@ public static partial class CudaCalls
     [CudaName("cudaArraySparse")]
     public const uint cudaArraySparse = 0x40;
 
+    // UGG override: UGG7001
+    // Why: CUDA Runtime API defines cudaArraySparsePropertiesSingleMipTail as flag value 1.
     /// <summary>Indicates that a sparse mipmapped array stores a single combined mip tail.</summary>
     /// <remarks>
     /// <para>Result: exact value 1.</para>
@@ -160,6 +162,39 @@ public static partial class CudaCalls
     public static cudaChannelFormatDesc cudaCreateChannelDescNV12() =>
         cudaCreateChannelDesc(8, 8, 8, 0, cudaChannelFormatKind.cudaChannelFormatKindNV12);
 
+    /// <summary>Allocates a zero-filled 1D CUDA array backed by native memory with unpadded rows.</summary>
+    /// <remarks>
+    /// <para>Throws <see cref="ArgumentException"/> for invalid channel descriptors or dimensions.</para>
+    /// <para>Result: exact densely packed layout with x varying fastest; CUDA does not specify initial array contents.</para>
+    /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaMallocArray</c>.</para>
+    /// </remarks>
+    [CudaName("cudaMallocArray")]
+    public static void cudaMallocArray(
+        out cudaArray_t array,
+        in cudaChannelFormatDesc desc,
+        nuint width)
+    {
+        var extent = make_cudaExtent(width, 0, 0);
+        array = AllocateCudaArray(desc, extent, cudaArrayDefault, nameof(width));
+    }
+
+    /// <summary>Allocates a zero-filled 1D or 2D CUDA array backed by native memory with unpadded rows.</summary>
+    /// <remarks>
+    /// <para>Throws <see cref="ArgumentException"/> for invalid channel descriptors or dimensions.</para>
+    /// <para>Result: exact densely packed row-major layout with x varying fastest; CUDA does not specify initial array contents.</para>
+    /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaMallocArray</c>.</para>
+    /// </remarks>
+    [CudaName("cudaMallocArray")]
+    public static void cudaMallocArray(
+        out cudaArray_t array,
+        in cudaChannelFormatDesc desc,
+        nuint width,
+        nuint height)
+    {
+        var extent = make_cudaExtent(width, height, 0);
+        array = AllocateCudaArray(desc, extent, cudaArrayDefault, nameof(width));
+    }
+
     /// <summary>Allocates a zero-filled 1D or 2D CUDA array backed by native memory with unpadded rows.</summary>
     /// <remarks>
     /// <para>Throws <see cref="ArgumentException"/> for invalid channel descriptors, flags, or dimensions.</para>
@@ -171,12 +206,25 @@ public static partial class CudaCalls
         out cudaArray_t array,
         in cudaChannelFormatDesc desc,
         nuint width,
-        nuint height = 0,
-        uint flags = 0)
+        nuint height,
+        uint flags)
     {
         var extent = make_cudaExtent(width, height, 0);
-        array = AllocateCudaArray(in desc, in extent, flags, nameof(width));
+        array = AllocateCudaArray(desc, extent, flags, nameof(width));
     }
+
+    /// <summary>Allocates a zero-filled 1D, 2D, or 3D CUDA array backed by native memory using <see cref="cudaArrayDefault"/>.</summary>
+    /// <remarks>
+    /// <para>Throws <see cref="ArgumentException"/> for invalid channel descriptors or array shapes.</para>
+    /// <para>Result: exact densely packed layout with x fastest, then y, then z; CUDA does not specify initial array contents.</para>
+    /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaMalloc3DArray</c>.</para>
+    /// </remarks>
+    [CudaName("cudaMalloc3DArray")]
+    public static void cudaMalloc3DArray(
+        out cudaArray_t array,
+        in cudaChannelFormatDesc desc,
+        cudaExtent extent) =>
+        array = AllocateCudaArray(desc, extent, cudaArrayDefault, nameof(extent));
 
     /// <summary>Allocates a zero-filled 1D, 2D, 3D, layered, or cubemap CUDA array backed by native memory.</summary>
     /// <remarks>
@@ -189,8 +237,22 @@ public static partial class CudaCalls
         out cudaArray_t array,
         in cudaChannelFormatDesc desc,
         cudaExtent extent,
-        uint flags = 0) =>
-        array = AllocateCudaArray(in desc, in extent, flags, nameof(extent));
+        uint flags) =>
+        array = AllocateCudaArray(desc, extent, flags, nameof(extent));
+
+    /// <summary>Allocates a zero-filled CUDA mipmapped array using <see cref="cudaArrayDefault"/> with <paramref name="numLevels"/> clamped to the valid chain length.</summary>
+    /// <remarks>
+    /// <para>Level <c>L</c> halves non-layer dimensions with <c>max(1, size &gt;&gt; L)</c> while keeping zeros zero and preserving layer or face counts.</para>
+    /// <para>Result: exact level dimensions and clamping to <c>1 .. 1 + floor(log2(maxSpatialExtent))</c>.</para>
+    /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaMallocMipmappedArray</c>.</para>
+    /// </remarks>
+    [CudaName("cudaMallocMipmappedArray")]
+    public static void cudaMallocMipmappedArray(
+        out cudaMipmappedArray_t mipmappedArray,
+        in cudaChannelFormatDesc desc,
+        cudaExtent extent,
+        uint numLevels) =>
+        cudaMallocMipmappedArray(out mipmappedArray, in desc, extent, numLevels, cudaArrayDefault);
 
     /// <summary>Allocates a zero-filled CUDA mipmapped array with <paramref name="numLevels"/> clamped to the valid chain length.</summary>
     /// <remarks>
@@ -204,18 +266,18 @@ public static partial class CudaCalls
         in cudaChannelFormatDesc desc,
         cudaExtent extent,
         uint numLevels,
-        uint flags = 0)
+        uint flags)
     {
-        TextureValidation.ValidateChannelDesc(in desc, nameof(desc), out var elementSize, out var componentCount);
+        TextureValidation.ValidateChannelDesc(desc, nameof(desc), out var elementSize, out var componentCount);
         TextureValidation.ValidateArrayFlags(flags, nameof(flags));
-        TextureValidation.ValidateArrayExtent(in extent, flags, desc.f, nameof(extent));
+        TextureValidation.ValidateArrayExtent(extent, flags, desc.f, nameof(extent));
         if (TextureValidation.IsMultiPlanar(desc.f))
         {
             throw new ArgumentException("Multi-planar mipmapped arrays are not supported.", nameof(desc));
         }
 
-        var levelCount = TextureValidation.ComputeLevelCount(in extent, flags, numLevels);
-        var layout = ComputeMipmapLayout(in extent, desc.f, flags, elementSize, levelCount);
+        var levelCount = TextureValidation.ComputeLevelCount(extent, flags, numLevels);
+        var layout = ComputeMipmapLayout(extent, desc.f, flags, elementSize, levelCount);
         var isSparse = (flags & cudaArraySparse) != 0;
         var sparseProps = isSparse
             ? SparseResidency.ComputeMipmappedProperties(layout.Extents, layout.Bytes, flags, elementSize)
@@ -523,7 +585,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cudaMemcpy3D")]
     public static void cudaMemcpy3D(in cudaMemcpy3DParms p) =>
-        TextureCopy.Copy3D(in p, nameof(p));
+        TextureCopy.Copy3D(p, nameof(p));
 
     /// <summary>Copies a 3D region between CUDA arrays and/or pitched memory buffers synchronously in call order.</summary>
     /// <remarks>
@@ -535,7 +597,7 @@ public static partial class CudaCalls
     public static int cudaMemcpy3DAsync(in cudaMemcpy3DParms p, cudaStream_t stream = default)
     {
         _ = stream;
-        TextureCopy.Copy3D(in p, nameof(p));
+        TextureCopy.Copy3D(p, nameof(p));
         return 0;
     }
 
@@ -584,7 +646,7 @@ public static partial class CudaCalls
     [CudaName("cudaFree")]
     public static unsafe int cudaFree(void* devPtr)
     {
-        if (devPtr is null)
+        if ((nuint)devPtr == 0)
         {
             return 0;
         }
@@ -641,7 +703,7 @@ public static partial class CudaCalls
         void* pResViewDesc = null)
     {
         ResolveTextureResource(
-            in pResDesc,
+            pResDesc,
             out var channelDesc,
             out var arrayEntry,
             out var mipmappedEntry,
@@ -652,12 +714,12 @@ public static partial class CudaCalls
         var isBcView = false;
         if (hasView)
         {
-            viewDesc = *(cudaResourceViewDesc*)pResViewDesc;
+            NativeMemory.Copy(pResViewDesc, &viewDesc, (nuint)sizeof(cudaResourceViewDesc));
             ResourceViewValidation.ValidateAndResolve(
                 pResDesc.resType,
                 arrayEntry,
                 mipmappedEntry,
-                in viewDesc,
+                viewDesc,
                 nameof(pResViewDesc),
                 out channelDesc,
                 out elementSize,
@@ -672,8 +734,8 @@ public static partial class CudaCalls
 
         var storedTexDesc = TextureValidation.ValidateAndNormalizeTextureDesc(
             pResDesc.resType,
-            in channelDesc,
-            in pTexDesc,
+            channelDesc,
+            pTexDesc,
             nameof(pTexDesc));
         var entry = new TextureObjectEntry(
             pResDesc,
@@ -790,21 +852,21 @@ public static partial class CudaCalls
         TextureRegistry.DestroySurfaceObject(surfObject.Handle);
 
     private static unsafe cudaArray_t AllocateCudaArray(
-        in cudaChannelFormatDesc desc,
-        in cudaExtent extent,
+        cudaChannelFormatDesc desc,
+        cudaExtent extent,
         uint flags,
         string extentParamName)
     {
-        TextureValidation.ValidateChannelDesc(in desc, nameof(desc), out var elementSize, out var componentCount);
+        TextureValidation.ValidateChannelDesc(desc, nameof(desc), out var elementSize, out var componentCount);
         TextureValidation.ValidateArrayFlags(flags, nameof(flags));
-        TextureValidation.ValidateArrayExtent(in extent, flags, desc.f, extentParamName);
+        TextureValidation.ValidateArrayExtent(extent, flags, desc.f, extentParamName);
         if (TextureValidation.IsMultiPlanar(desc.f))
         {
-            return AllocateMultiPlanarArray(in desc, in extent, flags, elementSize, componentCount, extentParamName);
+            return AllocateMultiPlanarArray(desc, extent, flags, elementSize, componentCount, extentParamName);
         }
 
         var totalBytes = TextureValidation.ComputeArrayStorage(
-            in extent,
+            extent,
             desc.f,
             elementSize,
             extentParamName,
@@ -813,7 +875,7 @@ public static partial class CudaCalls
             out var blockBytes);
         var isSparse = (flags & cudaArraySparse) != 0;
         var sparseProps = isSparse
-            ? SparseResidency.ComputeSingleArrayProperties(in extent, flags, elementSize, totalBytes)
+            ? SparseResidency.ComputeSingleArrayProperties(extent, flags, elementSize, totalBytes)
             : default;
         var data = (byte*)NativeMemory.AllocZeroed(totalBytes);
         try
@@ -845,16 +907,16 @@ public static partial class CudaCalls
     }
 
     private static unsafe cudaArray_t AllocateMultiPlanarArray(
-        in cudaChannelFormatDesc desc,
-        in cudaExtent extent,
+        cudaChannelFormatDesc desc,
+        cudaExtent extent,
         uint flags,
         nuint elementSize,
         int componentCount,
         string extentParamName)
     {
         var specs = TextureValidation.ComputePlanarLayout(
-            in desc,
-            in extent,
+            desc,
+            extent,
             extentParamName,
             out var totalBytes,
             out var parentRowPitchBytes,
@@ -869,15 +931,19 @@ public static partial class CudaCalls
             elementSize,
             componentCount,
             parentRowPitchBytes,
-            parentStorageRows);
+            parentStorageRows,
+            0);
         var planeEntries = new TextureArrayEntry[specs.Length];
         for (var i = 0; i < specs.Length; i++)
         {
             var spec = specs[i];
+            // UGG override: UGG7001
+            // Why: semi-planar chroma planes have 2 interleaved channels (U and V) while luma and planar chroma planes have 1.
+            var yBits = spec.Channels >= 2 ? spec.BitsPerChannel : 0;
             var planeDesc = new cudaChannelFormatDesc
             {
                 x = spec.BitsPerChannel,
-                y = spec.Channels >= 2 ? spec.BitsPerChannel : 0,
+                y = yBits,
                 f = cudaChannelFormatKind.cudaChannelFormatKindUnsigned,
             };
             var planeExtent = new cudaExtent { width = spec.Width, height = spec.Height, depth = 0 };
@@ -890,14 +956,15 @@ public static partial class CudaCalls
                 spec.ElementSize,
                 spec.Channels,
                 spec.RowPitchBytes,
-                spec.Height);
+                spec.Height,
+                0);
         }
 
         return TextureRegistry.AddMultiPlanarArray(parent, planeEntries);
     }
 
     private static MipmapLayout ComputeMipmapLayout(
-        in cudaExtent extent,
+        cudaExtent extent,
         cudaChannelFormatKind kind,
         uint flags,
         nuint elementSize,
@@ -912,9 +979,9 @@ public static partial class CudaCalls
         nuint totalBytes = 0;
         for (var i = 0; i < extents.Length; i++)
         {
-            extents[i] = TextureValidation.ComputeLevelExtent(in extent, flags, i);
+            extents[i] = TextureValidation.ComputeLevelExtent(extent, flags, i);
             var levelBytes = TextureValidation.ComputeArrayStorage(
-                in extents[i],
+                extents[i],
                 kind,
                 elementSize,
                 nameof(extent),
@@ -1078,7 +1145,7 @@ public static partial class CudaCalls
     }
 
     private static unsafe void ResolveTextureResource(
-        in cudaResourceDesc pResDesc,
+        cudaResourceDesc pResDesc,
         out cudaChannelFormatDesc channelDesc,
         out TextureArrayEntry? arrayEntry,
         out MipmappedArrayEntry? mipmappedEntry,
@@ -1102,16 +1169,16 @@ public static partial class CudaCalls
                 componentCount = mipmappedEntry.ComponentCount;
                 return;
             case cudaResourceType.cudaResourceTypeLinear:
-                if (pResDesc.res.linear.devPtr is null)
+                if ((nuint)pResDesc.res.linear.devPtr == 0)
                 {
                     throw new ArgumentException("Linear resource device pointer cannot be null.", nameof(pResDesc));
                 }
 
-                TextureValidation.ValidateChannelDesc(in pResDesc.res.linear.desc, nameof(pResDesc), out elementSize, out componentCount);
+                TextureValidation.ValidateChannelDesc(pResDesc.res.linear.desc, nameof(pResDesc), out elementSize, out componentCount);
                 channelDesc = pResDesc.res.linear.desc;
                 return;
             case cudaResourceType.cudaResourceTypePitch2D:
-                ValidatePitch2DResource(in pResDesc.res.pitch2D, nameof(pResDesc), out elementSize, out componentCount);
+                ValidatePitch2DResource(pResDesc.res.pitch2D, nameof(pResDesc), out elementSize, out componentCount);
                 channelDesc = pResDesc.res.pitch2D.desc;
                 return;
             default:
@@ -1120,17 +1187,17 @@ public static partial class CudaCalls
     }
 
     private static unsafe void ValidatePitch2DResource(
-        in cudaResourcePitch2D pitch2D,
+        cudaResourcePitch2D pitch2D,
         string paramName,
         out nuint elementSize,
         out int componentCount)
     {
-        if (pitch2D.devPtr is null)
+        if ((nuint)pitch2D.devPtr == 0)
         {
             throw new ArgumentException("Pitch2D resource device pointer cannot be null.", paramName);
         }
 
-        TextureValidation.ValidateChannelDesc(in pitch2D.desc, paramName, out elementSize, out componentCount);
+        TextureValidation.ValidateChannelDesc(pitch2D.desc, paramName, out elementSize, out componentCount);
         if (pitch2D.width == 0 || pitch2D.height == 0)
         {
             throw new ArgumentException("Pitch2D resource dimensions must be greater than zero.", paramName);

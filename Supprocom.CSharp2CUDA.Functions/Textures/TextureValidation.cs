@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -39,6 +40,7 @@ internal static class TextureValidation
         | CudaCalls.cudaArrayTextureGather
         | CudaCalls.cudaArraySparse;
 
+    [StructLayout(LayoutKind.Sequential)]
     internal readonly record struct PlaneSpec(
         nuint OffsetBytes,
         nuint Width,
@@ -101,12 +103,12 @@ internal static class TextureValidation
         || typeof(T) == typeof(Half) || typeof(T) == typeof(Half2);
 
     public static void ValidateChannelDesc(
-        in cudaChannelFormatDesc desc,
+        cudaChannelFormatDesc desc,
         string paramName,
         out nuint elementSize,
         out int componentCount)
     {
-        if (!IsValidChannelDesc(in desc))
+        if (!IsValidChannelDesc(desc))
         {
             throw new ArgumentException("Invalid or unsupported channel format descriptor.", paramName);
         }
@@ -159,7 +161,7 @@ internal static class TextureValidation
     }
 
     public static void ValidateArrayExtent(
-        in cudaExtent extent,
+        cudaExtent extent,
         uint flags,
         cudaChannelFormatKind kind,
         string paramName)
@@ -175,7 +177,7 @@ internal static class TextureValidation
 
         if (IsMultiPlanar(kind))
         {
-            ValidatePlanarExtent(in extent, kind, isLayered, isCubemap, isSparse, paramName);
+            ValidatePlanarExtent(extent, kind, isLayered, isCubemap, isSparse, paramName);
             return;
         }
 
@@ -198,7 +200,7 @@ internal static class TextureValidation
 
         if (isCubemap)
         {
-            ValidateCubemapExtent(in extent, isLayered, paramName);
+            ValidateCubemapExtent(extent, isLayered, paramName);
         }
         else if (isLayered)
         {
@@ -214,7 +216,7 @@ internal static class TextureValidation
     }
 
     public static nuint ComputeArrayStorage(
-        in cudaExtent extent,
+        cudaExtent extent,
         cudaChannelFormatKind kind,
         nuint elementSize,
         string paramName,
@@ -243,8 +245,8 @@ internal static class TextureValidation
     }
 
     public static PlaneSpec[] ComputePlanarLayout(
-        in cudaChannelFormatDesc desc,
-        in cudaExtent extent,
+        cudaChannelFormatDesc desc,
+        cudaExtent extent,
         string paramName,
         out nuint totalBytes,
         out nuint parentRowPitchBytes,
@@ -288,7 +290,7 @@ internal static class TextureValidation
         ];
     }
 
-    public static uint ComputeLevelCount(in cudaExtent extent, uint flags, uint requestedLevels)
+    public static uint ComputeLevelCount(cudaExtent extent, uint flags, uint requestedLevels)
     {
         if (requestedLevels == 0)
         {
@@ -307,7 +309,7 @@ internal static class TextureValidation
         return requestedLevels > maxLevels ? maxLevels : requestedLevels;
     }
 
-    public static cudaExtent ComputeLevelExtent(in cudaExtent baseExtent, uint flags, int level)
+    public static cudaExtent ComputeLevelExtent(cudaExtent baseExtent, uint flags, int level)
     {
         var isLayered = (flags & CudaCalls.cudaArrayLayered) != 0;
         var isCubemap = (flags & CudaCalls.cudaArrayCubemap) != 0;
@@ -329,11 +331,11 @@ internal static class TextureValidation
 
     public static cudaTextureDesc ValidateAndNormalizeTextureDesc(
         cudaResourceType resType,
-        in cudaChannelFormatDesc channelDesc,
-        in cudaTextureDesc texDesc,
+        cudaChannelFormatDesc channelDesc,
+        cudaTextureDesc texDesc,
         string paramName)
     {
-        ValidateTextureEnums(in texDesc, paramName);
+        ValidateTextureEnums(texDesc, paramName);
         if (resType == cudaResourceType.cudaResourceTypeMipmappedArray && texDesc.normalizedCoords == 0)
         {
             throw new ArgumentException("Mipmapped texture resources require normalized coordinates.", paramName);
@@ -341,7 +343,7 @@ internal static class TextureValidation
 
         if (resType != cudaResourceType.cudaResourceTypeLinear
             && texDesc.filterMode == cudaTextureFilterMode.cudaFilterModeLinear
-            && ReturnsIntegerType(in channelDesc, texDesc.readMode))
+            && ReturnsIntegerType(channelDesc, texDesc.readMode))
         {
             throw new ArgumentException(
                 "Linear filtering is not supported when the texture fetch returns an integer type.",
@@ -358,18 +360,18 @@ internal static class TextureValidation
         return normalized;
     }
 
-    public static bool ReturnsIntegerType(in cudaChannelFormatDesc desc, cudaTextureReadMode readMode) =>
+    public static bool ReturnsIntegerType(cudaChannelFormatDesc desc, cudaTextureReadMode readMode) =>
         (desc.f is cudaChannelFormatKind.cudaChannelFormatKindSigned or cudaChannelFormatKind.cudaChannelFormatKindUnsigned
             && (desc.x == ChannelBits32 || readMode == cudaTextureReadMode.cudaReadModeElementType))
         || (desc.f == cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Packed444
             && readMode == cudaTextureReadMode.cudaReadModeElementType);
 
-    private static bool IsValidChannelDesc(in cudaChannelFormatDesc desc) => desc.f switch
+    private static bool IsValidChannelDesc(cudaChannelFormatDesc desc) => desc.f switch
     {
         cudaChannelFormatKind.cudaChannelFormatKindSigned or cudaChannelFormatKind.cudaChannelFormatKindUnsigned =>
-            desc.x is ChannelBits8 or ChannelBits16 or ChannelBits32 && IsUniformTuple(in desc, desc.x),
+            desc.x is ChannelBits8 or ChannelBits16 or ChannelBits32 && IsUniformTuple(desc, desc.x),
         cudaChannelFormatKind.cudaChannelFormatKindFloat =>
-            desc.x is ChannelBits16 or ChannelBits32 && IsUniformTuple(in desc, desc.x),
+            desc.x is ChannelBits16 or ChannelBits32 && IsUniformTuple(desc, desc.x),
         cudaChannelFormatKind.cudaChannelFormatKindNV12
             or cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar420
             or cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar422
@@ -403,12 +405,11 @@ internal static class TextureValidation
         cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized16X4
             or cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized16X4 =>
             desc is { x: ChannelBits16, y: ChannelBits16, z: ChannelBits16, w: ChannelBits16 },
-        _ => IsValidExtendedChannelDesc(in desc),
+        _ => IsValidExtendedChannelDesc(desc),
     };
 
-    private static bool IsValidExtendedChannelDesc(in cudaChannelFormatDesc desc) => desc.f switch
+    private static bool IsValidExtendedChannelDesc(cudaChannelFormatDesc desc) => desc.f switch
     {
-        cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1
         cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1
             or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1SRGB
             or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2
@@ -451,7 +452,7 @@ internal static class TextureValidation
     };
 
     private static void ValidatePlanarExtent(
-        in cudaExtent extent,
+        cudaExtent extent,
         cudaChannelFormatKind kind,
         bool isLayered,
         bool isCubemap,
@@ -475,12 +476,12 @@ internal static class TextureValidation
         }
     }
 
-    private static bool IsUniformTuple(in cudaChannelFormatDesc desc, int width) =>
+    private static bool IsUniformTuple(cudaChannelFormatDesc desc, int width) =>
         (desc.y == 0 && desc.z == 0 && desc.w == 0)
         || (desc.y == width && desc.z == 0 && desc.w == 0)
         || (desc.y == width && desc.z == width && desc.w == width);
 
-    private static void ValidateCubemapExtent(in cudaExtent extent, bool isLayered, string paramName)
+    private static void ValidateCubemapExtent(cudaExtent extent, bool isLayered, string paramName)
     {
         if (extent.height != extent.width)
         {
@@ -526,7 +527,7 @@ internal static class TextureValidation
         return left + right;
     }
 
-    private static void ValidateTextureEnums(in cudaTextureDesc texDesc, string paramName)
+    private static void ValidateTextureEnums(cudaTextureDesc texDesc, string paramName)
     {
         if ((uint)texDesc.filterMode > (uint)cudaTextureFilterMode.cudaFilterModeLinear)
         {
@@ -543,6 +544,8 @@ internal static class TextureValidation
             throw new ArgumentException("Invalid mipmap filter mode.", paramName);
         }
 
+        // UGG override: UGG7001
+        // Why: CUDA texture descriptors store addressMode for 3 coordinate axes (x, y, z).
         for (var i = 0; i < 3; i++)
         {
             if ((uint)texDesc.addressMode[i] > (uint)cudaTextureAddressMode.cudaAddressModeBorder)
@@ -554,6 +557,8 @@ internal static class TextureValidation
 
     private static void ClampWrapAndMirror(ref cudaTextureAddressMode3 addressMode)
     {
+        // UGG override: UGG7001
+        // Why: CUDA texture descriptors store addressMode for 3 coordinate axes (x, y, z).
         for (var i = 0; i < 3; i++)
         {
             if (addressMode[i] is cudaTextureAddressMode.cudaAddressModeWrap or cudaTextureAddressMode.cudaAddressModeMirror)

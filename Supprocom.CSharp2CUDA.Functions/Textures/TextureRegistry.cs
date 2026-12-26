@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
@@ -38,9 +39,9 @@ internal static unsafe class TextureRegistry
         }
         catch
         {
-            for (var i = 0; i < registeredCount; i++)
+            foreach (var planeHandle in planeHandles.AsSpan(0, registeredCount))
             {
-                Arrays.Remove(planeHandles[i].Handle);
+                Arrays.Remove(planeHandle.Handle);
             }
 
             NativeMemory.Free(parent.Data);
@@ -52,18 +53,16 @@ internal static unsafe class TextureRegistry
 
     public static void FreeArray(ulong handle, string paramName)
     {
-        if (handle == 0)
+        if (handle != 0)
         {
-            return;
-        }
+            var entry = Arrays.RemoveIfOwned(handle, paramName);
+            foreach (var plane in entry.Planes)
+            {
+                Arrays.Remove(plane.Handle);
+            }
 
-        var entry = Arrays.RemoveIfOwned(handle, paramName);
-        for (var i = 0; i < entry.Planes.Length; i++)
-        {
-            Arrays.Remove(entry.Planes[i].Handle);
+            NativeMemory.Free(entry.Data);
         }
-
-        NativeMemory.Free(entry.Data);
     }
 
     public static cudaMipmappedArray_t AddMipmappedArray(
@@ -100,9 +99,9 @@ internal static unsafe class TextureRegistry
         }
         catch
         {
-            for (var i = 0; i < registeredCount; i++)
+            foreach (var levelHandle in levels.AsSpan(0, registeredCount))
             {
-                Arrays.Remove(levels[i].Handle);
+                Arrays.Remove(levelHandle.Handle);
             }
 
             NativeMemory.Free(data);
@@ -114,18 +113,16 @@ internal static unsafe class TextureRegistry
 
     public static void FreeMipmappedArray(ulong handle)
     {
-        if (handle == 0)
+        if (handle != 0)
         {
-            return;
-        }
+            var entry = MipmappedArrays.Remove(handle);
+            foreach (var level in entry.Levels)
+            {
+                Arrays.Remove(level.Handle);
+            }
 
-        var entry = MipmappedArrays.Remove(handle);
-        for (var i = 0; i < entry.Levels.Length; i++)
-        {
-            Arrays.Remove(entry.Levels[i].Handle);
+            NativeMemory.Free(entry.Data);
         }
-
-        NativeMemory.Free(entry.Data);
     }
 
     public static cudaTextureObject_t AddTextureObject(TextureObjectEntry entry) => new(TextureObjects.Add(entry));
@@ -134,12 +131,10 @@ internal static unsafe class TextureRegistry
 
     public static void DestroyTextureObject(ulong handle)
     {
-        if (handle == 0)
+        if (handle != 0)
         {
-            return;
+            _ = TextureObjects.Remove(handle);
         }
-
-        _ = TextureObjects.Remove(handle);
     }
 
     public static cudaSurfaceObject_t AddSurfaceObject(SurfaceObjectEntry entry) => new(SurfaceObjects.Add(entry));
@@ -148,12 +143,10 @@ internal static unsafe class TextureRegistry
 
     public static void DestroySurfaceObject(ulong handle)
     {
-        if (handle == 0)
+        if (handle != 0)
         {
-            return;
+            _ = SurfaceObjects.Remove(handle);
         }
-
-        _ = SurfaceObjects.Remove(handle);
     }
 
     private sealed class SlotTable<TEntry>
@@ -229,7 +222,10 @@ internal static unsafe class TextureRegistry
             lock (_gate)
             {
                 var slot = ValidateAndGetSlot(handle, out var entry);
-                var arrayEntry = (TextureArrayEntry)(object)entry;
+                if (entry is not TextureArrayEntry arrayEntry)
+                {
+                    throw new UnreachableException("RemoveIfOwned is only valid on the array handle table.");
+                }
                 if (!arrayEntry.OwnsMemory)
                 {
                     throw new ArgumentException("Mipmap level arrays cannot be freed individually.", paramName);

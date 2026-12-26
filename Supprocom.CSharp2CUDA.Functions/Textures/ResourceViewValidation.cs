@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Supprocom.CSharp2CUDA.Functions;
 
 internal static class ResourceViewValidation
@@ -15,7 +17,7 @@ internal static class ResourceViewValidation
         cudaResourceType resType,
         TextureArrayEntry? arrayEntry,
         MipmappedArrayEntry? mipmappedEntry,
-        in cudaResourceViewDesc viewDesc,
+        cudaResourceViewDesc viewDesc,
         string paramName,
         out cudaChannelFormatDesc effectiveDesc,
         out nuint effectiveElementSize,
@@ -27,26 +29,29 @@ internal static class ResourceViewValidation
             throw new ArgumentException("Resource view descriptors require an array or mipmapped array resource.", paramName);
         }
 
-        var baseDesc = mipmappedEntry is not null ? mipmappedEntry.Desc : arrayEntry!.Desc;
-        var baseElementSize = mipmappedEntry is not null ? mipmappedEntry.ElementSize : arrayEntry!.ElementSize;
-        var baseComponentCount = mipmappedEntry is not null ? mipmappedEntry.ComponentCount : arrayEntry!.ComponentCount;
-        var flags = mipmappedEntry is not null ? mipmappedEntry.Flags : arrayEntry!.Flags;
-        var levelCount = mipmappedEntry is not null ? mipmappedEntry.LevelCount : 1u;
-        var topExtent = mipmappedEntry is not null ? mipmappedEntry.Extent : arrayEntry!.Extent;
+        GetResourceMetadata(
+            arrayEntry,
+            mipmappedEntry,
+            out var baseDesc,
+            out var baseElementSize,
+            out var baseComponentCount,
+            out var flags,
+            out var levelCount,
+            out var topExtent);
 
         if (TextureValidation.IsBlockCompressed(baseDesc.f) || TextureValidation.IsMultiPlanar(baseDesc.f))
         {
             throw new ArgumentException("Resource views are not supported on block-compressed or planar arrays.", paramName);
         }
 
-        ValidateRanges(in topExtent, flags, levelCount, in viewDesc, paramName);
+        ValidateRanges(topExtent, flags, levelCount, viewDesc, paramName);
         var baseExtent = mipmappedEntry is not null
             ? mipmappedEntry.LevelEntries[viewDesc.firstMipmapLevel].Extent
-            : arrayEntry!.Extent;
+            : topExtent;
 
         if (viewDesc.format == cudaResourceViewFormat.cudaResViewFormatNone)
         {
-            ValidateSameExtent(in baseExtent, in viewDesc, paramName);
+            ValidateSameExtent(baseExtent, viewDesc, paramName);
             effectiveDesc = baseDesc;
             effectiveElementSize = baseElementSize;
             effectiveComponentCount = baseComponentCount;
@@ -56,7 +61,7 @@ internal static class ResourceViewValidation
 
         if (TryMapBlockCompressedFormat(viewDesc.format, out effectiveDesc, out var requiredChannels))
         {
-            ValidateBcView(in baseDesc, in baseExtent, in viewDesc, requiredChannels, paramName);
+            ValidateBcView(baseDesc, baseExtent, viewDesc, requiredChannels, paramName);
             effectiveElementSize = TextureValidation.GetBlockBytes(effectiveDesc.f);
             effectiveComponentCount = Channels4;
             isBlockCompressedView = true;
@@ -64,23 +69,55 @@ internal static class ResourceViewValidation
         }
 
         effectiveDesc = MapElementFormat(viewDesc.format, paramName);
-        TextureValidation.ValidateChannelDesc(in effectiveDesc, paramName, out effectiveElementSize, out effectiveComponentCount);
+        TextureValidation.ValidateChannelDesc(effectiveDesc, paramName, out effectiveElementSize, out effectiveComponentCount);
         if (effectiveElementSize != baseElementSize)
         {
             throw new ArgumentException("Resource view format element size must match the underlying array element size.", paramName);
         }
 
-        ValidateSameExtent(in baseExtent, in viewDesc, paramName);
+        ValidateSameExtent(baseExtent, viewDesc, paramName);
         isBlockCompressedView = false;
     }
 
+    private static void GetResourceMetadata(
+        TextureArrayEntry? arrayEntry,
+        MipmappedArrayEntry? mipmappedEntry,
+        out cudaChannelFormatDesc desc,
+        out nuint elementSize,
+        out int componentCount,
+        out uint flags,
+        out uint levelCount,
+        out cudaExtent extent)
+    {
+        if (mipmappedEntry is not null)
+        {
+            desc = mipmappedEntry.Desc;
+            elementSize = mipmappedEntry.ElementSize;
+            componentCount = mipmappedEntry.ComponentCount;
+            flags = mipmappedEntry.Flags;
+            levelCount = mipmappedEntry.LevelCount;
+            extent = mipmappedEntry.Extent;
+            return;
+        }
+
+        var entry = arrayEntry ?? throw new UnreachableException("Array resource must provide a non-null arrayEntry.");
+        desc = entry.Desc;
+        elementSize = entry.ElementSize;
+        componentCount = entry.ComponentCount;
+        flags = entry.Flags;
+        levelCount = 1u;
+        extent = entry.Extent;
+    }
+
     private static void ValidateRanges(
-        in cudaExtent extent,
+        cudaExtent extent,
         uint flags,
         uint levelCount,
-        in cudaResourceViewDesc viewDesc,
+        cudaResourceViewDesc viewDesc,
         string paramName)
     {
+        // UGG override: UGG7001
+        // Why: non-mipmapped resources have exactly 1 level (level 0).
         if (levelCount == 1)
         {
             if (viewDesc.firstMipmapLevel != 0 || viewDesc.lastMipmapLevel != 0)
@@ -107,7 +144,7 @@ internal static class ResourceViewValidation
         }
     }
 
-    private static void ValidateSameExtent(in cudaExtent baseExtent, in cudaResourceViewDesc viewDesc, string paramName)
+    private static void ValidateSameExtent(cudaExtent baseExtent, cudaResourceViewDesc viewDesc, string paramName)
     {
         if (viewDesc.width != baseExtent.width || viewDesc.height != baseExtent.height || viewDesc.depth != baseExtent.depth)
         {
@@ -116,14 +153,16 @@ internal static class ResourceViewValidation
     }
 
     private static void ValidateBcView(
-        in cudaChannelFormatDesc baseDesc,
-        in cudaExtent baseExtent,
-        in cudaResourceViewDesc viewDesc,
+        cudaChannelFormatDesc baseDesc,
+        cudaExtent baseExtent,
+        cudaResourceViewDesc viewDesc,
         int requiredChannels,
         string paramName)
     {
         var isUint2 = baseDesc is { f: cudaChannelFormatKind.cudaChannelFormatKindUnsigned, x: Bits32, y: Bits32, z: 0, w: 0 };
         var isUint4 = baseDesc is { f: cudaChannelFormatKind.cudaChannelFormatKindUnsigned, x: Bits32, y: Bits32, z: Bits32, w: Bits32 };
+        // UGG override: UGG7001
+        // Why: 64-bit BC1/BC4 blocks map to 2-channel uint2 arrays and 128-bit BC blocks map to 4-channel uint4 arrays.
         if ((requiredChannels == 2 && !isUint2) || (requiredChannels == Channels4 && !isUint4))
         {
             throw new ArgumentException("Block-compressed resource view requires a matching unsigned 32-bit 2- or 4-channel array.", paramName);
@@ -223,12 +262,18 @@ internal static class ResourceViewValidation
         _ => throw new ArgumentException("Invalid resource view format.", paramName),
     };
 
-    private static cudaChannelFormatDesc MakeDesc(int bits, int channels, cudaChannelFormatKind kind) => new()
+    private static cudaChannelFormatDesc MakeDesc(int bits, int channels, cudaChannelFormatKind kind)
     {
-        x = bits,
-        y = channels >= 2 ? bits : 0,
-        z = channels >= Channels4 ? bits : 0,
-        w = channels >= Channels4 ? bits : 0,
-        f = kind,
-    };
+        // UGG override: UGG7001
+        // Why: 2- and 4-channel formats populate the y component while 1-channel formats set y to 0.
+        var yBits = channels >= 2 ? bits : 0;
+        return new()
+        {
+            x = bits,
+            y = yBits,
+            z = channels >= Channels4 ? bits : 0,
+            w = channels >= Channels4 ? bits : 0,
+            f = kind,
+        };
+    }
 }

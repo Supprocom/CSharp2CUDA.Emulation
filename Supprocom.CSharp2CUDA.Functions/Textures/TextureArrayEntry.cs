@@ -10,9 +10,9 @@ internal sealed unsafe class TextureArrayEntry : TextureHandleEntry
         uint flags,
         nuint elementSize,
         int componentCount,
-        nuint rowPitchBytes = 0,
-        nuint storageRows = 0,
-        nuint blockBytes = 0)
+        nuint rowPitchBytes,
+        nuint storageRows,
+        nuint blockBytes)
     {
         Data = data;
         OwnsMemory = ownsMemory;

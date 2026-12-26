@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>
@@ -6,6 +8,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </summary>
 internal static class BlockCompressionTables
 {
+    [StructLayout(LayoutKind.Sequential)]
     internal readonly record struct Bc7ModeInfo(
         byte Subsets,
         byte PartitionBits,
@@ -29,8 +32,14 @@ internal static class BlockCompressionTables
         uint[] Runs);
 
     // DFS v1.3.1 Table 119: 6-bit interpolation weights for 2-, 3-, and 4-bit indices.
+    // UGG override: UGG7001
+    // Why: BC7 and BC6H 2-bit interpolation weights from Khronos DFS v1.3.1 Table 119.
     public static readonly byte[] Weights2 = [0, 21, 43, 64];
+    // UGG override: UGG7001
+    // Why: BC7 and BC6H 3-bit interpolation weights from Khronos DFS v1.3.1 Table 119.
     public static readonly byte[] Weights3 = [0, 9, 18, 27, 37, 46, 55, 64];
+    // UGG override: UGG7001
+    // Why: BC7 and BC6H 4-bit interpolation weights from Khronos DFS v1.3.1 Table 119.
     public static readonly byte[] Weights4 = [0, 4, 9, 13, 17, 21, 26, 30, 34, 38, 43, 47, 51, 55, 60, 64];
 
     // DFS v1.3.1 Table 109: mode-dependent BC7 parameters.
@@ -47,6 +56,8 @@ internal static class BlockCompressionTables
     ];
 
     // DFS v1.3.1 Table 118: anchor index for subset 1 of 2-subset partitioning (BC7 and BC6H).
+    // UGG override: UGG7001
+    // Why: 2-subset anchor indices for BC7 and BC6H from Khronos DFS v1.3.1 Table 118.
     public static readonly byte[] Anchor2 =
     [
         15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
@@ -56,6 +67,8 @@ internal static class BlockCompressionTables
     ];
 
     // DFS v1.3.1 Table 116: anchor index for subset 1 of 3-subset partitioning.
+    // UGG override: UGG7001
+    // Why: 3-subset anchor indices for subset 1 in BC7 from Khronos DFS v1.3.1 Table 116.
     public static readonly byte[] Anchor3Subset2 =
     [
         3, 3, 15, 15, 8, 3, 15, 15, 8, 8, 6, 6, 6, 5, 3, 3,
@@ -65,6 +78,8 @@ internal static class BlockCompressionTables
     ];
 
     // DFS v1.3.1 Table 117: anchor index for subset 2 of 3-subset partitioning.
+    // UGG override: UGG7001
+    // Why: 3-subset anchor indices for subset 2 in BC7 from Khronos DFS v1.3.1 Table 117.
     public static readonly byte[] Anchor3Subset3 =
     [
         15, 8, 8, 3, 15, 15, 3, 8, 15, 15, 15, 15, 15, 15, 15, 8,
@@ -212,6 +227,8 @@ internal static class BlockCompressionTables
     ];
 
     // DFS v1.3.1 Tables 122-124: packed bit runs (field << 24 | dstBit << 16 | srcBit << 8 | length).
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 0 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns0 =
     [
         0x07040201u, 0x08040301u, 0x0B040401u, 0x0000050Au, 0x01000F0Au, 0x0200190Au,
@@ -219,6 +236,8 @@ internal static class BlockCompressionTables
         0x05003705u, 0x0B013C01u, 0x08003D04u, 0x06004105u, 0x0B024601u, 0x09004705u,
         0x0B034C01u,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 1 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns1 =
     [
         0x07050201u, 0x0A040302u, 0x00000507u, 0x0B000C02u, 0x08040E01u, 0x01000F07u,
@@ -226,16 +245,22 @@ internal static class BlockCompressionTables
         0x0B042201u, 0x03002306u, 0x07002904u, 0x04002D06u, 0x0A003304u, 0x05003706u,
         0x08003D04u, 0x06004106u, 0x09004706u,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 2 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns2 =
     [
         0x0000050Au, 0x01000F0Au, 0x0200190Au, 0x03002305u, 0x000A2801u, 0x07002904u,
         0x04002D04u, 0x010A3101u, 0x0B003201u, 0x0A003304u, 0x05003704u, 0x020A3B01u,
         0x0B013C01u, 0x08003D04u, 0x06004105u, 0x0B024601u, 0x09004705u, 0x0B034C01u,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 3 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns3 =
     [
         0x0000050Au, 0x01000F0Au, 0x0200190Au, 0x0300230Au, 0x04002D0Au, 0x0500370Au,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 6 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns6 =
     [
         0x0000050Au, 0x01000F0Au, 0x0200190Au, 0x03002304u, 0x000A2701u, 0x0A042801u,
@@ -243,11 +268,15 @@ internal static class BlockCompressionTables
         0x0B013C01u, 0x08003D04u, 0x06004104u, 0x0B004501u, 0x0B024601u, 0x09004704u,
         0x07044B01u, 0x0B034C01u,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 7 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns7 =
     [
         0x0000050Au, 0x01000F0Au, 0x0200190Au, 0x03002309u, 0x000A2C01u, 0x04002D09u,
         0x010A3601u, 0x05003709u, 0x020A4001u,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 10 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns10 =
     [
         0x0000050Au, 0x01000F0Au, 0x0200190Au, 0x03002304u, 0x000A2701u, 0x08042801u,
@@ -255,11 +284,15 @@ internal static class BlockCompressionTables
         0x020A3C01u, 0x08003D04u, 0x06004104u, 0x0B014502u, 0x09004704u, 0x0B044B01u,
         0x0B034C01u,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 11 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns11 =
     [
         0x0000050Au, 0x01000F0Au, 0x0200190Au, 0x03002308u, 0x000B2B01u, 0x000A2C01u,
         0x04002D08u, 0x010B3501u, 0x010A3601u, 0x05003708u, 0x020B3F01u, 0x020A4001u,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 14 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns14 =
     [
         0x00000509u, 0x08040E01u, 0x01000F09u, 0x07041801u, 0x02001909u, 0x0B042201u,
@@ -267,6 +300,8 @@ internal static class BlockCompressionTables
         0x05003705u, 0x0B013C01u, 0x08003D04u, 0x06004105u, 0x0B024601u, 0x09004705u,
         0x0B034C01u,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 15 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns15 =
     [
         0x0000050Au, 0x01000F0Au, 0x0200190Au, 0x03002304u, 0x000F2701u, 0x000E2801u,
@@ -274,12 +309,16 @@ internal static class BlockCompressionTables
         0x010E3201u, 0x010D3301u, 0x010C3401u, 0x010B3501u, 0x010A3601u, 0x05003704u,
         0x020F3B01u, 0x020E3C01u, 0x020D3D01u, 0x020C3E01u, 0x020B3F01u, 0x020A4001u,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 18 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns18 =
     [
         0x00000508u, 0x0A040D01u, 0x08040E01u, 0x01000F08u, 0x0B021701u, 0x07041801u,
         0x02001908u, 0x0B032102u, 0x03002306u, 0x07002904u, 0x04002D05u, 0x0B003201u,
         0x0A003304u, 0x05003705u, 0x0B013C01u, 0x08003D04u, 0x06004106u, 0x09004706u,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 22 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns22 =
     [
         0x00000508u, 0x0B000D01u, 0x08040E01u, 0x01000F08u, 0x07051701u, 0x07041801u,
@@ -287,6 +326,8 @@ internal static class BlockCompressionTables
         0x04002D06u, 0x0A003304u, 0x05003705u, 0x0B013C01u, 0x08003D04u, 0x06004105u,
         0x0B024601u, 0x09004705u, 0x0B034C01u,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 26 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns26 =
     [
         0x00000508u, 0x0B010D01u, 0x08040E01u, 0x01000F08u, 0x08051701u, 0x07041801u,
@@ -294,6 +335,8 @@ internal static class BlockCompressionTables
         0x04002D05u, 0x0B003201u, 0x0A003304u, 0x05003706u, 0x08003D04u, 0x06004105u,
         0x0B024601u, 0x09004705u, 0x0B034C01u,
     ];
+    // UGG override: UGG7001
+    // Why: packed BC6H mode 30 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns30 =
     [
         0x00000506u, 0x0A040B01u, 0x0B000C02u, 0x08040E01u, 0x01000F06u, 0x07051501u,
@@ -340,6 +383,8 @@ internal static class BlockCompressionTables
     ];
 
     // IEC 61966-2-1 sRGB-to-linear IEEE 754 binary32 bit patterns (from texture/srgb.txt).
+    // UGG override: UGG7001
+    // Why: 256-entry IEC 61966-2-1 sRGB-to-linear lookup table from texture/srgb.txt.
     public static readonly uint[] SrgbTableBits =
     [
         0x00000000u, 0x399F22B4u, 0x3A1F22B4u, 0x3A6EB40Eu, 0x3A9F22B4u, 0x3AC6EB61u, 0x3AEEB40Eu, 0x3B0B3E5Du,

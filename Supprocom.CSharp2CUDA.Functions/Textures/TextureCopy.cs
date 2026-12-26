@@ -129,32 +129,30 @@ internal static unsafe class TextureCopy
 
         Validate2DArrayBounds(dstEntry, wOffsetDst, hOffsetDst, width, height, widthParamName, heightParamName);
         Validate2DArrayBounds(srcEntry, wOffsetSrc, hOffsetSrc, width, height, widthParamName, heightParamName);
-        if (width == 0 || height == 0)
+        if (width != 0 && height != 0)
         {
-            return;
-        }
-
-        var bufferBytes = MultiplyChecked(width, height, widthParamName);
-        var temp = (byte*)NativeMemory.Alloc(bufferBytes);
-        try
-        {
-            for (nuint row = 0; row < height; row++)
+            var bufferBytes = MultiplyChecked(width, height, widthParamName);
+            var temp = (byte*)NativeMemory.Alloc(bufferBytes);
+            try
             {
-                ReadArrayRow(srcEntry, wOffsetSrc, hOffsetSrc + row, 0, temp + (row * width), width);
-            }
+                for (nuint row = 0; row < height; row++)
+                {
+                    ReadArrayRow(srcEntry, wOffsetSrc, hOffsetSrc + row, 0, temp + (row * width), width);
+                }
 
-            for (nuint row = 0; row < height; row++)
-            {
-                WriteArrayRow(dstEntry, wOffsetDst, hOffsetDst + row, 0, temp + (row * width), width);
+                for (nuint row = 0; row < height; row++)
+                {
+                    WriteArrayRow(dstEntry, wOffsetDst, hOffsetDst + row, 0, temp + (row * width), width);
+                }
             }
-        }
-        finally
-        {
-            NativeMemory.Free(temp);
+            finally
+            {
+                NativeMemory.Free(temp);
+            }
         }
     }
 
-    public static void Copy3D(in cudaMemcpy3DParms p, string paramName)
+    public static void Copy3D(cudaMemcpy3DParms p, string paramName)
     {
         TextureValidation.ValidateMemcpyKind(p.kind, paramName);
         var src = ResolveEndpoint(p.srcArray, p.srcPtr, paramName);
@@ -165,6 +163,8 @@ internal static unsafe class TextureCopy
             throw new ArgumentException("Source and destination arrays must have the same element size.", paramName);
         }
 
+        // UGG override: UGG7001
+        // Why: pointer-to-pointer 3D copies measure width in bytes (element size of 1 byte).
         var elementSize = src.Array?.ElementSize ?? dst.Array?.ElementSize ?? 1;
         var widthBytes = hasArray ? MultiplyChecked(p.extent.width, elementSize, paramName) : p.extent.width;
         var srcXBytes = src.Array is not null ? MultiplyChecked(p.srcPos.x, src.Array.ElementSize, paramName) : p.srcPos.x;
@@ -252,7 +252,7 @@ internal static unsafe class TextureCopy
         Validate2DArrayBounds(arrayEntry, wOffset, hOffset, width, height, widthParamName, heightParamName);
         if (width != 0 && height != 0)
         {
-            if (buffer is null)
+            if ((nuint)buffer == 0)
             {
                 throw new ArgumentException("Host or device buffer pointer cannot be null.", bufferParamName);
             }
