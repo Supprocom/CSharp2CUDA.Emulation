@@ -35,12 +35,20 @@ public sealed class VectorTests
         (typeof(dim3), 12, 4),
         (typeof(Half2), 4, 4),
         (typeof(BFloat16x2), 4, 4),
+        (typeof(__half_raw), 2, 2),
+        (typeof(__half2_raw), 4, 4),
+        (typeof(__nv_bfloat16_raw), 2, 2),
+        (typeof(__nv_bfloat162_raw), 4, 4),
     ];
 
     private static readonly Dictionary<Type, string> NonBuiltInCudaNames = new()
     {
         [typeof(Half2)] = "__half2",
         [typeof(BFloat16x2)] = "__nv_bfloat162",
+        [typeof(__half_raw)] = "__half_raw",
+        [typeof(__half2_raw)] = "__half2_raw",
+        [typeof(__nv_bfloat16_raw)] = "__nv_bfloat16_raw",
+        [typeof(__nv_bfloat162_raw)] = "__nv_bfloat162_raw",
     };
 
     public static TheoryData<Type, int, int> Layouts()
