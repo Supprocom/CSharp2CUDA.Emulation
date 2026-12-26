@@ -22,20 +22,20 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore
-        run: dotnet restore Supprocom.CSharp2CUDA.Emulation.slnx
+        run: dotnet restore Supprocom.CSharp2CUDA.Functions.slnx
 
       - name: Verify formatting and analyzers
         run: >-
-          dotnet format Supprocom.CSharp2CUDA.Emulation.slnx
+          dotnet format Supprocom.CSharp2CUDA.Functions.slnx
           --verify-no-changes --no-restore --severity warn
 
       - name: Build without warnings
         run: >-
-          dotnet build Supprocom.CSharp2CUDA.Emulation.slnx
+          dotnet build Supprocom.CSharp2CUDA.Functions.slnx
           --configuration Release --no-restore
 
       - name: Test
         run: >-
-          timeout 30m nice -n 19 dotnet test Supprocom.CSharp2CUDA.Emulation.slnx
+          timeout 30m nice -n 19 dotnet test Supprocom.CSharp2CUDA.Functions.slnx
           --configuration Release --no-build
           --logger "console;verbosity=minimal"

@@ -1,0 +1,74 @@
+/* Correctly rounded hyperbolic cosine for binary64 values.
+
+Copyright (c) 2023-2025 Alexei Sibidanov <sibid@uvic.ca>
+
+This file is part of the CORE-MATH project
+(https://core-math.gitlabpages.inria.fr/).
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+// ported to C# from src/binary64/cosh/cosh.c at commit 441f0ee.
+
+namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
+
+internal static partial class CoreMathCosh
+{
+    private static ReadOnlySpan<double> ZeroCoefficients =>
+    [
+        0.5, -6.859765205627812e-34,
+        0.041666666666666664, 2.3129646346369136e-18,
+        0.001388888888888889, -5.3005440312980423e-20,
+        2.48015873015873e-05, 2.1765137868287872e-23,
+    ];
+
+    private static ReadOnlySpan<double> ZeroTail =>
+    [
+        2.755731922398589e-07, 2.087675698791894e-09, 1.1470745275937053e-11, 4.7805756776808083e-14,
+    ];
+
+    private static ReadOnlySpan<double> Exceptions =>
+    [
+        0.1001875279194748, 1.005022969789496, -6.162975822039155e-33,
+        0.1653463259254159, 1.0137008756106034, 4.930380657631324e-32,
+        0.2182674846488639, 1.0239150658903182, 6.162975822039155e-33,
+        0.2726533410627696, 1.037400760741349, 4.930380657631324e-32,
+        0.30972193314499713, 1.0483484876877136, -6.162975822039155e-33,
+        0.5069751491863607, 1.131288143314319, -5.551115123125783e-17,
+        0.8242424975584222, 1.3593599859505612, -6.162975822039155e-33,
+        1.0636504029546148, 1.6210600367549, -1.5407439555097887e-33,
+        1.08406746741621, 1.6474491841784524, 2.465190328815662e-32,
+        1.9132766022536596, 3.461424127615681, -1.1102230246251565e-16,
+        2.524171669189694, 6.280338804628224, 1.9721522630525295e-31,
+        5.786625352653461, 162.95719950977306, -7.888609052210118e-31,
+        10.843425258684126, 25598.21953169233, 8.077935669463161e-28,
+        11.675069251598568, 58801.466327066475, -2.0194839173657902e-28,
+        11.993967969642801, 80888.00229316112, 3.2311742677852644e-27,
+        23.26497462840841, 6350678203.498573, -2.384185791015625e-07,
+        60.06174039698168, 6.073687348575258e+25, 5.960464477539063e-08,
+        89.11403663154066, 2.5159637154374956e+38, -1048576.0,
+        170.40063412375622, 5.046904851182803e+73, 4.3556142965880123e+40,
+        301.663664262519, 5.126663166814058e+130, 1.093625362391506e+99,
+        470.2797657541442, 8.687148032216733e+203, -9.661343807543146e+170,
+    ];
+
+    private static ReadOnlySpan<double> SmallCoefficients =>
+    [
+        0.5, 0.04166666666666666, 0.0013888888888944767, 2.4801586239054082e-05, 2.756532858526234e-07,
+    ];
+}
