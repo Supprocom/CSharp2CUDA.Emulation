@@ -449,6 +449,70 @@ Supprocom.CSharp2CUDA.Functions.ulonglong4_32a.w -> ulong
 Supprocom.CSharp2CUDA.Functions.ulonglong4_32a.x -> ulong
 Supprocom.CSharp2CUDA.Functions.ulonglong4_32a.y -> ulong
 Supprocom.CSharp2CUDA.Functions.ulonglong4_32a.z -> ulong
+Supprocom.CSharp2CUDA.Functions.wmma
+Supprocom.CSharp2CUDA.Functions.wmma.accumulator
+Supprocom.CSharp2CUDA.Functions.wmma.accumulator.Equals(Supprocom.CSharp2CUDA.Functions.wmma.accumulator other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.accumulator.accumulator() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.bmmaAccumulateOp
+Supprocom.CSharp2CUDA.Functions.wmma.bmmaAccumulateOp.bmmaAccumulateOpPOPC = 1 -> Supprocom.CSharp2CUDA.Functions.wmma.bmmaAccumulateOp
+Supprocom.CSharp2CUDA.Functions.wmma.bmmaBitOp
+Supprocom.CSharp2CUDA.Functions.wmma.bmmaBitOp.bmmaBitOpAND = 2 -> Supprocom.CSharp2CUDA.Functions.wmma.bmmaBitOp
+Supprocom.CSharp2CUDA.Functions.wmma.bmmaBitOp.bmmaBitOpXOR = 1 -> Supprocom.CSharp2CUDA.Functions.wmma.bmmaBitOp
+Supprocom.CSharp2CUDA.Functions.wmma.col_major
+Supprocom.CSharp2CUDA.Functions.wmma.col_major.Equals(Supprocom.CSharp2CUDA.Functions.wmma.col_major other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.col_major.col_major() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout>
+Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout>.Equals(Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout> other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout>.fragment() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout>.x.get -> System.Span<T>
+Supprocom.CSharp2CUDA.Functions.wmma.layout_t
+Supprocom.CSharp2CUDA.Functions.wmma.layout_t.mem_col_major = 1 -> Supprocom.CSharp2CUDA.Functions.wmma.layout_t
+Supprocom.CSharp2CUDA.Functions.wmma.layout_t.mem_row_major = 0 -> Supprocom.CSharp2CUDA.Functions.wmma.layout_t
+Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16
+Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16.Equals(Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16 other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16.m16n16k16() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8
+Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8.Equals(Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8 other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8.m16n16k8() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16
+Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16.Equals(Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16 other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16.m32n8k16() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16
+Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16.Equals(Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16 other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16.m8n32k16() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128
+Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128.Equals(Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128 other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128.m8n8k128() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32
+Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32.Equals(Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32 other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32.m8n8k32() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4
+Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4.Equals(Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4 other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4.m8n8k4() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.matrix_a
+Supprocom.CSharp2CUDA.Functions.wmma.matrix_a.Equals(Supprocom.CSharp2CUDA.Functions.wmma.matrix_a other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.matrix_a.matrix_a() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.matrix_b
+Supprocom.CSharp2CUDA.Functions.wmma.matrix_b.Equals(Supprocom.CSharp2CUDA.Functions.wmma.matrix_b other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.matrix_b.matrix_b() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.no_layout
+Supprocom.CSharp2CUDA.Functions.wmma.no_layout.Equals(Supprocom.CSharp2CUDA.Functions.wmma.no_layout other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.no_layout.no_layout() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.precision_b1
+Supprocom.CSharp2CUDA.Functions.wmma.precision_b1.Equals(Supprocom.CSharp2CUDA.Functions.wmma.precision_b1 other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.precision_b1.precision_b1() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.precision_s4
+Supprocom.CSharp2CUDA.Functions.wmma.precision_s4.Equals(Supprocom.CSharp2CUDA.Functions.wmma.precision_s4 other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.precision_s4.precision_s4() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32
+Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32.Equals(Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32 other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32.precision_tf32() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.precision_u4
+Supprocom.CSharp2CUDA.Functions.wmma.precision_u4.Equals(Supprocom.CSharp2CUDA.Functions.wmma.precision_u4 other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.precision_u4.precision_u4() -> void
+Supprocom.CSharp2CUDA.Functions.wmma.row_major
+Supprocom.CSharp2CUDA.Functions.wmma.row_major.Equals(Supprocom.CSharp2CUDA.Functions.wmma.row_major other) -> bool
+Supprocom.CSharp2CUDA.Functions.wmma.row_major.row_major() -> void
 const Supprocom.CSharp2CUDA.Functions.CudaCalls.__NV_ATOMIC_ACQUIRE = 2 -> int
 const Supprocom.CSharp2CUDA.Functions.CudaCalls.__NV_ATOMIC_ACQ_REL = 4 -> int
 const Supprocom.CSharp2CUDA.Functions.CudaCalls.__NV_ATOMIC_CONSUME = 1 -> int
@@ -518,6 +582,25 @@ override Supprocom.CSharp2CUDA.Functions.ulong4_16a.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.ulong4_32a.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.ulonglong4_16a.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.ulonglong4_32a.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.accumulator.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.col_major.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout>.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout>.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.matrix_a.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.matrix_b.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.no_layout.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.precision_b1.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.precision_s4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.precision_u4.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.wmma.row_major.GetHashCode() -> int
 static Supprocom.CSharp2CUDA.Functions.BFloat16.explicit operator Supprocom.CSharp2CUDA.Functions.BFloat16(Supprocom.CSharp2CUDA.Functions.__nv_bfloat16_raw value) -> Supprocom.CSharp2CUDA.Functions.BFloat16
 static Supprocom.CSharp2CUDA.Functions.BFloat16.explicit operator Supprocom.CSharp2CUDA.Functions.BFloat16(System.Half value) -> Supprocom.CSharp2CUDA.Functions.BFloat16
 static Supprocom.CSharp2CUDA.Functions.BFloat16.explicit operator Supprocom.CSharp2CUDA.Functions.BFloat16(System.Runtime.InteropServices.CLong value) -> Supprocom.CSharp2CUDA.Functions.BFloat16
@@ -2098,6 +2181,89 @@ static Supprocom.CSharp2CUDA.Functions.ulonglong4_16a.operator !=(Supprocom.CSha
 static Supprocom.CSharp2CUDA.Functions.ulonglong4_16a.operator ==(Supprocom.CSharp2CUDA.Functions.ulonglong4_16a left, Supprocom.CSharp2CUDA.Functions.ulonglong4_16a right) -> bool
 static Supprocom.CSharp2CUDA.Functions.ulonglong4_32a.operator !=(Supprocom.CSharp2CUDA.Functions.ulonglong4_32a left, Supprocom.CSharp2CUDA.Functions.ulonglong4_32a right) -> bool
 static Supprocom.CSharp2CUDA.Functions.ulonglong4_32a.operator ==(Supprocom.CSharp2CUDA.Functions.ulonglong4_32a left, Supprocom.CSharp2CUDA.Functions.ulonglong4_32a right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.accumulator.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.accumulator left, Supprocom.CSharp2CUDA.Functions.wmma.accumulator right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.accumulator.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.accumulator left, Supprocom.CSharp2CUDA.Functions.wmma.accumulator right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.bmma_sync(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128, Supprocom.CSharp2CUDA.Functions.wmma.precision_b1, Supprocom.CSharp2CUDA.Functions.wmma.row_major> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128, Supprocom.CSharp2CUDA.Functions.wmma.precision_b1, Supprocom.CSharp2CUDA.Functions.wmma.col_major> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, Supprocom.CSharp2CUDA.Functions.wmma.bmmaBitOp op = 1, Supprocom.CSharp2CUDA.Functions.wmma.bmmaAccumulateOp accum = 1) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.col_major.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.col_major left, Supprocom.CSharp2CUDA.Functions.wmma.col_major right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.col_major.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.col_major left, Supprocom.CSharp2CUDA.Functions.wmma.col_major right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.fill_fragment<TUse, TLayout>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8, Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32, TLayout> a, in float v) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.fill_fragment<TUse, TLayout>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128, Supprocom.CSharp2CUDA.Functions.wmma.precision_b1, TLayout> a, in uint v) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.fill_fragment<TUse, TLayout>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, Supprocom.CSharp2CUDA.Functions.wmma.precision_s4, TLayout> a, in int v) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.fill_fragment<TUse, TLayout>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, Supprocom.CSharp2CUDA.Functions.wmma.precision_u4, TLayout> a, in uint v) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.fill_fragment<TUse, TShape, T, TLayout>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout> a, in T v) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout>.num_elements.get -> int
+static Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout>.num_storage_elements.get -> int
+static Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout>.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout> left, Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout> right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout>.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout> left, Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout> right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.load_matrix_sync(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128, Supprocom.CSharp2CUDA.Functions.wmma.precision_b1, Supprocom.CSharp2CUDA.Functions.wmma.row_major> a, ref readonly uint mptr, uint ldm) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.load_matrix_sync(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, Supprocom.CSharp2CUDA.Functions.wmma.precision_s4, Supprocom.CSharp2CUDA.Functions.wmma.row_major> a, ref readonly int mptr, uint ldm) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.load_matrix_sync(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, Supprocom.CSharp2CUDA.Functions.wmma.precision_u4, Supprocom.CSharp2CUDA.Functions.wmma.row_major> a, ref readonly uint mptr, uint ldm) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.load_matrix_sync(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128, Supprocom.CSharp2CUDA.Functions.wmma.precision_b1, Supprocom.CSharp2CUDA.Functions.wmma.col_major> a, ref readonly uint mptr, uint ldm) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.load_matrix_sync(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, Supprocom.CSharp2CUDA.Functions.wmma.precision_s4, Supprocom.CSharp2CUDA.Functions.wmma.col_major> a, ref readonly int mptr, uint ldm) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.load_matrix_sync(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, Supprocom.CSharp2CUDA.Functions.wmma.precision_u4, Supprocom.CSharp2CUDA.Functions.wmma.col_major> a, ref readonly uint mptr, uint ldm) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.load_matrix_sync<TLayout>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8, Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32, TLayout> a, ref readonly float mptr, uint ldm) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.load_matrix_sync<TLayout>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8, Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32, TLayout> a, ref readonly float mptr, uint ldm) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.load_matrix_sync<TShape, T, TLayout>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, TShape, T, TLayout> a, ref readonly T mptr, uint ldm) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.load_matrix_sync<TShape, T, TLayout>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, TShape, T, TLayout> a, ref readonly T mptr, uint ldm) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.load_matrix_sync<TShape, T>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, TShape, T, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> a, ref readonly T mptr, uint ldm, Supprocom.CSharp2CUDA.Functions.wmma.layout_t layout) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16 left, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16 left, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8 left, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8 left, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16 left, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16 left, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16 left, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16 left, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128 left, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128 left, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32 left, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32 left, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4 left, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4 left, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.matrix_a.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.matrix_a left, Supprocom.CSharp2CUDA.Functions.wmma.matrix_a right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.matrix_a.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.matrix_a left, Supprocom.CSharp2CUDA.Functions.wmma.matrix_a right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.matrix_b.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.matrix_b left, Supprocom.CSharp2CUDA.Functions.wmma.matrix_b right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.matrix_b.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.matrix_b left, Supprocom.CSharp2CUDA.Functions.wmma.matrix_b right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, Supprocom.CSharp2CUDA.Functions.wmma.precision_s4, Supprocom.CSharp2CUDA.Functions.wmma.row_major> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, Supprocom.CSharp2CUDA.Functions.wmma.precision_s4, Supprocom.CSharp2CUDA.Functions.wmma.col_major> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, Supprocom.CSharp2CUDA.Functions.wmma.precision_u4, Supprocom.CSharp2CUDA.Functions.wmma.row_major> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, Supprocom.CSharp2CUDA.Functions.wmma.precision_u4, Supprocom.CSharp2CUDA.Functions.wmma.col_major> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, System.Half, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, System.Half, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, System.Half, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, System.Half, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, Supprocom.CSharp2CUDA.Functions.BFloat16, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, Supprocom.CSharp2CUDA.Functions.BFloat16, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, System.Half, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, System.Half, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, byte, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, byte, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, sbyte, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, sbyte, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8, Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8, Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, System.Half, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, System.Half, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, System.Half, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, System.Half, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, Supprocom.CSharp2CUDA.Functions.BFloat16, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, Supprocom.CSharp2CUDA.Functions.BFloat16, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, System.Half, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, System.Half, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, byte, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, byte, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, sbyte, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, sbyte, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, System.Half, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, System.Half, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, System.Half, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, System.Half, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, Supprocom.CSharp2CUDA.Functions.BFloat16, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, Supprocom.CSharp2CUDA.Functions.BFloat16, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, System.Half, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, System.Half, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, float, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, byte, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, byte, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, sbyte, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, sbyte, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16, int, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.mma_sync<TLayoutA, TLayoutB>(ref Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4, double, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> d, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_a, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4, double, TLayoutA> a, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.matrix_b, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4, double, TLayoutB> b, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4, double, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> c, bool satf = false) -> void
+static Supprocom.CSharp2CUDA.Functions.wmma.no_layout.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.no_layout left, Supprocom.CSharp2CUDA.Functions.wmma.no_layout right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.no_layout.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.no_layout left, Supprocom.CSharp2CUDA.Functions.wmma.no_layout right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_b1.implicit operator Supprocom.CSharp2CUDA.Functions.wmma.precision_b1(uint value) -> Supprocom.CSharp2CUDA.Functions.wmma.precision_b1
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_b1.implicit operator uint(Supprocom.CSharp2CUDA.Functions.wmma.precision_b1 value) -> uint
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_b1.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.precision_b1 left, Supprocom.CSharp2CUDA.Functions.wmma.precision_b1 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_b1.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.precision_b1 left, Supprocom.CSharp2CUDA.Functions.wmma.precision_b1 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_s4.implicit operator Supprocom.CSharp2CUDA.Functions.wmma.precision_s4(int value) -> Supprocom.CSharp2CUDA.Functions.wmma.precision_s4
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_s4.implicit operator int(Supprocom.CSharp2CUDA.Functions.wmma.precision_s4 value) -> int
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_s4.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.precision_s4 left, Supprocom.CSharp2CUDA.Functions.wmma.precision_s4 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_s4.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.precision_s4 left, Supprocom.CSharp2CUDA.Functions.wmma.precision_s4 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32.implicit operator Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32(float value) -> Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32.implicit operator float(Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32 value) -> float
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32 left, Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32 left, Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_u4.implicit operator Supprocom.CSharp2CUDA.Functions.wmma.precision_u4(uint value) -> Supprocom.CSharp2CUDA.Functions.wmma.precision_u4
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_u4.implicit operator uint(Supprocom.CSharp2CUDA.Functions.wmma.precision_u4 value) -> uint
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_u4.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.precision_u4 left, Supprocom.CSharp2CUDA.Functions.wmma.precision_u4 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.precision_u4.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.precision_u4 left, Supprocom.CSharp2CUDA.Functions.wmma.precision_u4 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.row_major.operator !=(Supprocom.CSharp2CUDA.Functions.wmma.row_major left, Supprocom.CSharp2CUDA.Functions.wmma.row_major right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.row_major.operator ==(Supprocom.CSharp2CUDA.Functions.wmma.row_major left, Supprocom.CSharp2CUDA.Functions.wmma.row_major right) -> bool
+static Supprocom.CSharp2CUDA.Functions.wmma.store_matrix_sync<TShape, T>(ref T mptr, in Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, TShape, T, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> a, uint ldm, Supprocom.CSharp2CUDA.Functions.wmma.layout_t layout) -> void
 ~override Supprocom.CSharp2CUDA.Functions.BFloat16.Equals(object obj) -> bool
 ~override Supprocom.CSharp2CUDA.Functions.BFloat16.ToString() -> string
 ~override Supprocom.CSharp2CUDA.Functions.BFloat16x2.Equals(object obj) -> bool
@@ -2186,3 +2352,38 @@ static Supprocom.CSharp2CUDA.Functions.ulonglong4_32a.operator ==(Supprocom.CSha
 ~override Supprocom.CSharp2CUDA.Functions.ulonglong4_16a.ToString() -> string
 ~override Supprocom.CSharp2CUDA.Functions.ulonglong4_32a.Equals(object obj) -> bool
 ~override Supprocom.CSharp2CUDA.Functions.ulonglong4_32a.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.accumulator.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.accumulator.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.col_major.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.col_major.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.fragment<TUse, TShape, T, TLayout>.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.m16n16k16.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.m16n16k8.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.m32n8k16.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.m8n32k16.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.m8n8k128.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.m8n8k32.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.m8n8k4.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.matrix_a.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.matrix_a.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.matrix_b.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.matrix_b.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.no_layout.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.no_layout.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.precision_b1.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.precision_b1.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.precision_s4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.precision_s4.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.precision_u4.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.precision_u4.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.wmma.row_major.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.wmma.row_major.ToString() -> string
