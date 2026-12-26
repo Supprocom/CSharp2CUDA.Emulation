@@ -12,9 +12,15 @@ public sealed class CudaNameTests
     /// <summary>Methods of the three static classes whose C# name differs from their CUDA spelling, as "C# name=CUDA spelling".</summary>
     private static readonly string[] Renamed =
     [
+        "cuda_std_aligned_alloc=cuda::std::aligned_alloc",
+        "cuda_std_calloc=cuda::std::calloc",
+        "cuda_std_free=cuda::std::free",
+        "cuda_std_malloc=cuda::std::malloc",
+        "delete_array=delete[]",
         "is_layout_compatible=std::is_layout_compatible_v",
         "is_standard_layout=std::is_standard_layout_v",
         "launch=<<<grid, block, sharedBytes>>>",
+        "new_array=new",
         "shared=__shared__",
         "sharedArray=__shared__",
         "sharedDynamic=extern __shared__",
@@ -67,7 +73,8 @@ public sealed class CudaNameTests
         (type == typeof(ClusterDimsAttribute)
             && property.Name is nameof(ClusterDimsAttribute.X) or nameof(ClusterDimsAttribute.Y) or nameof(ClusterDimsAttribute.Z))
         || (type == typeof(CudaAlignAttribute) && string.Equals(property.Name, nameof(CudaAlignAttribute.Bytes), StringComparison.Ordinal))
-        || (type == typeof(CudaWChar) && string.Equals(property.Name, nameof(CudaWChar.Value), StringComparison.Ordinal));
+        || (type == typeof(CudaWChar) && string.Equals(property.Name, nameof(CudaWChar.Value), StringComparison.Ordinal))
+        || (type == typeof(CudaCalls) && string.Equals(property.Name, nameof(CudaCalls.deviceHeapBytes), StringComparison.Ordinal));
 
     private static bool HasName(MemberInfo member) =>
         !string.IsNullOrWhiteSpace(member.GetCustomAttribute<CudaNameAttribute>(inherit: false)?.Name);

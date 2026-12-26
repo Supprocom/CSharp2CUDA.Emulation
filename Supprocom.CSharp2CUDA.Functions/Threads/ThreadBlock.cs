@@ -207,12 +207,19 @@ internal sealed class ThreadBlock : IDisposable
         CudaThread.Running = thread;
         while (!Volatile.Read(ref _finished))
         {
-            // A task run on this thread keeps what the kernel throws, for the launching thread to throw.
-            var run = new Task(_kernel);
-            run.RunSynchronously(TaskScheduler.Default);
-            if (run.Exception is { } thrown)
+            try
             {
-                Stop(thrown.InnerExceptions[0]);
+                // A task run on this thread keeps what the kernel throws, for the launching thread to throw.
+                var run = new Task(_kernel);
+                run.RunSynchronously(TaskScheduler.Default);
+                if (run.Exception is { } thrown)
+                {
+                    Stop(thrown.InnerExceptions[0]);
+                }
+            }
+            finally
+            {
+                DeviceHeap.FreeAlloca();
             }
 
             if (!Exit(thread))

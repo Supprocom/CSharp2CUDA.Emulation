@@ -525,6 +525,7 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.__ldlu(ref short address) -> sh
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__ldlu(ref uint address) -> uint
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__ldlu(ref ulong address) -> ulong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__ldlu(ref ushort address) -> ushort
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_aligned_device_malloc(nuint size, nuint align) -> void*
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_atomic_add(ref double address, double val, int order) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_atomic_add(ref double address, double val, int order, int scope) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_atomic_add(ref float address, float val, int order) -> void
@@ -919,6 +920,7 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.__vsubss4(uint a, uint b) -> ui
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__vsubus2(uint a, uint b) -> uint
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__vsubus4(uint a, uint b) -> uint
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.abs(System.Runtime.InteropServices.CLong a) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.alloca(nuint size) -> void*
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicAdd(ref Supprocom.CSharp2CUDA.Functions.BFloat16 address, Supprocom.CSharp2CUDA.Functions.BFloat16 val) -> Supprocom.CSharp2CUDA.Functions.BFloat16
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicAdd(ref Supprocom.CSharp2CUDA.Functions.BFloat16x2 address, Supprocom.CSharp2CUDA.Functions.BFloat16x2 val) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicAdd(ref Supprocom.CSharp2CUDA.Functions.Half2 address, Supprocom.CSharp2CUDA.Functions.Half2 val) -> Supprocom.CSharp2CUDA.Functions.Half2
@@ -949,6 +951,14 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuConjf(Supprocom.CSharp2CUDA.F
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuCreal(Supprocom.CSharp2CUDA.Functions.double2 z) -> double
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuCrealf(Supprocom.CSharp2CUDA.Functions.float2 z) -> float
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuCsub(Supprocom.CSharp2CUDA.Functions.double2 x, Supprocom.CSharp2CUDA.Functions.double2 y) -> Supprocom.CSharp2CUDA.Functions.double2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_aligned_alloc(nuint align, nuint size) -> void*
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_calloc(nuint num, nuint size) -> void*
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_free(void* address) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_malloc(nuint size) -> void*
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.delete_array<T>(System.Span<T> block) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.deviceHeapBytes.get -> long
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.deviceHeapBytes.set -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.free(void* address) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.labs(System.Runtime.InteropServices.CLong a) -> System.Runtime.InteropServices.CLong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.lrint(double x) -> System.Runtime.InteropServices.CLong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.lrintf(float x) -> System.Runtime.InteropServices.CLong
@@ -975,14 +985,18 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_ulonglong4_32a(ulong x, ul
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_cuComplex(float x, float y) -> Supprocom.CSharp2CUDA.Functions.float2
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_cuDoubleComplex(double r, double i) -> Supprocom.CSharp2CUDA.Functions.double2
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.make_cuFloatComplex(float r, float i) -> Supprocom.CSharp2CUDA.Functions.float2
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.malloc(nuint size) -> void*
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.max(System.Runtime.InteropServices.CLong a, System.Runtime.InteropServices.CLong b) -> System.Runtime.InteropServices.CLong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.max(System.Runtime.InteropServices.CLong a, System.Runtime.InteropServices.CULong b) -> System.Runtime.InteropServices.CULong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.max(System.Runtime.InteropServices.CULong a, System.Runtime.InteropServices.CLong b) -> System.Runtime.InteropServices.CULong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.max(System.Runtime.InteropServices.CULong a, System.Runtime.InteropServices.CULong b) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.memcpy(void* dest, void* src, nuint size) -> void*
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.memset(void* address, int value, nuint size) -> void*
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.min(System.Runtime.InteropServices.CLong a, System.Runtime.InteropServices.CLong b) -> System.Runtime.InteropServices.CLong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.min(System.Runtime.InteropServices.CLong a, System.Runtime.InteropServices.CULong b) -> System.Runtime.InteropServices.CULong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.min(System.Runtime.InteropServices.CULong a, System.Runtime.InteropServices.CLong b) -> System.Runtime.InteropServices.CULong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.min(System.Runtime.InteropServices.CULong a, System.Runtime.InteropServices.CULong b) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.new_array<T>(int n) -> System.Span<T>
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.scalbln(double x, System.Runtime.InteropServices.CLong n) -> double
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.scalblnf(float x, System.Runtime.InteropServices.CLong n) -> float
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.sizeof<T>() -> int
