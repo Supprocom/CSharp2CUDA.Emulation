@@ -531,9 +531,10 @@ internal static class StdComplexDouble
             return 0;
         }
 
-        var ilogbz = Math.Max(
-            expz - Math.Clamp(expz, MaxExponent - DividendClampLowOffset, MaxExponent - DividendClampHighOffset),
-            -MaxExponent);
+        // UGG override: UGG7001
+        // Why: libcu++ clamps the dividend exponent to [max_exponent - 10, max_exponent - 4] before scaling so numerator products neither overflow nor prematurely underflow.
+        var clampedExp = Math.Clamp(expz, MaxExponent - DividendClampLowOffset, MaxExponent - DividendClampHighOffset);
+        var ilogbz = Math.Max(expz - clampedExp, -MaxExponent);
         a = CudaCalls.scalbn(a, -ilogbz);
         b = CudaCalls.scalbn(b, -ilogbz);
         return ilogbz;
@@ -681,6 +682,8 @@ internal static class StdComplexDouble
         }
 
         double sd;
+        // UGG override: UGG7001
+        // Why: x = 1 is the branch point of complex asin/acos; splitting here keeps 1 - x and x - 1 non-negative so Hull-Fairgrieve-Tang avoids cancellation.
         if (x <= 1.0)
         {
             var d = Half * (a + x) * ((y * (y / (r + (x + 1.0)))) + (s + (1.0 - x)));
@@ -702,6 +705,8 @@ internal static class StdComplexDouble
             return CudaCalls.log(a + Math.Sqrt((a * a) - 1.0));
         }
 
+        // UGG override: UGG7001
+        // Why: x = 1 is the branch point of complex asin/acos; splitting here keeps 1 - x and x - 1 non-negative so Hull-Fairgrieve-Tang avoids cancellation.
         if (x < 1.0)
         {
             var am1 = Half * ((y * (y / (r + (x + 1.0)))) + (y * (y / (s + (1.0 - x)))));
