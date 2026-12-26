@@ -1,4 +1,4 @@
-Supprocom.CSharp2CUDA.Emulation: third-party notices
+Supprocom.CSharp2CUDA.Functions: third-party notices
 
 The library contains code ported to C# from CORE-MATH
 (https://gitlab.inria.fr/core-math/core-math), commit

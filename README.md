@@ -1,4 +1,4 @@
-# CSharp2CUDA.Emulation
+# CSharp2CUDA.Functions
 
 CUDA's device functions, types and threads in C#. A kernel runs on the processor, with a real thread for each thread of a block, so you can set a breakpoint in it, test it and run it in CI on a machine without a graphics card.
 
@@ -7,7 +7,7 @@ It's for C# developers who know CUDA code, port it or check it. The functions ke
 ## Install
 
 ```shell
-dotnet add package Supprocom.CSharp2CUDA.Emulation
+dotnet add package Supprocom.CSharp2CUDA.Functions
 ```
 
 It needs .NET 10. No CUDA installation, no driver and no graphics card.
@@ -17,9 +17,9 @@ It needs .NET 10. No CUDA installation, no driver and no graphics card.
 Two blocks of four threads. Each thread squares one value, and the first thread of each block adds them up.
 
 ```csharp
-using Supprocom.CSharp2CUDA.Emulation;
-using static Supprocom.CSharp2CUDA.Emulation.CudaCalls;
-using static Supprocom.CSharp2CUDA.Emulation.CudaFloat;
+using Supprocom.CSharp2CUDA.Functions;
+using static Supprocom.CSharp2CUDA.Functions.CudaCalls;
+using static Supprocom.CSharp2CUDA.Functions.CudaFloat;
 
 float[] values = [1, 2, 3, 4, 5, 6, 7, 8];
 float[] sums = new float[2];
@@ -68,15 +68,15 @@ Integer and bit functions, conversions, atomics, arithmetic with a rounding dire
 CUDA's compiler option `-ftz` decides whether very small `float` values become zero. Pick the class that matches your build, once for the project:
 
 ```csharp
-global using static Supprocom.CSharp2CUDA.Emulation.CudaFloat;      // -ftz=false, CUDA's default
-global using static Supprocom.CSharp2CUDA.Emulation.CudaFloatFtz;   // -ftz=true
+global using static Supprocom.CSharp2CUDA.Functions.CudaFloat;      // -ftz=false, CUDA's default
+global using static Supprocom.CSharp2CUDA.Functions.CudaFloatFtz;   // -ftz=true
 ```
 
 Use one of the two lines, not both. Arithmetic that has to flush goes through functions such as `__fadd_rn`, because C#'s own `+` keeps small values.
 
 ## Where the results come from
 
-[RESEARCH-DISCLOSURE.md](https://github.com/Supprocom/CSharp2CUDA.Emulation/blob/main/RESEARCH-DISCLOSURE.md) names the source of every function: NVIDIA's public documentation, the IEEE 754 standard, the NIST Digital Library of Mathematical Functions and CORE-MATH. No reverse engineering of CUDA against its license terms was done at any point.
+[RESEARCH-DISCLOSURE.md](https://github.com/Supprocom/CSharp2CUDA.Functions/blob/main/RESEARCH-DISCLOSURE.md) names the source of every function: NVIDIA's public documentation, the IEEE 754 standard, the NIST Digital Library of Mathematical Functions and CORE-MATH. No reverse engineering of CUDA against its license terms was done at any point.
 
 CUDA is a trademark of NVIDIA Corporation. This project isn't affiliated with NVIDIA.
 
@@ -88,4 +88,4 @@ Tiers, prices and checkout: https://supprocom.mkn8rn.com/
 
 ## License
 
-CSharp2CUDA.Emulation is available under your choice of the [Supprocom Commercial License 4.1](https://github.com/Supprocom/CSharp2CUDA.Emulation/blob/main/COMMERCIAL-LICENSE) or the [AGPL-3.0-only](https://github.com/Supprocom/CSharp2CUDA.Emulation/blob/main/LICENSE). [THIRD-PARTY-NOTICES.txt](https://github.com/Supprocom/CSharp2CUDA.Emulation/blob/main/THIRD-PARTY-NOTICES.txt) holds the notices of CORE-MATH, whose MIT-licensed code is part of this library.
+CSharp2CUDA.Functions is available under your choice of the [Supprocom Commercial License 4.1](https://github.com/Supprocom/CSharp2CUDA.Functions/blob/main/COMMERCIAL-LICENSE) or the [AGPL-3.0-only](https://github.com/Supprocom/CSharp2CUDA.Functions/blob/main/LICENSE). [THIRD-PARTY-NOTICES.txt](https://github.com/Supprocom/CSharp2CUDA.Functions/blob/main/THIRD-PARTY-NOTICES.txt) holds the notices of CORE-MATH, whose MIT-licensed code is part of this library.
