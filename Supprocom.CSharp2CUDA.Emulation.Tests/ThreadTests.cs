@@ -358,6 +358,81 @@ public sealed class ThreadTests
     }
 
     [Fact]
+    public void TrapStopsWaitingAndSpinningThreadsAndPreventsFurtherBlocks()
+    {
+        var flag = 0;
+        var blockZeroRan = 0;
+        var blockTwoRan = 0;
+        var continued = 0;
+
+        var error = Assert.Throws<InvalidOperationException>(() => launch(3, 4, () =>
+        {
+            if (blockIdx.x == 0 && threadIdx.x == 0)
+            {
+                Interlocked.Increment(ref blockZeroRan);
+            }
+            else if (blockIdx.x == 2)
+            {
+                Interlocked.Increment(ref blockTwoRan);
+            }
+            else if (blockIdx.x == 1)
+            {
+                if (threadIdx.x == 1)
+                {
+                    while (volatileLoad(ref flag) == 0)
+                    {
+                    }
+
+                    Interlocked.Increment(ref continued);
+                }
+                else if (threadIdx.x == 2)
+                {
+                    __trap();
+                }
+                else
+                {
+                    __syncthreads();
+                    Interlocked.Increment(ref continued);
+                }
+            }
+        }));
+
+        Assert.Contains("__trap()", error.Message, StringComparison.Ordinal);
+        Assert.Contains("block (1, 0, 0)", error.Message, StringComparison.Ordinal);
+        Assert.Contains("thread (2, 0, 0)", error.Message, StringComparison.Ordinal);
+        Assert.Equal(1, blockZeroRan);
+        Assert.Equal(0, blockTwoRan);
+        Assert.Equal(0, continued);
+    }
+
+    [Fact]
+    public void ALaunchAfterATrapStillRuns()
+    {
+        Assert.Throws<InvalidOperationException>(() => launch(1, 2, () =>
+        {
+            if (threadIdx.x == 0)
+            {
+                __trap();
+            }
+
+            __syncthreads();
+        }));
+
+        var ran = 0;
+        launch(2, 4, () => Interlocked.Increment(ref ran));
+
+        Assert.Equal(8, ran);
+    }
+
+    [Fact]
+    public void TrapOutsideALaunchThrows()
+    {
+        var error = Assert.Throws<InvalidOperationException>(__trap);
+
+        Assert.Contains("__trap()", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AThreadSeesTheVolatileFlagThatAnotherSets()
     {
         var total = 0;

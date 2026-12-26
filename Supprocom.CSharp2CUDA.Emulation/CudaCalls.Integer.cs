@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Emulation;
 
@@ -434,6 +435,27 @@ public static partial class CudaCalls
     public static long llabs(long a) =>
         a < 0 ? -a : a;
 
+    /// <summary>Gives the absolute value.</summary>
+    /// <remarks>
+    /// Result: exact. CUDA leaves the most negative value undefined. Uses CLong for C's platform-sized long.
+    /// Source: CUDA Math API, Integer Mathematical Functions.
+    /// </remarks>
+    [CudaName("abs")]
+    public static CLong abs(CLong a)
+    {
+        var magnitude = a.Value < 0 ? -a.Value : a.Value;
+        return OperatingSystem.IsWindows() ? new CLong((int)magnitude) : new CLong(magnitude);
+    }
+
+    /// <summary>Gives the absolute value.</summary>
+    /// <remarks>
+    /// Result: exact. CUDA leaves the most negative value undefined. Uses CLong for C's platform-sized long.
+    /// Source: CUDA Math API, Integer Mathematical Functions.
+    /// </remarks>
+    [CudaName("labs")]
+    public static CLong labs(CLong a) =>
+        abs(a);
+
     /// <summary>Gives the smaller of the two values.</summary>
     /// <remarks>
     /// Result: exact.
@@ -533,6 +555,42 @@ public static partial class CudaCalls
     public static ulong min(ulong a, long b) =>
         min(a, (ulong)b);
 
+    /// <summary>Gives the smaller of the two values.</summary>
+    /// <remarks>
+    /// Result: exact. Uses CLong for C's platform-sized long.
+    /// Source: CUDA Math API, Integer Mathematical Functions.
+    /// </remarks>
+    [CudaName("min")]
+    public static CLong min(CLong a, CLong b) =>
+        a.Value < b.Value ? a : b;
+
+    /// <summary>Gives the smaller of the two values.</summary>
+    /// <remarks>
+    /// Result: exact. Uses CULong for C's platform-sized unsigned long.
+    /// Source: CUDA Math API, Integer Mathematical Functions.
+    /// </remarks>
+    [CudaName("min")]
+    public static CULong min(CULong a, CULong b) =>
+        a.Value < b.Value ? a : b;
+
+    /// <summary>Converts the signed value to unsigned, as C does, and gives the smaller of the two.</summary>
+    /// <remarks>
+    /// Result: exact. Uses CLong and CULong for C's platform-sized long and unsigned long.
+    /// Source: CUDA Math API, Integer Mathematical Functions.
+    /// </remarks>
+    [CudaName("min")]
+    public static CULong min(CLong a, CULong b) =>
+        min(ToUnsigned(a), b);
+
+    /// <summary>Converts the signed value to unsigned, as C does, and gives the smaller of the two.</summary>
+    /// <remarks>
+    /// Result: exact. Uses CLong and CULong for C's platform-sized long and unsigned long.
+    /// Source: CUDA Math API, Integer Mathematical Functions.
+    /// </remarks>
+    [CudaName("min")]
+    public static CULong min(CULong a, CLong b) =>
+        min(a, ToUnsigned(b));
+
     /// <summary>Gives the larger of the two values.</summary>
     /// <remarks>
     /// Result: exact.
@@ -631,6 +689,45 @@ public static partial class CudaCalls
     [CudaName("max")]
     public static ulong max(ulong a, long b) =>
         max(a, (ulong)b);
+
+    /// <summary>Gives the larger of the two values.</summary>
+    /// <remarks>
+    /// Result: exact. Uses CLong for C's platform-sized long.
+    /// Source: CUDA Math API, Integer Mathematical Functions.
+    /// </remarks>
+    [CudaName("max")]
+    public static CLong max(CLong a, CLong b) =>
+        a.Value > b.Value ? a : b;
+
+    /// <summary>Gives the larger of the two values.</summary>
+    /// <remarks>
+    /// Result: exact. Uses CULong for C's platform-sized unsigned long.
+    /// Source: CUDA Math API, Integer Mathematical Functions.
+    /// </remarks>
+    [CudaName("max")]
+    public static CULong max(CULong a, CULong b) =>
+        a.Value > b.Value ? a : b;
+
+    /// <summary>Converts the signed value to unsigned, as C does, and gives the larger of the two.</summary>
+    /// <remarks>
+    /// Result: exact. Uses CLong and CULong for C's platform-sized long and unsigned long.
+    /// Source: CUDA Math API, Integer Mathematical Functions.
+    /// </remarks>
+    [CudaName("max")]
+    public static CULong max(CLong a, CULong b) =>
+        max(ToUnsigned(a), b);
+
+    /// <summary>Converts the signed value to unsigned, as C does, and gives the larger of the two.</summary>
+    /// <remarks>
+    /// Result: exact. Uses CLong and CULong for C's platform-sized long and unsigned long.
+    /// Source: CUDA Math API, Integer Mathematical Functions.
+    /// </remarks>
+    [CudaName("max")]
+    public static CULong max(CULong a, CLong b) =>
+        max(a, ToUnsigned(b));
+
+    private static CULong ToUnsigned(CLong a) =>
+        OperatingSystem.IsWindows() ? new CULong((uint)a.Value) : new CULong((nuint)a.Value);
 
     private static ulong Concatenate(uint hi, uint lo) => ((ulong)hi << 32) | lo;
 

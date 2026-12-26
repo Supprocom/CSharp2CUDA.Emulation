@@ -365,6 +365,264 @@ static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__int2float_rn(int x) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__int2float_ru(int x) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__int2float_rz(int x) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__int_as_float(int x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.char1 address) -> Supprocom.CSharp2CUDA.Emulation.char1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.char2 address) -> Supprocom.CSharp2CUDA.Emulation.char2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.char4 address) -> Supprocom.CSharp2CUDA.Emulation.char4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.double1 address) -> Supprocom.CSharp2CUDA.Emulation.double1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.double2 address) -> Supprocom.CSharp2CUDA.Emulation.double2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.double4 address) -> Supprocom.CSharp2CUDA.Emulation.double4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.float1 address) -> Supprocom.CSharp2CUDA.Emulation.float1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.float2 address) -> Supprocom.CSharp2CUDA.Emulation.float2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.float4 address) -> Supprocom.CSharp2CUDA.Emulation.float4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.int1 address) -> Supprocom.CSharp2CUDA.Emulation.int1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.int2 address) -> Supprocom.CSharp2CUDA.Emulation.int2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.int4 address) -> Supprocom.CSharp2CUDA.Emulation.int4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.longlong1 address) -> Supprocom.CSharp2CUDA.Emulation.longlong1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.longlong2 address) -> Supprocom.CSharp2CUDA.Emulation.longlong2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.longlong4 address) -> Supprocom.CSharp2CUDA.Emulation.longlong4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.short1 address) -> Supprocom.CSharp2CUDA.Emulation.short1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.short2 address) -> Supprocom.CSharp2CUDA.Emulation.short2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.short4 address) -> Supprocom.CSharp2CUDA.Emulation.short4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.uchar1 address) -> Supprocom.CSharp2CUDA.Emulation.uchar1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.uchar2 address) -> Supprocom.CSharp2CUDA.Emulation.uchar2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.uchar4 address) -> Supprocom.CSharp2CUDA.Emulation.uchar4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.uint1 address) -> Supprocom.CSharp2CUDA.Emulation.uint1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.uint2 address) -> Supprocom.CSharp2CUDA.Emulation.uint2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.uint4 address) -> Supprocom.CSharp2CUDA.Emulation.uint4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.ulonglong1 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.ulonglong2 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.ulonglong4 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.ushort1 address) -> Supprocom.CSharp2CUDA.Emulation.ushort1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.ushort2 address) -> Supprocom.CSharp2CUDA.Emulation.ushort2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref Supprocom.CSharp2CUDA.Emulation.ushort4 address) -> Supprocom.CSharp2CUDA.Emulation.ushort4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref System.Runtime.InteropServices.CLong address) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref System.Runtime.InteropServices.CULong address) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref bool address) -> bool
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref byte address) -> byte
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref double address) -> double
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref float address) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref int address) -> int
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref long address) -> long
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref sbyte address) -> sbyte
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref short address) -> short
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref uint address) -> uint
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref ulong address) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldca(ref ushort address) -> ushort
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.char1 address) -> Supprocom.CSharp2CUDA.Emulation.char1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.char2 address) -> Supprocom.CSharp2CUDA.Emulation.char2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.char4 address) -> Supprocom.CSharp2CUDA.Emulation.char4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.double1 address) -> Supprocom.CSharp2CUDA.Emulation.double1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.double2 address) -> Supprocom.CSharp2CUDA.Emulation.double2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.double4 address) -> Supprocom.CSharp2CUDA.Emulation.double4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.float1 address) -> Supprocom.CSharp2CUDA.Emulation.float1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.float2 address) -> Supprocom.CSharp2CUDA.Emulation.float2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.float4 address) -> Supprocom.CSharp2CUDA.Emulation.float4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.int1 address) -> Supprocom.CSharp2CUDA.Emulation.int1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.int2 address) -> Supprocom.CSharp2CUDA.Emulation.int2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.int4 address) -> Supprocom.CSharp2CUDA.Emulation.int4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.longlong1 address) -> Supprocom.CSharp2CUDA.Emulation.longlong1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.longlong2 address) -> Supprocom.CSharp2CUDA.Emulation.longlong2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.longlong4 address) -> Supprocom.CSharp2CUDA.Emulation.longlong4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.short1 address) -> Supprocom.CSharp2CUDA.Emulation.short1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.short2 address) -> Supprocom.CSharp2CUDA.Emulation.short2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.short4 address) -> Supprocom.CSharp2CUDA.Emulation.short4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.uchar1 address) -> Supprocom.CSharp2CUDA.Emulation.uchar1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.uchar2 address) -> Supprocom.CSharp2CUDA.Emulation.uchar2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.uchar4 address) -> Supprocom.CSharp2CUDA.Emulation.uchar4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.uint1 address) -> Supprocom.CSharp2CUDA.Emulation.uint1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.uint2 address) -> Supprocom.CSharp2CUDA.Emulation.uint2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.uint4 address) -> Supprocom.CSharp2CUDA.Emulation.uint4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.ulonglong1 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.ulonglong2 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.ulonglong4 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.ushort1 address) -> Supprocom.CSharp2CUDA.Emulation.ushort1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.ushort2 address) -> Supprocom.CSharp2CUDA.Emulation.ushort2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref Supprocom.CSharp2CUDA.Emulation.ushort4 address) -> Supprocom.CSharp2CUDA.Emulation.ushort4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref System.Runtime.InteropServices.CLong address) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref System.Runtime.InteropServices.CULong address) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref bool address) -> bool
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref byte address) -> byte
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref double address) -> double
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref float address) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref int address) -> int
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref long address) -> long
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref sbyte address) -> sbyte
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref short address) -> short
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref uint address) -> uint
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref ulong address) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcg(ref ushort address) -> ushort
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.char1 address) -> Supprocom.CSharp2CUDA.Emulation.char1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.char2 address) -> Supprocom.CSharp2CUDA.Emulation.char2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.char4 address) -> Supprocom.CSharp2CUDA.Emulation.char4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.double1 address) -> Supprocom.CSharp2CUDA.Emulation.double1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.double2 address) -> Supprocom.CSharp2CUDA.Emulation.double2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.double4 address) -> Supprocom.CSharp2CUDA.Emulation.double4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.float1 address) -> Supprocom.CSharp2CUDA.Emulation.float1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.float2 address) -> Supprocom.CSharp2CUDA.Emulation.float2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.float4 address) -> Supprocom.CSharp2CUDA.Emulation.float4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.int1 address) -> Supprocom.CSharp2CUDA.Emulation.int1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.int2 address) -> Supprocom.CSharp2CUDA.Emulation.int2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.int4 address) -> Supprocom.CSharp2CUDA.Emulation.int4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.longlong1 address) -> Supprocom.CSharp2CUDA.Emulation.longlong1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.longlong2 address) -> Supprocom.CSharp2CUDA.Emulation.longlong2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.longlong4 address) -> Supprocom.CSharp2CUDA.Emulation.longlong4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.short1 address) -> Supprocom.CSharp2CUDA.Emulation.short1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.short2 address) -> Supprocom.CSharp2CUDA.Emulation.short2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.short4 address) -> Supprocom.CSharp2CUDA.Emulation.short4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.uchar1 address) -> Supprocom.CSharp2CUDA.Emulation.uchar1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.uchar2 address) -> Supprocom.CSharp2CUDA.Emulation.uchar2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.uchar4 address) -> Supprocom.CSharp2CUDA.Emulation.uchar4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.uint1 address) -> Supprocom.CSharp2CUDA.Emulation.uint1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.uint2 address) -> Supprocom.CSharp2CUDA.Emulation.uint2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.uint4 address) -> Supprocom.CSharp2CUDA.Emulation.uint4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.ulonglong1 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.ulonglong2 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.ulonglong4 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.ushort1 address) -> Supprocom.CSharp2CUDA.Emulation.ushort1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.ushort2 address) -> Supprocom.CSharp2CUDA.Emulation.ushort2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref Supprocom.CSharp2CUDA.Emulation.ushort4 address) -> Supprocom.CSharp2CUDA.Emulation.ushort4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref System.Runtime.InteropServices.CLong address) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref System.Runtime.InteropServices.CULong address) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref bool address) -> bool
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref byte address) -> byte
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref double address) -> double
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref float address) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref int address) -> int
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref long address) -> long
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref sbyte address) -> sbyte
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref short address) -> short
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref uint address) -> uint
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref ulong address) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcs(ref ushort address) -> ushort
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.char1 address) -> Supprocom.CSharp2CUDA.Emulation.char1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.char2 address) -> Supprocom.CSharp2CUDA.Emulation.char2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.char4 address) -> Supprocom.CSharp2CUDA.Emulation.char4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.double1 address) -> Supprocom.CSharp2CUDA.Emulation.double1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.double2 address) -> Supprocom.CSharp2CUDA.Emulation.double2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.double4 address) -> Supprocom.CSharp2CUDA.Emulation.double4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.float1 address) -> Supprocom.CSharp2CUDA.Emulation.float1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.float2 address) -> Supprocom.CSharp2CUDA.Emulation.float2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.float4 address) -> Supprocom.CSharp2CUDA.Emulation.float4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.int1 address) -> Supprocom.CSharp2CUDA.Emulation.int1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.int2 address) -> Supprocom.CSharp2CUDA.Emulation.int2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.int4 address) -> Supprocom.CSharp2CUDA.Emulation.int4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.longlong1 address) -> Supprocom.CSharp2CUDA.Emulation.longlong1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.longlong2 address) -> Supprocom.CSharp2CUDA.Emulation.longlong2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.longlong4 address) -> Supprocom.CSharp2CUDA.Emulation.longlong4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.short1 address) -> Supprocom.CSharp2CUDA.Emulation.short1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.short2 address) -> Supprocom.CSharp2CUDA.Emulation.short2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.short4 address) -> Supprocom.CSharp2CUDA.Emulation.short4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.uchar1 address) -> Supprocom.CSharp2CUDA.Emulation.uchar1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.uchar2 address) -> Supprocom.CSharp2CUDA.Emulation.uchar2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.uchar4 address) -> Supprocom.CSharp2CUDA.Emulation.uchar4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.uint1 address) -> Supprocom.CSharp2CUDA.Emulation.uint1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.uint2 address) -> Supprocom.CSharp2CUDA.Emulation.uint2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.uint4 address) -> Supprocom.CSharp2CUDA.Emulation.uint4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.ulonglong1 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.ulonglong2 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.ulonglong4 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.ushort1 address) -> Supprocom.CSharp2CUDA.Emulation.ushort1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.ushort2 address) -> Supprocom.CSharp2CUDA.Emulation.ushort2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref Supprocom.CSharp2CUDA.Emulation.ushort4 address) -> Supprocom.CSharp2CUDA.Emulation.ushort4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref System.Runtime.InteropServices.CLong address) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref System.Runtime.InteropServices.CULong address) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref bool address) -> bool
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref byte address) -> byte
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref double address) -> double
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref float address) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref int address) -> int
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref long address) -> long
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref sbyte address) -> sbyte
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref short address) -> short
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref uint address) -> uint
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref ulong address) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldcv(ref ushort address) -> ushort
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.char1 address) -> Supprocom.CSharp2CUDA.Emulation.char1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.char2 address) -> Supprocom.CSharp2CUDA.Emulation.char2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.char4 address) -> Supprocom.CSharp2CUDA.Emulation.char4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.double1 address) -> Supprocom.CSharp2CUDA.Emulation.double1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.double2 address) -> Supprocom.CSharp2CUDA.Emulation.double2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.double4 address) -> Supprocom.CSharp2CUDA.Emulation.double4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.float1 address) -> Supprocom.CSharp2CUDA.Emulation.float1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.float2 address) -> Supprocom.CSharp2CUDA.Emulation.float2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.float4 address) -> Supprocom.CSharp2CUDA.Emulation.float4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.int1 address) -> Supprocom.CSharp2CUDA.Emulation.int1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.int2 address) -> Supprocom.CSharp2CUDA.Emulation.int2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.int4 address) -> Supprocom.CSharp2CUDA.Emulation.int4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.longlong1 address) -> Supprocom.CSharp2CUDA.Emulation.longlong1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.longlong2 address) -> Supprocom.CSharp2CUDA.Emulation.longlong2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.longlong4 address) -> Supprocom.CSharp2CUDA.Emulation.longlong4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.short1 address) -> Supprocom.CSharp2CUDA.Emulation.short1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.short2 address) -> Supprocom.CSharp2CUDA.Emulation.short2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.short4 address) -> Supprocom.CSharp2CUDA.Emulation.short4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.uchar1 address) -> Supprocom.CSharp2CUDA.Emulation.uchar1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.uchar2 address) -> Supprocom.CSharp2CUDA.Emulation.uchar2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.uchar4 address) -> Supprocom.CSharp2CUDA.Emulation.uchar4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.uint1 address) -> Supprocom.CSharp2CUDA.Emulation.uint1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.uint2 address) -> Supprocom.CSharp2CUDA.Emulation.uint2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.uint4 address) -> Supprocom.CSharp2CUDA.Emulation.uint4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.ulonglong1 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.ulonglong2 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.ulonglong4 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.ushort1 address) -> Supprocom.CSharp2CUDA.Emulation.ushort1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.ushort2 address) -> Supprocom.CSharp2CUDA.Emulation.ushort2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref Supprocom.CSharp2CUDA.Emulation.ushort4 address) -> Supprocom.CSharp2CUDA.Emulation.ushort4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref System.Runtime.InteropServices.CLong address) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref System.Runtime.InteropServices.CULong address) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref bool address) -> bool
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref byte address) -> byte
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref double address) -> double
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref float address) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref int address) -> int
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref long address) -> long
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref sbyte address) -> sbyte
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref short address) -> short
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref uint address) -> uint
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref ulong address) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldg(ref ushort address) -> ushort
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.char1 address) -> Supprocom.CSharp2CUDA.Emulation.char1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.char2 address) -> Supprocom.CSharp2CUDA.Emulation.char2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.char4 address) -> Supprocom.CSharp2CUDA.Emulation.char4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.double1 address) -> Supprocom.CSharp2CUDA.Emulation.double1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.double2 address) -> Supprocom.CSharp2CUDA.Emulation.double2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.double4 address) -> Supprocom.CSharp2CUDA.Emulation.double4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.float1 address) -> Supprocom.CSharp2CUDA.Emulation.float1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.float2 address) -> Supprocom.CSharp2CUDA.Emulation.float2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.float4 address) -> Supprocom.CSharp2CUDA.Emulation.float4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.int1 address) -> Supprocom.CSharp2CUDA.Emulation.int1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.int2 address) -> Supprocom.CSharp2CUDA.Emulation.int2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.int4 address) -> Supprocom.CSharp2CUDA.Emulation.int4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.longlong1 address) -> Supprocom.CSharp2CUDA.Emulation.longlong1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.longlong2 address) -> Supprocom.CSharp2CUDA.Emulation.longlong2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.longlong4 address) -> Supprocom.CSharp2CUDA.Emulation.longlong4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.short1 address) -> Supprocom.CSharp2CUDA.Emulation.short1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.short2 address) -> Supprocom.CSharp2CUDA.Emulation.short2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.short4 address) -> Supprocom.CSharp2CUDA.Emulation.short4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.uchar1 address) -> Supprocom.CSharp2CUDA.Emulation.uchar1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.uchar2 address) -> Supprocom.CSharp2CUDA.Emulation.uchar2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.uchar4 address) -> Supprocom.CSharp2CUDA.Emulation.uchar4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.uint1 address) -> Supprocom.CSharp2CUDA.Emulation.uint1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.uint2 address) -> Supprocom.CSharp2CUDA.Emulation.uint2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.uint4 address) -> Supprocom.CSharp2CUDA.Emulation.uint4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.ulonglong1 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.ulonglong2 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.ulonglong4 address) -> Supprocom.CSharp2CUDA.Emulation.ulonglong4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.ushort1 address) -> Supprocom.CSharp2CUDA.Emulation.ushort1
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.ushort2 address) -> Supprocom.CSharp2CUDA.Emulation.ushort2
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref Supprocom.CSharp2CUDA.Emulation.ushort4 address) -> Supprocom.CSharp2CUDA.Emulation.ushort4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref System.Runtime.InteropServices.CLong address) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref System.Runtime.InteropServices.CULong address) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref bool address) -> bool
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref byte address) -> byte
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref double address) -> double
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref float address) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref int address) -> int
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref long address) -> long
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref sbyte address) -> sbyte
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref short address) -> short
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref uint address) -> uint
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref ulong address) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ldlu(ref ushort address) -> ushort
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ll2double_rd(long x) -> double
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ll2double_rn(long x) -> double
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__ll2double_ru(long x) -> double
@@ -460,6 +718,178 @@ static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__shfl_xor_sync(uint mask, uint
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__shfl_xor_sync(uint mask, uint value, int laneMask, int width) -> uint
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__shfl_xor_sync(uint mask, ulong value, int laneMask) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__shfl_xor_sync(uint mask, ulong value, int laneMask, int width) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.char1 address, Supprocom.CSharp2CUDA.Emulation.char1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.char2 address, Supprocom.CSharp2CUDA.Emulation.char2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.char4 address, Supprocom.CSharp2CUDA.Emulation.char4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.double1 address, Supprocom.CSharp2CUDA.Emulation.double1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.double2 address, Supprocom.CSharp2CUDA.Emulation.double2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.double4 address, Supprocom.CSharp2CUDA.Emulation.double4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.float1 address, Supprocom.CSharp2CUDA.Emulation.float1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.float2 address, Supprocom.CSharp2CUDA.Emulation.float2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.float4 address, Supprocom.CSharp2CUDA.Emulation.float4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.int1 address, Supprocom.CSharp2CUDA.Emulation.int1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.int2 address, Supprocom.CSharp2CUDA.Emulation.int2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.int4 address, Supprocom.CSharp2CUDA.Emulation.int4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.longlong1 address, Supprocom.CSharp2CUDA.Emulation.longlong1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.longlong2 address, Supprocom.CSharp2CUDA.Emulation.longlong2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.longlong4 address, Supprocom.CSharp2CUDA.Emulation.longlong4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.short1 address, Supprocom.CSharp2CUDA.Emulation.short1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.short2 address, Supprocom.CSharp2CUDA.Emulation.short2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.short4 address, Supprocom.CSharp2CUDA.Emulation.short4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.uchar1 address, Supprocom.CSharp2CUDA.Emulation.uchar1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.uchar2 address, Supprocom.CSharp2CUDA.Emulation.uchar2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.uchar4 address, Supprocom.CSharp2CUDA.Emulation.uchar4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.uint1 address, Supprocom.CSharp2CUDA.Emulation.uint1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.uint2 address, Supprocom.CSharp2CUDA.Emulation.uint2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.uint4 address, Supprocom.CSharp2CUDA.Emulation.uint4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.ulonglong1 address, Supprocom.CSharp2CUDA.Emulation.ulonglong1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.ulonglong2 address, Supprocom.CSharp2CUDA.Emulation.ulonglong2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.ulonglong4 address, Supprocom.CSharp2CUDA.Emulation.ulonglong4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.ushort1 address, Supprocom.CSharp2CUDA.Emulation.ushort1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.ushort2 address, Supprocom.CSharp2CUDA.Emulation.ushort2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref Supprocom.CSharp2CUDA.Emulation.ushort4 address, Supprocom.CSharp2CUDA.Emulation.ushort4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref System.Runtime.InteropServices.CLong address, System.Runtime.InteropServices.CLong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref System.Runtime.InteropServices.CULong address, System.Runtime.InteropServices.CULong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref bool address, bool value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref byte address, byte value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref double address, double value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref float address, float value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref int address, int value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref long address, long value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref sbyte address, sbyte value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref short address, short value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref uint address, uint value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref ulong address, ulong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcg(ref ushort address, ushort value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.char1 address, Supprocom.CSharp2CUDA.Emulation.char1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.char2 address, Supprocom.CSharp2CUDA.Emulation.char2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.char4 address, Supprocom.CSharp2CUDA.Emulation.char4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.double1 address, Supprocom.CSharp2CUDA.Emulation.double1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.double2 address, Supprocom.CSharp2CUDA.Emulation.double2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.double4 address, Supprocom.CSharp2CUDA.Emulation.double4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.float1 address, Supprocom.CSharp2CUDA.Emulation.float1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.float2 address, Supprocom.CSharp2CUDA.Emulation.float2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.float4 address, Supprocom.CSharp2CUDA.Emulation.float4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.int1 address, Supprocom.CSharp2CUDA.Emulation.int1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.int2 address, Supprocom.CSharp2CUDA.Emulation.int2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.int4 address, Supprocom.CSharp2CUDA.Emulation.int4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.longlong1 address, Supprocom.CSharp2CUDA.Emulation.longlong1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.longlong2 address, Supprocom.CSharp2CUDA.Emulation.longlong2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.longlong4 address, Supprocom.CSharp2CUDA.Emulation.longlong4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.short1 address, Supprocom.CSharp2CUDA.Emulation.short1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.short2 address, Supprocom.CSharp2CUDA.Emulation.short2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.short4 address, Supprocom.CSharp2CUDA.Emulation.short4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.uchar1 address, Supprocom.CSharp2CUDA.Emulation.uchar1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.uchar2 address, Supprocom.CSharp2CUDA.Emulation.uchar2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.uchar4 address, Supprocom.CSharp2CUDA.Emulation.uchar4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.uint1 address, Supprocom.CSharp2CUDA.Emulation.uint1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.uint2 address, Supprocom.CSharp2CUDA.Emulation.uint2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.uint4 address, Supprocom.CSharp2CUDA.Emulation.uint4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.ulonglong1 address, Supprocom.CSharp2CUDA.Emulation.ulonglong1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.ulonglong2 address, Supprocom.CSharp2CUDA.Emulation.ulonglong2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.ulonglong4 address, Supprocom.CSharp2CUDA.Emulation.ulonglong4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.ushort1 address, Supprocom.CSharp2CUDA.Emulation.ushort1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.ushort2 address, Supprocom.CSharp2CUDA.Emulation.ushort2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref Supprocom.CSharp2CUDA.Emulation.ushort4 address, Supprocom.CSharp2CUDA.Emulation.ushort4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref System.Runtime.InteropServices.CLong address, System.Runtime.InteropServices.CLong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref System.Runtime.InteropServices.CULong address, System.Runtime.InteropServices.CULong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref bool address, bool value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref byte address, byte value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref double address, double value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref float address, float value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref int address, int value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref long address, long value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref sbyte address, sbyte value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref short address, short value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref uint address, uint value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref ulong address, ulong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stcs(ref ushort address, ushort value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.char1 address, Supprocom.CSharp2CUDA.Emulation.char1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.char2 address, Supprocom.CSharp2CUDA.Emulation.char2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.char4 address, Supprocom.CSharp2CUDA.Emulation.char4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.double1 address, Supprocom.CSharp2CUDA.Emulation.double1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.double2 address, Supprocom.CSharp2CUDA.Emulation.double2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.double4 address, Supprocom.CSharp2CUDA.Emulation.double4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.float1 address, Supprocom.CSharp2CUDA.Emulation.float1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.float2 address, Supprocom.CSharp2CUDA.Emulation.float2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.float4 address, Supprocom.CSharp2CUDA.Emulation.float4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.int1 address, Supprocom.CSharp2CUDA.Emulation.int1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.int2 address, Supprocom.CSharp2CUDA.Emulation.int2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.int4 address, Supprocom.CSharp2CUDA.Emulation.int4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.longlong1 address, Supprocom.CSharp2CUDA.Emulation.longlong1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.longlong2 address, Supprocom.CSharp2CUDA.Emulation.longlong2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.longlong4 address, Supprocom.CSharp2CUDA.Emulation.longlong4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.short1 address, Supprocom.CSharp2CUDA.Emulation.short1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.short2 address, Supprocom.CSharp2CUDA.Emulation.short2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.short4 address, Supprocom.CSharp2CUDA.Emulation.short4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.uchar1 address, Supprocom.CSharp2CUDA.Emulation.uchar1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.uchar2 address, Supprocom.CSharp2CUDA.Emulation.uchar2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.uchar4 address, Supprocom.CSharp2CUDA.Emulation.uchar4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.uint1 address, Supprocom.CSharp2CUDA.Emulation.uint1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.uint2 address, Supprocom.CSharp2CUDA.Emulation.uint2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.uint4 address, Supprocom.CSharp2CUDA.Emulation.uint4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.ulonglong1 address, Supprocom.CSharp2CUDA.Emulation.ulonglong1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.ulonglong2 address, Supprocom.CSharp2CUDA.Emulation.ulonglong2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.ulonglong4 address, Supprocom.CSharp2CUDA.Emulation.ulonglong4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.ushort1 address, Supprocom.CSharp2CUDA.Emulation.ushort1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.ushort2 address, Supprocom.CSharp2CUDA.Emulation.ushort2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref Supprocom.CSharp2CUDA.Emulation.ushort4 address, Supprocom.CSharp2CUDA.Emulation.ushort4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref System.Runtime.InteropServices.CLong address, System.Runtime.InteropServices.CLong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref System.Runtime.InteropServices.CULong address, System.Runtime.InteropServices.CULong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref bool address, bool value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref byte address, byte value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref double address, double value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref float address, float value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref int address, int value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref long address, long value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref sbyte address, sbyte value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref short address, short value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref uint address, uint value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref ulong address, ulong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwb(ref ushort address, ushort value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.char1 address, Supprocom.CSharp2CUDA.Emulation.char1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.char2 address, Supprocom.CSharp2CUDA.Emulation.char2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.char4 address, Supprocom.CSharp2CUDA.Emulation.char4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.double1 address, Supprocom.CSharp2CUDA.Emulation.double1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.double2 address, Supprocom.CSharp2CUDA.Emulation.double2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.double4 address, Supprocom.CSharp2CUDA.Emulation.double4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.float1 address, Supprocom.CSharp2CUDA.Emulation.float1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.float2 address, Supprocom.CSharp2CUDA.Emulation.float2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.float4 address, Supprocom.CSharp2CUDA.Emulation.float4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.int1 address, Supprocom.CSharp2CUDA.Emulation.int1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.int2 address, Supprocom.CSharp2CUDA.Emulation.int2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.int4 address, Supprocom.CSharp2CUDA.Emulation.int4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.longlong1 address, Supprocom.CSharp2CUDA.Emulation.longlong1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.longlong2 address, Supprocom.CSharp2CUDA.Emulation.longlong2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.longlong4 address, Supprocom.CSharp2CUDA.Emulation.longlong4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.short1 address, Supprocom.CSharp2CUDA.Emulation.short1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.short2 address, Supprocom.CSharp2CUDA.Emulation.short2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.short4 address, Supprocom.CSharp2CUDA.Emulation.short4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.uchar1 address, Supprocom.CSharp2CUDA.Emulation.uchar1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.uchar2 address, Supprocom.CSharp2CUDA.Emulation.uchar2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.uchar4 address, Supprocom.CSharp2CUDA.Emulation.uchar4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.uint1 address, Supprocom.CSharp2CUDA.Emulation.uint1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.uint2 address, Supprocom.CSharp2CUDA.Emulation.uint2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.uint4 address, Supprocom.CSharp2CUDA.Emulation.uint4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.ulonglong1 address, Supprocom.CSharp2CUDA.Emulation.ulonglong1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.ulonglong2 address, Supprocom.CSharp2CUDA.Emulation.ulonglong2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.ulonglong4 address, Supprocom.CSharp2CUDA.Emulation.ulonglong4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.ushort1 address, Supprocom.CSharp2CUDA.Emulation.ushort1 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.ushort2 address, Supprocom.CSharp2CUDA.Emulation.ushort2 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref Supprocom.CSharp2CUDA.Emulation.ushort4 address, Supprocom.CSharp2CUDA.Emulation.ushort4 value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref System.Runtime.InteropServices.CLong address, System.Runtime.InteropServices.CLong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref System.Runtime.InteropServices.CULong address, System.Runtime.InteropServices.CULong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref bool address, bool value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref byte address, byte value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref double address, double value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref float address, float value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref int address, int value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref long address, long value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref sbyte address, sbyte value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref short address, short value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref uint address, uint value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref ulong address, ulong value) -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__stwt(ref ushort address, ushort value) -> void
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__syncthreads() -> void
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__syncthreads_and(int predicate) -> int
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__syncthreads_count(int predicate) -> int
@@ -468,6 +898,7 @@ static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__syncwarp(uint mask = 42949672
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__threadfence() -> void
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__threadfence_block() -> void
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__threadfence_system() -> void
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__trap() -> void
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__uhadd(uint x, uint y) -> uint
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__uint2double_rn(uint x) -> double
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__uint2float_rd(uint x) -> float
@@ -524,6 +955,7 @@ static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__vimin3_u16x2(uint a, uint b, 
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__vimin3_u32(uint a, uint b, uint c) -> uint
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__vimin_s16x2_relu(uint a, uint b) -> uint
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.__vimin_s32_relu(int a, int b) -> int
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.abs(System.Runtime.InteropServices.CLong a) -> System.Runtime.InteropServices.CLong
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.abs(int a) -> int
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.abs(long a) -> long
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.acos(double x) -> double
@@ -681,6 +1113,7 @@ static Supprocom.CSharp2CUDA.Emulation.CudaCalls.isnan(float a) -> int
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.j0(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.j1(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.jn(int n, double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.labs(System.Runtime.InteropServices.CLong a) -> System.Runtime.InteropServices.CLong
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.launch(Supprocom.CSharp2CUDA.Emulation.dim3 grid, Supprocom.CSharp2CUDA.Emulation.dim3 block, System.Action! kernel) -> void
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.launch(Supprocom.CSharp2CUDA.Emulation.dim3 grid, Supprocom.CSharp2CUDA.Emulation.dim3 block, int sharedBytes, System.Action! kernel) -> void
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.ldexp(double x, int exp) -> double
@@ -699,6 +1132,10 @@ static Supprocom.CSharp2CUDA.Emulation.CudaCalls.log1p(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.log2(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.logb(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.logbf(float x) -> float
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.lrint(double x) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.lrintf(float x) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.lround(double x) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.lroundf(float x) -> System.Runtime.InteropServices.CLong
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.make_char1(sbyte x) -> Supprocom.CSharp2CUDA.Emulation.char1
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.make_char2(sbyte x, sbyte y) -> Supprocom.CSharp2CUDA.Emulation.char2
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.make_char3(sbyte x, sbyte y, sbyte z) -> Supprocom.CSharp2CUDA.Emulation.char3
@@ -739,6 +1176,10 @@ static Supprocom.CSharp2CUDA.Emulation.CudaCalls.make_ushort1(ushort x) -> Suppr
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.make_ushort2(ushort x, ushort y) -> Supprocom.CSharp2CUDA.Emulation.ushort2
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.make_ushort3(ushort x, ushort y, ushort z) -> Supprocom.CSharp2CUDA.Emulation.ushort3
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.make_ushort4(ushort x, ushort y, ushort z, ushort w) -> Supprocom.CSharp2CUDA.Emulation.ushort4
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.max(System.Runtime.InteropServices.CLong a, System.Runtime.InteropServices.CLong b) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.max(System.Runtime.InteropServices.CLong a, System.Runtime.InteropServices.CULong b) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.max(System.Runtime.InteropServices.CULong a, System.Runtime.InteropServices.CLong b) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.max(System.Runtime.InteropServices.CULong a, System.Runtime.InteropServices.CULong b) -> System.Runtime.InteropServices.CULong
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.max(double a, double b) -> double
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.max(int a, int b) -> int
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.max(int a, uint b) -> uint
@@ -748,6 +1189,10 @@ static Supprocom.CSharp2CUDA.Emulation.CudaCalls.max(uint a, int b) -> uint
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.max(uint a, uint b) -> uint
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.max(ulong a, long b) -> ulong
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.max(ulong a, ulong b) -> ulong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.min(System.Runtime.InteropServices.CLong a, System.Runtime.InteropServices.CLong b) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.min(System.Runtime.InteropServices.CLong a, System.Runtime.InteropServices.CULong b) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.min(System.Runtime.InteropServices.CULong a, System.Runtime.InteropServices.CLong b) -> System.Runtime.InteropServices.CULong
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.min(System.Runtime.InteropServices.CULong a, System.Runtime.InteropServices.CULong b) -> System.Runtime.InteropServices.CULong
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.min(double a, double b) -> double
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.min(int a, int b) -> int
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.min(int a, uint b) -> uint
@@ -785,6 +1230,8 @@ static Supprocom.CSharp2CUDA.Emulation.CudaCalls.rnorm4d(double a, double b, dou
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.round(double x) -> double
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.roundf(float x) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.rsqrt(double x) -> double
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.scalbln(double x, System.Runtime.InteropServices.CLong n) -> double
+static Supprocom.CSharp2CUDA.Emulation.CudaCalls.scalblnf(float x, System.Runtime.InteropServices.CLong n) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.scalbn(double x, int n) -> double
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.scalbnf(float x, int n) -> float
 static Supprocom.CSharp2CUDA.Emulation.CudaCalls.shared<T>(string! name, string! file = "", string! member = "") -> T

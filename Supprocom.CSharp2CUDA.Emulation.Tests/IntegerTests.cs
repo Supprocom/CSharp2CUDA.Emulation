@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Xunit;
 
 namespace Supprocom.CSharp2CUDA.Emulation.Tests;
@@ -6,6 +7,8 @@ namespace Supprocom.CSharp2CUDA.Emulation.Tests;
 /// <summary>The integer calls against their definitions, worked out in BigInteger and bit by bit.</summary>
 public sealed class IntegerTests
 {
+    private static readonly bool HasWideCLong = !OperatingSystem.IsWindows() && Environment.Is64BitProcess;
+
     [Fact]
     public void BitReversalMovesBitNToTheOppositeEnd()
     {
@@ -239,6 +242,17 @@ public sealed class IntegerTests
             Assert.Equal((long)BigInteger.Abs(x), CudaCalls.abs(x));
             Assert.Equal((long)BigInteger.Abs(x), CudaCalls.llabs(x));
         }
+
+        long[] longValues = HasWideCLong
+            ? [.. Inputs.Values64.Select(x => (long)x).Where(x => x != long.MinValue), -5_000_000_000L, 5_000_000_000L]
+            : [.. Inputs.Values32.Select(x => (long)(int)x).Where(x => x != int.MinValue)];
+        foreach (var x in longValues)
+        {
+            var value = ToCLong(x);
+            var expected = ToCLong(Math.Abs(x));
+            Assert.Equal(expected, CudaCalls.abs(value));
+            Assert.Equal(expected, CudaCalls.labs(value));
+        }
     }
 
     [Fact]
@@ -278,6 +292,41 @@ public sealed class IntegerTests
             }
         }
     }
+
+    [Fact]
+    public void SmallerAndLargerForCLongAndCULong()
+    {
+        var maxUnsigned = OperatingSystem.IsWindows() ? new CULong(uint.MaxValue) : new CULong(nuint.MaxValue);
+        Assert.Equal(new CULong(1U), CudaCalls.min(new CLong(-1), new CULong(1U)));
+        Assert.Equal(new CULong(1U), CudaCalls.min(new CULong(1U), new CLong(-1)));
+        Assert.Equal(maxUnsigned, CudaCalls.max(new CLong(-1), new CULong(1U)));
+        Assert.Equal(maxUnsigned, CudaCalls.max(new CULong(1U), new CLong(-1)));
+
+        ulong[] values = HasWideCLong
+            ? [.. Inputs.Values64, unchecked((ulong)-5_000_000_000L), 5_000_000_000UL]
+            : [.. Inputs.Values32.Select(x => (ulong)x)];
+        foreach (var a in values)
+        {
+            foreach (var b in values)
+            {
+                var (low, high) = (Math.Min(a, b), Math.Max(a, b));
+                var (sa, sb) = HasWideCLong ? ((long)a, (long)b) : ((long)(int)a, (long)(int)b);
+                var (signedLow, signedHigh) = (Math.Min(sa, sb), Math.Max(sa, sb));
+                var (cla, clb) = (ToCLong(sa), ToCLong(sb));
+                var (cula, culb) = (ToCULong(a), ToCULong(b));
+                Assert.Equal((ToCLong(signedLow), ToCLong(signedHigh)), (CudaCalls.min(cla, clb), CudaCalls.max(cla, clb)));
+                Assert.Equal((ToCULong(low), ToCULong(high)), (CudaCalls.min(cula, culb), CudaCalls.max(cula, culb)));
+                Assert.Equal((ToCULong(low), ToCULong(high)), (CudaCalls.min(cla, culb), CudaCalls.max(cla, culb)));
+                Assert.Equal((ToCULong(low), ToCULong(high)), (CudaCalls.min(cula, clb), CudaCalls.max(cula, clb)));
+            }
+        }
+    }
+
+    private static CLong ToCLong(long value) =>
+        OperatingSystem.IsWindows() ? new CLong((int)value) : new CLong((nint)value);
+
+    private static CULong ToCULong(ulong value) =>
+        OperatingSystem.IsWindows() ? new CULong((uint)value) : new CULong((nuint)value);
 
     private static List<bool> Bits(ulong x, int width) =>
         [.. Enumerable.Range(0, width).Select(i => ((x >> i) & 1) == 1)];

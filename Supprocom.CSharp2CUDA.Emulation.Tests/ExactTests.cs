@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Xunit;
 using static Supprocom.CSharp2CUDA.Emulation.CudaCalls;
 using static Supprocom.CSharp2CUDA.Emulation.Tests.Reference;
@@ -14,6 +15,7 @@ public sealed class ExactTests
     private const double Max = double.MaxValue;
     private const float InfF = float.PositiveInfinity;
     private const float TinyF = float.Epsilon;
+    private static readonly bool HasWideCLong = !OperatingSystem.IsWindows() && Environment.Is64BitProcess;
 
     [Fact]
     public void AbsoluteValue()
@@ -240,6 +242,7 @@ public sealed class ExactTests
     public void RoundingToAnIntegerMatchesExactArithmetic()
     {
         var small = Inputs.Random(21, 20_000).Select(bits => ((long)bits >> 40) / 4.0).ToArray();
+        var longLimit = HasWideCLong ? 9.2e18 : 2.1e9;
         foreach (var x in DoubleEdges.Concat(RandomDoubles(22, 20_000)).Concat(small).Where(double.IsFinite))
         {
             Same(Integral(x, Rounding.Up, false), ceil(x));
@@ -252,9 +255,16 @@ public sealed class ExactTests
                 Assert.Equal((long)Integral(x, Rounding.NearestEven, false), llrint(x));
                 Assert.Equal((long)Integral(x, Rounding.NearestEven, true), llround(x));
             }
+
+            if (Math.Abs(x) < longLimit)
+            {
+                Assert.Equal(CLongOf((long)Integral(x, Rounding.NearestEven, false)), lrint(x));
+                Assert.Equal(CLongOf((long)Integral(x, Rounding.NearestEven, true)), lround(x));
+            }
         }
 
         var quarters = small.Select(x => (float)x);
+        var singleLongLimit = HasWideCLong ? 9.2e18f : 2.1e9f;
         foreach (var x in SingleEdges.Concat(RandomSingles(23, 20_000)).Concat(quarters).Where(float.IsFinite))
         {
             Same(Integral(x, Rounding.TowardZero, false), truncf(x));
@@ -265,6 +275,12 @@ public sealed class ExactTests
             {
                 Assert.Equal((long)Integral(x, Rounding.NearestEven, false), llrintf(x));
                 Assert.Equal((long)Integral(x, Rounding.NearestEven, true), llroundf(x));
+            }
+
+            if (MathF.Abs(x) < singleLongLimit)
+            {
+                Assert.Equal(CLongOf((long)Integral(x, Rounding.NearestEven, false)), lrintf(x));
+                Assert.Equal(CLongOf((long)Integral(x, Rounding.NearestEven, true)), lroundf(x));
             }
         }
     }
@@ -280,6 +296,46 @@ public sealed class ExactTests
         Assert.Equal(long.MinValue, llround(-9223372036854775808.0));
         Assert.Equal(2L, llrintf(2.5f));
         Assert.Equal(3L, llroundf(2.5f));
+    }
+
+    [Fact]
+    public void RoundingToLong()
+    {
+        Assert.Equal(new CLong(0), lrint(0.5));
+        Assert.Equal(new CLong(0), lrint(-0.5));
+        Assert.Equal(new CLong(2), lrint(1.5));
+        Assert.Equal(new CLong(2), lrint(2.5));
+        Assert.Equal(new CLong(-2), lrint(-2.5));
+        Assert.Equal(new CLong(0), lrint(0.49999999999999994));
+        Assert.Equal(new CLong(1), lround(0.5));
+        Assert.Equal(new CLong(-1), lround(-0.5));
+        Assert.Equal(new CLong(2), lround(1.5));
+        Assert.Equal(new CLong(3), lround(2.5));
+        Assert.Equal(new CLong(-3), lround(-2.5));
+        Assert.Equal(new CLong(0), lround(0.49999999999999994));
+        Assert.Equal(new CLong(int.MinValue), lrint(-2147483648.0));
+        Assert.Equal(new CLong(int.MinValue), lround(-2147483648.0));
+        Assert.Equal(new CLong(0), lrintf(0.5f));
+        Assert.Equal(new CLong(0), lrintf(-0.5f));
+        Assert.Equal(new CLong(2), lrintf(1.5f));
+        Assert.Equal(new CLong(2), lrintf(2.5f));
+        Assert.Equal(new CLong(-2), lrintf(-2.5f));
+        Assert.Equal(new CLong(0), lrintf(MathF.BitDecrement(0.5f)));
+        Assert.Equal(new CLong(1), lroundf(0.5f));
+        Assert.Equal(new CLong(-1), lroundf(-0.5f));
+        Assert.Equal(new CLong(2), lroundf(1.5f));
+        Assert.Equal(new CLong(3), lroundf(2.5f));
+        Assert.Equal(new CLong(-3), lroundf(-2.5f));
+        Assert.Equal(new CLong(0), lroundf(MathF.BitDecrement(0.5f)));
+        Assert.Equal(new CLong(int.MinValue), lrintf(-2147483648.0f));
+        Assert.Equal(new CLong(int.MinValue), lroundf(-2147483648.0f));
+        if (HasWideCLong)
+        {
+            Assert.Equal(CLongOf(long.MinValue), lrint(-9223372036854775808.0));
+            Assert.Equal(CLongOf(long.MinValue), lround(-9223372036854775808.0));
+            Assert.Equal(CLongOf(long.MinValue), lrintf(-9223372036854775808.0f));
+            Assert.Equal(CLongOf(long.MinValue), lroundf(-9223372036854775808.0f));
+        }
     }
 
     [Fact]
@@ -364,6 +420,7 @@ public sealed class ExactTests
             var expected = Scaled(x, n, Format.Double);
             Same(expected, scalbn(x, n));
             Same(expected, ldexp(x, n));
+            Same(expected, scalbln(x, new CLong(n)));
         }
 
         var singles = Inputs.Random(43, 10_000).Select(bits =>
@@ -373,6 +430,7 @@ public sealed class ExactTests
             var expected = Scaled(x, n, Format.Single);
             Same(expected, scalbnf(x, n));
             Same(expected, ldexpf(x, n));
+            Same(expected, scalblnf(x, new CLong(n)));
         }
 
         // 1.5 * 2^-1074 is half way between two denormals: the even one.
@@ -380,6 +438,36 @@ public sealed class ExactTests
         Same(Tiny, scalbn(Math.BitIncrement(1), -1075));
         Same(0.0, scalbn(1, -1075));
         Same(-0.0, scalbn(-1, -1075));
+    }
+
+    [Fact]
+    public void ScalingByWideCLongExponentsClampsToIntRange()
+    {
+        if (!HasWideCLong)
+        {
+            return;
+        }
+
+        CLong[] wideExponents =
+        [
+            CLongOf(long.MinValue),
+            CLongOf((long)int.MinValue - 1),
+            CLongOf((long)int.MaxValue + 1),
+            CLongOf(long.MaxValue),
+        ];
+        foreach (var n in wideExponents)
+        {
+            var bound = n.Value < 0 ? int.MinValue : int.MaxValue;
+            foreach (var x in DoubleEdges)
+            {
+                Same(Scaled(x, bound, Format.Double), scalbln(x, n));
+            }
+
+            foreach (var x in SingleEdges)
+            {
+                Same(Scaled(x, bound, Format.Single), scalblnf(x, n));
+            }
+        }
     }
 
     [Fact]
@@ -565,4 +653,7 @@ public sealed class ExactTests
         var exponent = number.Exponent + Math.Clamp(n, -5000, 5000);
         return Reference.Round(number.Negative, number.Significand, 1, exponent, format, Rounding.NearestEven);
     }
+
+    private static CLong CLongOf(long value) =>
+        OperatingSystem.IsWindows() ? new CLong((int)value) : new CLong((nint)value);
 }

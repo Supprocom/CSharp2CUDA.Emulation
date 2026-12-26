@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Supprocom.CSharp2CUDA.Emulation;
 
@@ -182,6 +183,29 @@ public static partial class CudaCalls
     {
         CudaThread.ThrowIfStopped();
         Thread.Sleep(TimeSpan.FromTicks(nanoseconds / TimeSpan.NanosecondsPerTick));
+    }
+
+    /// <summary>Aborts the running kernel and throws <see cref="InvalidOperationException"/> from <c>launch</c>.</summary>
+    /// <remarks>
+    /// <para>
+    /// Inside <c>launch</c>, this stops the other threads at their next barrier, warp call, atomic, fence,
+    /// volatile or cache-hint load, or <c>__nanosleep</c>, prevents further blocks from running, and throws
+    /// <see cref="InvalidOperationException"/> from <c>launch</c>. Unlike a CUDA device context, subsequent
+    /// launches in the same process still run. Outside <c>launch</c>, it throws <see cref="InvalidOperationException"/>.
+    /// </para>
+    /// <para>Result: exact; aborts execution.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Trap Function".</para>
+    /// </remarks>
+    [DoesNotReturn]
+    [CudaName("__trap")]
+    public static void __trap()
+    {
+        if (CudaThread.Running is { } thread)
+        {
+            thread.Block.Trap(thread);
+        }
+
+        throw new InvalidOperationException("Execution was aborted by __trap().");
     }
 
     /// <summary>The low 32 bits of a counter that only counts up, then wraps.</summary>

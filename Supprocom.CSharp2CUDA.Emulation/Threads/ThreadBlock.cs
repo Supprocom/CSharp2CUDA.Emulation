@@ -90,6 +90,16 @@ internal sealed class ThreadBlock : IDisposable
         }
     }
 
+    /// <summary>Aborts the launch and wakes every waiting thread so all of them exit.</summary>
+    public void Trap(CudaThread thread)
+    {
+        var error = new InvalidOperationException(
+            $"Kernel aborted by __trap() in block ({BlockIdx.x}, {BlockIdx.y}, {BlockIdx.z}), " +
+            $"thread ({thread.ThreadIdx.x}, {thread.ThreadIdx.y}, {thread.ThreadIdx.z}).");
+        Stop(error);
+        throw error;
+    }
+
     /// <summary>The lanes of a warp whose threads haven't finished.</summary>
     public uint LiveLanes(int warp) => Volatile.Read(ref _liveLanes[warp]);
 

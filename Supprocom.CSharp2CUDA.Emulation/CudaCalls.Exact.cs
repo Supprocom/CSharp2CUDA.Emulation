@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Supprocom.CSharp2CUDA.Emulation;
 
 public static partial class CudaCalls
@@ -291,6 +293,42 @@ public static partial class CudaCalls
     [CudaName("llround")]
     public static long llround(double x) => (long)round(x);
 
+    /// <summary>The nearest integer as a long, halfway cases to the even one.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA Math API, group__CUDA__MATH__SINGLE.html. CUDA leaves the result undefined when it
+    /// does not fit a long int. Uses CLong for C's platform-sized long.
+    /// </remarks>
+    [CudaName("lrintf")]
+    public static CLong lrintf(float x) => ToCLong(rintf(x));
+
+    /// <summary>The nearest integer as a long, halfway cases to the even one.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA Math API, group__CUDA__MATH__DOUBLE.html. CUDA leaves the result undefined when it
+    /// does not fit a long int. Uses CLong for C's platform-sized long.
+    /// </remarks>
+    [CudaName("lrint")]
+    public static CLong lrint(double x) => ToCLong(rint(x));
+
+    /// <summary>The nearest integer as a long, halfway cases away from zero.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA Math API, group__CUDA__MATH__SINGLE.html. CUDA leaves the result undefined when it
+    /// does not fit a long int. Uses CLong for C's platform-sized long.
+    /// </remarks>
+    [CudaName("lroundf")]
+    public static CLong lroundf(float x) => ToCLong(roundf(x));
+
+    /// <summary>The nearest integer as a long, halfway cases away from zero.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA Math API, group__CUDA__MATH__DOUBLE.html. CUDA leaves the result undefined when it
+    /// does not fit a long int. Uses CLong for C's platform-sized long.
+    /// </remarks>
+    [CudaName("lround")]
+    public static CLong lround(double x) => ToCLong(round(x));
+
     /// <summary>Splits x into m * 2^n with |m| in [0.5, 1) and returns m.</summary>
     /// <remarks>
     /// Result: exact.
@@ -373,6 +411,23 @@ public static partial class CudaCalls
         // 2^DoubleZeroExponent down gives a zero.
         return WithExponent(significand, (int)Math.Max(scaled, DoubleZeroExponent) + 54) * (1.0 / (1L << 54));
     }
+
+    /// <summary>x * 2^n, rounded once, to nearest with ties to even.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA Math API, group__CUDA__MATH__SINGLE.html. Uses CLong for C's platform-sized long.
+    /// </remarks>
+    [CudaName("scalblnf")]
+    public static float scalblnf(float x, CLong n) => (float)scalbln(x, n);
+
+    /// <summary>x * 2^n, rounded once, to nearest with ties to even.</summary>
+    /// <remarks>
+    /// Result: exact.
+    /// Source: CUDA Math API, group__CUDA__MATH__DOUBLE.html. Uses CLong for C's platform-sized long.
+    /// </remarks>
+    [CudaName("scalbln")]
+    public static double scalbln(double x, CLong n) =>
+        scalbn(x, (int)Math.Clamp(n.Value, int.MinValue, int.MaxValue));
 
     /// <summary>Splits x into a fraction, returned, and an integral part, both with the sign of x.</summary>
     /// <remarks>
@@ -590,4 +645,7 @@ public static partial class CudaCalls
     // The significand (magnitude in [1, 2)) times 2^exponent, for exponent in [-1022, 1023].
     private static double WithExponent(double significand, int exponent) =>
         BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(significand) + ((long)exponent << 52));
+
+    private static CLong ToCLong(double rounded) =>
+        OperatingSystem.IsWindows() ? new CLong((int)rounded) : new CLong((nint)rounded);
 }
