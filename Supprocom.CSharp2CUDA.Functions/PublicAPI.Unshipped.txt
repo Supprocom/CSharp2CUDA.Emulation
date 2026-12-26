@@ -725,6 +725,49 @@ Supprocom.CSharp2CUDA.Functions.coalesced_group.shfl_up<T>(T value, int delta) -
 Supprocom.CSharp2CUDA.Functions.coalesced_group.size() -> uint
 Supprocom.CSharp2CUDA.Functions.coalesced_group.sync() -> void
 Supprocom.CSharp2CUDA.Functions.coalesced_group.thread_rank() -> uint
+Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorInvalidConfiguration = 9 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorInvalidDevice = 101 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorInvalidDeviceFunction = 98 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorInvalidMemcpyDirection = 21 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorInvalidPitchValue = 12 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorInvalidResourceHandle = 400 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorInvalidValue = 1 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorLaunchOutOfResources = 701 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorMemoryAllocation = 2 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorNotReady = 600 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorNotSupported = 801 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorUnknown = 999 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaErrorUnsupportedLimit = 215 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaError_t.cudaSuccess = 0 -> Supprocom.CSharp2CUDA.Functions.cudaError_t
+Supprocom.CSharp2CUDA.Functions.cudaEvent_t
+Supprocom.CSharp2CUDA.Functions.cudaEvent_t.Equals(Supprocom.CSharp2CUDA.Functions.cudaEvent_t other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaEvent_t.cudaEvent_t() -> void
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.Equals(Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes other) -> bool
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.binaryVersion -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.cacheModeCA -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.clusterDimMustBeSet -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.clusterSchedulingPolicyPreference -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.constSizeBytes -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.cudaFuncAttributes() -> void
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.localSizeBytes -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.maxDynamicSharedSizeBytes -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.maxThreadsPerBlock -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.nonPortableClusterSizeAllowed -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.numRegs -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.preferredShmemCarveout -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.ptxVersion -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.requiredClusterDepth -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.requiredClusterHeight -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.requiredClusterWidth -> int
+Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.sharedSizeBytes -> nuint
+Supprocom.CSharp2CUDA.Functions.cudaGraphConditionalHandle
+Supprocom.CSharp2CUDA.Functions.cudaGraphConditionalHandle.Value.get -> uint
+Supprocom.CSharp2CUDA.Functions.cudaGraphConditionalHandle.Value.set -> void
+Supprocom.CSharp2CUDA.Functions.cudaGraphConditionalHandle.cudaGraphConditionalHandle(uint defaultValue = 0) -> void
+Supprocom.CSharp2CUDA.Functions.cudaGraphExec_t
+Supprocom.CSharp2CUDA.Functions.cudaGraphExec_t.cudaGraphExec_t(System.Action! graph, params Supprocom.CSharp2CUDA.Functions.cudaGraphConditionalHandle![]! conditions) -> void
 Supprocom.CSharp2CUDA.Functions.cudaRoundMode
 Supprocom.CSharp2CUDA.Functions.cudaRoundMode.cudaRoundMinInf = 3 -> Supprocom.CSharp2CUDA.Functions.cudaRoundMode
 Supprocom.CSharp2CUDA.Functions.cudaRoundMode.cudaRoundNearest = 0 -> Supprocom.CSharp2CUDA.Functions.cudaRoundMode
@@ -1192,6 +1235,13 @@ const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaArraySparsePropertiesSingleM
 const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaArraySurfaceLoadStore = 2 -> uint
 const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaArrayTextureGather = 8 -> uint
 const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaFuncAttributeNonPortableClusterSizeAllowed = 14 -> int
+const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaEventBlockingSync = 1 -> uint
+const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaEventDefault = 0 -> uint
+const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaEventDisableTiming = 2 -> uint
+const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaEventInterprocess = 4 -> uint
+const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaFuncCachePreferNone = 0 -> int
+const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaStreamDefault = 0 -> uint
+const Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaStreamNonBlocking = 1 -> uint
 override Supprocom.CSharp2CUDA.Functions.BFloat16.Equals(object? obj) -> bool
 override Supprocom.CSharp2CUDA.Functions.BFloat16.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.BFloat16.ToString() -> string!
@@ -1286,6 +1336,8 @@ override Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4.Equals(object? 
 override Supprocom.CSharp2CUDA.Functions.cudaTextureBorderColor4.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.cudaTextureDesc.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaEvent_t.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.double4_16a.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.double4_32a.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.extents.GetHashCode() -> int
@@ -1458,6 +1510,7 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.__bfloat162ushort_ru(Supprocom.
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__bfloat162ushort_rz(Supprocom.CSharp2CUDA.Functions.BFloat16 h) -> ushort
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__bfloat16_as_short(Supprocom.CSharp2CUDA.Functions.BFloat16 h) -> short
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__bfloat16_as_ushort(Supprocom.CSharp2CUDA.Functions.BFloat16 h) -> ushort
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__brkpt() -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__builtin_assume(bool predicate) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__builtin_assume_aligned(void* address, nuint align) -> void*
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__builtin_assume_aligned(void* address, nuint align, nint offset) -> void*
@@ -2274,6 +2327,7 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_sin(Supprocom.CSharp
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_sinh(Supprocom.CSharp2CUDA.Functions.__float128 x) -> Supprocom.CSharp2CUDA.Functions.__float128
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_tan(Supprocom.CSharp2CUDA.Functions.__float128 x) -> Supprocom.CSharp2CUDA.Functions.__float128
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__nv_fp128_tanh(Supprocom.CSharp2CUDA.Functions.__float128 x) -> Supprocom.CSharp2CUDA.Functions.__float128
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.__prof_trigger(int counter) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__shfl_down_sync(uint mask, Supprocom.CSharp2CUDA.Functions.BFloat16 value, uint delta) -> Supprocom.CSharp2CUDA.Functions.BFloat16
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__shfl_down_sync(uint mask, Supprocom.CSharp2CUDA.Functions.BFloat16 value, uint delta, int width) -> Supprocom.CSharp2CUDA.Functions.BFloat16
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__shfl_down_sync(uint mask, Supprocom.CSharp2CUDA.Functions.BFloat16x2 value, uint delta) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
@@ -2647,6 +2701,8 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.atanh(Supprocom.CSharp2CUDA.Fun
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atanh(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atanh(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atanh(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.assert(bool expression, string! expressionText = "", string! file = "", int line = 0, string! member = "") -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.assert(long expression, string! expressionText = "", string! file = "", int line = 0, string! member = "") -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicAdd(ref Supprocom.CSharp2CUDA.Functions.BFloat16 address, Supprocom.CSharp2CUDA.Functions.BFloat16 val) -> Supprocom.CSharp2CUDA.Functions.BFloat16
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicAdd(ref Supprocom.CSharp2CUDA.Functions.BFloat16x2 address, Supprocom.CSharp2CUDA.Functions.BFloat16x2 val) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicAdd(ref Supprocom.CSharp2CUDA.Functions.Half2 address, Supprocom.CSharp2CUDA.Functions.Half2 val) -> Supprocom.CSharp2CUDA.Functions.Half2
@@ -2728,6 +2784,44 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMemcpy3DAsync(in Supprocom.
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMipmappedArrayGetSparseProperties(out Supprocom.CSharp2CUDA.Functions.cudaArraySparseProperties sparseProperties, Supprocom.CSharp2CUDA.Functions.cudaMipmappedArray_t mipmappedArray) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaFuncSetAttribute(System.Action! func, int attr, int value) -> int
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaLaunchCooperativeKernel(Supprocom.CSharp2CUDA.Functions.dim3 grid, Supprocom.CSharp2CUDA.Functions.dim3 block, int sharedBytes, System.Action! kernel) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaDeviceGetAttribute(out int value, int attr, int device) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaDeviceGetCacheConfig(out int pCacheConfig) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaDeviceGetLimit(out nuint pValue, int limit) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaEventCreateWithFlags(out Supprocom.CSharp2CUDA.Functions.cudaEvent_t eventHandle, uint flags) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaEventDestroy(Supprocom.CSharp2CUDA.Functions.cudaEvent_t eventHandle) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaEventRecord(Supprocom.CSharp2CUDA.Functions.cudaEvent_t eventHandle, Supprocom.CSharp2CUDA.Functions.cudaStream_t stream = default) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaFuncGetAttributes(out Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes attr, System.Action? func) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaGetDevice(out int device) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaGetDeviceCount(out int count) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaGetErrorString(int error) -> string!
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaGetLastError() -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaGetParameterBuffer(nuint alignment, nuint size) -> void*
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaGraphLaunch(Supprocom.CSharp2CUDA.Functions.cudaGraphExec_t? graphExec, Supprocom.CSharp2CUDA.Functions.cudaStream_t stream) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaGraphSetConditional(Supprocom.CSharp2CUDA.Functions.cudaGraphConditionalHandle! handle, uint value) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaGridDependencySynchronize() -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaLaunchDevice(System.Action<nint>? kernel, void* parameterBuffer, Supprocom.CSharp2CUDA.Functions.dim3 gridDimension, Supprocom.CSharp2CUDA.Functions.dim3 blockDimension, uint sharedMemSize, Supprocom.CSharp2CUDA.Functions.cudaStream_t stream) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMalloc(out void* devPtr, nuint size) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMemcpy2DAsync(void* dst, nuint dpitch, void* src, nuint spitch, nuint width, nuint height, Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind kind, Supprocom.CSharp2CUDA.Functions.cudaStream_t stream = default) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMemcpyAsync(void* dst, void* src, nuint count, Supprocom.CSharp2CUDA.Functions.cudaMemcpyKind kind, Supprocom.CSharp2CUDA.Functions.cudaStream_t stream = default) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMemset2DAsync(void* devPtr, nuint pitch, int value, nuint width, nuint height, Supprocom.CSharp2CUDA.Functions.cudaStream_t stream = default) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMemset3DAsync(Supprocom.CSharp2CUDA.Functions.cudaPitchedPtr pitchedDevPtr, int value, Supprocom.CSharp2CUDA.Functions.cudaExtent extent, Supprocom.CSharp2CUDA.Functions.cudaStream_t stream = default) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaMemsetAsync(void* devPtr, int value, nuint count, Supprocom.CSharp2CUDA.Functions.cudaStream_t stream = default) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaOccupancyMaxActiveBlocksPerMultiprocessor(out int numBlocks, System.Action? kernelFunc, int blockSize, nuint dynamicSMemSize) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaOccupancyMaxPotentialBlockSize(out int minGridSize, out int blockSize, System.Action? kernelFunc, nuint dynamicSMemSize = 0, int blockSizeLimit = 0) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaOccupancyMaxPotentialBlockSizeVariableSMem(out int minGridSize, out int blockSize, System.Action? kernelFunc, System.Func<int, nuint>? blockSizeToDynamicSMemSize, int blockSizeLimit = 0) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaPeekAtLastError() -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaRuntimeGetVersion(out int runtimeVersion) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaStreamCreateWithFlags(out Supprocom.CSharp2CUDA.Functions.cudaStream_t pStream, uint flags) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaStreamDestroy(Supprocom.CSharp2CUDA.Functions.cudaStream_t stream) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaStreamFireAndForget.get -> Supprocom.CSharp2CUDA.Functions.cudaStream_t
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaStreamGraphFireAndForget.get -> Supprocom.CSharp2CUDA.Functions.cudaStream_t
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaStreamGraphFireAndForgetAsSibling.get -> Supprocom.CSharp2CUDA.Functions.cudaStream_t
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaStreamGraphTailLaunch.get -> Supprocom.CSharp2CUDA.Functions.cudaStream_t
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaStreamLegacy.get -> Supprocom.CSharp2CUDA.Functions.cudaStream_t
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaStreamPerThread.get -> Supprocom.CSharp2CUDA.Functions.cudaStream_t
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaStreamTailLaunch.get -> Supprocom.CSharp2CUDA.Functions.cudaStream_t
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaStreamWaitEvent(Supprocom.CSharp2CUDA.Functions.cudaStream_t stream, Supprocom.CSharp2CUDA.Functions.cudaEvent_t eventHandle, uint flags = 0) -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cudaTriggerProgrammaticLaunchCompletion() -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_aligned_alloc(nuint align, nuint size) -> void*
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_calloc(nuint num, nuint size) -> void*
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_free(void* address) -> void
@@ -2861,6 +2955,7 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.log10(Supprocom.CSharp2CUDA.Fun
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.log10(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.launch(Supprocom.CSharp2CUDA.Functions.dim3 grid, Supprocom.CSharp2CUDA.Functions.dim3 block, Supprocom.CSharp2CUDA.Functions.dim3 cluster, System.Action! kernel) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.launch(Supprocom.CSharp2CUDA.Functions.dim3 grid, Supprocom.CSharp2CUDA.Functions.dim3 block, Supprocom.CSharp2CUDA.Functions.dim3 cluster, int sharedBytes, System.Action! kernel) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.launch(Supprocom.CSharp2CUDA.Functions.dim3 grid, Supprocom.CSharp2CUDA.Functions.dim3 block, int sharedBytes, Supprocom.CSharp2CUDA.Functions.cudaStream_t stream, System.Action! kernel) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.lrint(double x) -> System.Runtime.InteropServices.CLong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.lrintf(float x) -> System.Runtime.InteropServices.CLong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.lround(double x) -> System.Runtime.InteropServices.CLong
@@ -2967,6 +3062,7 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_update_async<TGroup, T>(
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_update_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.less<T> op) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_update_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.plus<T> op) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_update_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, System.Func<T, T, T>! op) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.printf(string? format, params object?[]? args) -> int
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.scalbln(double x, System.Runtime.InteropServices.CLong n) -> double
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.scalblnf(float x, System.Runtime.InteropServices.CLong n) -> float
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.sin(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
@@ -3620,6 +3716,10 @@ static Supprocom.CSharp2CUDA.Functions.cluster_group.operator !=(Supprocom.CShar
 static Supprocom.CSharp2CUDA.Functions.cluster_group.operator ==(Supprocom.CSharp2CUDA.Functions.cluster_group left, Supprocom.CSharp2CUDA.Functions.cluster_group right) -> bool
 static Supprocom.CSharp2CUDA.Functions.coalesced_group.operator !=(Supprocom.CSharp2CUDA.Functions.coalesced_group left, Supprocom.CSharp2CUDA.Functions.coalesced_group right) -> bool
 static Supprocom.CSharp2CUDA.Functions.coalesced_group.operator ==(Supprocom.CSharp2CUDA.Functions.coalesced_group left, Supprocom.CSharp2CUDA.Functions.coalesced_group right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaEvent_t.operator !=(Supprocom.CSharp2CUDA.Functions.cudaEvent_t left, Supprocom.CSharp2CUDA.Functions.cudaEvent_t right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaEvent_t.operator ==(Supprocom.CSharp2CUDA.Functions.cudaEvent_t left, Supprocom.CSharp2CUDA.Functions.cudaEvent_t right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.operator !=(Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes left, Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes right) -> bool
+static Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.operator ==(Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes left, Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes right) -> bool
 static Supprocom.CSharp2CUDA.Functions.double4_16a.operator !=(Supprocom.CSharp2CUDA.Functions.double4_16a left, Supprocom.CSharp2CUDA.Functions.double4_16a right) -> bool
 static Supprocom.CSharp2CUDA.Functions.double4_16a.operator ==(Supprocom.CSharp2CUDA.Functions.double4_16a left, Supprocom.CSharp2CUDA.Functions.double4_16a right) -> bool
 static Supprocom.CSharp2CUDA.Functions.double4_32a.operator !=(Supprocom.CSharp2CUDA.Functions.double4_32a left, Supprocom.CSharp2CUDA.Functions.double4_32a right) -> bool
@@ -3924,6 +4024,10 @@ static Supprocom.CSharp2CUDA.Functions.wmma.store_matrix_sync<TShape, T>(ref T m
 ~override Supprocom.CSharp2CUDA.Functions.cluster_group.arrival_token.ToString() -> string
 ~override Supprocom.CSharp2CUDA.Functions.coalesced_group.Equals(object obj) -> bool
 ~override Supprocom.CSharp2CUDA.Functions.coalesced_group.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.cudaEvent_t.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.cudaEvent_t.ToString() -> string
+~override Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.Equals(object obj) -> bool
+~override Supprocom.CSharp2CUDA.Functions.cudaFuncAttributes.ToString() -> string
 ~override Supprocom.CSharp2CUDA.Functions.double4_16a.Equals(object obj) -> bool
 ~override Supprocom.CSharp2CUDA.Functions.double4_16a.ToString() -> string
 ~override Supprocom.CSharp2CUDA.Functions.double4_32a.Equals(object obj) -> bool
