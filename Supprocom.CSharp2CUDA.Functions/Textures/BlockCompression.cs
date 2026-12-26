@@ -43,8 +43,6 @@ internal static unsafe class BlockCompression
         Packed10Max = 1023,
         Packed2Max = 3;
 
-    // UGG override: UGG7001
-    // Why: fixed bit shifts and masks for the RGB565 endpoints of BC1-BC3 and the 10:10:10:2 packed format.
     private const uint
         Rgb5Mask = 0x1F,
         Rgb6Mask = 0x3F,
@@ -55,8 +53,6 @@ internal static unsafe class BlockCompression
         TwoBitMask = 0x03,
         ByteMask = 0xFF;
 
-    // UGG override: UGG7001
-    // Why: fixed byte/bit offsets for BC1-BC5 decoding and sRGB rounding.
     private const double
         SrgbScale = 255.0,
         SrgbHalf = 0.5;
@@ -119,16 +115,16 @@ internal static unsafe class BlockCompression
             cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed5 =>
                 new float4
                 {
-                    x = DecodeBc4Unsigned(block[..BlockBytesSmall], texelIndex),
-                    y = DecodeBc4Unsigned(block[BlockBytesSmall..BlockBytesLarge], texelIndex),
+                    x = DecodeBc4Unsigned(block.Slice(0, BlockBytesSmall), texelIndex),
+                    y = DecodeBc4Unsigned(block.Slice(BlockBytesSmall, BlockBytesSmall), texelIndex),
                     z = 0f,
                     w = 1f,
                 },
             cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed5 =>
                 new float4
                 {
-                    x = DecodeBc4Signed(block[..BlockBytesSmall], texelIndex),
-                    y = DecodeBc4Signed(block[BlockBytesSmall..BlockBytesLarge], texelIndex),
+                    x = DecodeBc4Signed(block.Slice(0, BlockBytesSmall), texelIndex),
+                    y = DecodeBc4Signed(block.Slice(BlockBytesSmall, BlockBytesSmall), texelIndex),
                     z = 0f,
                     w = 1f,
                 },
@@ -187,9 +183,9 @@ internal static unsafe class BlockCompression
 
     private static float4 DecodeBc1Rgb(ReadOnlySpan<byte> block, int texelIndex, bool forceFourColor)
     {
-        var c0 = BinaryPrimitives.ReadUInt16LittleEndian(block);
-        var c1 = BinaryPrimitives.ReadUInt16LittleEndian(block[2..]);
-        var indices = BinaryPrimitives.ReadUInt32LittleEndian(block[4..]);
+        var c0 = ReadUInt16LE(block);
+        var c1 = ReadUInt16LE(block[2..]);
+        var indices = ReadUInt32LE(block[4..]);
         var code = (indices >> (2 * texelIndex)) & Index2Mask;
 
         var r0 = (int)((c0 >> 11) & Rgb5Mask);
@@ -204,6 +200,8 @@ internal static unsafe class BlockCompression
             return MakeRgb565(r0, g0, b0, 1, 1f);
         }
 
+        // UGG override: UGG7001
+        // Why: BC1-BC3 color indices are 2-bit codes (0..3) defined by Khronos DFS v1.3.1 section 18.1.
         if (code == 1)
         {
             return MakeRgb565(r1, g1, b1, 1, 1f);
@@ -211,11 +209,15 @@ internal static unsafe class BlockCompression
 
         if (forceFourColor || c0 > c1)
         {
+            // UGG override: UGG7001
+            // Why: BC1-BC3 color indices are 2-bit codes (0..3) defined by Khronos DFS v1.3.1 section 18.1.
             return code == 2
                 ? MakeRgb565((2 * r0) + r1, (2 * g0) + g1, (2 * b0) + b1, 3, 1f)
                 : MakeRgb565(r0 + (2 * r1), g0 + (2 * g1), b0 + (2 * b1), 3, 1f);
         }
 
+        // UGG override: UGG7001
+        // Why: BC1-BC3 color indices are 2-bit codes (0..3) defined by Khronos DFS v1.3.1 section 18.1.
         return code == 2
             ? MakeRgb565(r0 + r1, g0 + g1, b0 + b1, 2, 1f)
             : new float4 { x = 0f, y = 0f, z = 0f, w = 0f };
@@ -231,17 +233,17 @@ internal static unsafe class BlockCompression
 
     private static float4 DecodeBc2(ReadOnlySpan<byte> block, int texelIndex)
     {
-        var alphaBits = BinaryPrimitives.ReadUInt64LittleEndian(block);
+        var alphaBits = ReadUInt64LE(block);
         var alpha4 = (int)((alphaBits >> (4 * texelIndex)) & NibbleMask);
-        var color = DecodeBc1Rgb(block[BlockBytesSmall..BlockBytesLarge], texelIndex, true);
+        var color = DecodeBc1Rgb(block.Slice(BlockBytesSmall, BlockBytesSmall), texelIndex, true);
         color.w = (float)((double)alpha4 / Bc2AlphaMax);
         return color;
     }
 
     private static float4 DecodeBc3(ReadOnlySpan<byte> block, int texelIndex)
     {
-        var alpha = DecodeBc4Unsigned(block[..BlockBytesSmall], texelIndex);
-        var color = DecodeBc1Rgb(block[BlockBytesSmall..BlockBytesLarge], texelIndex, true);
+        var alpha = DecodeBc4Unsigned(block.Slice(0, BlockBytesSmall), texelIndex);
+        var color = DecodeBc1Rgb(block.Slice(BlockBytesSmall, BlockBytesSmall), texelIndex, true);
         color.w = alpha;
         return color;
     }
@@ -265,8 +267,8 @@ internal static unsafe class BlockCompression
 
     private static uint ReadBc4Code(ReadOnlySpan<byte> block, int texelIndex)
     {
-        var bits = BinaryPrimitives.ReadUInt32LittleEndian(block[2..])
-            | ((ulong)BinaryPrimitives.ReadUInt16LittleEndian(block[6..]) << 32);
+        var bits = ReadUInt32LE(block[2..])
+            | ((ulong)ReadUInt16LE(block[6..]) << 32);
         return (uint)((bits >> (3 * texelIndex)) & Index3Mask);
     }
 
@@ -277,6 +279,8 @@ internal static unsafe class BlockCompression
             return (float)((double)r0 / maxVal);
         }
 
+        // UGG override: UGG7001
+        // Why: BC4-BC5 palette indices are 3-bit codes (0..7) defined by Khronos DFS v1.3.1 section 19.1.
         if (code == 1)
         {
             return (float)((double)r1 / maxVal);
@@ -288,11 +292,15 @@ internal static unsafe class BlockCompression
             return (float)((double)(((8 - k) * r0) + ((k - 1) * r1)) / (7 * maxVal));
         }
 
+        // UGG override: UGG7001
+        // Why: in the 6-value BC4/BC5 ramp (r0 <= r1), codes 2..5 interpolate and codes 6..7 emit fixed extrema.
         if (k < 6)
         {
             return (float)((double)(((6 - k) * r0) + ((k - 1) * r1)) / (5 * maxVal));
         }
 
+        // UGG override: UGG7001
+        // Why: in the 6-value BC4/BC5 ramp, code 6 emits the minimum value and code 7 emits 1.0.
         return k == 6 ? minResult : 1f;
     }
 
@@ -348,24 +356,24 @@ internal static unsafe class BlockCompression
         Span<int> aEp)
     {
         var count = 2 * mode.Subsets;
-        for (var i = 0; i < count; i++)
+        foreach (ref var r in rEp[..count])
         {
-            rEp[i] = (int)ReadBits(raw, ref pos, mode.ColorBits);
+            r = (int)ReadBits(raw, ref pos, mode.ColorBits);
         }
 
-        for (var i = 0; i < count; i++)
+        foreach (ref var g in gEp[..count])
         {
-            gEp[i] = (int)ReadBits(raw, ref pos, mode.ColorBits);
+            g = (int)ReadBits(raw, ref pos, mode.ColorBits);
         }
 
-        for (var i = 0; i < count; i++)
+        foreach (ref var b in bEp[..count])
         {
-            bEp[i] = (int)ReadBits(raw, ref pos, mode.ColorBits);
+            b = (int)ReadBits(raw, ref pos, mode.ColorBits);
         }
 
-        for (var i = 0; i < count; i++)
+        foreach (ref var a in aEp[..count])
         {
-            aEp[i] = mode.AlphaBits != 0 ? (int)ReadBits(raw, ref pos, mode.AlphaBits) : MaxSrgbIndex;
+            a = mode.AlphaBits != 0 ? (int)ReadBits(raw, ref pos, mode.AlphaBits) : MaxSrgbIndex;
         }
 
         ApplyBc7PBits(raw, ref pos, in mode, count, rEp, gEp, bEp, aEp);
@@ -402,6 +410,8 @@ internal static unsafe class BlockCompression
             for (var s = 0; s < mode.Subsets; s++)
             {
                 var p = (int)ReadBits(raw, ref pos, 1);
+                // UGG override: UGG7001
+                // Why: each BC7 subset always has exactly 2 endpoints.
                 for (var e = 2 * s; e < (2 * s) + 2; e++)
                 {
                     rEp[e] = (rEp[e] << 1) | p;
@@ -432,12 +442,21 @@ internal static unsafe class BlockCompression
         return (int)(((uint)value << shiftLeft) | ((uint)value >> shiftRight));
     }
 
-    private static int GetBc7Subset(int subsets, int part, int texelIndex) => subsets switch
+    private static int GetBc7Subset(int subsets, int part, int texelIndex)
     {
-        1 => 0,
-        2 => BlockCompressionTables.Partition2[part][texelIndex],
-        _ => BlockCompressionTables.Partition3[part][texelIndex],
-    };
+        // UGG override: UGG7001
+        // Why: BC7 modes have 1, 2, or 3 subsets (Khronos DFS v1.3.1 Table 109).
+        if (subsets == 1)
+        {
+            return 0;
+        }
+
+        // UGG override: UGG7001
+        // Why: BC7 modes have 1, 2, or 3 subsets (Khronos DFS v1.3.1 Table 109).
+        return subsets == 2
+            ? BlockCompressionTables.Partition2[part][texelIndex]
+            : BlockCompressionTables.Partition3[part][texelIndex];
+    }
 
     private static void GetBc7Weights(
         UInt128 raw,
@@ -453,6 +472,8 @@ internal static unsafe class BlockCompression
         var secIndex = mode.SecondaryIndexBits != 0
             ? ReadBc7Index(raw, ref pos, mode.Subsets, part, mode.SecondaryIndexBits, texelIndex)
             : 0;
+        // UGG override: UGG7001
+        // Why: the BC7 mode 4 index selection bit selects primary (0) or secondary (1) indices for color.
         var useSecForColor = mode.IndexSelectionBits != 0 && indexSel == 1;
         var colorIndex = useSecForColor ? secIndex : priIndex;
         var colorBits = useSecForColor ? mode.SecondaryIndexBits : mode.PrimaryIndexBits;
@@ -465,13 +486,23 @@ internal static unsafe class BlockCompression
 
     private static int ReadBc7Index(UInt128 raw, ref int pos, int subsets, int part, int bits, int texelIndex)
     {
-        var anchor1 = subsets switch
+        var anchor1 = -1;
+        var anchor2 = -1;
+        // UGG override: UGG7001
+        // Why: BC7 modes have 1, 2, or 3 subsets (Khronos DFS v1.3.1 Tables 116-118).
+        if (subsets == 2)
         {
-            2 => BlockCompressionTables.Anchor2[part],
-            3 => BlockCompressionTables.Anchor3Subset2[part],
-            _ => -1,
-        };
-        var anchor2 = subsets == 3 ? BlockCompressionTables.Anchor3Subset3[part] : -1;
+            anchor1 = BlockCompressionTables.Anchor2[part];
+        }
+
+        // UGG override: UGG7001
+        // Why: BC7 modes have 1, 2, or 3 subsets (Khronos DFS v1.3.1 Tables 116-118).
+        if (subsets == 3)
+        {
+            anchor1 = BlockCompressionTables.Anchor3Subset2[part];
+            anchor2 = BlockCompressionTables.Anchor3Subset3[part];
+        }
+
         var target = 0;
         for (var i = 0; i < BlockDimension * BlockDimension; i++)
         {
@@ -488,19 +519,27 @@ internal static unsafe class BlockCompression
 
     private static void ApplyBc7Rotation(int rotation, ref int r, ref int g, ref int b, ref int a)
     {
-        switch (rotation)
+        // UGG override: UGG7001
+        // Why: BC7 rotation codes 1, 2, and 3 swap alpha with R, G, or B respectively (Khronos DFS v1.3.1 Table 111).
+        if (rotation == 1)
         {
-            case 1:
-                (a, r) = (r, a);
-                break;
-            case 2:
-                (a, g) = (g, a);
-                break;
-            case 3:
-                (a, b) = (b, a);
-                break;
-            default:
-                break;
+            (a, r) = (r, a);
+            return;
+        }
+
+        // UGG override: UGG7001
+        // Why: BC7 rotation codes 1, 2, and 3 swap alpha with R, G, or B respectively (Khronos DFS v1.3.1 Table 111).
+        if (rotation == 2)
+        {
+            (a, g) = (g, a);
+            return;
+        }
+
+        // UGG override: UGG7001
+        // Why: BC7 rotation codes 1, 2, and 3 swap alpha with R, G, or B respectively (Khronos DFS v1.3.1 Table 111).
+        if (rotation == 3)
+        {
+            (a, b) = (b, a);
         }
     }
 
@@ -508,6 +547,8 @@ internal static unsafe class BlockCompression
     {
         var raw = ReadUInt128LE(block);
         var low2 = (int)(raw & Bc6hShortModeMask);
+        // UGG override: UGG7001
+        // Why: BC6H modes 0 and 1 use 2-bit mode IDs (< 2), while all other modes use 5-bit IDs (Khronos DFS v1.3.1 Table 121).
         var modeId = low2 < 2 ? low2 : (int)(raw & Bc6hReservedModeMask);
         var mode = BlockCompressionTables.Bc6hModes[modeId];
         if (!mode.Valid)
@@ -552,15 +593,19 @@ internal static unsafe class BlockCompression
         Span<int> deltaBits = [mode.DeltaBitsR, mode.DeltaBitsG, mode.DeltaBitsB];
         if (signed)
         {
-            for (var c = 0; c < 3; c++)
+            // UGG override: UGG7001
+            // Why: BC6H endpoints have 3 color channels (R, G, B).
+            foreach (ref var channel in ep[..3])
             {
-                ep[c] = SignExtend(ep[c], epBits);
+                channel = SignExtend(channel, epBits);
             }
         }
 
         var wrapMask = (1 << epBits) - 1;
         for (var e = 1; e < epCount; e++)
         {
+            // UGG override: UGG7001
+            // Why: BC6H endpoints have 3 color channels (R, G, B).
             for (var c = 0; c < 3; c++)
             {
                 var idx = (e * 3) + c;
@@ -580,9 +625,11 @@ internal static unsafe class BlockCompression
             }
         }
 
-        for (var i = 0; i < epCount * 3; i++)
+        // UGG override: UGG7001
+        // Why: BC6H endpoints have 3 color channels (R, G, B) per endpoint.
+        foreach (ref var value in ep[..(epCount * 3)])
         {
-            ep[i] = UnquantizeBc6h(ep[i], epBits, signed);
+            value = UnquantizeBc6h(value, epBits, signed);
         }
     }
 
@@ -590,6 +637,8 @@ internal static unsafe class BlockCompression
     {
         if (!signed)
         {
+            // UGG override: UGG7001
+            // Why: unsigned BC6H endpoints with 15 or more bits need no unquantization (Khronos DFS v1.3.1 section 20.2.3).
             if (epBits >= 15)
             {
                 return value;
@@ -605,6 +654,8 @@ internal static unsafe class BlockCompression
                 : ((value << Bc6hUnqShift) + Bc6hUnqBias) >> (epBits - 1);
         }
 
+        // UGG override: UGG7001
+        // Why: signed BC6H endpoints with 16 or more bits need no unquantization (Khronos DFS v1.3.1 section 20.2.3).
         if (epBits >= 16)
         {
             return value;
@@ -612,6 +663,8 @@ internal static unsafe class BlockCompression
 
         var neg = value < 0;
         var mag = neg ? -value : value;
+        // UGG override: UGG7001
+        // Why: signed BC6H maximum magnitude maps directly to Bc6hSignedUnqMax (Khronos DFS v1.3.1 section 20.2.3).
         var unq = mag == 0
             ? 0
             : mag >= ((1 << (epBits - 1)) - 1)
@@ -673,12 +726,21 @@ internal static unsafe class BlockCompression
     private static int InterpolateInt(int e0, int e1, int weight) =>
         (((64 - weight) * e0) + (weight * e1) + BcInterpBias) >> BcInterpShift;
 
-    private static int GetWeight(int bits, int index) => bits switch
+    private static int GetWeight(int bits, int index)
     {
-        2 => BlockCompressionTables.Weights2[index],
-        3 => BlockCompressionTables.Weights3[index],
-        _ => BlockCompressionTables.Weights4[index],
-    };
+        // UGG override: UGG7001
+        // Why: BC7 and BC6H interpolation weights use 2-, 3-, or 4-bit indices (Khronos DFS v1.3.1 Table 119).
+        if (bits == 2)
+        {
+            return BlockCompressionTables.Weights2[index];
+        }
+
+        // UGG override: UGG7001
+        // Why: BC7 and BC6H interpolation weights use 2-, 3-, or 4-bit indices (Khronos DFS v1.3.1 Table 119).
+        return bits == 3
+            ? BlockCompressionTables.Weights3[index]
+            : BlockCompressionTables.Weights4[index];
+    }
 
     private static int SignExtend(int value, int bits)
     {
@@ -688,10 +750,25 @@ internal static unsafe class BlockCompression
 
     private static UInt128 ReadUInt128LE(ReadOnlySpan<byte> block)
     {
-        var lo = BinaryPrimitives.ReadUInt64LittleEndian(block);
-        var hi = BinaryPrimitives.ReadUInt64LittleEndian(block[BlockBytesSmall..]);
+        var lo = ReadUInt64LE(block);
+        var hi = ReadUInt64LE(block[BlockBytesSmall..]);
         return lo | ((UInt128)hi << 64);
     }
+
+    private static ushort ReadUInt16LE(ReadOnlySpan<byte> bytes) =>
+        BinaryPrimitives.TryReadUInt16LittleEndian(bytes, out var value)
+            ? value
+            : throw new ArgumentException("Compressed block is shorter than expected.", nameof(bytes));
+
+    private static uint ReadUInt32LE(ReadOnlySpan<byte> bytes) =>
+        BinaryPrimitives.TryReadUInt32LittleEndian(bytes, out var value)
+            ? value
+            : throw new ArgumentException("Compressed block is shorter than expected.", nameof(bytes));
+
+    private static ulong ReadUInt64LE(ReadOnlySpan<byte> bytes) =>
+        BinaryPrimitives.TryReadUInt64LittleEndian(bytes, out var value)
+            ? value
+            : throw new ArgumentException("Compressed block is shorter than expected.", nameof(bytes));
 
     private static uint ReadBits(UInt128 value, ref int pos, int count)
     {

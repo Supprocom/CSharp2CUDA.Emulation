@@ -13,8 +13,6 @@ internal sealed unsafe class SparseResidency
     // Why: sparse tiles are always 65536 bytes (64 KiB), matching Vulkan 1.4 standard sparse image block shapes.
     public const ulong TileSizeBytes = 65536;
 
-    // UGG override: UGG7001
-    // Why: Vulkan 1.4 standard 64 KiB sparse block shapes for element sizes 1, 2, 4, 8, and 16 bytes (index = log2(elementSize)).
     private static readonly cudaArraySparseTileExtent[] Standard2DTiles =
     [
         new() { width = 256, height = 256, depth = 1 },
@@ -33,8 +31,6 @@ internal sealed unsafe class SparseResidency
         new() { width = 16, height = 16, depth = 16 },
     ];
 
-    // UGG override: UGG7001
-    // Why: maximum supported element size in bytes for Vulkan standard sparse block shapes (1, 2, 4, 8, 16 bytes).
     private const nuint MaxStandardElementSize = 16;
 
     private readonly byte[] _mapped;
@@ -120,9 +116,10 @@ internal sealed unsafe class SparseResidency
 
     public void SetAll(bool map)
     {
-        for (var i = 0; i < _mapped.Length; i++)
+        var flag = map ? (byte)1 : (byte)0;
+        foreach (ref var slot in _mapped.AsSpan())
         {
-            Volatile.Write(ref _mapped[i], map ? (byte)1 : (byte)0);
+            Volatile.Write(ref slot, flag);
         }
 
         if (!map)
@@ -131,7 +128,7 @@ internal sealed unsafe class SparseResidency
         }
     }
 
-    public static cudaArraySparseTileExtent ComputeTileExtent(in cudaExtent extent, uint flags, nuint elementSize)
+    public static cudaArraySparseTileExtent ComputeTileExtent(cudaExtent extent, uint flags, nuint elementSize)
     {
         var isLayered = (flags & CudaCalls.cudaArrayLayered) != 0;
         var isCubemap = (flags & CudaCalls.cudaArrayCubemap) != 0;
@@ -151,13 +148,13 @@ internal sealed unsafe class SparseResidency
     }
 
     public static cudaArraySparseProperties ComputeSingleArrayProperties(
-        in cudaExtent extent,
+        cudaExtent extent,
         uint flags,
         nuint elementSize,
         nuint totalBytes)
     {
-        var tile = ComputeTileExtent(in extent, flags, elementSize);
-        var hasTail = IsSmallerThanTile(in extent, flags, in tile);
+        var tile = ComputeTileExtent(extent, flags, elementSize);
+        var hasTail = IsSmallerThanTile(extent, flags, tile);
         return new cudaArraySparseProperties
         {
             tileExtent = tile,
@@ -173,12 +170,12 @@ internal sealed unsafe class SparseResidency
         uint flags,
         nuint elementSize)
     {
-        var tile = ComputeTileExtent(in levelExtents[0], flags, elementSize);
+        var tile = ComputeTileExtent(levelExtents[0], flags, elementSize);
         var firstTail = (uint)levelExtents.Length;
         ulong tailBytes = 0;
         for (var i = 0; i < levelExtents.Length; i++)
         {
-            if (firstTail == (uint)levelExtents.Length && IsSmallerThanTile(in levelExtents[i], flags, in tile))
+            if (firstTail == (uint)levelExtents.Length && IsSmallerThanTile(levelExtents[i], flags, tile))
             {
                 firstTail = (uint)i;
             }
@@ -205,7 +202,7 @@ internal sealed unsafe class SparseResidency
             return;
         }
 
-        if (mapInfoList is null)
+        if ((nuint)mapInfoList == 0)
         {
             throw new ArgumentException("Map info list cannot be null when count is greater than zero.", paramName);
         }
@@ -213,7 +210,7 @@ internal sealed unsafe class SparseResidency
         var ops = new MapOp[count];
         for (var i = 0; i < count; i++)
         {
-            ops[i] = ValidateMapOp(in mapInfoList[i], paramName);
+            ops[i] = ValidateMapOp(mapInfoList[i], paramName);
         }
 
         foreach (var op in ops)
@@ -240,7 +237,7 @@ internal sealed unsafe class SparseResidency
         }
     }
 
-    private static bool IsSmallerThanTile(in cudaExtent extent, uint flags, in cudaArraySparseTileExtent tile)
+    private static bool IsSmallerThanTile(cudaExtent extent, uint flags, cudaArraySparseTileExtent tile)
     {
         var isLayered = (flags & CudaCalls.cudaArrayLayered) != 0;
         var isCubemap = (flags & CudaCalls.cudaArrayCubemap) != 0;
@@ -258,17 +255,10 @@ internal sealed unsafe class SparseResidency
         return is3D && extent.depth < tile.depth;
     }
 
-    private static ulong RoundUpToTileBytes(ulong bytes)
-    {
-        if (bytes == 0)
-        {
-            return 0;
-        }
+    private static ulong RoundUpToTileBytes(ulong bytes) =>
+        ((bytes + TileSizeBytes - 1) / TileSizeBytes) * TileSizeBytes;
 
-        return ((bytes + TileSizeBytes - 1) / TileSizeBytes) * TileSizeBytes;
-    }
-
-    private static MapOp ValidateMapOp(in CUarrayMapInfo info, string paramName)
+    private static MapOp ValidateMapOp(CUarrayMapInfo info, string paramName)
     {
         if (info.memOperationType is not (CUmemOperationType.CU_MEM_OPERATION_TYPE_MAP or CUmemOperationType.CU_MEM_OPERATION_TYPE_UNMAP))
         {
@@ -310,9 +300,9 @@ internal sealed unsafe class SparseResidency
         return info.subresourceType switch
         {
             CUarraySparseSubresourceType.CU_ARRAY_SPARSE_SUBRESOURCE_TYPE_MIPTAIL =>
-                ValidateMipTailOp(targets, props, in info.subresource.miptail, map, paramName),
+                ValidateMipTailOp(targets, props, info.subresource.miptail, map, paramName),
             CUarraySparseSubresourceType.CU_ARRAY_SPARSE_SUBRESOURCE_TYPE_SPARSE_LEVEL =>
-                ValidateSparseLevelOp(targets, props, isMipmapped, in info.subresource.sparseLevel, map, paramName),
+                ValidateSparseLevelOp(targets, props, isMipmapped, info.subresource.sparseLevel, map, paramName),
             _ => throw new ArgumentException("Invalid sparse subresource type.", paramName),
         };
     }
@@ -320,7 +310,7 @@ internal sealed unsafe class SparseResidency
     private static MapOp ValidateMipTailOp(
         TextureArrayEntry[] targets,
         cudaArraySparseProperties props,
-        in CUarrayMapInfoMiptail miptail,
+        CUarrayMapInfoMiptail miptail,
         bool map,
         string paramName)
     {
@@ -336,7 +326,7 @@ internal sealed unsafe class SparseResidency
         TextureArrayEntry[] targets,
         cudaArraySparseProperties props,
         bool isMipmapped,
-        in CUarrayMapInfoSparseLevel region,
+        CUarrayMapInfoSparseLevel region,
         bool map,
         string paramName)
     {
