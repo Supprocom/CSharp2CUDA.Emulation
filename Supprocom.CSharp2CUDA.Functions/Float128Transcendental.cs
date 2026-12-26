@@ -11,6 +11,7 @@ internal static class Float128Transcendental
         FractionBits = 112,
         ExponentBias = 16383,
         MaxExponentField = 0x7FFF,
+        MaxFiniteFieldOffset = MaxExponentField - 1,
         Precision = 113,
         MinNormalExponent = -16382,
         MinSubnormalQuantum = -16494,
@@ -75,7 +76,9 @@ internal static class Float128Transcendental
         Ln10AtanhDivisor = 9,
         Ln2ScaleForLn10 = 6,
         Two = 2,
-        Three = 3;
+        Three = 3,
+        QuadrantOne = 1,
+        HalfPowerExponent = -1;
 
     private static readonly UInt128 SignMask = UInt128.One << SignBitShift;
     private static readonly UInt128 MagnitudeMask = ~SignMask;
@@ -924,6 +927,8 @@ internal static class Float128Transcendental
         while (ey < 0 && (ex & 1) == 0 && TryExactSqrt(mx, out var root))
         {
             mx = root;
+            // UGG override: UGG7001
+            // Why: taking the exact square root of mx * 2^ex halves the even exponent ex.
             ex >>= 1;
             ey++;
         }
@@ -933,7 +938,7 @@ internal static class Float128Transcendental
             return pow2Result;
         }
 
-        if (!yNeg && my.IsOne && ey == -1)
+        if (!yNeg && my.IsOne && ey == HalfPowerExponent)
         {
             return sign | SqrtBits(mx, ex);
         }
@@ -1265,7 +1270,7 @@ internal static class Float128Transcendental
         return quadrant switch
         {
             0 => (sinR, cosR),
-            1 => (cosR, Negate(sinR)),
+            QuadrantOne => (cosR, Negate(sinR)),
             Two => (Negate(sinR), Negate(cosR)),
             _ => (Negate(cosR), sinR),
         };
@@ -1459,7 +1464,7 @@ internal static class Float128Transcendental
         var bitLength = (int)mantissa.GetBitLength();
         var quantum = Math.Max(exponent + bitLength - Precision, MinSubnormalQuantum);
         var field = quantum - MinSubnormalQuantum;
-        if (field >= MaxExponentField - 1)
+        if (field >= MaxFiniteFieldOffset)
         {
             return sign | PositiveInfinity;
         }
