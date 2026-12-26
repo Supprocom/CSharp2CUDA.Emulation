@@ -239,9 +239,10 @@ internal static class StdComplexSmallFloat
             return 0;
         }
 
-        var ilogbz = Math.Max(
-            expz - Math.Clamp(expz, HalfMaxExponent - DividendClampLowOffset, HalfMaxExponent - DividendClampHighOffset),
-            -HalfMaxExponent);
+        // UGG override: UGG7001
+        // Why: libcu++ clamps the dividend exponent to [max_exponent - 10, max_exponent - 4] before scaling so numerator products neither overflow nor prematurely underflow.
+        var clampedExp = Math.Clamp(expz, HalfMaxExponent - DividendClampLowOffset, HalfMaxExponent - DividendClampHighOffset);
+        var ilogbz = Math.Max(expz - clampedExp, -HalfMaxExponent);
         a = (Half)CudaCalls.scalbn((double)a, -ilogbz);
         b = (Half)CudaCalls.scalbn((double)b, -ilogbz);
         return ilogbz;
@@ -336,9 +337,10 @@ internal static class StdComplexSmallFloat
             return 0;
         }
 
-        var ilogbz = Math.Max(
-            expz - Math.Clamp(expz, BFloat16MaxExponent - DividendClampLowOffset, BFloat16MaxExponent - DividendClampHighOffset),
-            -BFloat16MaxExponent);
+        // UGG override: UGG7001
+        // Why: libcu++ clamps the dividend exponent to [max_exponent - 10, max_exponent - 4] before scaling so numerator products neither overflow nor prematurely underflow.
+        var clampedExp = Math.Clamp(expz, BFloat16MaxExponent - DividendClampLowOffset, BFloat16MaxExponent - DividendClampHighOffset);
+        var ilogbz = Math.Max(expz - clampedExp, -BFloat16MaxExponent);
         a = BFloat16.FromSingle(CudaCalls.scalbnf(af, -ilogbz));
         b = BFloat16.FromSingle(CudaCalls.scalbnf(bf, -ilogbz));
         return ilogbz;
