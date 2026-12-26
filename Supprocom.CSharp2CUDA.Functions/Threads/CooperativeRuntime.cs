@@ -4,22 +4,9 @@ using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
-internal enum GroupKind
-{
-    Block,
-    Tile,
-    Coalesced,
-    Cluster,
-    Grid,
-}
-
-internal readonly record struct GroupKey(GroupKind Kind, int ScopeId, int Warp, int Start, uint MaskOrSize);
-
 /// <summary>Shared runtime helpers for cooperative group dispatch, votes, shuffles, reductions, scans, and async copies.</summary>
 internal static class CooperativeRuntime
 {
-    // UGG override: UGG7001
-    // Why: CUDA limits a thread block and cooperative_groups::tiled_partition to at most 1024 threads.
     public const int MaxTiledPartitionSize = 1024;
 
     public static void ValidateTileSize(int parentSize, int size, string paramName)
@@ -126,6 +113,20 @@ internal static class CooperativeRuntime
                 desc.Thread, call, desc.Key, desc.Rank, desc.MemberCount, value),
         };
 
+    private static ClusterRuntime.SubGroupExchange<T> ExchangeEmpty<T>(GroupDescriptor desc, string call)
+    {
+        var placeholder = new T[1][0];
+        return desc.Key.Kind switch
+        {
+            GroupKind.Cluster => desc.Block.ClusterState.MeetExchange(
+                desc.Thread, call, desc.Key, desc.Rank, desc.MemberCount, placeholder, recordValue: false),
+            GroupKind.Grid => desc.Block.Runtime.MeetGridExchange(
+                desc.Thread, call, desc.Key, desc.Rank, desc.MemberCount, placeholder, recordValue: false),
+            _ => desc.Block.MeetSubGroup(
+                desc.Thread, call, desc.Key, desc.Rank, desc.MemberCount, placeholder, recordValue: false),
+        };
+    }
+
     public static T Reduce<TGroup, T>(TGroup group, string call, T value, Func<T, T, T> combine)
     {
         var desc = Describe(group);
@@ -133,7 +134,7 @@ internal static class CooperativeRuntime
         return Fold(exchange, combine);
     }
 
-    public static void ReduceUpdateAsync<TGroup, T>(
+    public static void ReduceUpdate<TGroup, T>(
         TGroup group,
         string call,
         CudaAtomicRef<T> atomic,
@@ -151,7 +152,7 @@ internal static class CooperativeRuntime
         }
     }
 
-    public static void ReduceStoreAsync<TGroup, T>(
+    public static void ReduceStore<TGroup, T>(
         TGroup group,
         string call,
         CudaAtomicRef<T> atomic,
@@ -167,7 +168,7 @@ internal static class CooperativeRuntime
         }
     }
 
-    public static void ReduceStoreAsync<TGroup, T>(
+    public static void ReduceStore<TGroup, T>(
         TGroup group,
         string call,
         ref T dst,
@@ -196,6 +197,14 @@ internal static class CooperativeRuntime
         return ComputeScan(exchange, desc.Rank, combine, inclusive, identity);
     }
 
+    public static T ScanLambda<TGroup, T>(
+        TGroup group,
+        string call,
+        T value,
+        Func<T, T, T> combine,
+        bool inclusive) =>
+        Scan(group, call, value, combine, inclusive, new T[1][0]);
+
     public static T ScanUpdate<TGroup, T>(
         TGroup group,
         string call,
@@ -223,6 +232,16 @@ internal static class CooperativeRuntime
         return combine(sharedBase, localScan);
     }
 
+    public static T ScanUpdateLambda<TGroup, T>(
+        TGroup group,
+        string call,
+        CudaAtomicRef<T> atomic,
+        T value,
+        Func<T, T, T> combine,
+        bool inclusive)
+        where T : unmanaged =>
+        ScanUpdate(group, call, atomic, value, combine, inclusive, default, AtomicOpKind.Custom);
+
     public static void InvokeOne<TGroup>(TGroup group, Action fn)
     {
         var desc = Describe(group);
@@ -237,17 +256,18 @@ internal static class CooperativeRuntime
     {
         var desc = Describe(group);
         var enter = Exchange(desc, "cooperative_groups::invoke_one_broadcast:enter", 0);
-        var result = default(T)!;
-        if (IsLowestPresent(enter, desc.Rank))
+        var lowest = LowestPresentRank(enter);
+        if (lowest == desc.Rank)
         {
-            result = fn();
+            var sent = Exchange(desc, "cooperative_groups::invoke_one_broadcast:result", fn());
+            return sent.Values[lowest];
         }
 
-        var broadcast = Exchange(desc, "cooperative_groups::invoke_one_broadcast:result", result);
-        return broadcast.Values[LowestPresentRank(enter)];
+        var received = ExchangeEmpty<T>(desc, "cooperative_groups::invoke_one_broadcast:result");
+        return received.Values[lowest];
     }
 
-    public static void MemcpyAsync<TGroup, T>(
+    public static void CopyMemory<TGroup, T>(
         TGroup group,
         Span<T> dst,
         ReadOnlySpan<T> src,
@@ -266,8 +286,8 @@ internal static class CooperativeRuntime
             {
                 var dstAddr = (nuint)dstPtr;
                 var srcAddr = (nuint)srcPtr;
-                ValidateAlignment(dstAddr, dstAlign, dstAlignBytes, "dst");
-                ValidateAlignment(srcAddr, srcAlign, srcAlignBytes, "src");
+                ValidateAlignment(dstAddr, dstAlign, dstAlignBytes, nameof(dst));
+                ValidateAlignment(srcAddr, srcAlign, srcAlignBytes, nameof(src));
                 if (byteCount > 0 && dstAddr < srcAddr + byteCount && srcAddr < dstAddr + byteCount)
                 {
                     throw new ArgumentException("Source and destination spans for memcpy_async must not overlap.", nameof(dst));
@@ -611,7 +631,7 @@ internal static class CooperativeRuntime
 
     private static bool ContainsLabel<TLabel>(List<TLabel> labels, TLabel candidate, Comparer<TLabel> comparer)
     {
-        foreach (var existing in labels)
+        foreach (var existing in CollectionsMarshal.AsSpan(labels))
         {
             if (comparer.Compare(existing, candidate) == 0)
             {
@@ -933,12 +953,64 @@ internal static class CooperativeRuntime
 
         public static T Zero()
         {
-            if (typeof(T) == typeof(int) || typeof(T) == typeof(uint) || typeof(T) == typeof(long)
-                || typeof(T) == typeof(ulong) || typeof(T) == typeof(float) || typeof(T) == typeof(double)
-                || typeof(T) == typeof(short) || typeof(T) == typeof(ushort) || typeof(T) == typeof(sbyte)
-                || typeof(T) == typeof(byte) || typeof(T) == typeof(Half))
+            if (typeof(T) == typeof(int))
             {
-                return default!;
+                return Unsafe.BitCast<int, T>(0);
+            }
+
+            if (typeof(T) == typeof(uint))
+            {
+                return Unsafe.BitCast<uint, T>(0u);
+            }
+
+            if (typeof(T) == typeof(long))
+            {
+                return Unsafe.BitCast<long, T>(0L);
+            }
+
+            if (typeof(T) == typeof(ulong))
+            {
+                return Unsafe.BitCast<ulong, T>(0UL);
+            }
+
+            if (typeof(T) == typeof(float))
+            {
+                return Unsafe.BitCast<float, T>(0f);
+            }
+
+            if (typeof(T) == typeof(double))
+            {
+                return Unsafe.BitCast<double, T>(0.0);
+            }
+
+            return ZeroNarrow();
+        }
+
+        private static T ZeroNarrow()
+        {
+            if (typeof(T) == typeof(short))
+            {
+                return Unsafe.BitCast<short, T>((short)0);
+            }
+
+            if (typeof(T) == typeof(ushort))
+            {
+                return Unsafe.BitCast<ushort, T>((ushort)0);
+            }
+
+            if (typeof(T) == typeof(sbyte))
+            {
+                return Unsafe.BitCast<sbyte, T>((sbyte)0);
+            }
+
+            if (typeof(T) == typeof(byte))
+            {
+                return Unsafe.BitCast<byte, T>((byte)0);
+            }
+
+            if (typeof(T) == typeof(Half))
+            {
+                return Unsafe.BitCast<Half, T>(Half.Zero);
             }
 
             throw new NotSupportedException($"No zero identity is defined for {typeof(T)}.");

@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -12,6 +13,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::aligned_size_t</c>.</para>
 /// </remarks>
 [CudaName("cuda::aligned_size_t")]
+[StructLayout(LayoutKind.Sequential)]
 public readonly record struct aligned_size_t
 {
     /// <summary>Creates a byte count guaranteed to be aligned to <paramref name="align"/> bytes.</summary>

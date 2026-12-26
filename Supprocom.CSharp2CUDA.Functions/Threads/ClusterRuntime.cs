@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -18,7 +19,7 @@ internal sealed class ClusterRuntime : IDisposable
     // Why: Hopper and Blackwell allow non-portable cluster sizes up to 16 blocks when enabled via cudaFuncAttributeNonPortableClusterSizeAllowed.
     public const ulong NonPortableMaxClusterSize = 16;
 
-    private static readonly ConcurrentDictionary<MethodInfo, int> NonPortableClusterAllowed = new();
+    private static readonly ConcurrentDictionary<MethodInfo, bool> NonPortableClusterAllowed = new();
 
     private readonly Meeting _nextWave = new("the next wave");
     private readonly ClusterGroupState[] _clusterStates;
@@ -84,8 +85,8 @@ internal sealed class ClusterRuntime : IDisposable
 
     public int LiveCount => _live;
 
-    public static void SetNonPortableClusterSizeAllowed(MethodInfo method, int value) =>
-        NonPortableClusterAllowed[method] = value;
+    public static void SetNonPortableClusterSizeAllowed(MethodInfo method, bool allowed) =>
+        NonPortableClusterAllowed[method] = allowed;
 
     public static void Run(
         dim3 grid,
@@ -131,7 +132,7 @@ internal sealed class ClusterRuntime : IDisposable
         _waiting++;
     }
 
-    public void Wake(CudaThread thread)
+    public static void Wake(CudaThread thread)
     {
         thread.WaitsFor = null;
         thread.Block.ClearWaitingLane(thread);
@@ -141,7 +142,7 @@ internal sealed class ClusterRuntime : IDisposable
     public void CompleteWaiting(List<CudaThread> arrived)
     {
         _waiting -= arrived.Count;
-        foreach (var thread in arrived)
+        foreach (var thread in CollectionsMarshal.AsSpan(arrived))
         {
             Wake(thread);
         }
@@ -161,7 +162,7 @@ internal sealed class ClusterRuntime : IDisposable
             return;
         }
 
-        foreach (var meeting in pending)
+        foreach (var meeting in CollectionsMarshal.AsSpan(pending))
         {
             meeting.ResultMask = meeting.Lanes;
             CompleteWaiting(meeting.Arrived);
@@ -282,7 +283,8 @@ internal sealed class ClusterRuntime : IDisposable
         GroupKey key,
         int rank,
         int memberCount,
-        T value)
+        T value,
+        bool recordValue = true)
     {
         if (!IsCooperative)
         {
@@ -295,7 +297,11 @@ internal sealed class ClusterRuntime : IDisposable
         {
             ThrowIfStopped();
             exchange = GetOrCreateExchange<T>(_gridMeetings, call, key, memberCount);
-            exchange.Record(rank, value);
+            if (recordValue)
+            {
+                exchange.Record(rank, value);
+            }
+
             Join(thread, exchange);
             CompleteGridMeetings();
             CompleteCoalescedMeetings(thread.Block, thread.Warp);
@@ -364,9 +370,9 @@ internal sealed class ClusterRuntime : IDisposable
             return;
         }
 
-        if (Blocks.Length == 1)
+        if (Blocks is [var single])
         {
-            Stop(BuildSingleBlockDeadlock(Blocks[0]));
+            Stop(BuildSingleBlockDeadlock(single));
             return;
         }
 
@@ -592,7 +598,7 @@ internal sealed class ClusterRuntime : IDisposable
         }
 
         var clusterSize = (ulong)cluster.x * cluster.y * cluster.z;
-        var maxClusterSize = NonPortableClusterAllowed.TryGetValue(method, out var allowed) && allowed == 1
+        var maxClusterSize = NonPortableClusterAllowed.TryGetValue(method, out var allowed) && allowed
             ? NonPortableMaxClusterSize
             : PortableMaxClusterSize;
         if (clusterSize > maxClusterSize)
@@ -779,9 +785,9 @@ internal sealed class ClusterRuntime : IDisposable
         WakeAll(_nextWave);
     }
 
-    private void WakeAll(Meeting meeting)
+    private static void WakeAll(Meeting meeting)
     {
-        foreach (var thread in meeting.Arrived)
+        foreach (var thread in CollectionsMarshal.AsSpan(meeting.Arrived))
         {
             Wake(thread);
         }
@@ -809,7 +815,7 @@ internal sealed class ClusterRuntime : IDisposable
     private string? DescribeGridWaitsFor(ThreadBlock block)
     {
         var parts = new List<string>();
-        foreach (var waiter in _gridWaiters)
+        foreach (var waiter in CollectionsMarshal.AsSpan(_gridWaiters))
         {
             if (waiter.Block == block)
             {
@@ -817,7 +823,7 @@ internal sealed class ClusterRuntime : IDisposable
             }
         }
 
-        foreach (var meeting in _gridMeetings)
+        foreach (var meeting in CollectionsMarshal.AsSpan(_gridMeetings))
         {
             var count = meeting.Arrived.Count(t => t.Block == block);
             if (count > 0)
@@ -926,14 +932,19 @@ internal sealed class ClusterRuntime : IDisposable
             GroupKey key,
             int rank,
             int memberCount,
-            T value)
+            T value,
+            bool recordValue = true)
         {
             SubGroupExchange<T> exchange;
             lock (runtime.Gate)
             {
                 runtime.ThrowIfStopped();
                 exchange = GetOrCreateExchange<T>(_meetings, call, key, memberCount);
-                exchange.Record(rank, value);
+                if (recordValue)
+                {
+                    exchange.Record(rank, value);
+                }
+
                 runtime.Join(thread, exchange);
                 CompleteMeetings();
                 runtime.CompleteCoalescedMeetings(thread.Block, thread.Warp);
@@ -979,7 +990,7 @@ internal sealed class ClusterRuntime : IDisposable
         public List<string> DescribeWaitsFor(ThreadBlock block)
         {
             var waits = new List<string>();
-            foreach (var waiter in _waiters)
+            foreach (var waiter in CollectionsMarshal.AsSpan(_waiters))
             {
                 if (waiter.Block == block)
                 {
@@ -987,7 +998,7 @@ internal sealed class ClusterRuntime : IDisposable
                 }
             }
 
-            foreach (var meeting in _meetings)
+            foreach (var meeting in CollectionsMarshal.AsSpan(_meetings))
             {
                 var count = meeting.Arrived.Count(t => t.Block == block);
                 if (count > 0)

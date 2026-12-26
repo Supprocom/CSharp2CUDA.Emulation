@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>
@@ -241,7 +243,8 @@ internal sealed class ThreadBlock : IDisposable
         GroupKey key,
         int rank,
         int memberCount,
-        T value)
+        T value,
+        bool recordValue = true)
     {
         ClusterRuntime.SubGroupExchange<T> exchange;
         lock (Runtime.Gate)
@@ -253,7 +256,11 @@ internal sealed class ThreadBlock : IDisposable
                 exchange.Lanes |= 1u << thread.Lane;
             }
 
-            exchange.Record(rank, value);
+            if (recordValue)
+            {
+                exchange.Record(rank, value);
+            }
+
             Runtime.Join(thread, exchange);
             CompleteSubGroupMeetings();
             Runtime.CompleteCoalescedMeetings(this, thread.Warp);
@@ -396,7 +403,7 @@ internal sealed class ThreadBlock : IDisposable
             waits.Add($"{block.Arrived.Count} thread(s) in {block.Call}");
         }
 
-        foreach (var waiter in _blockWaiters)
+        foreach (var waiter in CollectionsMarshal.AsSpan(_blockWaiters))
         {
             waits.Add($"{waiter.Arrived.Count} thread(s) in {waiter.Call}");
         }
@@ -449,10 +456,9 @@ internal sealed class ThreadBlock : IDisposable
     private int CountLiveInRange(int start, int size)
     {
         var count = 0;
-        var end = start + size;
-        for (var i = start; i < end; i++)
+        foreach (var thread in _threads.AsSpan(start, size))
         {
-            if (_threads[i].IsLive)
+            if (thread.IsLive)
             {
                 count++;
             }
