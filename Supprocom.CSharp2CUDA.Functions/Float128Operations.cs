@@ -7,14 +7,17 @@ namespace Supprocom.CSharp2CUDA.Functions;
 internal static class Float128Operations
 {
     // UGG override: UGG7001
-    // Why: these are the fixed IEEE 754 binary128 format constants (1 sign, 15 exponent, 112 fraction bits); .NET has no binary128 type to read them from.
+    // Why: these are the fixed IEEE 754 binary128 format constants (1 sign, 15 exponent, 112 fraction bits), exponent mask, and half-minimum-subnormal underflow cutoff; .NET has no binary128 type to read them from.
     internal const int
         FractionBits = 112,
         PrecisionBits = FractionBits + 1,
         ExponentBits = 15,
         ExponentBias = 16383,
         MinNormalExp = -16382,
-        MaxNormalExp = 16383;
+        MaxNormalExp = 16383,
+        MinSubnormalExp = MinNormalExp - FractionBits,
+        HalfMinSubnormalExp = MinSubnormalExp - 1,
+        ExponentMask = (1 << ExponentBits) - 1;
 
     // UGG override: UGG7001
     // Why: these are the fixed binary16 and bfloat16 format bounds used for single-step narrowing conversions without intermediate float/double rounding.
@@ -28,10 +31,7 @@ internal static class Float128Operations
         BFloat16MinNormalExp = -126,
         BFloat16MaxNormalExp = 127;
 
-    private const int
-        MinSubnormalExp = MinNormalExp - FractionBits,
-        ExponentMask = (1 << ExponentBits) - 1,
-        BitsPerUInt64 = sizeof(ulong) * 8;
+    private const int BitsPerUInt64 = sizeof(ulong) * 8;
 
     // UGG override: UGG7001
     // Why: these guard counts ensure at least 116 quotient bits and 121 square-root bits before rounding with a sticky bit to binary128's 113-bit significand.
@@ -605,7 +605,7 @@ internal static class Float128Operations
             return negative ? NegInfBits : InfBits;
         }
 
-        if (msbExp < MinSubnormalExp - 1)
+        if (msbExp < HalfMinSubnormalExp)
         {
             return negative ? NegZeroBits : UInt128.Zero;
         }
@@ -913,7 +913,7 @@ internal static class Float128Operations
         return negative ? NegInfBits : InfBits;
     }
 
-    private static (UInt128 Kept, bool Half, bool Rest) ShiftForRounding(BigInteger significand, long shift, bool sticky)
+    private static (UInt128 Kept, bool Half, bool HasRest) ShiftForRounding(BigInteger significand, long shift, bool sticky)
     {
         if (shift <= 0)
         {
