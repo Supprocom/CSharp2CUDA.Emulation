@@ -51,6 +51,42 @@ Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T>.load() -> T
 Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T>.load(int order) -> T
 Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T>.store(T desired) -> void
 Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T>.store(T desired, int order) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.CudaComplexBFloat16() -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.CudaComplexBFloat16(Supprocom.CSharp2CUDA.Functions.BFloat16 re) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.CudaComplexBFloat16(Supprocom.CSharp2CUDA.Functions.BFloat16 re, Supprocom.CSharp2CUDA.Functions.BFloat16 im) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.Equals(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 other) -> bool
+Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.imag() -> Supprocom.CSharp2CUDA.Functions.BFloat16
+Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.imag(Supprocom.CSharp2CUDA.Functions.BFloat16 value) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.real() -> Supprocom.CSharp2CUDA.Functions.BFloat16
+Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.real(Supprocom.CSharp2CUDA.Functions.BFloat16 value) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.CudaComplexDouble() -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.CudaComplexDouble(double re) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.CudaComplexDouble(double re, double im) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.Equals(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble other) -> bool
+Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.imag() -> double
+Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.imag(double value) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.real() -> double
+Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.real(double value) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.CudaComplexFloat() -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.CudaComplexFloat(float re) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.CudaComplexFloat(float re, float im) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.Equals(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat other) -> bool
+Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.imag() -> float
+Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.imag(float value) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.real() -> float
+Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.real(float value) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.CudaComplexHalf() -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.CudaComplexHalf(System.Half re) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.CudaComplexHalf(System.Half re, System.Half im) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.Equals(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf other) -> bool
+Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.imag() -> System.Half
+Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.imag(System.Half value) -> void
+Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.real() -> System.Half
+Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.real(System.Half value) -> void
 Supprocom.CSharp2CUDA.Functions.CudaConstevalAttribute
 Supprocom.CSharp2CUDA.Functions.CudaConstevalAttribute.CudaConstevalAttribute() -> void
 Supprocom.CSharp2CUDA.Functions.CudaNoUniqueAddressAttribute
@@ -466,6 +502,18 @@ override Supprocom.CSharp2CUDA.Functions.BFloat16.ToString() -> string!
 override Supprocom.CSharp2CUDA.Functions.BFloat16x2.Equals(object? obj) -> bool
 override Supprocom.CSharp2CUDA.Functions.BFloat16x2.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.BFloat16x2.ToString() -> string!
+override Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.ToString() -> string!
+override Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.ToString() -> string!
+override Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.ToString() -> string!
+override Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.Equals(object? obj) -> bool
+override Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.GetHashCode() -> int
+override Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.ToString() -> string!
 override Supprocom.CSharp2CUDA.Functions.CudaWChar.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.Fp4E2M1.GetHashCode() -> int
 override Supprocom.CSharp2CUDA.Functions.Fp4E2M1x2.GetHashCode() -> int
@@ -1731,8 +1779,40 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.__vsubss2(uint a, uint b) -> ui
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__vsubss4(uint a, uint b) -> uint
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__vsubus2(uint a, uint b) -> uint
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.__vsubus4(uint a, uint b) -> uint
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.abs(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.abs(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> double
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.abs(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> float
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.abs(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> System.Half
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.abs(System.Runtime.InteropServices.CLong a) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.acos(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.acos(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.acos(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.acos(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.acosh(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.acosh(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.acosh(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.acosh(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.alloca(nuint size) -> void*
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.arg(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.arg(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> double
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.arg(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> float
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.arg(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.asin(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.asin(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.asin(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.asin(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.asinh(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.asinh(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.asinh(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.asinh(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.atan(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.atan(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.atan(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.atan(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.atanh(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.atanh(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.atanh(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.atanh(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicAdd(ref Supprocom.CSharp2CUDA.Functions.BFloat16 address, Supprocom.CSharp2CUDA.Functions.BFloat16 val) -> Supprocom.CSharp2CUDA.Functions.BFloat16
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicAdd(ref Supprocom.CSharp2CUDA.Functions.BFloat16x2 address, Supprocom.CSharp2CUDA.Functions.BFloat16x2 val) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicAdd(ref Supprocom.CSharp2CUDA.Functions.Half2 address, Supprocom.CSharp2CUDA.Functions.Half2 val) -> Supprocom.CSharp2CUDA.Functions.Half2
@@ -1749,6 +1829,18 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicCAS<T>(ref T address, T c
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicCAS_block<T>(ref T address, T compare, T val) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicExch<T>(ref T address, T val) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.atomicExch_block<T>(ref T address, T val) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.conj(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.conj(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.conj(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.conj(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cos(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cos(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cos(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cos(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cosh(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cosh(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cosh(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.cosh(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuCabs(Supprocom.CSharp2CUDA.Functions.double2 z) -> double
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuCadd(Supprocom.CSharp2CUDA.Functions.double2 x, Supprocom.CSharp2CUDA.Functions.double2 y) -> Supprocom.CSharp2CUDA.Functions.double2
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuCdiv(Supprocom.CSharp2CUDA.Functions.double2 x, Supprocom.CSharp2CUDA.Functions.double2 y) -> Supprocom.CSharp2CUDA.Functions.double2
@@ -1768,6 +1860,10 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_malloc(nuint size) -> 
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.delete_array<T>(System.Span<T> block) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.deviceHeapBytes.get -> long
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.deviceHeapBytes.set -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.exp(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.exp(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.exp(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.exp(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.free(void* address) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.h2ceil(Supprocom.CSharp2CUDA.Functions.BFloat16x2 h) -> Supprocom.CSharp2CUDA.Functions.BFloat16x2
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.h2ceil(Supprocom.CSharp2CUDA.Functions.Half2 h) -> Supprocom.CSharp2CUDA.Functions.Half2
@@ -1837,9 +1933,21 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.htanh_approx(Supprocom.CSharp2C
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.htanh_approx(System.Half a) -> System.Half
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.htrunc(Supprocom.CSharp2CUDA.Functions.BFloat16 h) -> Supprocom.CSharp2CUDA.Functions.BFloat16
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.htrunc(System.Half h) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.imag(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.imag(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> double
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.imag(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> float
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.imag(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> System.Half
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.is_layout_compatible<T, TOther>() -> bool
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.is_standard_layout<T>() -> bool
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.labs(System.Runtime.InteropServices.CLong a) -> System.Runtime.InteropServices.CLong
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.log(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.log(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.log(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.log(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.log10(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.log10(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.log10(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.log10(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.lrint(double x) -> System.Runtime.InteropServices.CLong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.lrintf(float x) -> System.Runtime.InteropServices.CLong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.lround(double x) -> System.Runtime.InteropServices.CLong
@@ -1879,10 +1987,154 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.min(System.Runtime.InteropServi
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.min(System.Runtime.InteropServices.CULong a, System.Runtime.InteropServices.CLong b) -> System.Runtime.InteropServices.CULong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.min(System.Runtime.InteropServices.CULong a, System.Runtime.InteropServices.CULong b) -> System.Runtime.InteropServices.CULong
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.new_array<T>(int n) -> System.Span<T>
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.norm(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.norm(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> double
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.norm(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> float
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.norm(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.polar(Supprocom.CSharp2CUDA.Functions.BFloat16 rho) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.polar(Supprocom.CSharp2CUDA.Functions.BFloat16 rho, Supprocom.CSharp2CUDA.Functions.BFloat16 theta) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.polar(System.Half rho) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.polar(System.Half rho, System.Half theta) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.polar(double rho) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.polar(double rho, double theta) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.polar(float rho) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.polar(float rho, float theta) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.pow(Supprocom.CSharp2CUDA.Functions.BFloat16 x, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 y) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.pow(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 x, Supprocom.CSharp2CUDA.Functions.BFloat16 y) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.pow(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 x, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 y) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.pow(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble x, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble y) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.pow(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble x, double y) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.pow(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat x, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat y) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.pow(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat x, float y) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.pow(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf x, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf y) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.pow(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf x, System.Half y) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.pow(System.Half x, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf y) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.pow(double x, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble y) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.pow(float x, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat y) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.proj(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.proj(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.proj(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.proj(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.real(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.BFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.real(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> double
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.real(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> float
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.real(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> System.Half
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.scalbln(double x, System.Runtime.InteropServices.CLong n) -> double
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.scalblnf(float x, System.Runtime.InteropServices.CLong n) -> float
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.sin(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.sin(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.sin(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.sin(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.sinh(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.sinh(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.sinh(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.sinh(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.sizeof<T>() -> int
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.sqrt(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.sqrt(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.sqrt(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.sqrt(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.static_assert(bool condition, string! message) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tan(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tan(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tan(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tan(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tanh(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tanh(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tanh(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tanh(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.explicit operator Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.explicit operator Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.explicit operator Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator !=(Supprocom.CSharp2CUDA.Functions.BFloat16 left, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator !=(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 left, Supprocom.CSharp2CUDA.Functions.BFloat16 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator !=(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 left, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator *(Supprocom.CSharp2CUDA.Functions.BFloat16 left, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator *(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 left, Supprocom.CSharp2CUDA.Functions.BFloat16 right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator *(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 left, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator +(Supprocom.CSharp2CUDA.Functions.BFloat16 left, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator +(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 left, Supprocom.CSharp2CUDA.Functions.BFloat16 right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator +(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 left, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator +(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator -(Supprocom.CSharp2CUDA.Functions.BFloat16 left, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator -(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 left, Supprocom.CSharp2CUDA.Functions.BFloat16 right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator -(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 left, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator -(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator /(Supprocom.CSharp2CUDA.Functions.BFloat16 left, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator /(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 left, Supprocom.CSharp2CUDA.Functions.BFloat16 right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator /(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 left, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator ==(Supprocom.CSharp2CUDA.Functions.BFloat16 left, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator ==(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 left, Supprocom.CSharp2CUDA.Functions.BFloat16 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16.operator ==(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 left, Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.implicit operator Supprocom.CSharp2CUDA.Functions.CudaComplexDouble(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.implicit operator Supprocom.CSharp2CUDA.Functions.CudaComplexDouble(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.implicit operator Supprocom.CSharp2CUDA.Functions.CudaComplexDouble(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator !=(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble left, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator !=(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble left, double right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator !=(double left, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator *(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble left, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator *(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble left, double right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator *(double left, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator +(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble left, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator +(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble left, double right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator +(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator +(double left, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator -(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble left, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator -(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble left, double right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator -(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator -(double left, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator /(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble left, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator /(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble left, double right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator /(double left, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator ==(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble left, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator ==(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble left, double right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexDouble.operator ==(double left, Supprocom.CSharp2CUDA.Functions.CudaComplexDouble right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.explicit operator Supprocom.CSharp2CUDA.Functions.CudaComplexFloat(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.implicit operator Supprocom.CSharp2CUDA.Functions.CudaComplexFloat(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.implicit operator Supprocom.CSharp2CUDA.Functions.CudaComplexFloat(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator !=(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat left, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator !=(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat left, float right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator !=(float left, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator *(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat left, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator *(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat left, float right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator *(float left, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator +(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat left, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator +(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat left, float right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator +(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator +(float left, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator -(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat left, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator -(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat left, float right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator -(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator -(float left, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator /(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat left, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator /(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat left, float right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator /(float left, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator ==(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat left, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator ==(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat left, float right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexFloat.operator ==(float left, Supprocom.CSharp2CUDA.Functions.CudaComplexFloat right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.explicit operator Supprocom.CSharp2CUDA.Functions.CudaComplexHalf(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.explicit operator Supprocom.CSharp2CUDA.Functions.CudaComplexHalf(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.explicit operator Supprocom.CSharp2CUDA.Functions.CudaComplexHalf(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator !=(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator !=(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, System.Half right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator !=(System.Half left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator *(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator *(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, System.Half right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator *(System.Half left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator +(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator +(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, System.Half right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator +(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator +(System.Half left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator -(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator -(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, System.Half right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator -(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator -(System.Half left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator /(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator /(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, System.Half right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator /(System.Half left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator ==(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator ==(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, System.Half right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator ==(System.Half left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> bool
 static Supprocom.CSharp2CUDA.Functions.CudaFloat.cuCabsf(Supprocom.CSharp2CUDA.Functions.float2 z) -> float
 static Supprocom.CSharp2CUDA.Functions.CudaFloat.cuCaddf(Supprocom.CSharp2CUDA.Functions.float2 x, Supprocom.CSharp2CUDA.Functions.float2 y) -> Supprocom.CSharp2CUDA.Functions.float2
 static Supprocom.CSharp2CUDA.Functions.CudaFloat.cuCdivf(Supprocom.CSharp2CUDA.Functions.float2 x, Supprocom.CSharp2CUDA.Functions.float2 y) -> Supprocom.CSharp2CUDA.Functions.float2
