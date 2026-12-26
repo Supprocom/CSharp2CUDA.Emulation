@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -17,6 +18,8 @@ public static partial class wmma
             DoublePrecision = 53,
             DoubleMinSubnormalExp = -1074;
 
+        // UGG override: UGG7001
+        // Why: these are the fixed IEEE 754 binary16, binary32, and binary64 sign, infinity, and quiet-NaN bit patterns; overflow and NaN encoding cannot use other values.
         private const ulong
             HalfSignBit = 0x8000UL,
             HalfInfinityBits = 0x7C00UL,
@@ -175,19 +178,19 @@ public static partial class wmma
         private static ulong SumAndRound(ReadOnlySpan<Term> terms, Format format, bool satf)
         {
             var minExp = terms[0].Exponent;
-            for (var i = 1; i < terms.Length; i++)
+            foreach (var term in terms[1..])
             {
-                if (terms[i].Exponent < minExp)
+                if (term.Exponent < minExp)
                 {
-                    minExp = terms[i].Exponent;
+                    minExp = term.Exponent;
                 }
             }
 
             var total = BigInteger.Zero;
-            for (var i = 0; i < terms.Length; i++)
+            foreach (var term in terms)
             {
-                var magnitude = ToBigInteger(terms[i].Significand) << (terms[i].Exponent - minExp);
-                total = terms[i].Negative ? total - magnitude : total + magnitude;
+                var magnitude = ToBigInteger(term.Significand) << (term.Exponent - minExp);
+                total = term.Negative ? total - magnitude : total + magnitude;
             }
 
             if (total.IsZero)
@@ -256,6 +259,7 @@ public static partial class wmma
             return hi == 0UL ? new BigInteger(lo) : (new BigInteger(hi) << 64) | new BigInteger(lo);
         }
 
+        [StructLayout(LayoutKind.Auto)]
         private readonly struct Format(ulong signBit, ulong infinityBits, ulong quietNanBits, int precision, int minSubnormalExp)
         {
             public readonly ulong SignBit = signBit;
