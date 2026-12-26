@@ -52,6 +52,16 @@ dotnet_diagnostic.CA1000.severity = none
 # Matches CUDA Tile C++ generic shape/dimension parameters (S, D0..D3).
 dotnet_diagnostic.CA1715.severity = none
 
-[Supprocom.CSharp2CUDA.Functions/Types/cudaPitchedPtr.cs]
-# CUDA's own field name is ptr.
+[Supprocom.CSharp2CUDA.Functions/Types/{cudaPitchedPtr,ptr}.cs]
+# CUDA's own type and field names are ptr.
 dotnet_diagnostic.CA1720.severity = none
+
+[Supprocom.CSharp2CUDA.Functions/{CudaCalls.DeviceRuntime,CudaCalls.TextureHost}.cs]
+# CUDA's own runtime API names carry an Async suffix without returning a Task.
+dotnet_diagnostic.VSTHRD200.severity = none
+
+[Supprocom.CSharp2CUDA.Functions/CudaCalls.Assert.cs]
+# CUDA's assert(bool, ...) and assert(long, ...) overloads both capture optional caller-info parameters;
+# C# requires a constant default value on [CallerLineNumber] parameters.
+dotnet_diagnostic.RS0026.severity = none
+dotnet_diagnostic.UGG7002.severity = none

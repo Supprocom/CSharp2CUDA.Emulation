@@ -61,7 +61,10 @@ public sealed class AtomicTests
     [Fact]
     public void BlockAndSystemFormsDoTheSame()
     {
-        var all = typeof(CudaCalls).GetMethods().Where(m => m.Name.StartsWith("atomic", StringComparison.Ordinal)).ToArray();
+        var all = typeof(CudaCalls).GetMethods()
+            .Where(m => m.Name.StartsWith("atomic", StringComparison.Ordinal)
+                && !string.Equals(m.Name, "atomic_thread_fence", StringComparison.Ordinal))
+            .ToArray();
         var plain = all.Where(m => !m.Name.Contains('_', StringComparison.Ordinal)).ToArray();
         var nonGeneric = plain.Where(m => !m.IsGenericMethodDefinition).ToArray();
         var generic = plain.Where(m => m.IsGenericMethodDefinition).ToArray();

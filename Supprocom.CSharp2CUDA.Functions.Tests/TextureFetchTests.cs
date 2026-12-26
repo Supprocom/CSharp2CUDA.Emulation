@@ -37,7 +37,7 @@ public sealed unsafe class TextureFetchTests
             normalizedCoords = normalized,
         };
         texDesc.addressMode[0] = addressMode;
-        WithArray1D(Base1D, in texDesc, tex =>
+        WithArray1D(Base1D, texDesc, tex =>
         {
             var got = tex1D<float>(tex, x);
             Assert.Equal(expectedBits, BitConverter.SingleToUInt32Bits(got));
@@ -76,7 +76,7 @@ public sealed unsafe class TextureFetchTests
     {
         float[] data = [1.0f, float.PositiveInfinity];
         var texDesc = new cudaTextureDesc { filterMode = cudaTextureFilterMode.cudaFilterModeLinear };
-        WithArray1D(data, in texDesc, tex =>
+        WithArray1D(data, texDesc, tex =>
         {
             Assert.Equal(0x3F800000U, BitConverter.SingleToUInt32Bits(tex1D<float>(tex, 0.5f)));
         });
@@ -87,7 +87,7 @@ public sealed unsafe class TextureFetchTests
     {
         float[] data = [0.1f, 0.3f];
         var texDesc = new cudaTextureDesc { filterMode = cudaTextureFilterMode.cudaFilterModeLinear };
-        WithArray1D(data, in texDesc, tex =>
+        WithArray1D(data, texDesc, tex =>
         {
             Assert.Equal(0x3DCE6667U, BitConverter.SingleToUInt32Bits(tex1D<float>(tex, 0.50390625f)));
         });
@@ -98,25 +98,25 @@ public sealed unsafe class TextureFetchTests
     {
         float[] bothInf = [float.PositiveInfinity, float.NegativeInfinity];
         var linearDesc = new cudaTextureDesc { filterMode = cudaTextureFilterMode.cudaFilterModeLinear };
-        WithArray1D(bothInf, in linearDesc, tex =>
+        WithArray1D(bothInf, linearDesc, tex =>
         {
             Assert.True(float.IsNaN(tex1D<float>(tex, 1.0f)));
         });
 
         float[] posInf = [1.0f, float.PositiveInfinity];
-        WithArray1D(posInf, in linearDesc, tex =>
+        WithArray1D(posInf, linearDesc, tex =>
         {
             Assert.Equal(0x7F800000U, BitConverter.SingleToUInt32Bits(tex1D<float>(tex, 1.0f)));
         });
 
         float[] allNegZero = [-0.0f, -0.0f];
-        WithArray1D(allNegZero, in linearDesc, tex =>
+        WithArray1D(allNegZero, linearDesc, tex =>
         {
             Assert.Equal(0x80000000U, BitConverter.SingleToUInt32Bits(tex1D<float>(tex, 1.0f)));
         });
 
         float[] mixedZero = [-0.0f, +0.0f];
-        WithArray1D(mixedZero, in linearDesc, tex =>
+        WithArray1D(mixedZero, linearDesc, tex =>
         {
             Assert.Equal(0x00000000U, BitConverter.SingleToUInt32Bits(tex1D<float>(tex, 1.0f)));
         });
@@ -177,10 +177,10 @@ public sealed unsafe class TextureFetchTests
             }
         }
 
-        Assert3DLinear(in channelDesc, in linearDesc);
+        Assert3DLinear(channelDesc, linearDesc);
     }
 
-    private static void Assert3DLinear(in cudaChannelFormatDesc channelDesc, in cudaTextureDesc linearDesc)
+    private static void Assert3DLinear(cudaChannelFormatDesc channelDesc, cudaTextureDesc linearDesc)
     {
         float[] data3D = [1.0f, 2.0f, 4.0f, 8.0f, 16.0f, 32.0f, 64.0f, 128.0f];
         cudaMalloc3DArray(out var arr3D, in channelDesc, make_cudaExtent(2, 2, 2));
@@ -215,7 +215,7 @@ public sealed unsafe class TextureFetchTests
     public void LookupRemappingRowMatchesReference()
     {
         var texDesc = new cudaTextureDesc { filterMode = cudaTextureFilterMode.cudaFilterModeLinear };
-        WithArray1D(Base1D, in texDesc, tex =>
+        WithArray1D(Base1D, texDesc, tex =>
         {
             Assert.Equal(1.75f, tex1D<float>(tex, (0.75f * 1.0f) + 0.5f));
             Assert.Equal(5.0f, tex1D<float>(tex, (0.75f * 3.0f) + 0.5f));
@@ -228,27 +228,27 @@ public sealed unsafe class TextureFetchTests
         byte[] u8Data = [51];
         var unormDesc = cudaCreateChannelDesc(8, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X1);
         var elemModeDesc = new cudaTextureDesc { readMode = cudaTextureReadMode.cudaReadModeElementType };
-        AssertSingleTexelFloat(in unormDesc, u8Data, in elemModeDesc, 0x3E4CCCCDU);
+        AssertSingleTexelFloat(unormDesc, u8Data, elemModeDesc, 0x3E4CCCCDU);
 
         var u8Desc = cudaCreateChannelDesc<byte>();
         var normModeDesc = new cudaTextureDesc { readMode = cudaTextureReadMode.cudaReadModeNormalizedFloat };
-        AssertSingleTexelFloat(in u8Desc, u8Data, in normModeDesc, 0x3E4CCCCDU);
+        AssertSingleTexelFloat(u8Desc, u8Data, normModeDesc, 0x3E4CCCCDU);
 
         sbyte[] s8Data = [-128, 64];
         var s8Desc = cudaCreateChannelDesc<sbyte>();
-        AssertPairTexelFloat(in s8Desc, s8Data, in normModeDesc, 0xBF800000U, 0x3F010204U);
+        AssertPairTexelFloat(s8Desc, s8Data, normModeDesc, 0xBF800000U, 0x3F010204U);
 
         ushort[] u16Data = [13107];
         var u16Desc = cudaCreateChannelDesc<ushort>();
-        AssertSingleTexelFloat(in u16Desc, u16Data, in normModeDesc, 0x3E4CCCCDU);
+        AssertSingleTexelFloat(u16Desc, u16Data, normModeDesc, 0x3E4CCCCDU);
 
         short[] s16Data = [-32768, 16384];
         var s16Desc = cudaCreateChannelDesc<short>();
-        AssertPairTexelFloat(in s16Desc, s16Data, in normModeDesc, 0xBF800000U, 0x3F000100U);
+        AssertPairTexelFloat(s16Desc, s16Data, normModeDesc, 0xBF800000U, 0x3F000100U);
 
         Half[] halfData = [(Half)1.5f];
         var halfDesc = cudaCreateChannelDescHalf();
-        AssertSingleTexelFloat(in halfDesc, halfData, in elemModeDesc, BitConverter.SingleToUInt32Bits(1.5f));
+        AssertSingleTexelFloat(halfDesc, halfData, elemModeDesc, BitConverter.SingleToUInt32Bits(1.5f));
     }
 
     [Fact]
@@ -294,7 +294,7 @@ public sealed unsafe class TextureFetchTests
 
         var arrayBorderDesc = new cudaTextureDesc();
         arrayBorderDesc.addressMode[0] = cudaTextureAddressMode.cudaAddressModeBorder;
-        WithArray1D(data, in arrayBorderDesc, tex =>
+        WithArray1D(data, arrayBorderDesc, tex =>
         {
             Assert.Equal(0.0f, tex1Dfetch<float>(tex, -1));
             Assert.Equal(0.0f, tex1Dfetch<float>(tex, 4));
@@ -341,7 +341,7 @@ public sealed unsafe class TextureFetchTests
     {
         var clampDesc = new cudaTextureDesc { filterMode = cudaTextureFilterMode.cudaFilterModePoint };
         clampDesc.addressMode[0] = cudaTextureAddressMode.cudaAddressModeClamp;
-        WithArray1D(Base1D, in clampDesc, tex =>
+        WithArray1D(Base1D, clampDesc, tex =>
         {
             Assert.Equal(1.0f, tex1D<float>(tex, float.NaN));
             Assert.Equal(1.0f, tex1D<float>(tex, float.NegativeInfinity));
@@ -351,7 +351,7 @@ public sealed unsafe class TextureFetchTests
         var borderDesc = new cudaTextureDesc { filterMode = cudaTextureFilterMode.cudaFilterModePoint };
         borderDesc.addressMode[0] = cudaTextureAddressMode.cudaAddressModeBorder;
         borderDesc.borderColor[0] = 7.0f;
-        WithArray1D(Base1D, in borderDesc, tex =>
+        WithArray1D(Base1D, borderDesc, tex =>
         {
             Assert.Equal(1.0f, tex1D<float>(tex, float.NaN));
             Assert.Equal(7.0f, tex1D<float>(tex, float.NegativeInfinity));
@@ -364,14 +364,14 @@ public sealed unsafe class TextureFetchTests
             normalizedCoords = 1,
         };
         wrapDesc.addressMode[0] = cudaTextureAddressMode.cudaAddressModeWrap;
-        WithArray1D(Base1D, in wrapDesc, tex =>
+        WithArray1D(Base1D, wrapDesc, tex =>
         {
             Assert.Equal(1.0f, tex1D<float>(tex, float.PositiveInfinity));
             Assert.Equal(1.0f, tex1D<float>(tex, float.NegativeInfinity));
         });
     }
 
-    private static void WithArray1D(float[] values, in cudaTextureDesc texDesc, Action<cudaTextureObject_t> action)
+    private static void WithArray1D(float[] values, cudaTextureDesc texDesc, Action<cudaTextureObject_t> action)
     {
         var channelDesc = cudaCreateChannelDesc<float>();
         cudaMallocArray(out var array, in channelDesc, (nuint)values.Length);
@@ -401,9 +401,9 @@ public sealed unsafe class TextureFetchTests
     }
 
     private static void AssertSingleTexelFloat<TElement>(
-        in cudaChannelFormatDesc channelDesc,
+        cudaChannelFormatDesc channelDesc,
         TElement[] values,
-        in cudaTextureDesc texDesc,
+        cudaTextureDesc texDesc,
         uint expectedBits)
         where TElement : unmanaged
     {
@@ -430,9 +430,9 @@ public sealed unsafe class TextureFetchTests
     }
 
     private static void AssertPairTexelFloat<TElement>(
-        in cudaChannelFormatDesc channelDesc,
+        cudaChannelFormatDesc channelDesc,
         TElement[] values,
-        in cudaTextureDesc texDesc,
+        cudaTextureDesc texDesc,
         uint expected0,
         uint expected1)
         where TElement : unmanaged

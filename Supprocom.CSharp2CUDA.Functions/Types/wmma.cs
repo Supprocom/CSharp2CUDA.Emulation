@@ -374,7 +374,7 @@ public static partial class wmma
             ReadOnlySpan<T> span = _data;
             var count = num_storage_elements;
             var hash = new HashCode();
-            foreach (var item in span[..count])
+            foreach (ref readonly var item in span[..count])
             {
                 hash.Add(item);
             }

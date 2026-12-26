@@ -17,8 +17,22 @@ public sealed class cudaGraphConditionalHandle
     private readonly uint _defaultValue;
     private uint _value;
 
+    /// <summary>Creates a conditional handle initialized to <c>0</c>.</summary>
+    /// <remarks>
+    /// <para>
+    /// CUDA leaves a handle's start-of-execution value undefined when created without
+    /// <c>cudaGraphCondAssignDefault</c>; this constructor initializes the handle deterministically to <c>0</c>.
+    /// </para>
+    /// <para>Result: deterministic default assignment.</para>
+    /// <para>Source: CUDA Programming Guide 13.5, §4.2.4.1.</para>
+    /// </remarks>
+    public cudaGraphConditionalHandle()
+        : this(0u)
+    {
+    }
+
     /// <summary>Creates a conditional handle initialized to <paramref name="defaultValue"/>.</summary>
-    /// <param name="defaultValue">Value assigned on creation and before each launch of an owning <see cref="cudaGraphExec_t"/>. Defaults to <c>0</c>.</param>
+    /// <param name="defaultValue">Value assigned on creation and before each launch of an owning <see cref="cudaGraphExec_t"/>.</param>
     /// <remarks>
     /// <para>
     /// CUDA leaves a handle's start-of-execution value undefined when created without
@@ -27,7 +41,7 @@ public sealed class cudaGraphConditionalHandle
     /// <para>Result: deterministic default assignment.</para>
     /// <para>Source: CUDA Programming Guide 13.5, §4.2.4.1.</para>
     /// </remarks>
-    public cudaGraphConditionalHandle(uint defaultValue = default)
+    public cudaGraphConditionalHandle(uint defaultValue)
     {
         _defaultValue = defaultValue;
         _value = defaultValue;

@@ -450,25 +450,14 @@ public static partial class CudaCalls
         address = null;
         var entry = TextureRegistry.GetSurfaceObject(surfObj.Handle).ArrayEntry;
         if (!TextureValidation.IsChannelElementType<T>())
-        {
             throw new ArgumentException($"Type '{typeof(T).Name}' is not a valid CUDA surface element type.", nameof(surfObj));
-        }
-
         if (!MatchesSurfaceShape(entry, shape))
-        {
             throw new ArgumentException("Surface object array shape does not match this surface function.", nameof(surfObj));
-        }
-
         var size = Unsafe.SizeOf<T>();
         if ((x & (size - 1)) != 0)
-        {
             throw new ArgumentException("Surface byte offset x must be a multiple of sizeof(T).", nameof(x));
-        }
-
         if ((uint)boundaryMode > (uint)cudaSurfaceBoundaryMode.cudaBoundaryModeTrap)
-        {
             throw new ArgumentException("Invalid surface boundary mode.", nameof(boundaryMode));
-        }
 
         var widthBytes = (long)entry.RowPitchBytes;
         var xBad = x < 0 || (long)x + size > widthBytes;

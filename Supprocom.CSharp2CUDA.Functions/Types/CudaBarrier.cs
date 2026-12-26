@@ -92,7 +92,7 @@ public struct CudaBarrier : IEquatable<CudaBarrier>
     /// <inheritdoc/>
     public override int GetHashCode() => _native.GetHashCode();
 
-    /// <summary>Opaque token returned by <see cref="arrive"/> and <see cref="CudaCalls.barrier_arrive_tx"/>.</summary>
+    /// <summary>Opaque token returned by <see cref="arrive()"/> and <see cref="CudaCalls.barrier_arrive_tx"/>.</summary>
     /// <remarks>
     /// <para>Result: exact size (8 bytes) matching <see cref="__mbarrier_token_t"/>.</para>
     /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::barrier::arrival_token</c>.</para>

@@ -156,6 +156,31 @@ public static partial class ct
         return new tile<T, S>(result);
     }
 
+    /// <summary>Atomically loads elements where <paramref name="mask"/> is <see langword="true"/>, returning zero otherwise, with relaxed device ordering.</summary>
+    /// <remarks>
+    /// <para>Result: returns zero (<c>0</c>/<c>+0.0</c>) for masked-off lanes (unspecified in CUDA; invalid for <see cref="Fp8E8M0"/>).</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::atomic_load_masked</c>.</para>
+    /// </remarks>
+    [CudaName("cuda::tiles::atomic_load_masked")]
+    public static tile<T, S> atomic_load_masked<T, S>(
+        in tile<ptr<T>, S> addresses,
+        in tile<bool, S> mask)
+        where S : struct, IShape =>
+        atomic_load_masked(addresses, mask, TileArithmetic.Zero<T>(), memory_order.relaxed, thread_scope.device);
+
+    /// <summary>Atomically loads elements where <paramref name="mask"/> is <see langword="true"/>, returning zero otherwise, with device scope.</summary>
+    /// <remarks>
+    /// <para>Result: returns zero (<c>0</c>/<c>+0.0</c>) for masked-off lanes (unspecified in CUDA; invalid for <see cref="Fp8E8M0"/>).</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::atomic_load_masked</c>.</para>
+    /// </remarks>
+    [CudaName("cuda::tiles::atomic_load_masked")]
+    public static tile<T, S> atomic_load_masked<T, S>(
+        in tile<ptr<T>, S> addresses,
+        in tile<bool, S> mask,
+        memory_order order)
+        where S : struct, IShape =>
+        atomic_load_masked(addresses, mask, TileArithmetic.Zero<T>(), order, thread_scope.device);
+
     /// <summary>Atomically loads elements where <paramref name="mask"/> is <see langword="true"/>, returning zero otherwise.</summary>
     /// <remarks>
     /// <para>Result: returns zero (<c>0</c>/<c>+0.0</c>) for masked-off lanes (unspecified in CUDA; invalid for <see cref="Fp8E8M0"/>).</para>
@@ -165,8 +190,8 @@ public static partial class ct
     public static tile<T, S> atomic_load_masked<T, S>(
         in tile<ptr<T>, S> addresses,
         in tile<bool, S> mask,
-        memory_order order = memory_order.relaxed,
-        thread_scope scope = thread_scope.device)
+        memory_order order,
+        thread_scope scope)
         where S : struct, IShape =>
         atomic_load_masked(addresses, mask, TileArithmetic.Zero<T>(), order, scope);
 

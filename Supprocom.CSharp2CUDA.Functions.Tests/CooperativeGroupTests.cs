@@ -96,7 +96,8 @@ public sealed class CooperativeGroupTests
             }
             else
             {
-                group = coalesced_threads();
+                var other = coalesced_threads();
+                group = other;
             }
 
             sizes[lane] = group.num_threads();

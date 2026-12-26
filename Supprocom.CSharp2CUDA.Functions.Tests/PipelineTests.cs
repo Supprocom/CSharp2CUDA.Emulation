@@ -137,7 +137,11 @@ public sealed class PipelineTests
 
         for (var run = 0; run < 100; run++)
         {
-            var seen = new int[batches, consumers];
+            var seen = new int[batches][];
+            foreach (ref var row in seen.AsSpan())
+            {
+                row = new int[consumers];
+            }
 
             CudaCalls.launch(1, producers + consumers, () =>
             {
@@ -168,7 +172,7 @@ public sealed class PipelineTests
                     for (var b = 0; b < batches; b++)
                     {
                         pipe.consumer_wait();
-                        seen[b, cid] = ring[((b % stages) * producers) + cid];
+                        seen[b][cid] = ring[((b % stages) * producers) + cid];
                         pipe.consumer_release();
                     }
                 }
@@ -180,7 +184,7 @@ public sealed class PipelineTests
             {
                 for (var c = 0; c < consumers; c++)
                 {
-                    Assert.Equal((b * 1000) + c, seen[b, c]);
+                    Assert.Equal((b * 1000) + c, seen[b][c]);
                 }
             }
         }

@@ -39,7 +39,7 @@ internal static unsafe class TextureRegistry
         }
         catch
         {
-            foreach (var planeHandle in planeHandles.AsSpan(0, registeredCount))
+            foreach (ref var planeHandle in planeHandles.AsSpan(0, registeredCount))
             {
                 Arrays.Remove(planeHandle.Handle);
             }
@@ -99,7 +99,7 @@ internal static unsafe class TextureRegistry
         }
         catch
         {
-            foreach (var levelHandle in levels.AsSpan(0, registeredCount))
+            foreach (ref var levelHandle in levels.AsSpan(0, registeredCount))
             {
                 Arrays.Remove(levelHandle.Handle);
             }

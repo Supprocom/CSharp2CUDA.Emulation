@@ -12,16 +12,19 @@ internal static class TileArithmetic
         Or,
         Xor,
     }
-    private const int ByteBits = 8;
-    private const int ShortBits = 16;
-    private const int IntBits = 32;
-    private const int LongBits = 64;
+    private const int
+        ByteBits = 8,
+        ShortBits = 16,
+        IntBits = 32,
+        LongBits = 64;
 
     // UGG override: UGG7001
-    // Why: two's-complement signed division and remainder overflow only when dividing MinValue by -1.
-    private const int SignedOverflowDivisor = -1;
+    // Why: two's-complement signed division and remainder overflow only when dividing MinValue by -1, and a single-slot array yields default(T) without default!.
+    private const int
+        SignedOverflowDivisor = -1,
+        SingleSlot = 1;
 
-    internal static T ZeroUnchecked<T>() => new T[1][0];
+    internal static T ZeroUnchecked<T>() => (new T[SingleSlot])[0];
 
     internal static T Zero<T>() =>
         typeof(T) == typeof(Fp8E8M0)

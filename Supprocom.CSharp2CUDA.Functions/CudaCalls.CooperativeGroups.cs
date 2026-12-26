@@ -1363,16 +1363,16 @@ public static partial class CudaCalls
     /// <param name="src">The source span.</param>
     /// <param name="shape">The aligned byte count to copy.</param>
     /// <remarks>
-    /// <para>Both pointers must be aligned to <see cref="aligned_size_t.Align"/> and overlapping spans throw <see cref="ArgumentException"/>.</para>
+    /// <para>Both pointers must be aligned to <see cref="aligned_size_t.align"/> and overlapping spans throw <see cref="ArgumentException"/>.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — memcpy_async".</para>
     /// </remarks>
     [CudaName("cooperative_groups::memcpy_async")]
     public static void memcpy_async<TGroup, T>(TGroup group, Span<T> dst, ReadOnlySpan<T> src, aligned_size_t shape)
         where T : unmanaged =>
-        CooperativeRuntime.CopyMemory(group, dst, src, shape.Size, shape.Align, shape.Size, shape.Align, shape.Size);
+        CooperativeRuntime.CopyMemory(group, dst, src, shape.ByteSize, shape.Alignment, shape.ByteSize, shape.Alignment, shape.ByteSize);
 
-    /// <summary>Collectively copies <c>min(dstLayout.Size, srcLayout.Size)</c> bytes, enforcing each side's alignment.</summary>
+    /// <summary>Collectively copies <c>min(dstLayout.size, srcLayout.size)</c> bytes, enforcing each side's alignment.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
     /// <typeparam name="T">The unmanaged element type.</typeparam>
     /// <param name="group">The cooperative group.</param>
@@ -1394,9 +1394,9 @@ public static partial class CudaCalls
         aligned_size_t srcLayout)
         where T : unmanaged
     {
-        var byteCount = dstLayout.Size < srcLayout.Size ? dstLayout.Size : srcLayout.Size;
+        var byteCount = dstLayout.ByteSize < srcLayout.ByteSize ? dstLayout.ByteSize : srcLayout.ByteSize;
         CooperativeRuntime.CopyMemory(
-            group, dst, src, byteCount, dstLayout.Align, dstLayout.Size, srcLayout.Align, srcLayout.Size);
+            group, dst, src, byteCount, dstLayout.Alignment, dstLayout.ByteSize, srcLayout.Alignment, srcLayout.ByteSize);
     }
 
     /// <summary>Waits for all prior <see cref="memcpy_async{TGroup, T}(TGroup, Span{T}, ReadOnlySpan{T}, nuint)"/> operations in <paramref name="group"/> to complete.</summary>

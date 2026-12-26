@@ -31,15 +31,15 @@ public readonly record struct aligned_size_t
             throw new ArgumentException($"Size {size} must be a multiple of alignment {align}.", nameof(size));
         }
 
-        Align = align;
-        Size = size;
+        Alignment = align;
+        ByteSize = size;
     }
 
     /// <summary>Gets the required alignment in bytes.</summary>
-    public nuint Align { get; }
+    internal nuint Alignment { get; }
 
     /// <summary>Gets the byte count.</summary>
-    public nuint Size { get; }
+    internal nuint ByteSize { get; }
 
     /// <summary>Gets the alignment in bytes (a non-zero power of two).</summary>
     /// <remarks>
@@ -47,7 +47,7 @@ public readonly record struct aligned_size_t
     /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::aligned_size_t::align</c>.</para>
     /// </remarks>
     [CudaName("align")]
-    public nuint align => Align;
+    public nuint align => Alignment;
 
     /// <summary>Gets the byte size (a multiple of <see cref="align"/>).</summary>
     /// <remarks>
@@ -55,5 +55,5 @@ public readonly record struct aligned_size_t
     /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::aligned_size_t::value</c>.</para>
     /// </remarks>
     [CudaName("size")]
-    public nuint size => Size;
+    public nuint size => ByteSize;
 }

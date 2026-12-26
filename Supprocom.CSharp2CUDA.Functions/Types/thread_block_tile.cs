@@ -7,7 +7,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Thread Block Tiles".</para>
 /// </remarks>
 [CudaName("cooperative_groups::thread_block_tile")]
-public readonly record struct thread_block_tile
+public readonly record struct thread_block_tile : ICooperativeGroup
 {
     private readonly ThreadBlock? _block;
     private readonly int _startThread;
@@ -188,6 +188,10 @@ public readonly record struct thread_block_tile
     public uint match_any<T>(T value)
         where T : unmanaged =>
         CooperativeRuntime.MatchAny(Describe(), value);
+
+    int ICooperativeGroup.GroupSize => (int)size();
+
+    void ICooperativeGroup.GroupSync() => sync();
 
     /// <summary>Sets <paramref name="pred"/> to 1 and returns the rank mask if all participating members hold identical bits, else 0.</summary>
     /// <typeparam name="T">The unmanaged value type.</typeparam>

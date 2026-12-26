@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -49,6 +48,8 @@ internal static unsafe class TextureSampler
         FloatMantMask = 0x7FFFFFU,
         FloatImplicitBit = 0x800000U;
 
+    // UGG override: UGG7001
+    // Why: fixed CUDA texture sentinel, RGB sRGB channel count, and bilinear tap count per axis.
     private const int
         Disabled = 0,
         BorderIndex = -1,
@@ -146,6 +147,12 @@ internal static unsafe class TextureSampler
     /// <summary>Hook for sparse page residency checks; returns <see langword="true"/> for resident texels.</summary>
     internal static bool TryReadSparseTexel(in TexPlane plane, int x, int y, int z, out byte* texel)
     {
+        if (plane.ArrayEntry is { } arrayEntry && !arrayEntry.IsTexelMapped(x, y, z))
+        {
+            texel = null;
+            return false;
+        }
+
         texel = plane.Data
             + ((nuint)z * plane.SlicePitchBytes)
             + ((nuint)y * plane.RowPitchBytes)
@@ -202,17 +209,22 @@ internal static unsafe class TextureSampler
             _ => ReadU32(texel, component),
         };
 
-    private static ushort ReadU16(byte* texel, int component) =>
-        BinaryPrimitives.ReadUInt16LittleEndian(new ReadOnlySpan<byte>(texel + (component * sizeof(ushort)), sizeof(ushort)));
+    private static ushort ReadU16(byte* texel, int component)
+    {
+        var p = texel + (component * sizeof(ushort));
+        return (ushort)(p[0] | (p[1] << Bits8));
+    }
 
-    private static short ReadS16(byte* texel, int component) =>
-        BinaryPrimitives.ReadInt16LittleEndian(new ReadOnlySpan<byte>(texel + (component * sizeof(short)), sizeof(short)));
+    private static short ReadS16(byte* texel, int component) => unchecked((short)ReadU16(texel, component));
 
-    private static uint ReadU32(byte* texel, int component) =>
-        BinaryPrimitives.ReadUInt32LittleEndian(new ReadOnlySpan<byte>(texel + (component * sizeof(uint)), sizeof(uint)));
+    private static uint ReadU32(byte* texel, int component)
+    {
+        var p = texel + (component * sizeof(uint));
+        return p[0] | ((uint)p[1] << Bits8) | ((uint)p[2] << Bits16) | ((uint)p[3] << (Bits8 * 3));
+    }
 
     private static float ReadF32(byte* texel, int component) =>
-        BinaryPrimitives.ReadSingleLittleEndian(new ReadOnlySpan<byte>(texel + (component * sizeof(float)), sizeof(float)));
+        BitConverter.UInt32BitsToSingle(ReadU32(texel, component));
 
     internal static T Fetch1D<T>(cudaTextureObject_t texObj, int x)
         where T : unmanaged
@@ -1111,6 +1123,17 @@ internal static unsafe class TextureSampler
             return texDesc.borderColor[comp];
         }
 
+        if (plane.ArrayEntry is { } arrayEntry && !arrayEntry.IsTexelMapped(x, y, z))
+        {
+            isResident = false;
+            return 0.0f;
+        }
+
+        if (TryDecodeExtendedFloat(in plane, x, y, z, sRgb, out var extended))
+        {
+            return GetFloatComponent(extended, comp);
+        }
+
         if (!TryReadSparseTexel(in plane, x, y, z, out var texel))
         {
             isResident = false;
@@ -1119,6 +1142,80 @@ internal static unsafe class TextureSampler
 
         return DecodeTexel(texel, plane.ChannelDesc, texDesc.readMode, sRgb, comp);
     }
+
+    private static bool TryDecodeExtendedFloat(
+        in TexPlane plane,
+        int x,
+        int y,
+        int z,
+        bool sRgb,
+        out float4 value)
+    {
+        var kind = plane.ChannelDesc.f;
+        if (IsBlockCompressedKind(kind))
+        {
+            var sliceData = plane.Data + ((nuint)z * plane.SlicePitchBytes);
+            value = BlockCompression.DecodeTexel(sliceData, plane.RowPitchBytes, kind, x, y, sRgb);
+            return true;
+        }
+
+        if (kind == cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized1010102)
+        {
+            var texel = plane.Data
+                + ((nuint)z * plane.SlicePitchBytes)
+                + ((nuint)y * plane.RowPitchBytes)
+                + ((nuint)x * plane.ElementSize);
+            value = BlockCompression.DecodePacked1010102(ReadU32(texel, 0));
+            return true;
+        }
+
+        if (kind == cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Packed444)
+        {
+            var texel = plane.Data
+                + ((nuint)z * plane.SlicePitchBytes)
+                + ((nuint)y * plane.RowPitchBytes)
+                + ((nuint)x * plane.ElementSize);
+            var packed = BlockCompression.DecodePacked444(ReadU32(texel, 0));
+            value = new float4
+            {
+                x = DecodeUnsigned8Normalized(packed.x, sRgb),
+                y = DecodeUnsigned8Normalized(packed.y, sRgb),
+                z = DecodeUnsigned8Normalized(packed.z, sRgb),
+                w = DecodeUnsigned8Normalized(packed.w, false),
+            };
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    private static bool IsBlockCompressedKind(cudaChannelFormatKind kind) => kind switch
+    {
+        cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1SRGB
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2SRGB
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3SRGB
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed4
+            or cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed4
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed5
+            or cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed5
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed6H
+            or cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed6H
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7
+            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7SRGB => true,
+        _ => false,
+    };
+
+    private static float GetFloatComponent(float4 value, int comp) => comp switch
+    {
+        0 => value.x,
+        ChannelY => value.y,
+        ChannelZ => value.z,
+        _ => value.w,
+    };
 
     private static uint ReadSingleRaw(
         in TexPlane plane,

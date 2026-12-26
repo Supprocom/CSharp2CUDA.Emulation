@@ -403,7 +403,7 @@ internal sealed class ThreadBlock : IDisposable
             waits.Add($"{block.Arrived.Count} thread(s) in {block.Call}");
         }
 
-        foreach (var waiter in CollectionsMarshal.AsSpan(_blockWaiters))
+        foreach (ref var waiter in CollectionsMarshal.AsSpan(_blockWaiters))
         {
             waits.Add($"{waiter.Arrived.Count} thread(s) in {waiter.Call}");
         }
@@ -456,7 +456,7 @@ internal sealed class ThreadBlock : IDisposable
     private int CountLiveInRange(int start, int size)
     {
         var count = 0;
-        foreach (var thread in _threads.AsSpan(start, size))
+        foreach (ref var thread in _threads.AsSpan(start, size))
         {
             if (thread.IsLive)
             {

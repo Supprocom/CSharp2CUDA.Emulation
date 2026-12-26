@@ -189,6 +189,8 @@ internal sealed class SharedArea(int dynamicBytes)
         {
             var destination = EnsureVariable(target);
             var bytes = MemoryMarshal.AsBytes(destination.Array.AsSpan());
+            // UGG override: UGG4002
+            // Why: maps a bounds-checked byte slice of the block's shared-memory array to the caller's unmanaged element type.
             return ref MemoryMarshal.Cast<byte, TElement>(bytes.Slice(byteOffset, Unsafe.SizeOf<TElement>()))[0];
         }
 
@@ -197,6 +199,8 @@ internal sealed class SharedArea(int dynamicBytes)
             var destination = EnsureVariable(target);
             var bytes = MemoryMarshal.AsBytes(destination.Array.AsSpan());
             var sliceBytes = checked(length * Unsafe.SizeOf<TElement>());
+            // UGG override: UGG4002
+            // Why: maps a bounds-checked byte slice of the block's shared-memory array to a typed span of the caller's unmanaged element type.
             return MemoryMarshal.Cast<byte, TElement>(bytes.Slice(byteOffset, sliceBytes));
         }
 

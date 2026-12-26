@@ -116,7 +116,7 @@ public sealed class ClusterGroupTests
         var isSharedFlags = new uint[8];
         var isGlobalFlags = new uint[8];
 
-        launch(2, 4, 2, () =>
+        launch(2, 4, new dim3(2), () =>
         {
             var c = this_cluster();
             var d = sharedArray<int>("d", 1);
@@ -171,7 +171,7 @@ public sealed class ClusterGroupTests
     public void A3BarrierArriveThenWaitMakesPriorWritesVisible()
     {
         var output = new int[2];
-        launch(2, 1, 2, () =>
+        launch(2, 1, new dim3(2), () =>
         {
             var c = this_cluster();
             var d = sharedArray<int>("d", 1);
@@ -190,7 +190,7 @@ public sealed class ClusterGroupTests
     [Fact]
     public void A4DivergentClusterWaitAndSyncthreadsDeadlocks()
     {
-        Assert.Throws<InvalidOperationException>(() => launch(2, 2, 2, () =>
+        Assert.Throws<InvalidOperationException>(() => launch(2, 2, new dim3(2), () =>
         {
             if (blockIdx.x == 0 && threadIdx.x == 0)
             {
@@ -207,7 +207,7 @@ public sealed class ClusterGroupTests
     public void A5RefOverloadMapsExactElementOffset()
     {
         var readValue = 0;
-        launch(4, 4, 2, () =>
+        launch(4, 4, new dim3(2), () =>
         {
             var d = sharedArray<int>("d", 4);
             d[(int)threadIdx.x] = (int)((100 * blockIdx.x) + threadIdx.x);
@@ -235,14 +235,14 @@ public sealed class ClusterGroupTests
     [Fact]
     public void DoubleArriveAndTokenReuseThrowInvalidOperationException()
     {
-        Assert.Throws<InvalidOperationException>(() => launch(1, 1, 1, () =>
+        Assert.Throws<InvalidOperationException>(() => launch(1, 1, new dim3(1), () =>
         {
             var c = this_cluster();
             _ = c.barrier_arrive();
             _ = c.barrier_arrive();
         }));
 
-        Assert.Throws<InvalidOperationException>(() => launch(1, 1, 1, () =>
+        Assert.Throws<InvalidOperationException>(() => launch(1, 1, new dim3(1), () =>
         {
             var c = this_cluster();
             var token = c.barrier_arrive();
@@ -255,7 +255,7 @@ public sealed class ClusterGroupTests
     public void MapSharedRankCreatesVariableInPeerBeforePeerRequestsIt()
     {
         var observed = 0;
-        launch(2, 1, 2, () =>
+        launch(2, 1, new dim3(2), () =>
         {
             var c = this_cluster();
             if (blockIdx.x == 0)

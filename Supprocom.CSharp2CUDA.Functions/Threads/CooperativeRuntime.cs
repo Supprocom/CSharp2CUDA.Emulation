@@ -115,7 +115,9 @@ internal static class CooperativeRuntime
 
     private static ClusterRuntime.SubGroupExchange<T> ExchangeEmpty<T>(GroupDescriptor desc, string call)
     {
-        var placeholder = new T[1][0];
+        // UGG override: UGG7001
+        // Why: single-slot array yields default(T) without default! for non-winning broadcast lanes.
+        var placeholder = (new T[1])[0];
         return desc.Key.Kind switch
         {
             GroupKind.Cluster => desc.Block.ClusterState.MeetExchange(
@@ -202,8 +204,13 @@ internal static class CooperativeRuntime
         string call,
         T value,
         Func<T, T, T> combine,
-        bool inclusive) =>
-        Scan(group, call, value, combine, inclusive, new T[1][0]);
+        bool inclusive)
+    {
+        // UGG override: UGG7001
+        // Why: single-slot array yields default(T) without default! as placeholder when combine supplies identity.
+        var placeholder = (new T[1])[0];
+        return Scan(group, call, value, combine, inclusive, placeholder);
+    }
 
     public static T ScanUpdate<TGroup, T>(
         TGroup group,
@@ -631,7 +638,7 @@ internal static class CooperativeRuntime
 
     private static bool ContainsLabel<TLabel>(List<TLabel> labels, TLabel candidate, Comparer<TLabel> comparer)
     {
-        foreach (var existing in CollectionsMarshal.AsSpan(labels))
+        foreach (ref var existing in CollectionsMarshal.AsSpan(labels))
         {
             if (comparer.Compare(existing, candidate) == 0)
             {

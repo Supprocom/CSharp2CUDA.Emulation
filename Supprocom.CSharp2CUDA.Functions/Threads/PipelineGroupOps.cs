@@ -8,16 +8,16 @@ internal static class PipelineGroupOps
 {
     internal static int GetSize<TGroup>(TGroup group)
         where TGroup : struct =>
-        group is ICooperativeGroup typed
-            ? typed.GroupSize
+        typeof(ICooperativeGroup).IsAssignableFrom(typeof(TGroup))
+            ? ((ICooperativeGroup)group).GroupSize
             : throw new NotSupportedException($"Group type {typeof(TGroup)} does not implement {nameof(ICooperativeGroup)}.");
 
     internal static void Sync<TGroup>(TGroup group)
         where TGroup : struct
     {
-        if (group is ICooperativeGroup typed)
+        if (typeof(ICooperativeGroup).IsAssignableFrom(typeof(TGroup)))
         {
-            typed.GroupSync();
+            ((ICooperativeGroup)group).GroupSync();
             return;
         }
 

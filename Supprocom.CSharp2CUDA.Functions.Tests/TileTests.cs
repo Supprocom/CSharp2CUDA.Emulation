@@ -222,7 +222,8 @@ public sealed class TileTests
         var special = new tile<float, shape<_4>>([1.0f, float.PositiveInfinity, float.NegativeInfinity, float.NaN]);
         Assert.Equal([false, true, true, false], ToArray(ct.isinf(special)));
         Assert.Equal([false, false, false, true], ToArray(ct.isnan(special)));
-        Assert.Equal(1.0f, ct.minimum(special, ct.full<float, shape<_4>>(5.0f))[3]);
+        Assert.Equal(1.0f, ct.minimum(special, ct.full<float, shape<_4>>(5.0f))[0]);
+        Assert.Equal(5.0f, ct.minimum(special, ct.full<float, shape<_4>>(5.0f))[3]);
         Assert.True(float.IsNaN(ct.minimum(special, ct.full<float, shape<_4>>(5.0f), nan_propagation_mode.propagate_nan)[3]));
         Assert.Equal(5.0f, ct.maximum(special, ct.full<float, shape<_4>>(5.0f))[3]);
         Assert.True(float.IsNaN(ct.maximum(special, ct.full<float, shape<_4>>(5.0f), nan_propagation_mode.propagate_nan)[3]));

@@ -5,7 +5,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>
 /// Tracks per-tile residency for sparse CUDA arrays using 64 KiB tiles with Vulkan 1.4 standard block shapes.
-/// Reads are lock-free via <see cref="Volatile.Read(ref byte)"/>.
+/// Reads are lock-free via <c>Volatile.Read</c>.
 /// </summary>
 internal sealed unsafe class SparseResidency
 {

@@ -178,7 +178,7 @@ public static partial class wmma
         private static ulong SumAndRound(ReadOnlySpan<Term> terms, Format format, bool satf)
         {
             var minExp = terms[0].Exponent;
-            foreach (var term in terms[1..])
+            foreach (ref readonly var term in terms[1..])
             {
                 if (term.Exponent < minExp)
                 {
@@ -187,7 +187,7 @@ public static partial class wmma
             }
 
             var total = BigInteger.Zero;
-            foreach (var term in terms)
+            foreach (ref readonly var term in terms)
             {
                 var magnitude = ToBigInteger(term.Significand) << (term.Exponent - minExp);
                 total = term.Negative ? total - magnitude : total + magnitude;

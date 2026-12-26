@@ -242,9 +242,7 @@ public sealed class SurfaceTests
             Assert.Equal(17f, surfCubemapread<float>(sCube, 4, 1, 5));
             Assert.Throws<ArgumentOutOfRangeException>("face", () => surfCubemapread<float>(sCube, 0, 0, 6));
 
-            Assert.Throws<ArgumentException>("surfObj", () => surf1Dread<float>(s3D, 0));
-            Assert.Throws<ArgumentException>("surfObj", () => surf2Dread<float>(s1DL, 0, 0));
-            Assert.Throws<ArgumentException>("surfObj", () => surf1Dread<double>(s3D, 0));
+            AssertSurfaceMismatches(s3D, s1DL);
         }
         finally
         {
@@ -257,6 +255,13 @@ public sealed class SurfaceTests
             cudaFreeArray(arr1DL);
             cudaFreeArray(arr3D);
         }
+    }
+
+    private static void AssertSurfaceMismatches(cudaSurfaceObject_t s3D, cudaSurfaceObject_t s1DL)
+    {
+        Assert.Throws<ArgumentException>("surfObj", () => surf1Dread<float>(s3D, 0));
+        Assert.Throws<ArgumentException>("surfObj", () => surf2Dread<float>(s1DL, 0, 0));
+        Assert.Throws<ArgumentException>("surfObj", () => surf1Dread<double>(s3D, 0));
     }
 
     private static unsafe (cudaArray_t Array, cudaSurfaceObject_t Surface) CreateFloat1DSurface(float[] values)

@@ -130,9 +130,9 @@ public sealed class WarpMatrixMultiplyTests
         Assert.Equal(0x4B800000U, RunHalfToFloat(ones, bSingleOne, 16777216.0f, satf: false)[0]);
 
         var h8 = RunHalfToFloat(aNan, ones, 1.0f, satf: true);
-        for (var col = 0; col < 16; col++)
+        foreach (var value in h8.Take(16))
         {
-            Assert.Equal(0x00000000U, h8[col]);
+            Assert.Equal(0x00000000U, value);
         }
 
         Assert.Equal(0x80000000U, RunHalfToFloat(aNegZero, ones, -0.0f, satf: false)[0]);
@@ -544,7 +544,16 @@ public sealed class WarpMatrixMultiplyTests
         var bVals = Enumerable.Range(0, k * n).Select(i => ((i * 3) + 1) % 4).ToArray();
         var cVals = MakeSmallSigned(m * n, 7);
         var aData = aVals.Select(v => (byte)v).ToArray();
-        var bData = bVals.Select(v => (byte)v).ToArray();
+        var bLdm = Math.Max(16, n);
+        var bData = new byte[k * bLdm];
+        for (var r = 0; r < k; r++)
+        {
+            for (var col = 0; col < n; col++)
+            {
+                bData[(r * bLdm) + col] = (byte)bVals[(r * n) + col];
+            }
+        }
+
         var dOut = new int[m * n];
 
         launch(1, 32, () =>
@@ -554,7 +563,7 @@ public sealed class WarpMatrixMultiplyTests
             wmma.fragment<wmma.accumulator, TShape, int, wmma.no_layout> c = default;
             wmma.fragment<wmma.accumulator, TShape, int, wmma.no_layout> d = default;
             wmma.load_matrix_sync(ref a, ref aData[0], (uint)k);
-            wmma.load_matrix_sync(ref b, ref bData[0], (uint)n);
+            wmma.load_matrix_sync(ref b, ref bData[0], (uint)bLdm);
             wmma.load_matrix_sync(ref c, ref cVals[0], (uint)n, wmma.layout_t.mem_row_major);
             op(ref d, in a, in b, in c);
             wmma.store_matrix_sync(ref dOut[0], in d, (uint)n, wmma.layout_t.mem_row_major);
@@ -570,7 +579,16 @@ public sealed class WarpMatrixMultiplyTests
         var bVals = MakeSmallSigned(k * n, 5);
         var cVals = MakeSmallSigned(m * n, 7);
         var aData = aVals.Select(v => (sbyte)v).ToArray();
-        var bData = bVals.Select(v => (sbyte)v).ToArray();
+        var bLdm = Math.Max(16, n);
+        var bData = new sbyte[k * bLdm];
+        for (var r = 0; r < k; r++)
+        {
+            for (var col = 0; col < n; col++)
+            {
+                bData[(r * bLdm) + col] = (sbyte)bVals[(r * n) + col];
+            }
+        }
+
         var dOut = new int[m * n];
 
         launch(1, 32, () =>
@@ -580,7 +598,7 @@ public sealed class WarpMatrixMultiplyTests
             wmma.fragment<wmma.accumulator, TShape, int, wmma.no_layout> c = default;
             wmma.fragment<wmma.accumulator, TShape, int, wmma.no_layout> d = default;
             wmma.load_matrix_sync(ref a, ref aData[0], (uint)k);
-            wmma.load_matrix_sync(ref b, ref bData[0], (uint)n);
+            wmma.load_matrix_sync(ref b, ref bData[0], (uint)bLdm);
             wmma.load_matrix_sync(ref c, ref cVals[0], (uint)n, wmma.layout_t.mem_row_major);
             op(ref d, in a, in b, in c);
             wmma.store_matrix_sync(ref dOut[0], in d, (uint)n, wmma.layout_t.mem_row_major);

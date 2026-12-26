@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -8,6 +7,8 @@ namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class CudaCalls
 {
+    // UGG override: UGG7001
+    // Why: PTX shuffle width must be at least 1 lane per segment.
     private const int MinShuffleWidth = 1;
 
     /// <summary>Returns a 32-bit mask with bits set for every lane strictly below the calling thread's lane index.</summary>
@@ -355,27 +356,27 @@ public static partial class CudaCalls
         var bytes = MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in value));
         if (bytes.Length == sizeof(uint))
         {
-            _ = __match_all_sync(laneMask, BinaryPrimitives.ReadUInt32LittleEndian(bytes), out var pred);
+            _ = __match_all_sync(laneMask, ReadUInt32LE(bytes), out var pred);
             return pred != 0;
         }
 
         if (bytes.Length == sizeof(ulong))
         {
-            _ = __match_all_sync(laneMask, BinaryPrimitives.ReadUInt64LittleEndian(bytes), out var pred);
+            _ = __match_all_sync(laneMask, ReadUInt64LE(bytes), out var pred);
             return pred != 0;
         }
 
         var allMatch = true;
         while (bytes.Length >= sizeof(ulong))
         {
-            _ = __match_all_sync(laneMask, BinaryPrimitives.ReadUInt64LittleEndian(bytes), out var pred);
+            _ = __match_all_sync(laneMask, ReadUInt64LE(bytes), out var pred);
             allMatch &= pred != 0;
             bytes = bytes[sizeof(ulong)..];
         }
 
         if (bytes.Length >= sizeof(uint))
         {
-            _ = __match_all_sync(laneMask, BinaryPrimitives.ReadUInt32LittleEndian(bytes), out var pred);
+            _ = __match_all_sync(laneMask, ReadUInt32LE(bytes), out var pred);
             allMatch &= pred != 0;
             bytes = bytes[sizeof(uint)..];
         }
@@ -385,11 +386,31 @@ public static partial class CudaCalls
             Span<byte> tail = stackalloc byte[sizeof(uint)];
             tail.Clear();
             bytes.CopyTo(tail);
-            _ = __match_all_sync(laneMask, BinaryPrimitives.ReadUInt32LittleEndian(tail), out var pred);
+            _ = __match_all_sync(laneMask, ReadUInt32LE(tail), out var pred);
             allMatch &= pred != 0;
         }
 
         return allMatch;
+    }
+
+    private static uint ReadUInt32LE(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.Length < sizeof(uint))
+        {
+            throw new ArgumentException("Span must contain at least 4 bytes.", nameof(bytes));
+        }
+
+        return bytes[0] | ((uint)bytes[1] << 8) | ((uint)bytes[2] << 16) | ((uint)bytes[3] << 24);
+    }
+
+    private static ulong ReadUInt64LE(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.Length < sizeof(ulong))
+        {
+            throw new ArgumentException("Span must contain at least 8 bytes.", nameof(bytes));
+        }
+
+        return ReadUInt32LE(bytes) | ((ulong)ReadUInt32LE(bytes[sizeof(uint)..]) << 32);
     }
 
     private static int ToNativeOrder(cuda_memory_order order) =>

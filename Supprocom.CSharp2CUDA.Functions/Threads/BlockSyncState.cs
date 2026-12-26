@@ -16,10 +16,13 @@ internal sealed class BlockSyncState
     private const ulong CountMask = 0xFFFFFu;
 
     // UGG override: UGG7001
-    // Why: PTX ISA mbarrier .layout::v0 reserves bits 0..19 (20 bits) for expected and pending arrival counts.
+    // Why: PTX ISA mbarrier .layout::v0 reserves bits 0..19 for expected/pending arrival counts and tracks one prior phase (lag 1).
     private const int PendingShift = 20;
     private const int PhaseShift = 40;
     private const ulong InitializedBit = 1UL << 63;
+
+    // UGG override: UGG7001
+    // Why: PTX ISA mbarrier tracks parity of the immediately preceding phase (offset 1).
     private const ulong CompletedPhaseLag = 1UL;
     private const long NanosecondsPerMillisecond = TimeSpan.TicksPerMillisecond * TimeSpan.NanosecondsPerTick;
     private const int DeadlockTryWaitLimit = 1000;
@@ -272,7 +275,9 @@ internal sealed class BlockSyncState
                         break;
                     }
 
-                    _waitingThreads[threadId] = new WaitEntry(callName);
+                    _waitingThreads[threadId] = new WaitEntry(
+                        callName,
+                        () => _barriers.TryGetValue(address, out var cur) && cur.Phase != tokenPhase);
                     CheckDeadlockLocked(thread.Block);
                     // UGG override: UGG7001
                     // Why: polling interval lets waiting threads wake to observe ThreadBlock.ThrowIfStopped() and live-lane deadlock updates.
@@ -344,7 +349,7 @@ internal sealed class BlockSyncState
                         break;
                     }
 
-                    _waitingThreads[threadId] = new WaitEntry(reason);
+                    _waitingThreads[threadId] = new WaitEntry(reason, isSatisfied);
                     CheckDeadlockLocked(thread.Block);
                     // UGG override: UGG7001
                     // Why: polling interval lets waiting threads wake to observe ThreadBlock.ThrowIfStopped() and live-lane deadlock updates.
@@ -381,7 +386,7 @@ internal sealed class BlockSyncState
         lock (_gate)
         {
             ThrowIfFailed();
-            _waitingThreads[ThreadIndex(thread)] = new WaitEntry(reason);
+            _waitingThreads[ThreadIndex(thread)] = new WaitEntry(reason, static () => false);
             CheckDeadlockLocked(thread.Block);
         }
     }
@@ -620,6 +625,8 @@ internal sealed class BlockSyncState
                     break;
                 }
 
+                // UGG override: UGG7001
+                // Why: 1 ms minimum Monitor.Wait poll lets blocked threads wake periodically to observe CudaThread.ThrowIfStopped().
                 _ = Monitor.Wait(_gate, 1);
             }
 
@@ -680,7 +687,7 @@ internal sealed class BlockSyncState
     private void CheckDeadlockLocked(ThreadBlock block)
     {
         var liveCount = CountLiveThreads(block);
-        if (liveCount > 0 && _waitingThreads.Count == liveCount)
+        if (liveCount > 0 && _waitingThreads.Count == liveCount && !_waitingThreads.Values.Any(static entry => entry.IsReady()))
         {
             var reasons = string.Join("; ", _waitingThreads.Values.Select(entry => entry.Reason).Distinct(StringComparer.Ordinal));
             StopDeadlockLocked(block, reasons);
@@ -727,7 +734,7 @@ internal sealed class BlockSyncState
         public Action? Completion { get; set; }
     }
 
-    private readonly record struct WaitEntry(string Reason);
+    private readonly record struct WaitEntry(string Reason, Func<bool> IsReady);
 
     [StructLayout(LayoutKind.Sequential)]
     private readonly record struct TryWaitStreak(long Version, int Count);

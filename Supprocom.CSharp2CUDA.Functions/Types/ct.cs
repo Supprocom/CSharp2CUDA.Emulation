@@ -552,11 +552,15 @@ public static partial class ct
             throw new ArgumentException("mma inner dimensions must satisfy (M, K) x (K, N) -> (M, N).", nameof(dB));
         }
 
+        // UGG override: UGG7001
+        // Why: CUDA Tile batched matrix multiplication is defined on rank-3 tensors (batch, M, N) with batch size 1 broadcasting.
         if (dA.Length == BatchedRank)
         {
             var batA = dA[0];
             var batB = dB[0];
             var batches = dC[0];
+            // UGG override: UGG7001
+            // Why: CUDA Tile batch broadcasting allows unit batch extent 1 to match the output batch count.
             if ((batA != BroadcastBatch && batA != batches) || (batB != BroadcastBatch && batB != batches))
             {
                 throw new ArgumentException("mma batch dimensions must match or broadcast from 1.", nameof(dC));
@@ -583,10 +587,14 @@ public static partial class ct
             throw new ArgumentException("scaled_mma scale shapes must evenly divide K and match M and N.", nameof(dSA));
         }
 
+        // UGG override: UGG7001
+        // Why: CUDA Tile batched scaled matrix multiplication is defined on rank-3 tensors with batch size 1 broadcasting.
         if (dSA.Length == BatchedRank)
         {
             var batSA = dSA[0];
             var batSB = dSB[0];
+            // UGG override: UGG7001
+            // Why: CUDA Tile batch broadcasting allows unit batch extent 1 to match the output batch count.
             if ((batSA != BroadcastBatch && batSA != batches) || (batSB != BroadcastBatch && batSB != batches))
             {
                 throw new ArgumentException("scaled_mma scale batch dimensions must match or broadcast from 1.", nameof(dSA));

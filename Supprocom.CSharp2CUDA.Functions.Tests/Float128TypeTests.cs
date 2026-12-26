@@ -105,9 +105,10 @@ public sealed class Float128TypeTests
     public void T13NanComparisonsAreUnordered()
     {
         var nan = FromHex(QuietNanHex);
+        var nanOther = nan;
         var one = FromHex(OneHex);
-        Assert.True(nan != nan);
-        Assert.False(nan == nan);
+        Assert.True(nan != nanOther);
+        Assert.False(nan == nanOther);
         Assert.False(nan <= one);
         Assert.False(nan > one);
         Assert.False(nan < one);

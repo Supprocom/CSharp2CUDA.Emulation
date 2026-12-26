@@ -76,8 +76,9 @@ public sealed class StdComplexTests
         Assert.True(new CudaComplexDouble(2.0, 1.0) != 2.0);
         Assert.True(2.0 != new CudaComplexDouble(2.0, 1.0));
         var nan = new CudaComplexDouble(double.NaN, 0.0);
-        Assert.False(nan == nan);
-        Assert.True(nan != nan);
+        var nanOther = nan;
+        Assert.False(nan == nanOther);
+        Assert.True(nan != nanOther);
         Assert.True(nan.Equals(nan));
         Assert.Equal(nan.GetHashCode(), new CudaComplexDouble(double.NaN, -0.0).GetHashCode());
     }
@@ -334,6 +335,11 @@ public sealed class StdComplexTests
         AssertClose(710.2359294130059, asinhHuge.real(), 1e-12);
         AssertClose(Math.PI / 4.0, asinhHuge.imag(), 1e-14);
 
+        AssertAcoshAtanhAndAtan();
+    }
+
+    private static void AssertAcoshAtanhAndAtan()
+    {
         var acoshCutPos = CudaCalls.acosh(new CudaComplexDouble(-2.0, 0.0));
         Assert.True(acoshCutPos.real() > 0.0);
         Assert.Equal(Math.PI, acoshCutPos.imag());
@@ -369,6 +375,12 @@ public sealed class StdComplexTests
         Assert.Equal(new CudaComplexFloat(8.0f, 0.0f), CudaCalls.pow(new CudaComplexFloat(2.0f, 0.0f), 3.0f));
         Assert.Equal(new CudaComplexFloat(8.0f, 0.0f), CudaCalls.pow(2.0f, new CudaComplexFloat(3.0f, 0.0f)));
 
+        AssertHalfComplexTrig();
+        AssertBFloat16ComplexTrig();
+    }
+
+    private static void AssertHalfComplexTrig()
+    {
         var ch = new CudaComplexHalf((Half)3.0f, (Half)4.0f);
         Assert.Equal(new CudaComplexHalf((Half)2.0f, Half.One), CudaCalls.sqrt(ch));
         Assert.Equal(new CudaComplexHalf((Half)8.0f, Half.Zero), CudaCalls.pow(new CudaComplexHalf((Half)2.0f, Half.Zero), (Half)3.0f));
@@ -388,7 +400,10 @@ public sealed class StdComplexTests
         AssertClose(0.0, (double)CudaCalls.asinh(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
         AssertClose(0.0, (double)CudaCalls.acosh(new CudaComplexHalf(Half.One, Half.Zero)).real(), 1e-3);
         AssertClose(0.0, (double)CudaCalls.atanh(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
+    }
 
+    private static void AssertBFloat16ComplexTrig()
+    {
         var cb = new CudaComplexBFloat16((BFloat16)3.0f, (BFloat16)4.0f);
         Assert.Equal(new CudaComplexBFloat16((BFloat16)2.0f, (BFloat16)1.0f), CudaCalls.sqrt(cb));
         Assert.Equal(new CudaComplexBFloat16((BFloat16)8.0f, default), CudaCalls.pow(new CudaComplexBFloat16((BFloat16)2.0f, default), (BFloat16)3.0f));

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Xunit;
 using static Supprocom.CSharp2CUDA.Functions.CudaCalls;
@@ -52,8 +53,8 @@ public sealed class LibcuDeviceTests
             var sharedData = sharedArray<int>("shared_addr", 4);
             sharedData[0] = 3;
             fixed (int* sharedPtr = &sharedData[0])
-            fixed (int* globalPtr = &globalValue)
             {
+                var globalPtr = (int*)Unsafe.AsPointer(ref globalValue);
                 results[0] = is_address_from(sharedPtr, cuda_device_address_space.shared);
                 results[1] = is_address_from(sharedPtr, cuda_device_address_space.global);
                 results[2] = is_address_from(sharedPtr, cuda_device_address_space.cluster_shared);
@@ -90,10 +91,8 @@ public sealed class LibcuDeviceTests
         var value = 1;
         Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
-            fixed (int* address = &value)
-            {
-                _ = is_address_from(address, (cuda_device_address_space)99);
-            }
+            var address = (int*)Unsafe.AsPointer(ref value);
+            _ = is_address_from(address, (cuda_device_address_space)99);
         });
     }
 
@@ -307,10 +306,8 @@ public sealed class LibcuDeviceTests
     public unsafe void AssumeAlignedBitCastAndTerminateMatchSpec()
     {
         var value = 123;
-        fixed (int* address = &value)
-        {
-            Assert.True(assume_aligned(16u, address) == address);
-        }
+        var address = (int*)Unsafe.AsPointer(ref value);
+        Assert.True(assume_aligned(16u, address) == address);
 
         ref var alias = ref assume_aligned(16u, ref value);
         alias = 456;

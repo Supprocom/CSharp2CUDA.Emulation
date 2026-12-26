@@ -20,14 +20,15 @@ public sealed class BulkCopyTests
         var actual = new int[8];
         try
         {
-            fixed (CUtensorMap* mapPtr = &map)
+            var mapPtr = &map;
             {
+                var mapAddr = (nint)mapPtr;
                 CudaCalls.launch(1, 1, () =>
                 {
                     var shared = AlignShared128(CudaCalls.sharedArray<byte>("smem", 256));
                     ref var bar = ref CudaCalls.shared<CudaBarrier>("bar");
                     CudaCalls.init(ref bar, 1);
-                    CudaCalls.cp_async_bulk_tensor_2d_global_to_shared(shared, mapPtr, c0, c1, ref bar);
+                    CudaCalls.cp_async_bulk_tensor_2d_global_to_shared(shared, (CUtensorMap*)mapAddr, c0, c1, ref bar);
                     var token = CudaCalls.barrier_arrive_tx(ref bar, 1, 32);
                     bar.wait(token);
                     new ReadOnlySpan<int>(shared, 8).CopyTo(actual);
@@ -51,26 +52,27 @@ public sealed class BulkCopyTests
         var underfillTimedOut = false;
         try
         {
-            fixed (CUtensorMap* mapPtr = &map)
+            var mapPtr = &map;
             {
+                var mapAddr = (nint)mapPtr;
                 CudaCalls.launch(1, 1, () =>
                 {
                     var shared = AlignShared128(CudaCalls.sharedArray<byte>("smem", 256));
                     ref var bar = ref CudaCalls.shared<CudaBarrier>("bar");
                     CudaCalls.init(ref bar, 1);
-                    CudaCalls.cp_async_bulk_tensor_2d_global_to_shared(shared, mapPtr, 0, 0, ref bar);
+                    CudaCalls.cp_async_bulk_tensor_2d_global_to_shared(shared, (CUtensorMap*)mapAddr, 0, 0, ref bar);
                     var t1 = CudaCalls.barrier_arrive_tx(ref bar, 1, 32);
                     bar.wait(t1);
                     copyFirstDone = true;
 
                     CudaCalls.barrier_expect_tx(ref bar, 32);
                     var t2 = bar.arrive(1);
-                    CudaCalls.cp_async_bulk_tensor_2d_global_to_shared(shared, mapPtr, 0, 0, ref bar);
+                    CudaCalls.cp_async_bulk_tensor_2d_global_to_shared(shared, (CUtensorMap*)mapAddr, 0, 0, ref bar);
                     bar.wait(t2);
                     arriveFirstDone = true;
 
                     CudaCalls.init(ref bar, 1);
-                    CudaCalls.cp_async_bulk_tensor_2d_global_to_shared(shared, mapPtr, 0, 0, ref bar);
+                    CudaCalls.cp_async_bulk_tensor_2d_global_to_shared(shared, (CUtensorMap*)mapAddr, 0, 0, ref bar);
                     var t3 = CudaCalls.barrier_arrive_tx(ref bar, 1, 64);
                     ref var native = ref CudaCalls.barrier_native_handle(ref bar);
                     underfillTimedOut = !CudaCalls.__mbarrier_try_wait(ref native, t3._token, 1000);
@@ -93,8 +95,9 @@ public sealed class BulkCopyTests
         var global = AllocateGrid(out var map, CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_NONE, CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_NONE);
         try
         {
-            fixed (CUtensorMap* mapPtr = &map)
+            var mapPtr = &map;
             {
+                var mapAddr = (nint)mapPtr;
                 CudaCalls.launch(1, 1, () =>
                 {
                     var shared = AlignShared128(CudaCalls.sharedArray<byte>("smem", 256));
@@ -105,7 +108,7 @@ public sealed class BulkCopyTests
                     }
 
                     CudaCalls.fence_proxy_async_shared_cta();
-                    CudaCalls.cp_async_bulk_tensor_2d_shared_to_global(mapPtr, 6, 3, shared);
+                    CudaCalls.cp_async_bulk_tensor_2d_shared_to_global((CUtensorMap*)mapAddr, 6, 3, shared);
                     CudaCalls.cp_async_bulk_commit_group();
                     CudaCalls.cp_async_bulk_wait_group_read(0);
                 });
@@ -140,13 +143,14 @@ public sealed class BulkCopyTests
                 AssertEncodeThrows(global, gd, gs20, bd, es);
             }
 
-            fixed (CUtensorMap* mapPtr = &validMap)
+            var mapPtr = &validMap;
             {
+                var mapAddr = (nint)mapPtr;
                 _ = Assert.Throws<ArgumentException>(() =>
                     CudaCalls.launch(1, 1, () =>
                     {
                         var shared = AlignShared128(CudaCalls.sharedArray<byte>("smem", 256));
-                        CudaCalls.cp_async_bulk_tensor_2d_shared_to_global(mapPtr, -1, 0, shared);
+                        CudaCalls.cp_async_bulk_tensor_2d_shared_to_global((CUtensorMap*)mapAddr, -1, 0, shared);
                     }));
             }
         }
@@ -196,8 +200,9 @@ public sealed class BulkCopyTests
             }
 
             var map = EncodeInterleaved3D(global, c, w, h, CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_16B);
-            fixed (CUtensorMap* mapPtr = &map)
+            var mapPtr = &map;
             {
+                var mapAddr = (nint)mapPtr;
                 CudaCalls.launch(1, 1, () =>
                 {
                     var shared = AlignShared128(CudaCalls.sharedArray<byte>("smem", 512));
@@ -205,7 +210,7 @@ public sealed class BulkCopyTests
                     CudaCalls.mbarrier_init(ref bar, 1);
                     CudaCalls.fence_mbarrier_init(CudaCalls.scope_cta);
                     var token = CudaCalls.mbarrier_arrive_expect_tx(CudaCalls.sem_release, CudaCalls.scope_cta, CudaCalls.space_shared, ref bar, 128);
-                    CudaCalls.cp_async_bulk_tensor(CudaCalls.space_shared, CudaCalls.space_global, shared, mapPtr, [0, 0, 0], ref bar);
+                    CudaCalls.cp_async_bulk_tensor(CudaCalls.space_shared, CudaCalls.space_global, shared, (CUtensorMap*)mapAddr, [0, 0, 0], ref bar);
                     Assert.True(CudaCalls.mbarrier_try_wait(ref bar, token));
                     Assert.True(CudaCalls.mbarrier_try_wait_parity(CudaCalls.sem_acquire, CudaCalls.scope_cta, ref bar, false));
                     new ReadOnlySpan<ushort>(shared, c * w * h).CopyTo(roundTrip);
@@ -231,25 +236,26 @@ public sealed class BulkCopyTests
         try
         {
             var map = EncodeInterleaved3D(global, 16, 2, 2, CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_16B);
-            fixed (CUtensorMap* mapPtr = &map)
+            var mapPtr = &map;
             {
+                var mapAddr = (nint)mapPtr;
                 CudaCalls.launch(1, 1, () =>
                 {
-                    CudaCalls.tensormap_replace_global_address(CudaCalls.space_global, mapPtr, global);
-                    CudaCalls.tensormap_replace_rank(CudaCalls.space_global, mapPtr, 3);
-                    CudaCalls.tensormap_replace_box_dim(CudaCalls.space_global, mapPtr, 0, 16);
-                    CudaCalls.tensormap_replace_global_dim(CudaCalls.space_global, mapPtr, 0, 16);
-                    CudaCalls.tensormap_replace_global_stride(CudaCalls.space_global, mapPtr, 0, 32);
-                    CudaCalls.tensormap_replace_element_stride(CudaCalls.space_global, mapPtr, 0, 1);
-                    CudaCalls.tensormap_replace_element_size(CudaCalls.space_global, mapPtr, 1, 2);
-                    CudaCalls.tensormap_replace_elemtype(CudaCalls.space_global, mapPtr, (uint)CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT16);
-                    CudaCalls.tensormap_replace_fill_mode(CudaCalls.space_global, mapPtr, (uint)CUtensorMapFloatOOBfill.CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE);
-                    CudaCalls.tensormap_replace_interleave_layout(CudaCalls.space_global, mapPtr, (uint)CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B);
-                    CudaCalls.tensormap_replace_swizzle_mode(CudaCalls.space_global, mapPtr, (uint)CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B);
-                    CudaCalls.tensormap_replace_swizzle_atomicity(CudaCalls.space_global, mapPtr, 2);
+                    CudaCalls.tensormap_replace_global_address(CudaCalls.space_global, (CUtensorMap*)mapAddr, global);
+                    CudaCalls.tensormap_replace_rank(CudaCalls.space_global, (CUtensorMap*)mapAddr, 3);
+                    CudaCalls.tensormap_replace_box_dim(CudaCalls.space_global, (CUtensorMap*)mapAddr, 0, 16);
+                    CudaCalls.tensormap_replace_global_dim(CudaCalls.space_global, (CUtensorMap*)mapAddr, 0, 16);
+                    CudaCalls.tensormap_replace_global_stride(CudaCalls.space_global, (CUtensorMap*)mapAddr, 0, 32);
+                    CudaCalls.tensormap_replace_element_stride(CudaCalls.space_global, (CUtensorMap*)mapAddr, 0, 1);
+                    CudaCalls.tensormap_replace_element_size(CudaCalls.space_global, (CUtensorMap*)mapAddr, 1, 2);
+                    CudaCalls.tensormap_replace_elemtype(CudaCalls.space_global, (CUtensorMap*)mapAddr, (uint)CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT16);
+                    CudaCalls.tensormap_replace_fill_mode(CudaCalls.space_global, (CUtensorMap*)mapAddr, (uint)CUtensorMapFloatOOBfill.CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE);
+                    CudaCalls.tensormap_replace_interleave_layout(CudaCalls.space_global, (CUtensorMap*)mapAddr, (uint)CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B);
+                    CudaCalls.tensormap_replace_swizzle_mode(CudaCalls.space_global, (CUtensorMap*)mapAddr, (uint)CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B);
+                    CudaCalls.tensormap_replace_swizzle_atomicity(CudaCalls.space_global, (CUtensorMap*)mapAddr, 2);
 
-                    CudaCalls.tensormap_cp_fenceproxy(CudaCalls.sem_release, CudaCalls.scope_gpu, globalCopy, mapPtr, 128);
-                    CudaCalls.tensormap_copy_fenceproxy(CudaCalls.sem_release, CudaCalls.scope_gpu, globalCopy, mapPtr, 128);
+                    CudaCalls.tensormap_cp_fenceproxy(CudaCalls.sem_release, CudaCalls.scope_gpu, globalCopy, (CUtensorMap*)mapAddr, 128);
+                    CudaCalls.tensormap_copy_fenceproxy(CudaCalls.sem_release, CudaCalls.scope_gpu, globalCopy, (CUtensorMap*)mapAddr, 128);
                     CudaCalls.fence_proxy_tensormap_generic(CudaCalls.sem_acquire, CudaCalls.scope_gpu);
                     CudaCalls.fence_proxy_async(CudaCalls.sem_acq_rel, CudaCalls.scope_cta, CudaCalls.space_shared);
                     CudaCalls.fence_proxy_async_generic_sync_restrict(CudaCalls.sem_release, CudaCalls.space_shared, CudaCalls.scope_cluster);
@@ -301,14 +307,15 @@ public sealed class BulkCopyTests
                     CUtensorMapFloatOOBfill.CU_TENSOR_MAP_FLOAT_OOB_FILL_NAN_REQUEST_ZERO_FMA));
             }
 
-            fixed (CUtensorMap* mapPtr = &map)
+            var mapPtr = &map;
             {
+                var mapAddr = (nint)mapPtr;
                 CudaCalls.launch(1, 1, () =>
                 {
                     var shared = AlignShared128(CudaCalls.sharedArray<byte>("smem", 256));
                     ref var bar = ref CudaCalls.shared<CudaBarrier>("bar");
                     CudaCalls.init(ref bar, 1);
-                    CudaCalls.cp_async_bulk_tensor_1d_global_to_shared(shared, mapPtr, 2, ref bar);
+                    CudaCalls.cp_async_bulk_tensor_1d_global_to_shared(shared, (CUtensorMap*)mapAddr, 2, ref bar);
                     var token = CudaCalls.barrier_arrive_tx(ref bar, 1, 16);
                     bar.wait(token);
                     new ReadOnlySpan<float>(shared, 4).CopyTo(actual);

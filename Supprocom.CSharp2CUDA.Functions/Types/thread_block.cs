@@ -8,7 +8,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Thread Block Group".</para>
 /// </remarks>
 [CudaName("cooperative_groups::thread_block")]
-public readonly record struct thread_block
+public readonly record struct thread_block : ICooperativeGroup
 {
     private readonly ThreadBlock? _block;
 
@@ -124,6 +124,10 @@ public readonly record struct thread_block
     /// </remarks>
     [CudaName("group_dim")]
     public dim3 group_dim() => Block.BlockDim;
+
+    int ICooperativeGroup.GroupSize => (int)size();
+
+    void ICooperativeGroup.GroupSync() => sync();
 
     /// <summary>Token returned by <see cref="barrier_arrive"/> for a <see cref="thread_block"/> barrier.</summary>
     /// <remarks>

@@ -69,7 +69,7 @@ public static partial class CudaCalls
         Interlocked.MemoryBarrier();
     }
 
-    /// <summary>Commits all prior <see cref="__pipeline_memcpy_async"/> calls of the calling thread as a numbered batch.</summary>
+    /// <summary>Commits all prior <see cref="__pipeline_memcpy_async(void*, void*, nuint)"/> calls of the calling thread as a numbered batch.</summary>
     /// <remarks>
     /// <para>Result: exact; increments the per-thread commit sequence number and issues a full memory fence.</para>
     /// <para>Source: CUDA C++ Programming Guide, pipeline primitives (<c>__pipeline_commit</c>).</para>
@@ -98,7 +98,7 @@ public static partial class CudaCalls
         Interlocked.MemoryBarrier();
     }
 
-    /// <summary>Binds completion of prior <see cref="__pipeline_memcpy_async"/> calls to <paramref name="bar"/> with net arrival-count effect zero.</summary>
+    /// <summary>Binds completion of prior <see cref="__pipeline_memcpy_async(void*, void*, nuint)"/> calls to <paramref name="bar"/> with net arrival-count effect zero.</summary>
     /// <remarks>
     /// <para>
     /// Because copies complete eagerly at issue, validating the barrier and issuing a full fence produces the

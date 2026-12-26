@@ -90,7 +90,24 @@ internal static class TileCast
     internal static T WriteRawBits<T>(ulong bits) =>
         As<object, T>(WriteRawBoxed<T>(bits));
 
-    private static object WriteRawBoxed<T>(ulong bits)
+    private static object WriteRawBoxed<T>(ulong bits) =>
+        TryWriteRawSmallFloat<T>(bits)
+        ?? (typeof(T) == typeof(byte) ? (byte)bits
+            : typeof(T) == typeof(sbyte) ? unchecked((sbyte)bits)
+            : typeof(T) == typeof(ushort) ? (ushort)bits
+            : typeof(T) == typeof(short) ? unchecked((short)bits)
+            : typeof(T) == typeof(Half) ? BitConverter.UInt16BitsToHalf((ushort)bits)
+            : typeof(T) == typeof(BFloat16) ? new BFloat16((ushort)bits)
+            : typeof(T) == typeof(uint) ? (uint)bits
+            : typeof(T) == typeof(int) ? unchecked((int)bits)
+            : typeof(T) == typeof(float) ? BitConverter.UInt32BitsToSingle((uint)bits)
+            : typeof(T) == typeof(Tf32) ? Unsafe.BitCast<uint, Tf32>((uint)bits)
+            : typeof(T) == typeof(ulong) ? bits
+            : typeof(T) == typeof(long) ? unchecked((long)bits)
+            : typeof(T) == typeof(double) ? BitConverter.UInt64BitsToDouble(bits)
+            : throw new NotSupportedException($"repack is not supported for element type {typeof(T).Name}."));
+
+    private static object? TryWriteRawSmallFloat<T>(ulong bits)
     {
         if (typeof(T) == typeof(Fp4E2M1)) return Unsafe.BitCast<byte, Fp4E2M1>((byte)(bits & NibbleMask));
         if (typeof(T) == typeof(Fp6E2M3)) return Unsafe.BitCast<byte, Fp6E2M3>((byte)(bits & SixBitMask));
@@ -99,20 +116,7 @@ internal static class TileCast
         if (typeof(T) == typeof(Fp8E5M2)) return Unsafe.BitCast<byte, Fp8E5M2>((byte)bits);
         if (typeof(T) == typeof(Fp8UE5M3)) return Unsafe.BitCast<byte, Fp8UE5M3>((byte)bits);
         if (typeof(T) == typeof(Fp8E8M0)) return Unsafe.BitCast<byte, Fp8E8M0>((byte)bits);
-        if (typeof(T) == typeof(byte)) return (byte)bits;
-        if (typeof(T) == typeof(sbyte)) return unchecked((sbyte)bits);
-        if (typeof(T) == typeof(ushort)) return (ushort)bits;
-        if (typeof(T) == typeof(short)) return unchecked((short)bits);
-        if (typeof(T) == typeof(Half)) return BitConverter.UInt16BitsToHalf((ushort)bits);
-        if (typeof(T) == typeof(BFloat16)) return new BFloat16((ushort)bits);
-        if (typeof(T) == typeof(uint)) return (uint)bits;
-        if (typeof(T) == typeof(int)) return unchecked((int)bits);
-        if (typeof(T) == typeof(float)) return BitConverter.UInt32BitsToSingle((uint)bits);
-        if (typeof(T) == typeof(Tf32)) return Unsafe.BitCast<uint, Tf32>((uint)bits);
-        if (typeof(T) == typeof(ulong)) return bits;
-        if (typeof(T) == typeof(long)) return unchecked((long)bits);
-        if (typeof(T) == typeof(double)) return BitConverter.UInt64BitsToDouble(bits);
-        throw new NotSupportedException($"repack is not supported for element type {typeof(T).Name}.");
+        return null;
     }
 
     private static bool IsSmallFloat<T>() =>

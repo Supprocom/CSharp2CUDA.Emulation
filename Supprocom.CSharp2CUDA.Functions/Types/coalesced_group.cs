@@ -12,7 +12,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Coalesced Groups".</para>
 /// </remarks>
 [CudaName("cooperative_groups::coalesced_group")]
-public readonly record struct coalesced_group
+public readonly record struct coalesced_group : ICooperativeGroup
 {
     private readonly ThreadBlock? _block;
     private readonly int _warp;
@@ -185,6 +185,10 @@ public readonly record struct coalesced_group
     public uint match_any<T>(T value)
         where T : unmanaged =>
         CooperativeRuntime.MatchAny(Describe(), value);
+
+    int ICooperativeGroup.GroupSize => (int)size();
+
+    void ICooperativeGroup.GroupSync() => sync();
 
     /// <summary>Sets <paramref name="pred"/> to 1 and returns the rank mask if all participating members hold identical bits, else 0.</summary>
     /// <typeparam name="T">The unmanaged value type.</typeparam>

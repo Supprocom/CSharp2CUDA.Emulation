@@ -18,6 +18,9 @@ public sealed class CudaCountingSemaphore
     // UGG override: UGG7001
     // Why: polling interval lets waiting threads wake periodically to observe CudaThread.ThrowIfStopped().
     private const int WaitPollMilliseconds = 5;
+
+    // UGG override: UGG7001
+    // Why: C++20/libcu++ defines binary_semaphore as counting_semaphore<1>.
     private const nint BinaryLeastMaxValue = 1;
 
     private readonly object _gate = new();

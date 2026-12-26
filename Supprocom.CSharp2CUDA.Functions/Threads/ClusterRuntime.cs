@@ -142,7 +142,7 @@ internal sealed class ClusterRuntime : IDisposable
     public void CompleteWaiting(List<CudaThread> arrived)
     {
         _waiting -= arrived.Count;
-        foreach (var thread in CollectionsMarshal.AsSpan(arrived))
+        foreach (ref var thread in CollectionsMarshal.AsSpan(arrived))
         {
             Wake(thread);
         }
@@ -162,7 +162,7 @@ internal sealed class ClusterRuntime : IDisposable
             return;
         }
 
-        foreach (var meeting in CollectionsMarshal.AsSpan(pending))
+        foreach (ref var meeting in CollectionsMarshal.AsSpan(pending))
         {
             meeting.ResultMask = meeting.Lanes;
             CompleteWaiting(meeting.Arrived);
@@ -370,6 +370,8 @@ internal sealed class ClusterRuntime : IDisposable
             return;
         }
 
+        // UGG override: UGG7001
+        // Why: a single-block deadlock formats a simpler diagnostic message than a multi-block deadlock.
         if (Blocks is [var single])
         {
             Stop(BuildSingleBlockDeadlock(single));
@@ -787,7 +789,7 @@ internal sealed class ClusterRuntime : IDisposable
 
     private static void WakeAll(Meeting meeting)
     {
-        foreach (var thread in CollectionsMarshal.AsSpan(meeting.Arrived))
+        foreach (ref var thread in CollectionsMarshal.AsSpan(meeting.Arrived))
         {
             Wake(thread);
         }
@@ -815,7 +817,7 @@ internal sealed class ClusterRuntime : IDisposable
     private string? DescribeGridWaitsFor(ThreadBlock block)
     {
         var parts = new List<string>();
-        foreach (var waiter in CollectionsMarshal.AsSpan(_gridWaiters))
+        foreach (ref var waiter in CollectionsMarshal.AsSpan(_gridWaiters))
         {
             if (waiter.Block == block)
             {
@@ -823,7 +825,7 @@ internal sealed class ClusterRuntime : IDisposable
             }
         }
 
-        foreach (var meeting in CollectionsMarshal.AsSpan(_gridMeetings))
+        foreach (ref var meeting in CollectionsMarshal.AsSpan(_gridMeetings))
         {
             var count = meeting.Arrived.Count(t => t.Block == block);
             if (count > 0)
@@ -990,7 +992,7 @@ internal sealed class ClusterRuntime : IDisposable
         public List<string> DescribeWaitsFor(ThreadBlock block)
         {
             var waits = new List<string>();
-            foreach (var waiter in CollectionsMarshal.AsSpan(_waiters))
+            foreach (ref var waiter in CollectionsMarshal.AsSpan(_waiters))
             {
                 if (waiter.Block == block)
                 {
@@ -998,7 +1000,7 @@ internal sealed class ClusterRuntime : IDisposable
                 }
             }
 
-            foreach (var meeting in CollectionsMarshal.AsSpan(_meetings))
+            foreach (ref var meeting in CollectionsMarshal.AsSpan(_meetings))
             {
                 var count = meeting.Arrived.Count(t => t.Block == block);
                 if (count > 0)

@@ -10,8 +10,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 [StructLayout(LayoutKind.Sequential)]
 public struct cudaTextureBorderColor4 : IEquatable<cudaTextureBorderColor4>
 {
-    // UGG override: UGG7001
-    // Why: these are the fixed zero-based element indices (r, g, b, a) of CUDA's 4-element borderColor array.
     private const int
         IndexR = 0,
         IndexG = 1,

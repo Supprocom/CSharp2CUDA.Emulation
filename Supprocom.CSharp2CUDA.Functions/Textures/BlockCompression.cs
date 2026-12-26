@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Numerics;
 
 namespace Supprocom.CSharp2CUDA.Functions;
@@ -14,7 +13,6 @@ internal static unsafe class BlockCompression
     private const int
         BlockDimension = 4,
         BlockBytesSmall = 8,
-        BlockBytesLarge = 16,
         MaxSrgbIndex = 255,
         BitsPerByte = 8,
         Rgb5Max = 31,
@@ -755,20 +753,35 @@ internal static unsafe class BlockCompression
         return lo | ((UInt128)hi << 64);
     }
 
-    private static ushort ReadUInt16LE(ReadOnlySpan<byte> bytes) =>
-        BinaryPrimitives.TryReadUInt16LittleEndian(bytes, out var value)
-            ? value
-            : throw new ArgumentException("Compressed block is shorter than expected.", nameof(bytes));
+    private static ushort ReadUInt16LE(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.Length < sizeof(ushort))
+        {
+            throw new ArgumentException("Compressed block is shorter than expected.", nameof(bytes));
+        }
 
-    private static uint ReadUInt32LE(ReadOnlySpan<byte> bytes) =>
-        BinaryPrimitives.TryReadUInt32LittleEndian(bytes, out var value)
-            ? value
-            : throw new ArgumentException("Compressed block is shorter than expected.", nameof(bytes));
+        return (ushort)(bytes[0] | (bytes[1] << 8));
+    }
 
-    private static ulong ReadUInt64LE(ReadOnlySpan<byte> bytes) =>
-        BinaryPrimitives.TryReadUInt64LittleEndian(bytes, out var value)
-            ? value
-            : throw new ArgumentException("Compressed block is shorter than expected.", nameof(bytes));
+    private static uint ReadUInt32LE(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.Length < sizeof(uint))
+        {
+            throw new ArgumentException("Compressed block is shorter than expected.", nameof(bytes));
+        }
+
+        return bytes[0] | ((uint)bytes[1] << 8) | ((uint)bytes[2] << 16) | ((uint)bytes[3] << 24);
+    }
+
+    private static ulong ReadUInt64LE(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.Length < sizeof(ulong))
+        {
+            throw new ArgumentException("Compressed block is shorter than expected.", nameof(bytes));
+        }
+
+        return ReadUInt32LE(bytes) | ((ulong)ReadUInt32LE(bytes[sizeof(uint)..]) << 32);
+    }
 
     private static uint ReadBits(UInt128 value, ref int pos, int count)
     {

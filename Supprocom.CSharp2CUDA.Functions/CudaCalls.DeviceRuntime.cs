@@ -285,7 +285,19 @@ public static partial class CudaCalls
     [CudaName("cudaStreamDestroy")]
     public static int cudaStreamDestroy(cudaStream_t stream) => DeviceRuntime.DestroyStream(stream);
 
-    /// <summary>Makes a stream wait on an event; work is already ordered sequentially in this library.</summary>
+    /// <summary>Makes a stream wait on an event with default flags (0); work is already ordered sequentially in this library.</summary>
+    /// <param name="stream">Valid stream handle in the current grid.</param>
+    /// <param name="eventHandle">Valid event handle in the current grid.</param>
+    /// <returns>0 on success or 400 for invalid handles.</returns>
+    /// <remarks>
+    /// <para>Result: exact handle validation; wait completes immediately because execution is in order.</para>
+    /// <para>Source: CUDA Runtime API 13.5, "Stream Management", <c>cudaStreamWaitEvent</c>.</para>
+    /// </remarks>
+    [CudaName("cudaStreamWaitEvent")]
+    public static int cudaStreamWaitEvent(cudaStream_t stream, cudaEvent_t eventHandle) =>
+        DeviceRuntime.StreamWaitEvent(stream, eventHandle, 0u);
+
+    /// <summary>Makes future work on <paramref name="stream"/> wait for <paramref name="eventHandle"/> with explicit <paramref name="flags"/>.</summary>
     /// <param name="stream">Valid stream handle in the current grid.</param>
     /// <param name="eventHandle">Valid event handle in the current grid.</param>
     /// <param name="flags">Must be 0.</param>
@@ -295,7 +307,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Runtime API 13.5, "Stream Management", <c>cudaStreamWaitEvent</c>.</para>
     /// </remarks>
     [CudaName("cudaStreamWaitEvent")]
-    public static int cudaStreamWaitEvent(cudaStream_t stream, cudaEvent_t eventHandle, uint flags = default) =>
+    public static int cudaStreamWaitEvent(cudaStream_t stream, cudaEvent_t eventHandle, uint flags) =>
         DeviceRuntime.StreamWaitEvent(stream, eventHandle, flags);
 
     /// <summary>Creates a timing-disabled event scoped to the current grid.</summary>
@@ -669,9 +681,20 @@ public static partial class CudaCalls
     /// <param name="minGridSize">Receives the active block count for one multiprocessor, or 0 on error.</param>
     /// <param name="blockSize">Receives the chosen block size, or 0 on error.</param>
     /// <param name="kernelFunc">Kernel delegate.</param>
-    /// <param name="dynamicSMemSize">Dynamic shared memory per block in bytes.</param>
-    /// <param name="blockSizeLimit">Upper bound on block size (0 means 1024).</param>
-    /// <returns>0 on success, 98 for null delegate, or 1 for negative <paramref name="blockSizeLimit"/>.</returns>
+    /// <returns>0 on success or 98 for null delegate.</returns>
+    /// <remarks>
+    /// <para>Parameter order places <paramref name="minGridSize"/> before <paramref name="blockSize"/> per CUDA Runtime API.</para>
+    /// <para>Result: deterministic calculation defined by <c>device-runtime.txt</c>.</para>
+    /// <para>Source: CUDA Runtime API 13.5, "High Level C++ APIs", <c>cudaOccupancyMaxPotentialBlockSize</c>.</para>
+    /// </remarks>
+    [CudaName("cudaOccupancyMaxPotentialBlockSize")]
+    public static int cudaOccupancyMaxPotentialBlockSize(
+        out int minGridSize,
+        out int blockSize,
+        Action? kernelFunc) =>
+        cudaOccupancyMaxPotentialBlockSize(out minGridSize, out blockSize, kernelFunc, 0, 0);
+
+    /// <summary>Computes a suggested minimum grid size and block size for <paramref name="kernelFunc"/> with dynamic shared memory.</summary>
     /// <remarks>
     /// <para>Parameter order places <paramref name="minGridSize"/> before <paramref name="blockSize"/> per CUDA Runtime API.</para>
     /// <para>Result: deterministic calculation defined by <c>device-runtime.txt</c>.</para>
@@ -682,8 +705,22 @@ public static partial class CudaCalls
         out int minGridSize,
         out int blockSize,
         Action? kernelFunc,
-        nuint dynamicSMemSize = default,
-        int blockSizeLimit = default)
+        nuint dynamicSMemSize) =>
+        cudaOccupancyMaxPotentialBlockSize(out minGridSize, out blockSize, kernelFunc, dynamicSMemSize, 0);
+
+    /// <summary>Computes a suggested minimum grid size and block size for <paramref name="kernelFunc"/> with dynamic shared memory and block-size limit.</summary>
+    /// <remarks>
+    /// <para>Parameter order places <paramref name="minGridSize"/> before <paramref name="blockSize"/> per CUDA Runtime API.</para>
+    /// <para>Result: deterministic calculation defined by <c>device-runtime.txt</c>.</para>
+    /// <para>Source: CUDA Runtime API 13.5, "High Level C++ APIs", <c>cudaOccupancyMaxPotentialBlockSize</c>.</para>
+    /// </remarks>
+    [CudaName("cudaOccupancyMaxPotentialBlockSize")]
+    public static int cudaOccupancyMaxPotentialBlockSize(
+        out int minGridSize,
+        out int blockSize,
+        Action? kernelFunc,
+        nuint dynamicSMemSize,
+        int blockSizeLimit)
     {
         minGridSize = 0;
         blockSize = 0;
@@ -707,8 +744,21 @@ public static partial class CudaCalls
     /// <param name="blockSize">Receives the chosen block size, or 0 on error.</param>
     /// <param name="kernelFunc">Kernel delegate.</param>
     /// <param name="blockSizeToDynamicSMemSize">Delegate returning dynamic shared memory bytes for a candidate block size.</param>
-    /// <param name="blockSizeLimit">Upper bound on block size (0 means 1024).</param>
-    /// <returns>0 on success, 98 for null kernel delegate, or 1 for null sizing delegate or negative limit.</returns>
+    /// <returns>0 on success, 98 for null kernel delegate, or 1 for null sizing delegate.</returns>
+    /// <remarks>
+    /// <para>Parameter order places <paramref name="minGridSize"/> before <paramref name="blockSize"/> per CUDA Runtime API.</para>
+    /// <para>Result: deterministic calculation defined by <c>device-runtime.txt</c>.</para>
+    /// <para>Source: CUDA Runtime API 13.5, "High Level C++ APIs", <c>cudaOccupancyMaxPotentialBlockSizeVariableSMem</c>.</para>
+    /// </remarks>
+    [CudaName("cudaOccupancyMaxPotentialBlockSizeVariableSMem")]
+    public static int cudaOccupancyMaxPotentialBlockSizeVariableSMem(
+        out int minGridSize,
+        out int blockSize,
+        Action? kernelFunc,
+        Func<int, nuint>? blockSizeToDynamicSMemSize) =>
+        cudaOccupancyMaxPotentialBlockSizeVariableSMem(out minGridSize, out blockSize, kernelFunc, blockSizeToDynamicSMemSize, 0);
+
+    /// <summary>Computes a suggested minimum grid size and block size with block-size-dependent dynamic shared memory and block-size limit.</summary>
     /// <remarks>
     /// <para>Parameter order places <paramref name="minGridSize"/> before <paramref name="blockSize"/> per CUDA Runtime API.</para>
     /// <para>Result: deterministic calculation defined by <c>device-runtime.txt</c>.</para>
@@ -720,7 +770,7 @@ public static partial class CudaCalls
         out int blockSize,
         Action? kernelFunc,
         Func<int, nuint>? blockSizeToDynamicSMemSize,
-        int blockSizeLimit = default)
+        int blockSizeLimit)
     {
         minGridSize = 0;
         blockSize = 0;

@@ -186,9 +186,7 @@ public sealed class CudaNameTests
     }
 
     private static bool IsHostOnlyProperty(Type type, PropertyInfo property) =>
-        (type == typeof(aligned_size_t)
-            && property.Name is nameof(aligned_size_t.Align) or nameof(aligned_size_t.Size))
-        || (type == typeof(ClusterDimsAttribute)
+        (type == typeof(ClusterDimsAttribute)
             && property.Name is nameof(ClusterDimsAttribute.X) or nameof(ClusterDimsAttribute.Y) or nameof(ClusterDimsAttribute.Z))
         || (type == typeof(CutileHintAttribute)
             && property.Name is nameof(CutileHintAttribute.Arch)

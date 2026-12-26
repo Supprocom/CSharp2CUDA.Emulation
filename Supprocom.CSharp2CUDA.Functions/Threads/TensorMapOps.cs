@@ -7,17 +7,18 @@ namespace Supprocom.CSharp2CUDA.Functions;
 internal static unsafe class TensorMapOps
 {
     // UGG override: UGG7001
-    // Why: CUDA Driver API and PTX TMA specifications fix rank to 1..5, global/1-D alignment to 16B, and multi-D shared alignment to 128B.
-    private const int MaxRank = 5;
-    private const int MinRank = 1;
-    private const int MinBatchRank = 4;
-    private const int ChunkBytes = 16;
-    private const int Flip8Bytes = 8;
-    private const int BytesPerU8 = 1;
-    private const int BytesPer16Bit = 2;
-    private const int BytesPer32Bit = 4;
-    private const int BytesPer64Bit = 8;
-    private const int BytesPer128Bit = 16;
+    // Why: CUDA Driver API and PTX TMA specifications fix rank to 1..5, batch rank to 4, global/1-D alignment to 16B, element widths to 1..16B, and multi-D shared alignment to 128B.
+    private const int
+        MaxRank = 5,
+        MinRank = 1,
+        MinBatchRank = 4,
+        ChunkBytes = 16,
+        Flip8Bytes = 8,
+        BytesPerU8 = 1,
+        BytesPer16Bit = 2,
+        BytesPer32Bit = 4,
+        BytesPer64Bit = 8,
+        BytesPer128Bit = 16;
 
     // UGG override: UGG7001
     // Why: CUDA Driver API and PTX TMA specifications fix alignment boundaries to 16, 32, 64, and 128 bytes.

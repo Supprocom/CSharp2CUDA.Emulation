@@ -40,6 +40,8 @@ internal static class PrintfFormatter
     private const ulong DoubleSignMask = 1UL << DoubleSignShift;
     private const ulong HexNibbleMask = 0xFUL;
 
+    // UGG override: UGG7001
+    // Why: C printf length modifiers j, z, t, and L are fixed by ISO C / CUDA C++.
     private static readonly Dictionary<char, LengthKind> SingleCharLengths = new()
     {
         ['j'] = LengthKind.IntMax,
@@ -394,6 +396,7 @@ internal static class PrintfFormatter
         AppendPadded(dst, string.Empty, ch.ToString(), spec, zeroPadAllowed: false);
     }
 
+    [UnnecessaryGuardGuard.GuardBoundary]
     private static void FormatString(StringBuilder dst, FormatSpec spec, object? value)
     {
         if (spec.Length != LengthKind.None)
@@ -418,6 +421,7 @@ internal static class PrintfFormatter
         AppendPadded(dst, string.Empty, nullOutput, spec, zeroPadAllowed: false);
     }
 
+    [UnnecessaryGuardGuard.GuardBoundary]
     private static void FormatPointer(StringBuilder dst, FormatSpec spec, object? value)
     {
         if (spec.Length != LengthKind.None)
@@ -443,6 +447,7 @@ internal static class PrintfFormatter
         AppendPadded(dst, string.Empty, body, spec, zeroPadAllowed: false);
     }
 
+    [UnnecessaryGuardGuard.GuardBoundary]
     private static void FormatFloating(StringBuilder dst, FormatSpec spec, object? value)
     {
         if (spec.Length is not (LengthKind.None or LengthKind.LongDouble))
@@ -619,6 +624,8 @@ internal static class PrintfFormatter
 
     private static void NormalizeHexLead(ref int lead, ref int exponent)
     {
+        // UGG override: UGG7001
+        // Why: hexadecimal floating-point normalization clamps the leading digit carry from 2 back to 1.
         if (lead > 1)
         {
             lead = 1;
@@ -867,6 +874,7 @@ internal static class PrintfFormatter
         return new string(buffer[index..]);
     }
 
+    [UnnecessaryGuardGuard.GuardBoundary]
     private static uint ExtractInt32(object? value, string context)
     {
         if (value is sbyte sb)
@@ -934,6 +942,7 @@ internal static class PrintfFormatter
         _ => throw InvalidArgument("Invalid length modifier for unsigned specifier."),
     };
 
+    [UnnecessaryGuardGuard.GuardBoundary]
     private static long ExtractLongLength(object? value)
     {
         if (value is CLong cl)
@@ -969,6 +978,7 @@ internal static class PrintfFormatter
         throw InvalidArgument("Expected l-sized integer argument.");
     }
 
+    [UnnecessaryGuardGuard.GuardBoundary]
     private static long ExtractLongLong(object? value)
     {
         if (value is long l)
@@ -984,6 +994,7 @@ internal static class PrintfFormatter
         throw InvalidArgument("Expected long or ulong argument.");
     }
 
+    [UnnecessaryGuardGuard.GuardBoundary]
     private static long ExtractSizeLength(object? value)
     {
         if (value is nint ni)

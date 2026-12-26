@@ -49,7 +49,7 @@ public sealed class TextureHostTests
     }
 
     [Fact]
-    public void Row06TextureObjectAllowsLinearFilterOnUnsignedNormalized8X1InElementTypeMode()
+    public unsafe void Row06TextureObjectAllowsLinearFilterOnUnsignedNormalized8X1InElementTypeMode()
     {
         var desc = cudaCreateChannelDesc(8, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X1);
         cudaMallocArray(out var array, in desc, 4, 2);
@@ -203,7 +203,7 @@ public sealed class TextureHostTests
     }
 
     [Fact]
-    public void Row12TextureObjectRejectsLinearFilterOnUchar4ElementType()
+    public unsafe void Row12TextureObjectRejectsLinearFilterOnUchar4ElementType()
     {
         var array = CreateUchar4Array4x2WithRamp();
         try
@@ -224,7 +224,7 @@ public sealed class TextureHostTests
     }
 
     [Fact]
-    public void Row13TextureObjectAllowsLinearFilterOnUchar4NormalizedFloat()
+    public unsafe void Row13TextureObjectAllowsLinearFilterOnUchar4NormalizedFloat()
     {
         var array = CreateUchar4Array4x2WithRamp();
         cudaTextureObject_t tex = default;
@@ -335,14 +335,16 @@ public sealed class TextureHostTests
     }
 
     [Fact]
-    public void MipmappedAndSurfaceLifecycleAndShapeRules()
+    public unsafe void MipmappedAndSurfaceLifecycleAndShapeRules()
     {
         var desc = cudaCreateChannelDesc<float>();
         Assert.Throws<ArgumentException>("extent", () => cudaMalloc3DArray(out _, in desc, make_cudaExtent(4, 2, 5), cudaArrayCubemap));
         Assert.Throws<ArgumentException>("extent", () => cudaMalloc3DArray(out _, in desc, make_cudaExtent(4, 4, 7), cudaArrayCubemap | cudaArrayLayered));
         Assert.Throws<ArgumentException>("extent", () => cudaMalloc3DArray(out _, in desc, make_cudaExtent(4, 0, 0), cudaArrayLayered));
-        Assert.Throws<ArgumentException>("desc", () => cudaMallocArray(out _, cudaCreateChannelDesc(0, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindNone), 4));
-        Assert.Throws<ArgumentException>("desc", () => cudaMallocArray(out _, cudaCreateChannelDesc(8, 8, 8, 0, (cudaChannelFormatKind)46), 4));
+        var noneDesc = cudaCreateChannelDesc(0, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindNone);
+        var badDesc = cudaCreateChannelDesc(8, 8, 8, 0, (cudaChannelFormatKind)46);
+        Assert.Throws<ArgumentException>("desc", () => cudaMallocArray(out _, in noneDesc, 4));
+        Assert.Throws<ArgumentException>("desc", () => cudaMallocArray(out _, in badDesc, 4));
 
         cudaFreeArray(default);
         cudaFreeMipmappedArray(default);

@@ -68,7 +68,7 @@ public sealed unsafe class TextureLevelTests
             maxMipmapLevelClamp = maxClamp,
             normalizedCoords = 1,
         };
-        WithMip1D(in texDesc, tex =>
+        WithMip1D(texDesc, tex =>
         {
             Assert.Equal(expectedBits, BitConverter.SingleToUInt32Bits(tex1DLod<float>(tex, 0.5f, level)));
         });
@@ -87,7 +87,7 @@ public sealed unsafe class TextureLevelTests
             maxMipmapLevelClamp = 99.0f,
             normalizedCoords = 1,
         };
-        WithMip1D(in texDesc, tex =>
+        WithMip1D(texDesc, tex =>
         {
             Assert.Equal(expectedBits, BitConverter.SingleToUInt32Bits(tex1DGrad<float>(tex, 0.5f, dx, dy)));
         });
@@ -107,7 +107,7 @@ public sealed unsafe class TextureLevelTests
             maxAnisotropy = 1,
             disableTrilinearOptimization = 0,
         };
-        WithMip1D(in isoDesc, tex =>
+        WithMip1D(isoDesc, tex =>
         {
             Assert.Equal(0x3F800000U, BitConverter.SingleToUInt32Bits(tex1D<float>(tex, 0.5f)));
         });
@@ -115,9 +115,9 @@ public sealed unsafe class TextureLevelTests
         var anisoDesc = isoDesc;
         anisoDesc.maxAnisotropy = 16;
         anisoDesc.disableTrilinearOptimization = 1;
-        WithMip1D(in isoDesc, isoTex =>
+        WithMip1D(isoDesc, isoTex =>
         {
-            WithMip1D(in anisoDesc, anisoTex =>
+            WithMip1D(anisoDesc, anisoTex =>
             {
                 var a = BitConverter.SingleToUInt32Bits(tex1DLod<float>(isoTex, 0.5f, 1.3f));
                 var b = BitConverter.SingleToUInt32Bits(tex1DLod<float>(anisoTex, 0.5f, 1.3f));
@@ -230,7 +230,7 @@ public sealed unsafe class TextureLevelTests
             cudaFreeMipmappedArray(mip2D);
         }
 
-        AssertMipmapped3D(in channelDesc, in texDesc);
+        AssertMipmapped3D(channelDesc, texDesc);
     }
 
     [Fact]
@@ -244,9 +244,9 @@ public sealed unsafe class TextureLevelTests
             maxMipmapLevelClamp = 99.0f,
             normalizedCoords = 1,
         };
-        AssertMipmappedLayered1D(in channelDesc, in texDesc);
-        AssertMipmappedLayered2D(in channelDesc, in texDesc);
-        AssertMipmappedCubemaps(in channelDesc, in texDesc);
+        AssertMipmappedLayered1D(channelDesc, texDesc);
+        AssertMipmappedLayered2D(channelDesc, texDesc);
+        AssertMipmappedCubemaps(channelDesc, texDesc);
     }
 
     private static void AssertSrgbAlphaUnconverted()
@@ -284,7 +284,7 @@ public sealed unsafe class TextureLevelTests
         }
     }
 
-    private static void AssertMipmapped3D(in cudaChannelFormatDesc channelDesc, in cudaTextureDesc texDesc)
+    private static void AssertMipmapped3D(cudaChannelFormatDesc channelDesc, cudaTextureDesc texDesc)
     {
         cudaMallocMipmappedArray(out var mip3D, in channelDesc, make_cudaExtent(4, 4, 4), 3);
         cudaTextureObject_t tex3DObj = default;
@@ -308,7 +308,7 @@ public sealed unsafe class TextureLevelTests
         }
     }
 
-    private static void AssertMipmappedLayered1D(in cudaChannelFormatDesc channelDesc, in cudaTextureDesc texDesc)
+    private static void AssertMipmappedLayered1D(cudaChannelFormatDesc channelDesc, cudaTextureDesc texDesc)
     {
         cudaMallocMipmappedArray(out var mip, in channelDesc, make_cudaExtent(4, 0, 2), 3, cudaArrayLayered);
         cudaTextureObject_t tex = default;
@@ -329,7 +329,7 @@ public sealed unsafe class TextureLevelTests
         }
     }
 
-    private static void AssertMipmappedLayered2D(in cudaChannelFormatDesc channelDesc, in cudaTextureDesc texDesc)
+    private static void AssertMipmappedLayered2D(cudaChannelFormatDesc channelDesc, cudaTextureDesc texDesc)
     {
         cudaMallocMipmappedArray(out var mip, in channelDesc, make_cudaExtent(4, 4, 2), 3, cudaArrayLayered);
         cudaTextureObject_t tex = default;
@@ -353,7 +353,7 @@ public sealed unsafe class TextureLevelTests
         }
     }
 
-    private static void AssertMipmappedCubemaps(in cudaChannelFormatDesc channelDesc, in cudaTextureDesc texDesc)
+    private static void AssertMipmappedCubemaps(cudaChannelFormatDesc channelDesc, cudaTextureDesc texDesc)
     {
         cudaMallocMipmappedArray(out var mipCube, in channelDesc, make_cudaExtent(4, 4, 6), 3, cudaArrayCubemap);
         cudaTextureObject_t cubeTex = default;
@@ -395,7 +395,7 @@ public sealed unsafe class TextureLevelTests
         }
     }
 
-    private static void WithMip1D(in cudaTextureDesc texDesc, Action<cudaTextureObject_t> action)
+    private static void WithMip1D(cudaTextureDesc texDesc, Action<cudaTextureObject_t> action)
     {
         var channelDesc = cudaCreateChannelDesc<float>();
         cudaMallocMipmappedArray(out var mip, in channelDesc, make_cudaExtent(4, 0, 0), 3);
@@ -549,6 +549,7 @@ public sealed unsafe class TextureLevelTests
                 maxMipmapLevelClamp = 99.0f,
                 normalizedCoords = 1,
             };
+            texDesc.addressMode[0] = cudaTextureAddressMode.cudaAddressModeClamp;
             cudaCreateTextureObject(out tex, in resDesc, in texDesc);
             Assert.Equal(0x3DEB14CDU, BitConverter.SingleToUInt32Bits(tex1DLod<float>(tex, 0.1435546875f, 0.00390625f)));
         }

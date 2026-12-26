@@ -402,41 +402,39 @@ internal struct TileExact
             return value;
         }
 
-        if (value is double d)
+        if (typeof(T) == typeof(double) && value is double d)
         {
             var r = double.IsSubnormal(d) ? (double.IsNegative(d) ? -0.0 : 0.0) : d;
-            return r is T rt ? rt : value;
+            return Unsafe.BitCast<double, T>(r);
         }
 
-        if (value is float f)
+        if (typeof(T) == typeof(float) && value is float f)
         {
             var r = float.IsSubnormal(f) ? (float.IsNegative(f) ? -0.0f : 0.0f) : f;
-            return r is T rt ? rt : value;
+            return Unsafe.BitCast<float, T>(r);
         }
 
-        if (value is Half h)
+        if (typeof(T) == typeof(Half) && value is Half h)
         {
             var r = Half.IsSubnormal(h) ? (Half.IsNegative(h) ? Half.NegativeZero : Half.Zero) : h;
-            return r is T rt ? rt : value;
+            return Unsafe.BitCast<Half, T>(r);
         }
 
-        if (value is BFloat16 bf)
+        if (typeof(T) == typeof(BFloat16) && value is BFloat16 bf)
         {
             var mag = bf.Bits & BFloat16MagMask;
             if (mag != 0 && mag < BFloat16MinNormal)
             {
-                var r = new BFloat16((ushort)(bf.Bits & HalfSignBits));
-                return r is T rt ? rt : value;
+                return Unsafe.BitCast<BFloat16, T>(new BFloat16((ushort)(bf.Bits & HalfSignBits)));
             }
         }
 
-        if (value is Tf32 tf)
+        if (typeof(T) == typeof(Tf32) && value is Tf32 tf)
         {
             var mag = tf._bits & FloatMagMask;
             if (mag != 0 && mag < Tf32MinNormal)
             {
-                var r = Unsafe.BitCast<uint, Tf32>(tf._bits & FloatSignBits);
-                return r is T rt ? rt : value;
+                return Unsafe.BitCast<Tf32, T>(Unsafe.BitCast<uint, Tf32>(tf._bits & FloatSignBits));
             }
         }
 

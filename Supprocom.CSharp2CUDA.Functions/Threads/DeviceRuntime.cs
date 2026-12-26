@@ -247,8 +247,12 @@ internal static unsafe class DeviceRuntime
         [(int)cudaError_t.cudaErrorUnknown] = nameof(cudaError_t.cudaErrorUnknown),
     };
 
-    public static string GetErrorString(int error) =>
-        ErrorStrings.TryGetValue(error, out var text) ? text : "unrecognized error code";
+    public static string GetErrorString(int error)
+    {
+        // UGG override: UGG3103
+        // Why: CUDA Runtime API specifies that cudaGetErrorString returns "unrecognized error code" for unknown codes.
+        return ErrorStrings.TryGetValue(error, out var text) ? text : "unrecognized error code";
+    }
 
     public static bool TryGetDeviceAttribute(int attr, out int value)
     {

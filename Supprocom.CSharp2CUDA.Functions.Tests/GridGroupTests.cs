@@ -20,9 +20,9 @@ public sealed class GridGroupTests
 
             this_grid().sync();
             var sum = 0;
-            for (var i = 0; i < 8; i++)
+            foreach (var v in values)
             {
-                sum += values[i];
+                sum += v;
             }
 
             output[(blockIdx.x * 4) + threadIdx.x] = sum;

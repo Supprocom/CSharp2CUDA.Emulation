@@ -58,13 +58,15 @@ public static partial class CudaCalls
 
     // UGG override: UGG7001
     // Why: CUDA Runtime API defines cudaArraySparsePropertiesSingleMipTail as flag value 1.
+    private const uint SparsePropertiesSingleMipTailValue = 1;
+
     /// <summary>Indicates that a sparse mipmapped array stores a single combined mip tail.</summary>
     /// <remarks>
     /// <para>Result: exact value 1.</para>
     /// <para>Source: CUDA Runtime API, "Data types used by CUDA Runtime", <c>cudaArraySparseProperties</c>.</para>
     /// </remarks>
     [CudaName("cudaArraySparsePropertiesSingleMipTail")]
-    public const uint cudaArraySparsePropertiesSingleMipTail = 1;
+    public const uint cudaArraySparsePropertiesSingleMipTail = SparsePropertiesSingleMipTailValue;
 
     /// <summary>Constructs a channel format descriptor from explicit component bit widths and kind.</summary>
     /// <remarks>
@@ -171,7 +173,7 @@ public static partial class CudaCalls
     [CudaName("cudaMallocArray")]
     public static void cudaMallocArray(
         out cudaArray_t array,
-        in cudaChannelFormatDesc desc,
+        ref readonly cudaChannelFormatDesc desc,
         nuint width)
     {
         var extent = make_cudaExtent(width, 0, 0);
@@ -187,7 +189,7 @@ public static partial class CudaCalls
     [CudaName("cudaMallocArray")]
     public static void cudaMallocArray(
         out cudaArray_t array,
-        in cudaChannelFormatDesc desc,
+        ref readonly cudaChannelFormatDesc desc,
         nuint width,
         nuint height)
     {
@@ -204,7 +206,7 @@ public static partial class CudaCalls
     [CudaName("cudaMallocArray")]
     public static void cudaMallocArray(
         out cudaArray_t array,
-        in cudaChannelFormatDesc desc,
+        ref readonly cudaChannelFormatDesc desc,
         nuint width,
         nuint height,
         uint flags)
@@ -222,7 +224,7 @@ public static partial class CudaCalls
     [CudaName("cudaMalloc3DArray")]
     public static void cudaMalloc3DArray(
         out cudaArray_t array,
-        in cudaChannelFormatDesc desc,
+        ref readonly cudaChannelFormatDesc desc,
         cudaExtent extent) =>
         array = AllocateCudaArray(desc, extent, cudaArrayDefault, nameof(extent));
 
@@ -235,7 +237,7 @@ public static partial class CudaCalls
     [CudaName("cudaMalloc3DArray")]
     public static void cudaMalloc3DArray(
         out cudaArray_t array,
-        in cudaChannelFormatDesc desc,
+        ref readonly cudaChannelFormatDesc desc,
         cudaExtent extent,
         uint flags) =>
         array = AllocateCudaArray(desc, extent, flags, nameof(extent));
@@ -249,7 +251,7 @@ public static partial class CudaCalls
     [CudaName("cudaMallocMipmappedArray")]
     public static void cudaMallocMipmappedArray(
         out cudaMipmappedArray_t mipmappedArray,
-        in cudaChannelFormatDesc desc,
+        ref readonly cudaChannelFormatDesc desc,
         cudaExtent extent,
         uint numLevels) =>
         cudaMallocMipmappedArray(out mipmappedArray, in desc, extent, numLevels, cudaArrayDefault);
@@ -263,7 +265,7 @@ public static partial class CudaCalls
     [CudaName("cudaMallocMipmappedArray")]
     public static unsafe void cudaMallocMipmappedArray(
         out cudaMipmappedArray_t mipmappedArray,
-        in cudaChannelFormatDesc desc,
+        ref readonly cudaChannelFormatDesc desc,
         cudaExtent extent,
         uint numLevels,
         uint flags)
@@ -418,7 +420,7 @@ public static partial class CudaCalls
         levelArray = entry.Levels[level];
     }
 
-    /// <summary>Frees a CUDA array previously allocated by <see cref="cudaMallocArray"/> or <see cref="cudaMalloc3DArray"/>.</summary>
+    /// <summary>Frees a CUDA array previously allocated by <see cref="cudaMallocArray(out cudaArray_t, ref readonly cudaChannelFormatDesc, nuint)"/> or <see cref="cudaMalloc3DArray(out cudaArray_t, ref readonly cudaChannelFormatDesc, cudaExtent)"/>.</summary>
     /// <remarks>
     /// <para>Freeing <see langword="default"/> does nothing; freeing an already-freed array throws <see cref="ObjectDisposedException"/>.</para>
     /// <para>Result: exact handle invalidation and native memory release.</para>
@@ -584,7 +586,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaMemcpy3D</c>.</para>
     /// </remarks>
     [CudaName("cudaMemcpy3D")]
-    public static void cudaMemcpy3D(in cudaMemcpy3DParms p) =>
+    public static void cudaMemcpy3D(ref readonly cudaMemcpy3DParms p) =>
         TextureCopy.Copy3D(p, nameof(p));
 
     /// <summary>Copies a 3D region between CUDA arrays and/or pitched memory buffers synchronously in call order.</summary>
@@ -594,7 +596,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaMemcpy3DAsync</c>.</para>
     /// </remarks>
     [CudaName("cudaMemcpy3DAsync")]
-    public static int cudaMemcpy3DAsync(in cudaMemcpy3DParms p, cudaStream_t stream = default)
+    public static int cudaMemcpy3DAsync(ref readonly cudaMemcpy3DParms p, cudaStream_t stream = default)
     {
         _ = stream;
         TextureCopy.Copy3D(p, nameof(p));
@@ -698,8 +700,8 @@ public static partial class CudaCalls
     [CudaName("cudaCreateTextureObject")]
     public static unsafe void cudaCreateTextureObject(
         out cudaTextureObject_t pTexObject,
-        in cudaResourceDesc pResDesc,
-        in cudaTextureDesc pTexDesc,
+        ref readonly cudaResourceDesc pResDesc,
+        ref readonly cudaTextureDesc pTexDesc,
         void* pResViewDesc = null)
     {
         ResolveTextureResource(
@@ -806,7 +808,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Runtime API, "Surface Object Management", <c>cudaCreateSurfaceObject</c>.</para>
     /// </remarks>
     [CudaName("cudaCreateSurfaceObject")]
-    public static void cudaCreateSurfaceObject(out cudaSurfaceObject_t pSurfObject, in cudaResourceDesc pResDesc)
+    public static void cudaCreateSurfaceObject(out cudaSurfaceObject_t pSurfObject, ref readonly cudaResourceDesc pResDesc)
     {
         if (pResDesc.resType != cudaResourceType.cudaResourceTypeArray)
         {

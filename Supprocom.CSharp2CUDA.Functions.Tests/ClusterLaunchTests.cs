@@ -11,7 +11,7 @@ public sealed class ClusterLaunchTests
         for (var iteration = 0; iteration < 200; iteration++)
         {
             var counts = new int[2];
-            launch(4, 1, 2, () =>
+            launch(4, 1, new dim3(2), () =>
             {
                 var clusterIndex = (int)blockIdx.x / 2;
                 atomicAdd(ref counts[clusterIndex], 1);
@@ -27,26 +27,26 @@ public sealed class ClusterLaunchTests
     [Fact]
     public void C2GridNotDivisibleByClusterThrowsArgumentException()
     {
-        var error = Assert.Throws<ArgumentException>("cluster", () => launch(3, 1, 2, () => { }));
+        var error = Assert.Throws<ArgumentException>("cluster", () => launch(3, 1, new dim3(2), () => { }));
         Assert.Equal("cluster", error.ParamName);
     }
 
     [Fact]
     public void ZeroClusterComponentThrowsArgumentException()
     {
-        Assert.Throws<ArgumentException>("cluster", () => launch(2, 1, default, () => { }));
+        Assert.Throws<ArgumentException>("cluster", () => launch(2, 1, default(dim3), () => { }));
         Assert.Throws<ArgumentException>("cluster", () => launch(2, 1, new dim3(2, 0, 1), () => { }));
     }
 
     [Fact]
     public void C3ClusterSizeAbovePortableMaxThrowsArgumentOutOfRangeException() =>
-        Assert.Throws<ArgumentOutOfRangeException>("cluster", () => launch(18, 1, 9, () => { }));
+        Assert.Throws<ArgumentOutOfRangeException>("cluster", () => launch(18, 1, new dim3(9), () => { }));
 
     [Fact]
     public void C4PortableMaxClusterOfEightCompletes()
     {
         var count = 0;
-        launch(8, 1, 8, () =>
+        launch(8, 1, new dim3(8), () =>
         {
             atomicAdd(ref count, 1);
             while (volatileLoad(ref count) < 8)
@@ -69,18 +69,18 @@ public sealed class ClusterLaunchTests
             }
         };
 
-        Assert.Throws<ArgumentOutOfRangeException>("cluster", () => launch(16, 1, 16, kernel));
+        Assert.Throws<ArgumentOutOfRangeException>("cluster", () => launch(16, 1, new dim3(16), kernel));
         Assert.Equal(1, cudaFuncSetAttribute(kernel, cudaFuncAttributeNonPortableClusterSizeAllowed, 2));
         Assert.Equal(1, cudaFuncSetAttribute(kernel, 999, 1));
         Assert.Equal(0, cudaFuncSetAttribute(kernel, cudaFuncAttributeNonPortableClusterSizeAllowed, 1));
 
-        launch(16, 1, 16, kernel);
+        launch(16, 1, new dim3(16), kernel);
         Assert.Equal(16, count);
 
-        Assert.Throws<ArgumentOutOfRangeException>("cluster", () => launch(17, 1, 17, kernel));
+        Assert.Throws<ArgumentOutOfRangeException>("cluster", () => launch(17, 1, new dim3(17), kernel));
 
         Assert.Equal(0, cudaFuncSetAttribute(kernel, cudaFuncAttributeNonPortableClusterSizeAllowed, 0));
-        Assert.Throws<ArgumentOutOfRangeException>("cluster", () => launch(18, 1, 9, kernel));
+        Assert.Throws<ArgumentOutOfRangeException>("cluster", () => launch(18, 1, new dim3(9), kernel));
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public sealed class ClusterLaunchTests
         for (var iteration = 0; iteration < 200; iteration++)
         {
             var finished = 0;
-            launch(2, 1, 2, () =>
+            launch(2, 1, new dim3(2), () =>
             {
                 if (blockIdx.x == 1)
                 {
@@ -107,7 +107,7 @@ public sealed class ClusterLaunchTests
     [Fact]
     public void C6DeadlockAcrossClusterBlocksThrowsNamingBothBlocksAndCalls()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => launch(2, 4, 2, () =>
+        var error = Assert.Throws<InvalidOperationException>(() => launch(2, 4, new dim3(2), () =>
         {
             if (blockIdx.x == 0)
             {
@@ -135,7 +135,7 @@ public sealed class ClusterLaunchTests
         var expected = new InvalidDataException("cluster boom");
         var secondClusterRan = 0;
 
-        var actual = Assert.Throws<InvalidDataException>(() => launch(4, 1, 2, () =>
+        var actual = Assert.Throws<InvalidDataException>(() => launch(4, 1, new dim3(2), () =>
         {
             if (blockIdx.x >= 2)
             {
@@ -159,7 +159,7 @@ public sealed class ClusterLaunchTests
     public void C8FinishedBlockIsNotWaitedForAtClusterSync()
     {
         var finished = 0;
-        launch(2, 1, 2, () =>
+        launch(2, 1, new dim3(2), () =>
         {
             if (blockIdx.x == 1)
             {
@@ -194,7 +194,7 @@ public sealed class ClusterLaunchTests
     public void C10ClusterDimsAttributeMismatchThrowsArgumentException()
     {
         Action kernel = [ClusterDims(2)] () => { };
-        Assert.Throws<ArgumentException>("cluster", () => launch(4, 1, 4, kernel));
+        Assert.Throws<ArgumentException>("cluster", () => launch(4, 1, new dim3(4), kernel));
     }
 
     [Fact]
@@ -213,7 +213,7 @@ public sealed class ClusterLaunchTests
             }
         };
 
-        launch(4, 1, 2, dynamicKernel);
+        launch(4, 1, new dim3(2), dynamicKernel);
         Assert.Equal([2, 2], counts);
     }
 }

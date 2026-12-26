@@ -44,9 +44,9 @@ public sealed class CudaBarrierTests
             smem[rank] = rank;
             bar.arrive_and_wait();
             var sum = 0;
-            for (var i = 0; i < 8; i++)
+            foreach (ref var item in smem)
             {
-                sum += smem[i];
+                sum += item;
             }
 
             output[rank] = sum;
@@ -69,10 +69,11 @@ public sealed class CudaBarrierTests
             {
                 CudaCalls.init(ref bar, 128, () =>
                 {
+                    var smemRead = CudaCalls.sharedArray<int>("smem", 128);
                     var sum = 0;
-                    for (var i = 0; i < 128; i++)
+                    foreach (ref var item in smemRead)
                     {
-                        sum += smem[i];
+                        sum += item;
                     }
 
                     accumulator += sum;
@@ -119,9 +120,9 @@ public sealed class CudaBarrierTests
         });
 
         Assert.Equal(0, phasesCompleted[0]);
-        for (var i = 1; i < 8; i++)
+        foreach (ref var completed in phasesCompleted.AsSpan(1))
         {
-            Assert.Equal(5, phasesCompleted[i]);
+            Assert.Equal(5, completed);
         }
     }
 

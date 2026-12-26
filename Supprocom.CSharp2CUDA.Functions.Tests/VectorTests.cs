@@ -80,7 +80,12 @@ public sealed class VectorTests
     public void EveryPublicStructIsInTheTable()
     {
         var structs = typeof(CudaCalls).Assembly.GetExportedTypes()
-            .Where(type => type.IsValueType && !type.IsEnum && type.GetMember("x").Length > 0);
+            .Where(type => type.IsValueType
+                && !type.IsEnum
+                && type.GetMember("x").Length > 0
+                && type != typeof(cudaChannelFormatDesc)
+                && type != typeof(cudaPos)
+                && type != typeof(wmma.fragment<,,,>));
 
         Assert.Equal(
             Table.Select(row => row.Type.Name).Order(StringComparer.Ordinal),

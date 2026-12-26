@@ -24,7 +24,7 @@ public sealed unsafe class TextureLayeredTests
         };
         texDesc.addressMode[0] = cudaTextureAddressMode.cudaAddressModeClamp;
         texDesc.addressMode[1] = cudaTextureAddressMode.cudaAddressModeClamp;
-        WithCube(BuildNumberedCube(2, 1), layered: false, in texDesc, tex =>
+        WithCube(BuildNumberedCube(2, 1), layered: false, texDesc, tex =>
         {
             Assert.Equal(BitConverter.SingleToUInt32Bits(expected), BitConverter.SingleToUInt32Bits(texCubemap<float>(tex, x, y, z)));
         });
@@ -40,7 +40,7 @@ public sealed unsafe class TextureLayeredTests
         };
         texDesc.addressMode[0] = cudaTextureAddressMode.cudaAddressModeClamp;
         texDesc.addressMode[1] = cudaTextureAddressMode.cudaAddressModeClamp;
-        WithCube(BuildNumberedCube(2, 1), layered: false, in texDesc, tex =>
+        WithCube(BuildNumberedCube(2, 1), layered: false, texDesc, tex =>
         {
             // On face 0 (+x): s = -z, t = -y. Setting z = +1e-20 gives s = -1e-20, so u = (1 - 1e-20) / 2 < 0.5 -> u index 0.
             // Setting y = +1e-20 gives t = -1e-20, so v < 0.5 -> v index 0 -> texel 0 (float rounding would give 11).
@@ -64,7 +64,7 @@ public sealed unsafe class TextureLayeredTests
             filterMode = cudaTextureFilterMode.cudaFilterModePoint,
             normalizedCoords = 1,
         };
-        WithCube(data, layered: true, in texDesc, tex =>
+        WithCube(data, layered: true, texDesc, tex =>
         {
             Assert.Equal(11.0f, texCubemapLayered<float>(tex, 1.0f, -0.5f, -0.5f, -2));
             Assert.Equal(11.0f, texCubemapLayered<float>(tex, 1.0f, -0.5f, -0.5f, 0));
@@ -86,7 +86,7 @@ public sealed unsafe class TextureLayeredTests
         };
         seamlessDesc.addressMode[0] = cudaTextureAddressMode.cudaAddressModeBorder;
         seamlessDesc.addressMode[1] = cudaTextureAddressMode.cudaAddressModeBorder;
-        WithCube(ones, layered: false, in seamlessDesc, tex =>
+        WithCube(ones, layered: false, seamlessDesc, tex =>
         {
             float[][] dirs =
             [
@@ -105,7 +105,7 @@ public sealed unsafe class TextureLayeredTests
         });
 
         var numbered = BuildNumberedCube(2, 1);
-        WithCube(numbered, layered: false, in seamlessDesc, tex =>
+        WithCube(numbered, layered: false, seamlessDesc, tex =>
         {
             const float maxStep = 600.0f / 256.0f;
             const float eps = 1e-4f;
@@ -387,7 +387,7 @@ public sealed unsafe class TextureLayeredTests
         return data;
     }
 
-    private static void WithCube(float[] data, bool layered, in cudaTextureDesc texDesc, Action<cudaTextureObject_t> action)
+    private static void WithCube(float[] data, bool layered, cudaTextureDesc texDesc, Action<cudaTextureObject_t> action)
     {
         var channelDesc = cudaCreateChannelDesc<float>();
         var depth = (nuint)(data.Length / 4);

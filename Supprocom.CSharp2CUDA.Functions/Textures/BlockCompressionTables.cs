@@ -32,6 +32,7 @@ internal static class BlockCompressionTables
         uint[] Runs);
 
     // DFS v1.3.1 Table 119: 6-bit interpolation weights for 2-, 3-, and 4-bit indices.
+
     // UGG override: UGG7001
     // Why: BC7 and BC6H 2-bit interpolation weights from Khronos DFS v1.3.1 Table 119.
     public static readonly byte[] Weights2 = [0, 21, 43, 64];
@@ -56,6 +57,7 @@ internal static class BlockCompressionTables
     ];
 
     // DFS v1.3.1 Table 118: anchor index for subset 1 of 2-subset partitioning (BC7 and BC6H).
+
     // UGG override: UGG7001
     // Why: 2-subset anchor indices for BC7 and BC6H from Khronos DFS v1.3.1 Table 118.
     public static readonly byte[] Anchor2 =
@@ -67,6 +69,7 @@ internal static class BlockCompressionTables
     ];
 
     // DFS v1.3.1 Table 116: anchor index for subset 1 of 3-subset partitioning.
+
     // UGG override: UGG7001
     // Why: 3-subset anchor indices for subset 1 in BC7 from Khronos DFS v1.3.1 Table 116.
     public static readonly byte[] Anchor3Subset2 =
@@ -78,6 +81,7 @@ internal static class BlockCompressionTables
     ];
 
     // DFS v1.3.1 Table 117: anchor index for subset 2 of 3-subset partitioning.
+
     // UGG override: UGG7001
     // Why: 3-subset anchor indices for subset 2 in BC7 from Khronos DFS v1.3.1 Table 117.
     public static readonly byte[] Anchor3Subset3 =
@@ -227,6 +231,7 @@ internal static class BlockCompressionTables
     ];
 
     // DFS v1.3.1 Tables 122-124: packed bit runs (field << 24 | dstBit << 16 | srcBit << 8 | length).
+
     // UGG override: UGG7001
     // Why: packed BC6H mode 0 bit-field runs from Khronos DFS v1.3.1 Tables 122-124.
     private static readonly uint[] Bc6hRuns0 =
@@ -383,6 +388,7 @@ internal static class BlockCompressionTables
     ];
 
     // IEC 61966-2-1 sRGB-to-linear IEEE 754 binary32 bit patterns (from texture/srgb.txt).
+
     // UGG override: UGG7001
     // Why: 256-entry IEC 61966-2-1 sRGB-to-linear lookup table from texture/srgb.txt.
     public static readonly uint[] SrgbTableBits =
