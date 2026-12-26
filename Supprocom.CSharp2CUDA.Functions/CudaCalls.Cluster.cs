@@ -2,8 +2,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class CudaCalls
 {
-    // UGG override: UGG7001
-    // Why: 14 is the CUDA Runtime API enum value of cudaFuncAttributeNonPortableClusterSizeAllowed (CUDA 13.5 §6.27).
     /// <summary>
     /// CUDA function attribute allowing a kernel to be launched with non-portable cluster sizes up to 16 blocks.
     /// </summary>
@@ -32,7 +30,7 @@ public static partial class CudaCalls
             return 1;
         }
 
-        ClusterRuntime.SetNonPortableClusterSizeAllowed(func.Method, value);
+        ClusterRuntime.SetNonPortableClusterSizeAllowed(func.Method, value != 0);
         return 0;
     }
 
@@ -55,8 +53,11 @@ public static partial class CudaCalls
     /// <para>Source: CUDA C++ Programming Guide, "Thread Block Clusters"; Hopper and Blackwell Tuning Guides §1.4.1.3.</para>
     /// </remarks>
     [CudaName("cudaLaunchAttributeClusterDimension")]
-    public static void launch(dim3 grid, dim3 block, dim3 cluster, Action kernel) =>
+    public static void launch(dim3 grid, dim3 block, dim3 cluster, Action kernel)
+    {
+        ArgumentNullException.ThrowIfNull(kernel);
         ClusterRuntime.Run(grid, block, 0, kernel, cluster, isCooperative: false);
+    }
 
     /// <summary>
     /// Runs <paramref name="kernel"/> with all blocks of each cluster executing concurrently and dynamic shared
@@ -78,8 +79,11 @@ public static partial class CudaCalls
     /// <para>Source: CUDA C++ Programming Guide, "Thread Block Clusters"; Hopper and Blackwell Tuning Guides §1.4.1.3.</para>
     /// </remarks>
     [CudaName("cudaLaunchAttributeClusterDimension")]
-    public static void launch(dim3 grid, dim3 block, dim3 cluster, int sharedBytes, Action kernel) =>
+    public static void launch(dim3 grid, dim3 block, dim3 cluster, int sharedBytes, Action kernel)
+    {
+        ArgumentNullException.ThrowIfNull(kernel);
         ClusterRuntime.Run(grid, block, sharedBytes, kernel, cluster, isCooperative: false);
+    }
 
     /// <summary>Returns the cooperative group representing all threads in the calling thread's cluster.</summary>
     /// <remarks>

@@ -5,6 +5,8 @@ namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class CudaCalls
 {
+    private const int UnspecifiedCallerLine = 0;
+
     /// <summary>Launches <paramref name="kernel"/> with every block of the grid running concurrently so grid-wide sync is valid.</summary>
     /// <param name="grid">The number of blocks in the grid.</param>
     /// <param name="block">The number of threads in each block.</param>
@@ -20,8 +22,11 @@ public static partial class CudaCalls
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Grid Group" and <c>cudaLaunchCooperativeKernel</c>.</para>
     /// </remarks>
     [CudaName("cudaLaunchCooperativeKernel")]
-    public static void cudaLaunchCooperativeKernel(dim3 grid, dim3 block, int sharedBytes, Action kernel) =>
+    public static void cudaLaunchCooperativeKernel(dim3 grid, dim3 block, int sharedBytes, Action kernel)
+    {
+        ArgumentNullException.ThrowIfNull(kernel);
         ClusterRuntime.Run(grid, block, sharedBytes, kernel, cluster: null, isCooperative: true);
+    }
 
     /// <summary>Returns the cooperative group representing the calling thread's block.</summary>
     /// <remarks>
@@ -67,7 +72,7 @@ public static partial class CudaCalls
     [CudaName("cooperative_groups::coalesced_threads")]
     public static coalesced_group coalesced_threads(
         [CallerFilePath] string file = "",
-        [CallerLineNumber] int line = 0)
+        [CallerLineNumber] int line = UnspecifiedCallerLine)
     {
         var thread = CudaThread.Current;
         var mask = thread.Block.Runtime.MeetCoalesced(thread, file, line);
@@ -329,7 +334,7 @@ public static partial class CudaCalls
     [CudaName("cooperative_groups::reduce_update_async")]
     public static void reduce_update_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, Func<T, T, T> op)
         where T : unmanaged =>
-        CooperativeRuntime.ReduceUpdateAsync(
+        CooperativeRuntime.ReduceUpdate(
             group, $"reduce_update_async({typeof(T).Name})", atomic, val, op, CooperativeRuntime.AtomicOpKind.Custom);
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="plus{T}"/> and updates <paramref name="atomic"/> once per group.</summary>
@@ -348,7 +353,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         _ = op;
-        CooperativeRuntime.ReduceUpdateAsync(
+        CooperativeRuntime.ReduceUpdate(
             group, $"reduce_update_async+({typeof(T).Name})", atomic, val, CooperativeRuntime.Add, CooperativeRuntime.AtomicOpKind.Add);
     }
 
@@ -368,7 +373,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         _ = op;
-        CooperativeRuntime.ReduceUpdateAsync(
+        CooperativeRuntime.ReduceUpdate(
             group, $"reduce_update_async<({typeof(T).Name})", atomic, val, CooperativeRuntime.Min, CooperativeRuntime.AtomicOpKind.Min);
     }
 
@@ -388,7 +393,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         _ = op;
-        CooperativeRuntime.ReduceUpdateAsync(
+        CooperativeRuntime.ReduceUpdate(
             group, $"reduce_update_async>({typeof(T).Name})", atomic, val, CooperativeRuntime.Max, CooperativeRuntime.AtomicOpKind.Max);
     }
 
@@ -408,7 +413,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         _ = op;
-        CooperativeRuntime.ReduceUpdateAsync(
+        CooperativeRuntime.ReduceUpdate(
             group, $"reduce_update_async&({typeof(T).Name})", atomic, val, CooperativeRuntime.BitAnd, CooperativeRuntime.AtomicOpKind.BitAnd);
     }
 
@@ -428,7 +433,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         _ = op;
-        CooperativeRuntime.ReduceUpdateAsync(
+        CooperativeRuntime.ReduceUpdate(
             group, $"reduce_update_async^({typeof(T).Name})", atomic, val, CooperativeRuntime.BitXor, CooperativeRuntime.AtomicOpKind.BitXor);
     }
 
@@ -448,7 +453,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         _ = op;
-        CooperativeRuntime.ReduceUpdateAsync(
+        CooperativeRuntime.ReduceUpdate(
             group, $"reduce_update_async|({typeof(T).Name})", atomic, val, CooperativeRuntime.BitOr, CooperativeRuntime.AtomicOpKind.BitOr);
     }
 
@@ -466,7 +471,7 @@ public static partial class CudaCalls
     [CudaName("cooperative_groups::reduce_store_async")]
     public static void reduce_store_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, Func<T, T, T> op)
         where T : unmanaged =>
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async({typeof(T).Name})", atomic, val, op);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async({typeof(T).Name})", atomic, val, op);
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="plus{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -484,7 +489,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         _ = op;
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async+({typeof(T).Name})", atomic, val, CooperativeRuntime.Add);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async+({typeof(T).Name})", atomic, val, CooperativeRuntime.Add);
     }
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="less{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
@@ -503,7 +508,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         _ = op;
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async<({typeof(T).Name})", atomic, val, CooperativeRuntime.Min);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async<({typeof(T).Name})", atomic, val, CooperativeRuntime.Min);
     }
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="greater{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
@@ -522,7 +527,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         _ = op;
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async>({typeof(T).Name})", atomic, val, CooperativeRuntime.Max);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async>({typeof(T).Name})", atomic, val, CooperativeRuntime.Max);
     }
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="bit_and{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
@@ -541,7 +546,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         _ = op;
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async&({typeof(T).Name})", atomic, val, CooperativeRuntime.BitAnd);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async&({typeof(T).Name})", atomic, val, CooperativeRuntime.BitAnd);
     }
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="bit_xor{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
@@ -560,7 +565,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         _ = op;
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async^({typeof(T).Name})", atomic, val, CooperativeRuntime.BitXor);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async^({typeof(T).Name})", atomic, val, CooperativeRuntime.BitXor);
     }
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="bit_or{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
@@ -579,7 +584,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         _ = op;
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async|({typeof(T).Name})", atomic, val, CooperativeRuntime.BitOr);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async|({typeof(T).Name})", atomic, val, CooperativeRuntime.BitOr);
     }
 
     /// <summary>Reduces <paramref name="val"/> across <paramref name="group"/> and writes the total once to <paramref name="dst"/>.</summary>
@@ -595,7 +600,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cooperative_groups::reduce_store_async")]
     public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, Func<T, T, T> op) =>
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async_ref({typeof(T).Name})", ref dst, val, op);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref({typeof(T).Name})", ref dst, val, op);
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="plus{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -612,7 +617,7 @@ public static partial class CudaCalls
     public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, plus<T> op)
     {
         _ = op;
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async_ref+({typeof(T).Name})", ref dst, val, CooperativeRuntime.Add);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref+({typeof(T).Name})", ref dst, val, CooperativeRuntime.Add);
     }
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="less{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
@@ -630,7 +635,7 @@ public static partial class CudaCalls
     public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, less<T> op)
     {
         _ = op;
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async_ref<({typeof(T).Name})", ref dst, val, CooperativeRuntime.Min);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref<({typeof(T).Name})", ref dst, val, CooperativeRuntime.Min);
     }
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="greater{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
@@ -648,7 +653,7 @@ public static partial class CudaCalls
     public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, greater<T> op)
     {
         _ = op;
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async_ref>({typeof(T).Name})", ref dst, val, CooperativeRuntime.Max);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref>({typeof(T).Name})", ref dst, val, CooperativeRuntime.Max);
     }
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="bit_and{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
@@ -666,7 +671,7 @@ public static partial class CudaCalls
     public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, bit_and<T> op)
     {
         _ = op;
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async_ref&({typeof(T).Name})", ref dst, val, CooperativeRuntime.BitAnd);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref&({typeof(T).Name})", ref dst, val, CooperativeRuntime.BitAnd);
     }
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="bit_xor{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
@@ -684,7 +689,7 @@ public static partial class CudaCalls
     public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, bit_xor<T> op)
     {
         _ = op;
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async_ref^({typeof(T).Name})", ref dst, val, CooperativeRuntime.BitXor);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref^({typeof(T).Name})", ref dst, val, CooperativeRuntime.BitXor);
     }
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="bit_or{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
@@ -702,7 +707,7 @@ public static partial class CudaCalls
     public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, bit_or<T> op)
     {
         _ = op;
-        CooperativeRuntime.ReduceStoreAsync(group, $"reduce_store_async_ref|({typeof(T).Name})", ref dst, val, CooperativeRuntime.BitOr);
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref|({typeof(T).Name})", ref dst, val, CooperativeRuntime.BitOr);
     }
 
     /// <summary>Computes an inclusive prefix sum across <paramref name="group"/>.</summary>
@@ -730,7 +735,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan")]
     public static T inclusive_scan<TGroup, T>(TGroup group, T val, Func<T, T, T> op) =>
-        CooperativeRuntime.Scan(group, $"inclusive_scan({typeof(T).Name})", val, op, inclusive: true, default!);
+        CooperativeRuntime.ScanLambda(group, $"inclusive_scan({typeof(T).Name})", val, op, inclusive: true);
 
     /// <summary>Computes an inclusive prefix scan across <paramref name="group"/> using <see cref="plus{T}"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -859,7 +864,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan")]
     public static T exclusive_scan<TGroup, T>(TGroup group, T val, Func<T, T, T> op) =>
-        CooperativeRuntime.Scan(group, $"exclusive_scan({typeof(T).Name})", val, op, inclusive: false, default!);
+        CooperativeRuntime.ScanLambda(group, $"exclusive_scan({typeof(T).Name})", val, op, inclusive: false);
 
     /// <summary>Computes an exclusive prefix scan across <paramref name="group"/> using <see cref="plus{T}"/> (rank 0 returns 0).</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -992,9 +997,12 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan_update")]
     public static T inclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, Func<T, T, T> op)
-        where T : unmanaged =>
-        CooperativeRuntime.ScanUpdate(
-            group, $"inclusive_scan_update({typeof(T).Name})", atomic, val, op, inclusive: true, default!, CooperativeRuntime.AtomicOpKind.Custom);
+        where T : unmanaged
+    {
+        ArgumentNullException.ThrowIfNull(op);
+        return CooperativeRuntime.ScanUpdateLambda(
+            group, $"inclusive_scan_update({typeof(T).Name})", atomic, val, op, inclusive: true);
+    }
 
     /// <summary>Applies the group total using <see cref="plus{T}"/> once to <paramref name="atomic"/> and returns each member's inclusive scan plus the prior value.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -1145,9 +1153,12 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan_update")]
     public static T exclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, Func<T, T, T> op)
-        where T : unmanaged =>
-        CooperativeRuntime.ScanUpdate(
-            group, $"exclusive_scan_update({typeof(T).Name})", atomic, val, op, inclusive: false, default!, CooperativeRuntime.AtomicOpKind.Custom);
+        where T : unmanaged
+    {
+        ArgumentNullException.ThrowIfNull(op);
+        return CooperativeRuntime.ScanUpdateLambda(
+            group, $"exclusive_scan_update({typeof(T).Name})", atomic, val, op, inclusive: false);
+    }
 
     /// <summary>Applies the group total using <see cref="plus{T}"/> once to <paramref name="atomic"/> and returns each member's exclusive scan plus the prior value.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -1278,8 +1289,11 @@ public static partial class CudaCalls
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — invoke_one".</para>
     /// </remarks>
     [CudaName("cooperative_groups::invoke_one")]
-    public static void invoke_one<TGroup>(TGroup group, Action fn) =>
+    public static void invoke_one<TGroup>(TGroup group, Action fn)
+    {
+        ArgumentNullException.ThrowIfNull(fn);
         CooperativeRuntime.InvokeOne(group, fn);
+    }
 
     /// <summary>Invokes <paramref name="fn"/> once on the lowest-ranked participating member and broadcasts its result to all members.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -1291,8 +1305,11 @@ public static partial class CudaCalls
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — invoke_one_broadcast".</para>
     /// </remarks>
     [CudaName("cooperative_groups::invoke_one_broadcast")]
-    public static T invoke_one_broadcast<TGroup, T>(TGroup group, Func<T> fn) =>
-        CooperativeRuntime.InvokeOneBroadcast(group, fn);
+    public static T invoke_one_broadcast<TGroup, T>(TGroup group, Func<T> fn)
+    {
+        ArgumentNullException.ThrowIfNull(fn);
+        return CooperativeRuntime.InvokeOneBroadcast(group, fn);
+    }
 
     /// <summary>Collectively copies <paramref name="shapeBytes"/> bytes from <paramref name="src"/> to <paramref name="dst"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -1309,7 +1326,7 @@ public static partial class CudaCalls
     [CudaName("cooperative_groups::memcpy_async")]
     public static void memcpy_async<TGroup, T>(TGroup group, Span<T> dst, ReadOnlySpan<T> src, nuint shapeBytes)
         where T : unmanaged =>
-        CooperativeRuntime.MemcpyAsync(group, dst, src, shapeBytes, dstAlign: 1, dstAlignBytes: shapeBytes, srcAlign: 1, srcAlignBytes: shapeBytes);
+        CooperativeRuntime.CopyMemory(group, dst, src, shapeBytes, dstAlign: 1, dstAlignBytes: shapeBytes, srcAlign: 1, srcAlignBytes: shapeBytes);
 
     /// <summary>Collectively copies <c>min(dstElements, srcElements)</c> elements from <paramref name="src"/> to <paramref name="dst"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -1335,7 +1352,7 @@ public static partial class CudaCalls
     {
         var count = dstElements < srcElements ? dstElements : srcElements;
         var byteCount = checked(count * (nuint)Unsafe.SizeOf<T>());
-        CooperativeRuntime.MemcpyAsync(group, dst, src, byteCount, dstAlign: 1, dstAlignBytes: byteCount, srcAlign: 1, srcAlignBytes: byteCount);
+        CooperativeRuntime.CopyMemory(group, dst, src, byteCount, dstAlign: 1, dstAlignBytes: byteCount, srcAlign: 1, srcAlignBytes: byteCount);
     }
 
     /// <summary>Collectively copies <paramref name="shape"/> bytes from <paramref name="src"/> to <paramref name="dst"/>, enforcing alignment.</summary>
@@ -1353,7 +1370,7 @@ public static partial class CudaCalls
     [CudaName("cooperative_groups::memcpy_async")]
     public static void memcpy_async<TGroup, T>(TGroup group, Span<T> dst, ReadOnlySpan<T> src, aligned_size_t shape)
         where T : unmanaged =>
-        CooperativeRuntime.MemcpyAsync(group, dst, src, shape.Size, shape.Align, shape.Size, shape.Align, shape.Size);
+        CooperativeRuntime.CopyMemory(group, dst, src, shape.Size, shape.Align, shape.Size, shape.Align, shape.Size);
 
     /// <summary>Collectively copies <c>min(dstLayout.Size, srcLayout.Size)</c> bytes, enforcing each side's alignment.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -1378,7 +1395,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         var byteCount = dstLayout.Size < srcLayout.Size ? dstLayout.Size : srcLayout.Size;
-        CooperativeRuntime.MemcpyAsync(
+        CooperativeRuntime.CopyMemory(
             group, dst, src, byteCount, dstLayout.Align, dstLayout.Size, srcLayout.Align, srcLayout.Size);
     }
 

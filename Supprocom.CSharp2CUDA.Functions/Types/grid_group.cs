@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>CUDA's <c>cooperative_groups::grid_group</c>: all threads of the grid.</summary>
@@ -202,6 +204,7 @@ public readonly record struct grid_group
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Grid Group".</para>
     /// </remarks>
     [CudaName("cooperative_groups::grid_group::arrival_token")]
+    [StructLayout(LayoutKind.Sequential)]
     public readonly record struct arrival_token
     {
         private readonly long _round;

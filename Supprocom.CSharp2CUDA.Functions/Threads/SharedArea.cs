@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -165,8 +166,13 @@ internal sealed class SharedArea(int dynamicBytes)
 
         public int ByteLength { get; } = byteLength;
 
-        /// <summary>Ensures the same variable exists in <paramref name="target"/> and returns its start address.</summary>
-        public abstract nint EnsureIn(SharedArea target);
+        /// <summary>Ensures the same variable exists in <paramref name="target"/> and returns a direct reference at <paramref name="byteOffset"/>.</summary>
+        public abstract ref T MapRef<T>(SharedArea target, int byteOffset)
+            where T : unmanaged;
+
+        /// <summary>Ensures the same variable exists in <paramref name="target"/> and returns a direct span at <paramref name="byteOffset"/>.</summary>
+        public abstract Span<T> MapSpan<T>(SharedArea target, int byteOffset, int length)
+            where T : unmanaged;
     }
 
     private sealed class Variable<T>(
@@ -179,12 +185,33 @@ internal sealed class SharedArea(int dynamicBytes)
     {
         public T[] Array { get; } = array;
 
-        public override nint EnsureIn(SharedArea target) =>
-            IsDynamic
-                ? target.GetOrCreateDynamic<T>().Start
-                : target.GetOrCreateVariable<T>(Key!.Value, Array.Length).Start;
+        public override ref TElement MapRef<TElement>(SharedArea target, int byteOffset)
+        {
+            var destination = EnsureVariable(target);
+            var bytes = MemoryMarshal.AsBytes(destination.Array.AsSpan());
+            return ref MemoryMarshal.Cast<byte, TElement>(bytes.Slice(byteOffset, Unsafe.SizeOf<TElement>()))[0];
+        }
+
+        public override Span<TElement> MapSpan<TElement>(SharedArea target, int byteOffset, int length)
+        {
+            var destination = EnsureVariable(target);
+            var bytes = MemoryMarshal.AsBytes(destination.Array.AsSpan());
+            var sliceBytes = checked(length * Unsafe.SizeOf<TElement>());
+            return MemoryMarshal.Cast<byte, TElement>(bytes.Slice(byteOffset, sliceBytes));
+        }
 
         public override string ToString() => $"{typeof(T)}[{Array.Length}]";
+
+        private Variable<T> EnsureVariable(SharedArea target)
+        {
+            if (IsDynamic)
+            {
+                return target.GetOrCreateDynamic<T>();
+            }
+
+            var variableKey = Key ?? throw new UnreachableException("Non-dynamic shared variable must have a key.");
+            return target.GetOrCreateVariable<T>(variableKey, Array.Length);
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]

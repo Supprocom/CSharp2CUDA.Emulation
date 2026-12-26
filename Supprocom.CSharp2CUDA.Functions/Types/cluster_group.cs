@@ -191,8 +191,7 @@ public readonly record struct cluster_group
             throw new ArgumentException("The address is not in this block's shared memory.", nameof(addr));
         }
 
-        var targetStart = variable.EnsureIn(block.ClusterBlocks[rank].Shared);
-        return ref Unsafe.AsRef<T>((void*)(targetStart + byteOffset));
+        return ref variable.MapRef<T>(block.ClusterBlocks[rank].Shared, byteOffset);
     }
 
     /// <summary>Maps a shared-memory span in this block to the matching variable and offset in block <paramref name="rank"/>.</summary>
@@ -229,8 +228,7 @@ public readonly record struct cluster_group
             throw new ArgumentException("The address range extends outside this block's shared memory.", nameof(addr));
         }
 
-        var targetStart = variable.EnsureIn(block.ClusterBlocks[rank].Shared);
-        return new Span<T>((void*)(targetStart + byteOffset), addr.Length);
+        return variable.MapSpan<T>(block.ClusterBlocks[rank].Shared, byteOffset, addr.Length);
     }
 
     /// <summary>Token returned by <see cref="barrier_arrive"/> for a <see cref="cluster_group"/> barrier.</summary>
@@ -239,6 +237,7 @@ public readonly record struct cluster_group
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Cluster Group".</para>
     /// </remarks>
     [CudaName("cooperative_groups::cluster_group::arrival_token")]
+    [StructLayout(LayoutKind.Sequential)]
     public readonly record struct arrival_token
     {
         private readonly long _round;

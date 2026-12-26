@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>CUDA's <c>cooperative_groups::thread_block</c>: all threads of the calling thread block.</summary>
@@ -129,6 +131,7 @@ public readonly record struct thread_block
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Thread Block Group".</para>
     /// </remarks>
     [CudaName("cooperative_groups::thread_block::arrival_token")]
+    [StructLayout(LayoutKind.Sequential)]
     public readonly record struct arrival_token
     {
         private readonly long _round;
