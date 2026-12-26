@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -8,8 +9,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </summary>
 internal static unsafe class DeviceRuntime
 {
-    // UGG override: UGG7001
-    // Why: these opaque stream handle values match CUDA's special stream identifiers (0..2 documented; 3..7 assigned by this package for device launch streams).
     public const ulong
         StreamLegacyId = 1,
         StreamPerThreadId = 2,
@@ -20,8 +19,6 @@ internal static unsafe class DeviceRuntime
         StreamGraphFireAndForgetAsSiblingId = 7,
         FirstDynamicHandleId = 8;
 
-    // UGG override: UGG7001
-    // Why: these are CUDA Runtime API flag constants and fixed device runtime limits (device-runtime.txt).
     public const uint
         StreamDefaultFlag = 0x00,
         StreamNonBlockingFlag = 0x01,
@@ -61,8 +58,6 @@ internal static unsafe class DeviceRuntime
     // Why: CUDA's device heap aligns every allocation to at least 16 bytes, matching DeviceHeap.MinimumAlignment.
     public const nuint HeapMinimumAlignment = 16;
 
-    // UGG override: UGG7001
-    // Why: these are CUDA Runtime API cudaDeviceAttr and cudaLimit numeric identifiers from device-runtime.txt.
     private const int
         AttrMaxThreadsPerBlock = 1,
         AttrMaxBlockDimX = 2,
@@ -234,24 +229,26 @@ internal static unsafe class DeviceRuntime
         return _hostLastError;
     }
 
-    public static string GetErrorString(int error) => error switch
+    private static readonly Dictionary<int, string> ErrorStrings = new()
     {
-        (int)cudaError_t.cudaSuccess => "no error",
-        (int)cudaError_t.cudaErrorInvalidValue => nameof(cudaError_t.cudaErrorInvalidValue),
-        (int)cudaError_t.cudaErrorMemoryAllocation => nameof(cudaError_t.cudaErrorMemoryAllocation),
-        (int)cudaError_t.cudaErrorInvalidConfiguration => nameof(cudaError_t.cudaErrorInvalidConfiguration),
-        (int)cudaError_t.cudaErrorInvalidPitchValue => nameof(cudaError_t.cudaErrorInvalidPitchValue),
-        (int)cudaError_t.cudaErrorInvalidMemcpyDirection => nameof(cudaError_t.cudaErrorInvalidMemcpyDirection),
-        (int)cudaError_t.cudaErrorInvalidDeviceFunction => nameof(cudaError_t.cudaErrorInvalidDeviceFunction),
-        (int)cudaError_t.cudaErrorInvalidDevice => nameof(cudaError_t.cudaErrorInvalidDevice),
-        (int)cudaError_t.cudaErrorUnsupportedLimit => nameof(cudaError_t.cudaErrorUnsupportedLimit),
-        (int)cudaError_t.cudaErrorInvalidResourceHandle => nameof(cudaError_t.cudaErrorInvalidResourceHandle),
-        (int)cudaError_t.cudaErrorNotReady => nameof(cudaError_t.cudaErrorNotReady),
-        (int)cudaError_t.cudaErrorLaunchOutOfResources => nameof(cudaError_t.cudaErrorLaunchOutOfResources),
-        (int)cudaError_t.cudaErrorNotSupported => nameof(cudaError_t.cudaErrorNotSupported),
-        (int)cudaError_t.cudaErrorUnknown => nameof(cudaError_t.cudaErrorUnknown),
-        _ => "unrecognized error code",
+        [(int)cudaError_t.cudaSuccess] = "no error",
+        [(int)cudaError_t.cudaErrorInvalidValue] = nameof(cudaError_t.cudaErrorInvalidValue),
+        [(int)cudaError_t.cudaErrorMemoryAllocation] = nameof(cudaError_t.cudaErrorMemoryAllocation),
+        [(int)cudaError_t.cudaErrorInvalidConfiguration] = nameof(cudaError_t.cudaErrorInvalidConfiguration),
+        [(int)cudaError_t.cudaErrorInvalidPitchValue] = nameof(cudaError_t.cudaErrorInvalidPitchValue),
+        [(int)cudaError_t.cudaErrorInvalidMemcpyDirection] = nameof(cudaError_t.cudaErrorInvalidMemcpyDirection),
+        [(int)cudaError_t.cudaErrorInvalidDeviceFunction] = nameof(cudaError_t.cudaErrorInvalidDeviceFunction),
+        [(int)cudaError_t.cudaErrorInvalidDevice] = nameof(cudaError_t.cudaErrorInvalidDevice),
+        [(int)cudaError_t.cudaErrorUnsupportedLimit] = nameof(cudaError_t.cudaErrorUnsupportedLimit),
+        [(int)cudaError_t.cudaErrorInvalidResourceHandle] = nameof(cudaError_t.cudaErrorInvalidResourceHandle),
+        [(int)cudaError_t.cudaErrorNotReady] = nameof(cudaError_t.cudaErrorNotReady),
+        [(int)cudaError_t.cudaErrorLaunchOutOfResources] = nameof(cudaError_t.cudaErrorLaunchOutOfResources),
+        [(int)cudaError_t.cudaErrorNotSupported] = nameof(cudaError_t.cudaErrorNotSupported),
+        [(int)cudaError_t.cudaErrorUnknown] = nameof(cudaError_t.cudaErrorUnknown),
     };
+
+    public static string GetErrorString(int error) =>
+        ErrorStrings.TryGetValue(error, out var text) ? text : "unrecognized error code";
 
     public static bool TryGetDeviceAttribute(int attr, out int value)
     {
@@ -707,13 +704,13 @@ internal static unsafe class DeviceRuntime
             (thread.Block.BlockIdx.x, thread.Block.BlockIdx.y, thread.Block.BlockIdx.z,
                 thread.ThreadIdx.x, thread.ThreadIdx.y, thread.ThreadIdx.z);
 
-        private bool TryDequeueTail(out Action action)
+        private bool TryDequeueTail([NotNullWhen(true)] out Action? action)
         {
             lock (_gate)
             {
                 if (_tailQueue.Count == 0)
                 {
-                    action = null!;
+                    action = null;
                     return false;
                 }
 

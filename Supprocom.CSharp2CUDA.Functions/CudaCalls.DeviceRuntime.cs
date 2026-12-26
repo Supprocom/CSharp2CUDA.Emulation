@@ -295,7 +295,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Runtime API 13.5, "Stream Management", <c>cudaStreamWaitEvent</c>.</para>
     /// </remarks>
     [CudaName("cudaStreamWaitEvent")]
-    public static int cudaStreamWaitEvent(cudaStream_t stream, cudaEvent_t eventHandle, uint flags = 0) =>
+    public static int cudaStreamWaitEvent(cudaStream_t stream, cudaEvent_t eventHandle, uint flags = default) =>
         DeviceRuntime.StreamWaitEvent(stream, eventHandle, flags);
 
     /// <summary>Creates a timing-disabled event scoped to the current grid.</summary>
@@ -682,8 +682,8 @@ public static partial class CudaCalls
         out int minGridSize,
         out int blockSize,
         Action? kernelFunc,
-        nuint dynamicSMemSize = 0,
-        int blockSizeLimit = 0)
+        nuint dynamicSMemSize = default,
+        int blockSizeLimit = default)
     {
         minGridSize = 0;
         blockSize = 0;
@@ -720,7 +720,7 @@ public static partial class CudaCalls
         out int blockSize,
         Action? kernelFunc,
         Func<int, nuint>? blockSizeToDynamicSMemSize,
-        int blockSizeLimit = 0)
+        int blockSizeLimit = default)
     {
         minGridSize = 0;
         blockSize = 0;

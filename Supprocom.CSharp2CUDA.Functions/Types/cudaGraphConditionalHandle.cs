@@ -27,7 +27,7 @@ public sealed class cudaGraphConditionalHandle
     /// <para>Result: deterministic default assignment.</para>
     /// <para>Source: CUDA Programming Guide 13.5, §4.2.4.1.</para>
     /// </remarks>
-    public cudaGraphConditionalHandle(uint defaultValue = 0)
+    public cudaGraphConditionalHandle(uint defaultValue = default)
     {
         _defaultValue = defaultValue;
         _value = defaultValue;

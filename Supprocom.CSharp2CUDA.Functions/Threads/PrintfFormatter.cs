@@ -15,6 +15,8 @@ internal static class PrintfFormatter
     // Why: CUDA limits printf to 32 arguments after the format string, and IEEE 754 binary64 has fixed bit layout constants.
     public const int MaxArguments = 32;
 
+    // UGG override: UGG7001
+    // Why: these are fixed IEEE 754 binary64 layout parameters, ISO C printf defaults/radices, and the integer log10(2) rational estimate (1233/4096).
     private const int
         DoubleExponentBias = 1023,
         DoubleMaxExponentBits = 0x7FF,
@@ -37,6 +39,14 @@ internal static class PrintfFormatter
     private const ulong DoubleFractionMask = DoubleImplicitBit - 1UL;
     private const ulong DoubleSignMask = 1UL << DoubleSignShift;
     private const ulong HexNibbleMask = 0xFUL;
+
+    private static readonly Dictionary<char, LengthKind> SingleCharLengths = new()
+    {
+        ['j'] = LengthKind.IntMax,
+        ['z'] = LengthKind.Size,
+        ['t'] = LengthKind.PtrDiff,
+        ['L'] = LengthKind.LongDouble,
+    };
 
     public static string Format(string format, ReadOnlySpan<object?> args)
     {
@@ -77,8 +87,15 @@ internal static class PrintfFormatter
                 continue;
             }
 
-            spec = ResolveDynamic(spec, available, ref argIndex);
-            FormatValue(builder, spec, available[argIndex]);
+            try
+            {
+                spec = ResolveDynamic(spec, available, ref argIndex);
+                FormatValue(builder, spec, available[argIndex]);
+            }
+            catch (FormatException ex)
+            {
+                throw new ArgumentException(ex.Message, nameof(args), ex);
+            }
             argIndex++;
             i = end;
         }
@@ -197,46 +214,43 @@ internal static class PrintfFormatter
             return;
         }
 
+        var remaining = format.AsSpan(i);
+        if (remaining.StartsWith("hh", StringComparison.Ordinal))
+        {
+            spec.Length = LengthKind.Char;
+            i += "hh".Length;
+            return;
+        }
+
         if (format[i] == 'h')
         {
-            if (i + 1 < format.Length && format[i + 1] == 'h')
-            {
-                spec.Length = LengthKind.Char;
-                i += 2;
-                return;
-            }
-
             spec.Length = LengthKind.Short;
             i++;
             return;
         }
 
+        if (remaining.StartsWith("ll", StringComparison.Ordinal))
+        {
+            spec.Length = LengthKind.LongLong;
+            i += "ll".Length;
+            return;
+        }
+
         if (format[i] == 'l')
         {
-            if (i + 1 < format.Length && format[i + 1] == 'l')
-            {
-                spec.Length = LengthKind.LongLong;
-                i += 2;
-                return;
-            }
-
             spec.Length = LengthKind.Long;
             i++;
             return;
         }
 
-        spec.Length = format[i] switch
+        if (SingleCharLengths.TryGetValue(format[i], out var length))
         {
-            'j' => LengthKind.IntMax,
-            'z' => LengthKind.Size,
-            't' => LengthKind.PtrDiff,
-            'L' => LengthKind.LongDouble,
-            _ => LengthKind.None,
-        };
-        if (spec.Length != LengthKind.None)
-        {
+            spec.Length = length;
             i++;
+            return;
         }
+
+        spec.Length = LengthKind.None;
     }
 
     private static bool IsConversion(char ch) =>
@@ -250,9 +264,13 @@ internal static class PrintfFormatter
             argIndex++;
             if (width < 0)
             {
+                if (width == int.MinValue)
+                {
+                    throw new OverflowException("Dynamic printf width int.MinValue cannot be negated.");
+                }
+
                 spec.LeftAlign = true;
-                var negated = -(long)width;
-                spec.Width = negated > int.MaxValue ? int.MaxValue : (int)negated;
+                spec.Width = -width;
             }
             else
             {
@@ -383,22 +401,21 @@ internal static class PrintfFormatter
             throw InvalidArgument("Invalid length modifier for %s.");
         }
 
-        string text;
-        if (value is null)
+        if (value is string s)
         {
-            const string nullText = "(null)";
-            text = spec.HasPrecision && spec.Precision < nullText.Length ? string.Empty : nullText;
-        }
-        else if (value is string s)
-        {
-            text = spec.HasPrecision && spec.Precision < s.Length ? s[..spec.Precision] : s;
-        }
-        else
-        {
-            throw InvalidArgument($"Expected string or null for %s, got {value.GetType().Name}.");
+            var text = spec.HasPrecision && spec.Precision < s.Length ? s[..spec.Precision] : s;
+            AppendPadded(dst, string.Empty, text, spec, zeroPadAllowed: false);
+            return;
         }
 
-        AppendPadded(dst, string.Empty, text, spec, zeroPadAllowed: false);
+        if (value is not null)
+        {
+            throw InvalidArgument("Expected string or null for %s.");
+        }
+
+        const string nullText = "(null)";
+        var nullOutput = spec.HasPrecision && spec.Precision < nullText.Length ? string.Empty : nullText;
+        AppendPadded(dst, string.Empty, nullOutput, spec, zeroPadAllowed: false);
     }
 
     private static void FormatPointer(StringBuilder dst, FormatSpec spec, object? value)
@@ -408,12 +425,19 @@ internal static class PrintfFormatter
             throw InvalidArgument("Invalid length modifier for %p.");
         }
 
-        ulong address = value switch
+        ulong address;
+        if (value is nint ni)
         {
-            nint ni => unchecked((ulong)ni),
-            nuint nui => nui,
-            _ => throw InvalidArgument($"Expected nint or nuint for %p, got {value?.GetType().Name ?? "null"}."),
-        };
+            address = unchecked((ulong)ni);
+        }
+        else if (value is nuint nui)
+        {
+            address = nui;
+        }
+        else
+        {
+            throw InvalidArgument("Expected nint or nuint for %p.");
+        }
 
         var body = address == 0 ? "(nil)" : "0x" + FormatUInt64Base(address, HexBase, upper: false);
         AppendPadded(dst, string.Empty, body, spec, zeroPadAllowed: false);
@@ -426,12 +450,19 @@ internal static class PrintfFormatter
             throw InvalidArgument($"Invalid length modifier for %{spec.Conversion}.");
         }
 
-        double number = value switch
+        double number;
+        if (value is double d)
         {
-            double d => d,
-            float f => f,
-            _ => throw InvalidArgument($"Expected double or float for %{spec.Conversion}, got {value?.GetType().Name ?? "null"}."),
-        };
+            number = d;
+        }
+        else if (value is float f)
+        {
+            number = f;
+        }
+        else
+        {
+            throw InvalidArgument($"Expected double or float for %{spec.Conversion}.");
+        }
 
         var bits = BitConverter.DoubleToUInt64Bits(number);
         var negative = (bits & DoubleSignMask) != 0;
@@ -588,7 +619,7 @@ internal static class PrintfFormatter
 
     private static void NormalizeHexLead(ref int lead, ref int exponent)
     {
-        if (lead >= 2)
+        if (lead > 1)
         {
             lead = 1;
             exponent++;
@@ -778,13 +809,14 @@ internal static class PrintfFormatter
             return text;
         }
 
+        var firstFractionDigit = dot + 1;
         var end = text.Length;
-        while (end > dot + 1 && text[end - 1] == '0')
+        while (end > firstFractionDigit && text[end - 1] == '0')
         {
             end--;
         }
 
-        return end == dot + 1 ? text[..dot] : text[..end];
+        return end == firstFractionDigit ? text[..dot] : text[..end];
     }
 
     private static string FormatZeroDecimal(int precision, bool altForm)
@@ -835,18 +867,50 @@ internal static class PrintfFormatter
         return new string(buffer[index..]);
     }
 
-    private static uint ExtractInt32(object? value, string context) => value switch
+    private static uint ExtractInt32(object? value, string context)
     {
-        sbyte sb => unchecked((uint)(int)sb),
-        byte b => b,
-        short s => unchecked((uint)(int)s),
-        ushort us => us,
-        bool flag => flag ? 1u : 0u,
-        char ch => ch,
-        int i => unchecked((uint)i),
-        uint ui => ui,
-        _ => throw InvalidArgument($"Expected 32-bit integer argument for {context}, got {value?.GetType().Name ?? "null"}."),
-    };
+        if (value is sbyte sb)
+        {
+            return unchecked((uint)(int)sb);
+        }
+
+        if (value is byte b)
+        {
+            return b;
+        }
+
+        if (value is short s)
+        {
+            return unchecked((uint)(int)s);
+        }
+
+        if (value is ushort us)
+        {
+            return us;
+        }
+
+        if (value is bool flag)
+        {
+            return flag ? 1u : 0u;
+        }
+
+        if (value is char ch)
+        {
+            return ch;
+        }
+
+        if (value is int i)
+        {
+            return unchecked((uint)i);
+        }
+
+        if (value is uint ui)
+        {
+            return ui;
+        }
+
+        throw InvalidArgument($"Expected 32-bit integer argument for {context}.");
+    }
 
     private static long ExtractSigned(LengthKind length, object? value) => length switch
     {
@@ -870,34 +934,82 @@ internal static class PrintfFormatter
         _ => throw InvalidArgument("Invalid length modifier for unsigned specifier."),
     };
 
-    private static long ExtractLongLength(object? value) => value switch
+    private static long ExtractLongLength(object? value)
     {
-        CLong cl => cl.Value,
-        CULong cul => unchecked((long)cul.Value),
-        long l => l,
-        ulong ul => unchecked((long)ul),
-        nint ni => ni,
-        nuint nui => unchecked((long)nui),
-        _ => throw InvalidArgument($"Expected l-sized integer argument, got {value?.GetType().Name ?? "null"}."),
-    };
+        if (value is CLong cl)
+        {
+            return cl.Value;
+        }
 
-    private static long ExtractLongLong(object? value) => value switch
+        if (value is CULong cul)
+        {
+            return unchecked((long)cul.Value);
+        }
+
+        if (value is long l)
+        {
+            return l;
+        }
+
+        if (value is ulong ul)
+        {
+            return unchecked((long)ul);
+        }
+
+        if (value is nint ni)
+        {
+            return ni;
+        }
+
+        if (value is nuint nui)
+        {
+            return unchecked((long)nui);
+        }
+
+        throw InvalidArgument("Expected l-sized integer argument.");
+    }
+
+    private static long ExtractLongLong(object? value)
     {
-        long l => l,
-        ulong ul => unchecked((long)ul),
-        _ => throw InvalidArgument($"Expected long or ulong argument, got {value?.GetType().Name ?? "null"}."),
-    };
+        if (value is long l)
+        {
+            return l;
+        }
 
-    private static long ExtractSizeLength(object? value) => value switch
+        if (value is ulong ul)
+        {
+            return unchecked((long)ul);
+        }
+
+        throw InvalidArgument("Expected long or ulong argument.");
+    }
+
+    private static long ExtractSizeLength(object? value)
     {
-        nint ni => ni,
-        nuint nui => unchecked((long)nui),
-        long l => l,
-        ulong ul => unchecked((long)ul),
-        _ => throw InvalidArgument($"Expected nint, nuint, long, or ulong argument, got {value?.GetType().Name ?? "null"}."),
-    };
+        if (value is nint ni)
+        {
+            return ni;
+        }
 
-    private static ArgumentException InvalidArgument(string message) => new(message, "args");
+        if (value is nuint nui)
+        {
+            return unchecked((long)nui);
+        }
+
+        if (value is long l)
+        {
+            return l;
+        }
+
+        if (value is ulong ul)
+        {
+            return unchecked((long)ul);
+        }
+
+        throw InvalidArgument("Expected nint, nuint, long, or ulong argument.");
+    }
+
+    private static FormatException InvalidArgument(string message) => new(message);
 
     private enum LengthKind
     {

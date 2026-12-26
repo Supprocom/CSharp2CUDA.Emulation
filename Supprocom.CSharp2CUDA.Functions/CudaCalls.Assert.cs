@@ -5,8 +5,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class CudaCalls
 {
-    // UGG override: UGG7001
-    // Why: CUDA Programming Guide defines 16 hardware profiler counters numbered 0 through 15.
     private const int MaxProfilerCounter = 15;
 
     /// <summary>Checks a boolean assertion and stops the launch if <paramref name="expression"/> is <see langword="false"/>.</summary>
@@ -30,7 +28,7 @@ public static partial class CudaCalls
         bool expression,
         [CallerArgumentExpression(nameof(expression))] string expressionText = "",
         [CallerFilePath] string file = "",
-        [CallerLineNumber] int line = 0,
+        [CallerLineNumber] int line = default,
         [CallerMemberName] string member = "")
     {
         if (!expression)
@@ -55,7 +53,7 @@ public static partial class CudaCalls
         long expression,
         [CallerArgumentExpression(nameof(expression))] string expressionText = "",
         [CallerFilePath] string file = "",
-        [CallerLineNumber] int line = 0,
+        [CallerLineNumber] int line = default,
         [CallerMemberName] string member = "")
     {
         if (expression == 0)
