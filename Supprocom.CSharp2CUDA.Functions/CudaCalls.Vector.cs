@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class CudaCalls
@@ -321,4 +323,208 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("make_double4")]
     public static double4 make_double4(double x, double y, double z, double w) => new() { x = x, y = y, z = z, w = w };
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.long1"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_long1")]
+    public static long1 make_long1(CLong x) => new() { x = x };
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.long2"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_long2")]
+    public static long2 make_long2(CLong x, CLong y)
+    {
+        var result = default(long2);
+        result.x = x;
+        result.y = y;
+        return result;
+    }
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.long3"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_long3")]
+    public static long3 make_long3(CLong x, CLong y, CLong z) => new() { x = x, y = y, z = z };
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.long4"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_long4")]
+    public static long4 make_long4(CLong x, CLong y, CLong z, CLong w)
+    {
+        var result = default(long4);
+        result.x = x;
+        result.y = y;
+        result.z = z;
+        result.w = w;
+        return result;
+    }
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.ulong1"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_ulong1")]
+    public static ulong1 make_ulong1(CULong x) => new() { x = x };
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.ulong2"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_ulong2")]
+    public static ulong2 make_ulong2(CULong x, CULong y)
+    {
+        var result = default(ulong2);
+        result.x = x;
+        result.y = y;
+        return result;
+    }
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.ulong3"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_ulong3")]
+    public static ulong3 make_ulong3(CULong x, CULong y, CULong z) => new() { x = x, y = y, z = z };
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.ulong4"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_ulong4")]
+    public static ulong4 make_ulong4(CULong x, CULong y, CULong z, CULong w)
+    {
+        var result = default(ulong4);
+        result.x = x;
+        result.y = y;
+        result.z = z;
+        result.w = w;
+        return result;
+    }
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.long4_16a"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_long4_16a")]
+    public static long4_16a make_long4_16a(CLong x, CLong y, CLong z, CLong w)
+    {
+        var result = default(long4_16a);
+        result.x = x;
+        result.y = y;
+        result.z = z;
+        result.w = w;
+        return result;
+    }
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.ulong4_16a"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_ulong4_16a")]
+    public static ulong4_16a make_ulong4_16a(CULong x, CULong y, CULong z, CULong w)
+    {
+        var result = default(ulong4_16a);
+        result.x = x;
+        result.y = y;
+        result.z = z;
+        result.w = w;
+        return result;
+    }
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.long4_32a"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_long4_32a")]
+    public static long4_32a make_long4_32a(CLong x, CLong y, CLong z, CLong w)
+    {
+        var result = default(long4_32a);
+        result.x = x;
+        result.y = y;
+        result.z = z;
+        result.w = w;
+        return result;
+    }
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.ulong4_32a"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_ulong4_32a")]
+    public static ulong4_32a make_ulong4_32a(CULong x, CULong y, CULong z, CULong w)
+    {
+        var result = default(ulong4_32a);
+        result.x = x;
+        result.y = y;
+        result.z = z;
+        result.w = w;
+        return result;
+    }
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.longlong4_16a"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_longlong4_16a")]
+    public static longlong4_16a make_longlong4_16a(long x, long y, long z, long w) => new() { x = x, y = y, z = z, w = w };
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.ulonglong4_16a"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_ulonglong4_16a")]
+    public static ulonglong4_16a make_ulonglong4_16a(ulong x, ulong y, ulong z, ulong w) => new() { x = x, y = y, z = z, w = w };
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.double4_16a"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_double4_16a")]
+    public static double4_16a make_double4_16a(double x, double y, double z, double w) => new() { x = x, y = y, z = z, w = w };
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.longlong4_32a"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_longlong4_32a")]
+    public static longlong4_32a make_longlong4_32a(long x, long y, long z, long w) => new() { x = x, y = y, z = z, w = w };
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.ulonglong4_32a"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_ulonglong4_32a")]
+    public static ulonglong4_32a make_ulonglong4_32a(ulong x, ulong y, ulong z, ulong w) => new() { x = x, y = y, z = z, w = w };
+
+    /// <summary>Makes a <see cref="global::Supprocom.CSharp2CUDA.Functions.double4_32a"/> from its components.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: CUDA Programming Guide, C++ Language Extensions, "Built-in Types".</para>
+    /// </remarks>
+    [CudaName("make_double4_32a")]
+    public static double4_32a make_double4_32a(double x, double y, double z, double w) => new() { x = x, y = y, z = z, w = w };
 }

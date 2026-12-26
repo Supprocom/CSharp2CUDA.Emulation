@@ -12,6 +12,8 @@ public sealed class CudaNameTests
     /// <summary>Methods of the three static classes whose C# name differs from their CUDA spelling, as "C# name=CUDA spelling".</summary>
     private static readonly string[] Renamed =
     [
+        "is_layout_compatible=std::is_layout_compatible_v",
+        "is_standard_layout=std::is_standard_layout_v",
         "launch=<<<grid, block, sharedBytes>>>",
         "shared=__shared__",
         "sharedArray=__shared__",
@@ -26,7 +28,9 @@ public sealed class CudaNameTests
         var unnamed = new List<string>();
         foreach (var type in typeof(CudaCalls).Assembly.GetExportedTypes())
         {
-            if (type == typeof(CudaNameAttribute))
+            if (type == typeof(CudaNameAttribute)
+                || type == typeof(CudaTemplateArgumentAttribute)
+                || type == typeof(CudaConstevalAttribute))
             {
                 continue;
             }
@@ -37,7 +41,7 @@ public sealed class CudaNameTests
             }
 
             var members = type.GetMethods(Declared).Where(StandsForCuda).Cast<MemberInfo>()
-                .Concat(type.GetProperties(Declared));
+                .Concat(type.GetProperties(Declared).Where(property => !IsHostOnlyProperty(type, property)));
             unnamed.AddRange(members.Where(member => !HasName(member)).Select(member => $"{type}: {member}"));
         }
 
@@ -58,6 +62,12 @@ public sealed class CudaNameTests
 
         Assert.Equal(Renamed.Order(StringComparer.Ordinal), renamed);
     }
+
+    private static bool IsHostOnlyProperty(Type type, PropertyInfo property) =>
+        (type == typeof(ClusterDimsAttribute)
+            && property.Name is nameof(ClusterDimsAttribute.X) or nameof(ClusterDimsAttribute.Y) or nameof(ClusterDimsAttribute.Z))
+        || (type == typeof(CudaAlignAttribute) && string.Equals(property.Name, nameof(CudaAlignAttribute.Bytes), StringComparison.Ordinal))
+        || (type == typeof(CudaWChar) && string.Equals(property.Name, nameof(CudaWChar.Value), StringComparison.Ordinal));
 
     private static bool HasName(MemberInfo member) =>
         !string.IsNullOrWhiteSpace(member.GetCustomAttribute<CudaNameAttribute>(inherit: false)?.Name);

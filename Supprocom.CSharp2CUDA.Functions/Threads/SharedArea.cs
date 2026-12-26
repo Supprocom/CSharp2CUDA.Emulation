@@ -82,9 +82,11 @@ internal sealed class SharedArea(int dynamicBytes)
         }
     }
 
-    // A new pinned array starts at a multiple of 8. A type that is aligned to 16 needs every second such address,
-    // and shifting by elements of 16 bytes can't reach it, so arrays are made until one starts there. The others
-    // stay referenced until then, so that the next one can't take their place.
+    private const int PinnedArrayAlignmentBytes = 8;
+
+    // A new pinned array starts at a multiple of 8. Types aligned to 16 or 32 bytes need an address on that
+    // boundary, so arrays are allocated with cycling filler lengths 0, 8, 16, 24 until one aligns. The rejected
+    // arrays stay referenced until then, so that the next allocation cannot reuse their address.
     private T[] Allocate<T>(int length)
         where T : unmanaged
     {
@@ -98,10 +100,12 @@ internal sealed class SharedArea(int dynamicBytes)
         var elsewhere = new List<Array>();
         var array = GC.AllocateArray<T>(length, pinned: true);
         var start = Marshal.UnsafeAddrOfPinnedArrayElement(array, 0);
+        var filler = 0;
         while (start % alignment != 0)
         {
             elsewhere.Add(array);
-            elsewhere.Add(GC.AllocateArray<byte>(0, pinned: true));
+            elsewhere.Add(GC.AllocateArray<byte>(filler, pinned: true));
+            filler = (filler + PinnedArrayAlignmentBytes) % alignment;
             array = GC.AllocateArray<T>(length, pinned: true);
             start = Marshal.UnsafeAddrOfPinnedArrayElement(array, 0);
         }
