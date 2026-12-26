@@ -10,6 +10,13 @@ namespace Supprocom.CSharp2CUDA.Functions;
 [StructLayout(LayoutKind.Sequential)]
 public struct cudaTextureAddressMode3 : IEquatable<cudaTextureAddressMode3>
 {
+    // UGG override: UGG7001
+    // Why: these are the fixed zero-based element indices (x, y, z) of CUDA's 3-element addressMode array.
+    private const int
+        IndexX = 0,
+        IndexY = 1,
+        IndexZ = 2;
+
     private cudaTextureAddressMode _e0;
     private cudaTextureAddressMode _e1;
     private cudaTextureAddressMode _e2;
@@ -19,9 +26,9 @@ public struct cudaTextureAddressMode3 : IEquatable<cudaTextureAddressMode3>
     {
         readonly get => index switch
         {
-            0 => _e0,
-            1 => _e1,
-            2 => _e2,
+            IndexX => _e0,
+            IndexY => _e1,
+            IndexZ => _e2,
             _ => throw new ArgumentOutOfRangeException(nameof(index)),
         };
 
@@ -29,13 +36,13 @@ public struct cudaTextureAddressMode3 : IEquatable<cudaTextureAddressMode3>
         {
             switch (index)
             {
-                case 0:
+                case IndexX:
                     _e0 = value;
                     break;
-                case 1:
+                case IndexY:
                     _e1 = value;
                     break;
-                case 2:
+                case IndexZ:
                     _e2 = value;
                     break;
                 default:
