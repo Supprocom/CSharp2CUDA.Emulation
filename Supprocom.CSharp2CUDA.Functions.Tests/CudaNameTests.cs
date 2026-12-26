@@ -20,6 +20,8 @@ public sealed class CudaNameTests
         "asinh=cuda::std::asinh",
         "atan=cuda::std::atan",
         "atanh=cuda::std::atanh",
+        "binary_partition=cooperative_groups::binary_partition",
+        "coalesced_threads=cooperative_groups::coalesced_threads",
         "conj=cuda::std::conj",
         "cos=cuda::std::cos",
         "cosh=cuda::std::cosh",
@@ -28,29 +30,48 @@ public sealed class CudaNameTests
         "cuda_std_free=cuda::std::free",
         "cuda_std_malloc=cuda::std::malloc",
         "delete_array=delete[]",
+        "exclusive_scan=cooperative_groups::exclusive_scan",
+        "exclusive_scan_update=cooperative_groups::exclusive_scan_update",
         "exp=cuda::std::exp",
         "imag=cuda::std::imag",
+        "inclusive_scan=cooperative_groups::inclusive_scan",
+        "inclusive_scan_update=cooperative_groups::inclusive_scan_update",
+        "invoke_one=cooperative_groups::invoke_one",
+        "invoke_one_broadcast=cooperative_groups::invoke_one_broadcast",
         "is_layout_compatible=std::is_layout_compatible_v",
         "is_standard_layout=std::is_standard_layout_v",
+        "labeled_partition=cooperative_groups::labeled_partition",
         "launch=<<<grid, block, sharedBytes>>>",
-        "log=cuda::std::log",
+        "launch=cudaLaunchAttributeClusterDimension",
         "log10=cuda::std::log10",
+        "log=cuda::std::log",
+        "memcpy_async=cooperative_groups::memcpy_async",
         "new_array=new",
         "norm=cuda::std::norm",
         "polar=cuda::std::polar",
         "pow=cuda::std::pow",
         "proj=cuda::std::proj",
         "real=cuda::std::real",
+        "reduce=cooperative_groups::reduce",
+        "reduce_store_async=cooperative_groups::reduce_store_async",
+        "reduce_update_async=cooperative_groups::reduce_update_async",
         "shared=__shared__",
         "sharedArray=__shared__",
         "sharedDynamic=extern __shared__",
         "sin=cuda::std::sin",
         "sinh=cuda::std::sinh",
         "sqrt=cuda::std::sqrt",
+        "sync=cooperative_groups::sync",
         "tan=cuda::std::tan",
         "tanh=cuda::std::tanh",
+        "this_cluster=cooperative_groups::this_cluster",
+        "this_grid=cooperative_groups::this_grid",
+        "this_thread_block=cooperative_groups::this_thread_block",
+        "tiled_partition=cooperative_groups::tiled_partition",
         "volatileLoad=volatile",
         "volatileStore=volatile",
+        "wait=cooperative_groups::wait",
+        "wait_prior=cooperative_groups::wait_prior",
     ];
 
     [Fact]
@@ -108,7 +129,9 @@ public sealed class CudaNameTests
     }
 
     private static bool IsHostOnlyProperty(Type type, PropertyInfo property) =>
-        (type == typeof(ClusterDimsAttribute)
+        (type == typeof(aligned_size_t)
+            && property.Name is nameof(aligned_size_t.Align) or nameof(aligned_size_t.Size))
+        || (type == typeof(ClusterDimsAttribute)
             && property.Name is nameof(ClusterDimsAttribute.X) or nameof(ClusterDimsAttribute.Y) or nameof(ClusterDimsAttribute.Z))
         || (type == typeof(CutileHintAttribute)
             && property.Name is nameof(CutileHintAttribute.Arch)

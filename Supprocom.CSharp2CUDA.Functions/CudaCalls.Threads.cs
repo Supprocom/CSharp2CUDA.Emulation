@@ -62,11 +62,13 @@ public static partial class CudaCalls
     /// <remarks>
     /// <para>
     /// Every thread of a block is a thread of the operating system with .NET's default stack size, which the
-    /// environment variable DOTNET_Thread_DefaultStackSize sets. Blocks run one after another, x fastest. A grid
-    /// or block with a component of 0 throws <see cref="ArgumentException"/>. An exception in one thread stops
-    /// the others at their next barrier, warp call, atomic, fence, volatileLoad or __nanosleep and is thrown here. So is an
-    /// <see cref="InvalidOperationException"/> when every unfinished thread of a block waits in a barrier or warp
-    /// call and none can complete.
+    /// environment variable DOTNET_Thread_DefaultStackSize sets. When the effective cluster size is (1, 1, 1),
+    /// blocks run one after another, x fastest; otherwise all blocks of one cluster run at the same time and
+    /// clusters run one after another, x fastest. A grid, block, or cluster with a component of 0 throws
+    /// <see cref="ArgumentException"/>. An exception in one thread stops the others at their next barrier, warp
+    /// call, atomic, fence, volatileLoad or __nanosleep and is thrown here. So is an
+    /// <see cref="InvalidOperationException"/> when every unfinished thread of a block or cluster waits in a
+    /// barrier or warp call and none can complete.
     /// </para>
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA Programming Guide, Programming Model and C++ Language Extensions.</para>

@@ -1,7 +1,7 @@
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>What one CUDA thread of a running launch knows about itself.</summary>
-internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx) : IDisposable
+internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, int globalId) : IDisposable
 {
     [ThreadStatic]
     private static CudaThread? _current;
@@ -35,6 +35,12 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx) 
 
     public ThreadBlock Block { get; } = block;
 
+    /// <summary>Gets the zero-based linear index of this thread within its block.</summary>
+    public int Index { get; } = index;
+
+    /// <summary>Gets the zero-based unique index of this thread within the launch runtime.</summary>
+    public int GlobalId { get; } = globalId;
+
     /// <summary>Gets threadIdx as CUDA gives it.</summary>
     public uint3 ThreadIdx { get; } = threadIdx;
 
@@ -42,8 +48,42 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx) 
 
     public int Lane { get; } = index % ThreadBlock.WarpSize;
 
-    /// <summary>Gets or sets what the thread waits for. Only <see cref="Block"/> reads and writes it, under its lock.</summary>
+    /// <summary>Gets or sets whether this thread is still live in the current wave. Guarded by the runtime lock.</summary>
+    public bool IsLive { get; set; }
+
+    /// <summary>Gets or sets what the thread waits for. Guarded by the runtime lock.</summary>
     public Meeting? WaitsFor { get; set; }
+
+    /// <summary>Gets or sets the count of <c>thread_block.barrier_arrive</c> calls in the current block wave.</summary>
+    public long BlockArriveCount { get; set; }
+
+    /// <summary>Gets or sets whether an unconsumed <c>thread_block</c> arrival token is pending.</summary>
+    public bool HasPendingBlockArrive { get; set; }
+
+    /// <summary>Gets or sets the count of <c>cluster_group.barrier_arrive</c> calls in the current cluster wave.</summary>
+    public long ClusterArriveCount { get; set; }
+
+    /// <summary>Gets or sets whether an unconsumed <c>cluster_group</c> arrival token is pending.</summary>
+    public bool HasPendingClusterArrive { get; set; }
+
+    /// <summary>Gets or sets the count of <c>grid_group.barrier_arrive</c> calls in the current cooperative launch.</summary>
+    public long GridArriveCount { get; set; }
+
+    /// <summary>Gets or sets whether an unconsumed <c>grid_group</c> arrival token is pending.</summary>
+    public bool HasPendingGridArrive { get; set; }
+
+    /// <summary>Resets thread state when starting a new block or cluster wave.</summary>
+    public void ResetForWave()
+    {
+        IsLive = true;
+        WaitsFor = null;
+        BlockArriveCount = 0;
+        HasPendingBlockArrive = false;
+        ClusterArriveCount = 0;
+        HasPendingClusterArrive = false;
+        GridArriveCount = 0;
+        HasPendingGridArrive = false;
+    }
 
     /// <summary>Blocks until <see cref="Signal"/> has been called.</summary>
     public void Wait() => _signal.Wait();
