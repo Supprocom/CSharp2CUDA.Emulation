@@ -6,6 +6,15 @@ public static partial class CudaCalls
     private const nuint PipelineCopySize8 = 8;
     private const nuint PipelineCopySize16 = 16;
 
+    /// <summary>Copies <paramref name="size_and_align"/> bytes from global to shared memory with zero fill of 0.</summary>
+    /// <remarks>
+    /// <para>Result: exact bytes copied.</para>
+    /// <para>Source: CUDA C++ Programming Guide, pipeline primitives (<c>__pipeline_memcpy_async</c>).</para>
+    /// </remarks>
+    [CudaName("__pipeline_memcpy_async")]
+    public static unsafe void __pipeline_memcpy_async(void* dst_shared, void* src_global, nuint size_and_align) =>
+        __pipeline_memcpy_async(dst_shared, src_global, size_and_align, zfill: 0);
+
     /// <summary>Copies <c>size_and_align - zfill</c> bytes from global to shared memory and zero-fills to <paramref name="size_and_align"/>.</summary>
     /// <remarks>
     /// <para>
@@ -18,7 +27,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA C++ Programming Guide, pipeline primitives (<c>__pipeline_memcpy_async</c>).</para>
     /// </remarks>
     [CudaName("__pipeline_memcpy_async")]
-    public static unsafe void __pipeline_memcpy_async(void* dst_shared, void* src_global, nuint size_and_align, nuint zfill = 0)
+    public static unsafe void __pipeline_memcpy_async(void* dst_shared, void* src_global, nuint size_and_align, nuint zfill)
     {
         CudaThread.ThrowIfStopped();
         if (size_and_align != PipelineCopySize4 && size_and_align != PipelineCopySize8 && size_and_align != PipelineCopySize16)
@@ -33,7 +42,7 @@ public static partial class CudaCalls
 
         if (((nuint)dst_shared % size_and_align) != 0 || ((nuint)src_global % size_and_align) != 0)
         {
-            throw new ArgumentException($"Both pointers must be aligned to {size_and_align} bytes.");
+            throw new ArgumentException($"Both pointers must be aligned to {size_and_align} bytes.", nameof(dst_shared));
         }
 
         if (!SharedMemory.Contains(dst_shared))

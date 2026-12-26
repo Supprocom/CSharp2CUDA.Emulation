@@ -9,18 +9,33 @@ internal static unsafe class TensorMapOps
     // UGG override: UGG7001
     // Why: CUDA Driver API and PTX TMA specifications fix rank to 1..5, global/1-D alignment to 16B, and multi-D shared alignment to 128B.
     private const int MaxRank = 5;
-    private const nuint Align16 = 16;
-    private const nuint Align32 = 32;
-    private const nuint Align64 = 64;
-    private const nuint Align128 = 128;
+    private const int MinRank = 1;
+    private const int MinBatchRank = 4;
     private const int ChunkBytes = 16;
     private const int Flip8Bytes = 8;
+    private const int BytesPerU8 = 1;
+    private const int BytesPer16Bit = 2;
+    private const int BytesPer32Bit = 4;
+    private const int BytesPer64Bit = 8;
+    private const int BytesPer128Bit = 16;
+
+    // UGG override: UGG7001
+    // Why: CUDA Driver API and PTX TMA specifications fix alignment boundaries to 16, 32, 64, and 128 bytes.
+    private const nuint
+        Align16 = 16,
+        Align32 = 32,
+        Align64 = 64,
+        Align128 = 128;
 
     private const byte InitializedFlag = 1;
-    private const byte Atomicity16B = 0;
-    private const byte Atomicity32B = 1;
-    private const byte Atomicity32BFlip8B = 2;
-    private const byte Atomicity64B = 3;
+
+    // UGG override: UGG7001
+    // Why: PTX ISA 9.5 §5.5.7 / tensormap.replace.tile.swizzle_atomicity defines sub-modes 0 (16B), 1 (32B), 2 (32B+8B-flip), and 3 (64B).
+    private const byte
+        Atomicity16B = 0,
+        Atomicity32B = 1,
+        Atomicity32BFlip8B = 2,
+        Atomicity64B = 3;
 
     private const ushort HalfQuietNaN = 0x7E00;
     private const ushort BFloat16QuietNaN = 0x7FC0;
@@ -159,14 +174,29 @@ internal static unsafe class TensorMapOps
             or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B
             ? Align32
             : Align16;
-        if (globalAddress is null || ((nuint)globalAddress % requiredGlobalAlign) != 0)
+        if (((nuint)globalAddress % requiredGlobalAlign) != 0)
         {
-            throw new ArgumentException($"globalAddress must be non-null and {requiredGlobalAlign}-byte aligned.", nameof(globalAddress));
+            throw new ArgumentException($"globalAddress must be {requiredGlobalAlign}-byte aligned.", nameof(globalAddress));
         }
 
-        if (!Enum.IsDefined(interleave) || !Enum.IsDefined(swizzle) || !Enum.IsDefined(l2) || !Enum.IsDefined(fill))
+        if (!Enum.IsDefined(interleave))
         {
-            throw new ArgumentException("One or more CUtensorMap enum options are invalid.");
+            throw new ArgumentException($"Invalid CUtensorMapInterleave: {interleave}.", nameof(interleave));
+        }
+
+        if (!Enum.IsDefined(swizzle))
+        {
+            throw new ArgumentException($"Invalid CUtensorMapSwizzle: {swizzle}.", nameof(swizzle));
+        }
+
+        if (!Enum.IsDefined(l2))
+        {
+            throw new ArgumentException($"Invalid CUtensorMapL2promotion: {l2}.", nameof(l2));
+        }
+
+        if (!Enum.IsDefined(fill))
+        {
+            throw new ArgumentException($"Invalid CUtensorMapFloatOOBfill: {fill}.", nameof(fill));
         }
 
         if (fill == CUtensorMapFloatOOBfill.CU_TENSOR_MAP_FLOAT_OOB_FILL_NAN_REQUEST_ZERO_FMA && !IsFloatType(tensorDataType))
@@ -182,19 +212,26 @@ internal static unsafe class TensorMapOps
         uint* boxDim,
         uint* elementStrides)
     {
-        if (globalDim is null || boxDim is null || elementStrides is null || (tensorRank > 1 && globalStrides is null))
-        {
-            throw new ArgumentException("Tensor dimension, box, and stride pointers cannot be null.");
-        }
-
         for (uint d = 0; d < tensorRank; d++)
         {
-            if (globalDim[d] == 0 || boxDim[d] == 0 || elementStrides[d] == 0)
+            if (globalDim[d] == 0)
             {
-                throw new ArgumentException($"Dimension, box size, and element stride at axis {d} must be at least 1.");
+                throw new ArgumentException($"Global dimension at axis {d} must be at least 1.", nameof(globalDim));
+            }
+
+            if (boxDim[d] == 0)
+            {
+                throw new ArgumentException($"Box dimension at axis {d} must be at least 1.", nameof(boxDim));
+            }
+
+            if (elementStrides[d] == 0)
+            {
+                throw new ArgumentException($"Element stride at axis {d} must be at least 1.", nameof(elementStrides));
             }
         }
 
+        // UGG override: UGG7001
+        // Why: CUDA Driver API specifies globalStrides contains tensorRank - 1 entries.
         for (uint d = 0; d < tensorRank - 1; d++)
         {
             if (globalStrides[d] == 0 || (globalStrides[d] % Align16) != 0)
@@ -210,21 +247,20 @@ internal static unsafe class TensorMapOps
     {
         if (boxBytes <= 0 || (boxBytes % (long)Align16) != 0)
         {
-            throw new ArgumentException($"Transfer box size must be a positive multiple of 16 bytes, got {boxBytes}.");
+            throw new ArgumentException($"Transfer box size must be a positive multiple of 16 bytes, got {boxBytes}.", nameof(boxBytes));
+        }
+
+        if (swizzle == CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_NONE)
+        {
+            return;
         }
 
         var spanAlign = swizzle switch
         {
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_NONE => 0,
             CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_32B or CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_96B => (int)Align32,
             CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_64B => (int)Align64,
             _ => (int)Align128,
         };
-
-        if (spanAlign == 0)
-        {
-            return;
-        }
 
         var effectiveRowBytes = interleaveBytes > 0 ? interleaveBytes : rawRowBytes;
         if (effectiveRowBytes < spanAlign || (effectiveRowBytes % spanAlign) != 0)
@@ -264,6 +300,8 @@ internal static unsafe class TensorMapOps
             map.SetGlobalDim(d, globalDim[d]);
             map.SetBoxDim(d, boxDim[d]);
             map.SetElementStride(d, elementStrides[d]);
+            // UGG override: UGG7001
+            // Why: CUDA Driver API specifies globalStrides contains tensorRank - 1 entries.
             if (d + 1 < tensorRank)
             {
                 map.SetGlobalStride(d, globalStrides[d]);
@@ -294,14 +332,15 @@ internal static unsafe class TensorMapOps
 
         if (!SharedMemory.Contains(sharedPtr))
         {
-            throw new ArgumentException("The shared memory operand must reside inside shared memory of the running launch.");
+            throw new ArgumentException("The shared memory operand must reside inside shared memory of the running launch.", nameof(sharedPtr));
         }
 
-        var requiredSharedAlign = tensorMap->Rank == 1 ? Align16 : Align128;
+        var requiredSharedAlign = tensorMap->Rank == MinRank ? Align16 : Align128;
         if (((nuint)sharedPtr % requiredSharedAlign) != 0)
         {
             throw new ArgumentException(
-                $"Shared memory pointer for a {tensorMap->Rank}-D TMA {(isWrite ? "store" : "load")} must be {requiredSharedAlign}-byte aligned.");
+                $"Shared memory pointer for a {tensorMap->Rank}-D TMA {(isWrite ? "store" : "load")} must be {requiredSharedAlign}-byte aligned.",
+                nameof(sharedPtr));
         }
     }
 
@@ -388,33 +427,34 @@ internal static unsafe class TensorMapOps
 
     private static void WriteOobFill(byte* target, CUtensorMapDataType dataType, CUtensorMapFloatOOBfill fill, int elemBytes)
     {
+        var dest = new Span<byte>(target, elemBytes);
         if (fill != CUtensorMapFloatOOBfill.CU_TENSOR_MAP_FLOAT_OOB_FILL_NAN_REQUEST_ZERO_FMA)
         {
-            new Span<byte>(target, elemBytes).Clear();
+            dest.Clear();
             return;
         }
 
-        switch (dataType)
+        var written = dataType switch
         {
-            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT16:
-                *(ushort*)target = HalfQuietNaN;
-                break;
-            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_BFLOAT16:
-                *(ushort*)target = BFloat16QuietNaN;
-                break;
-            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT32:
-            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT32_FTZ:
-            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32:
-            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32_FTZ:
-                *(uint*)target = FloatQuietNaN;
-                break;
-            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT64:
-                *(ulong*)target = DoubleQuietNaN;
-                break;
-            default:
-                new Span<byte>(target, elemBytes).Clear();
-                break;
+            CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT16 => BitConverter.TryWriteBytes(dest, HalfQuietNaN),
+            CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_BFLOAT16 => BitConverter.TryWriteBytes(dest, BFloat16QuietNaN),
+            CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT32
+                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT32_FTZ
+                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32
+                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32_FTZ => BitConverter.TryWriteBytes(dest, FloatQuietNaN),
+            CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT64 => BitConverter.TryWriteBytes(dest, DoubleQuietNaN),
+            _ => ClearAndReturnTrue(dest),
+        };
+        if (!written)
+        {
+            throw new InvalidOperationException($"Failed to write out-of-bounds fill for {dataType} ({elemBytes} bytes).");
         }
+    }
+
+    private static bool ClearAndReturnTrue(Span<byte> dest)
+    {
+        dest.Clear();
+        return true;
     }
 
     private static int ComputeSharedLinearByteOffset(
@@ -441,7 +481,7 @@ internal static unsafe class TensorMapOps
         var sliceElems = interleaveBytes / elemBytes;
         var sliceIdx = idx[0] / sliceElems;
         var inSlice = idx[0] % sliceElems;
-        var spatialEnd = rank >= 4 ? rank - 2 : rank - 1;
+        var spatialEnd = rank >= MinBatchRank ? rank - 2 : rank - 1;
 
         var offsetElems = (long)inSlice;
         var mult = (long)sliceElems;
@@ -454,7 +494,7 @@ internal static unsafe class TensorMapOps
         var numSlices = ((long)box[0] + sliceElems - 1) / sliceElems;
         offsetElems += sliceIdx * mult;
         mult *= numSlices;
-        if (rank >= 4)
+        if (rank >= MinBatchRank)
         {
             offsetElems += idx[rank - 1] * mult;
         }
@@ -536,22 +576,22 @@ internal static unsafe class TensorMapOps
     private static int ElementByteSize(CUtensorMapDataType dataType) =>
         dataType switch
         {
-            CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT8 => 1,
+            CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT8 => BytesPerU8,
             CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT16
                 or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT16
-                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_BFLOAT16 => 2,
+                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_BFLOAT16 => BytesPer16Bit,
             CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT32
                 or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_INT32
                 or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT32
                 or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT32_FTZ
                 or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32
-                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32_FTZ => 4,
+                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32_FTZ => BytesPer32Bit,
             CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT64
                 or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_INT64
                 or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT64
-                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B => 8,
+                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B => BytesPer64Bit,
             CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B
-                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B => 16,
+                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B => BytesPer128Bit,
             _ => throw new ArgumentException($"Unsupported CUtensorMapDataType value: {dataType}.", nameof(dataType)),
         };
 

@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>
@@ -145,6 +147,7 @@ internal sealed class PipelineSharedRuntime
         }
     }
 
+    [StructLayout(LayoutKind.Sequential)]
     private struct StageBarrier
     {
         public int Expected;

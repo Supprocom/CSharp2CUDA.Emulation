@@ -26,13 +26,21 @@ public struct CudaBarrier : IEquatable<CudaBarrier>
     [CudaName("max")]
     public static long max() => BlockSyncState.MaximumExpectedCount;
 
+    /// <summary>Decrements the pending count of the current phase by 1 and returns its token.</summary>
+    /// <remarks>
+    /// <para>Result: exact; throws <see cref="InvalidOperationException"/> if pending is already 0.</para>
+    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::barrier::arrive</c>.</para>
+    /// </remarks>
+    [CudaName("arrive")]
+    public arrival_token arrive() => arrive(1);
+
     /// <summary>Decrements the pending count of the current phase by <paramref name="n"/> and returns its token.</summary>
     /// <remarks>
     /// <para>Result: exact; throws <see cref="InvalidOperationException"/> if <paramref name="n"/> is below 1 or above pending.</para>
     /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::barrier::arrive</c>.</para>
     /// </remarks>
     [CudaName("arrive")]
-    public arrival_token arrive(long n = 1)
+    public arrival_token arrive(long n)
     {
         if (n < 1)
         {
