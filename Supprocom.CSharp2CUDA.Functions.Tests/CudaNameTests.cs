@@ -12,20 +12,32 @@ public sealed class CudaNameTests
     /// <summary>Methods of the three static classes whose C# name differs from their CUDA spelling, as "C# name=CUDA spelling".</summary>
     private static readonly string[] Renamed =
     [
+        "assume_aligned=cuda::std::assume_aligned",
+        "atomic_thread_fence=cuda::atomic_thread_fence",
+        "bit_cast=cuda::std::bit_cast",
         "cuda_std_aligned_alloc=cuda::std::aligned_alloc",
         "cuda_std_calloc=cuda::std::calloc",
         "cuda_std_free=cuda::std::free",
         "cuda_std_malloc=cuda::std::malloc",
+        "current_arch_traits=cuda::device::current_arch_traits",
         "delete_array=delete[]",
+        "is_address_from=cuda::device::is_address_from",
         "is_layout_compatible=std::is_layout_compatible_v",
+        "is_object_from=cuda::device::is_object_from",
         "is_standard_layout=std::is_standard_layout_v",
         "launch=<<<grid, block, sharedBytes>>>",
         "new_array=new",
         "shared=__shared__",
         "sharedArray=__shared__",
         "sharedDynamic=extern __shared__",
+        "terminate=cuda::std::terminate",
         "volatileLoad=volatile",
         "volatileStore=volatile",
+        "warp_match_all=cuda::device::warp_match_all",
+        "warp_shuffle_down=cuda::device::warp_shuffle_down",
+        "warp_shuffle_idx=cuda::device::warp_shuffle_idx",
+        "warp_shuffle_up=cuda::device::warp_shuffle_up",
+        "warp_shuffle_xor=cuda::device::warp_shuffle_xor",
     ];
 
     [Fact]
