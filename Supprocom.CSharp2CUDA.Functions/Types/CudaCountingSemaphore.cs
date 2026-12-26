@@ -15,19 +15,32 @@ namespace Supprocom.CSharp2CUDA.Functions;
 [CudaName("cuda::counting_semaphore")]
 public sealed class CudaCountingSemaphore
 {
+    // UGG override: UGG7001
+    // Why: polling interval lets waiting threads wake periodically to observe CudaThread.ThrowIfStopped().
     private const int WaitPollMilliseconds = 5;
+    private const nint BinaryLeastMaxValue = 1;
 
     private readonly object _gate = new();
     private readonly cuda_thread_scope _scope;
     private readonly nint _max;
     private nint _count;
 
-    /// <summary>Creates a counting semaphore with the given scope and optional initial count (default 0).</summary>
+    /// <summary>Creates a counting semaphore with the given scope and initial count 0.</summary>
     /// <remarks>
     /// <para>Result: exact; <see cref="max"/> returns <see cref="nint.MaxValue"/>.</para>
     /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
     /// </remarks>
-    public CudaCountingSemaphore([CudaTemplateArgument] cuda_thread_scope scope, nint desired = 0)
+    public CudaCountingSemaphore([CudaTemplateArgument] cuda_thread_scope scope)
+        : this(scope, desired: 0, nint.MaxValue)
+    {
+    }
+
+    /// <summary>Creates a counting semaphore with the given scope and initial count.</summary>
+    /// <remarks>
+    /// <para>Result: exact; <see cref="max"/> returns <see cref="nint.MaxValue"/>.</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// </remarks>
+    public CudaCountingSemaphore([CudaTemplateArgument] cuda_thread_scope scope, nint desired)
         : this(scope, desired, nint.MaxValue)
     {
     }
@@ -53,7 +66,7 @@ public sealed class CudaCountingSemaphore
         }
 
         _scope = scope;
-        _max = leastMaxValue == 1 ? 1 : nint.MaxValue;
+        _max = leastMaxValue == BinaryLeastMaxValue ? BinaryLeastMaxValue : nint.MaxValue;
         if (desired < 0 || desired > _max)
         {
             throw new ArgumentOutOfRangeException(nameof(desired), desired, $"Initial count must be between 0 and {_max}.");
@@ -70,13 +83,21 @@ public sealed class CudaCountingSemaphore
     [CudaName("max")]
     public nint max() => _max;
 
+    /// <summary>Atomically increments the counter by 1 and unblocks waiting threads.</summary>
+    /// <remarks>
+    /// <para>Result: exact; throws <see cref="InvalidOperationException"/> if exceeding <see cref="max"/>.</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// </remarks>
+    [CudaName("release")]
+    public void release() => release(1);
+
     /// <summary>Atomically increments the counter by <paramref name="update"/> and unblocks waiting threads.</summary>
     /// <remarks>
     /// <para>Result: exact; throws <see cref="ArgumentOutOfRangeException"/> if negative or <see cref="InvalidOperationException"/> if exceeding <see cref="max"/>.</para>
     /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
     /// </remarks>
     [CudaName("release")]
-    public void release(nint update = 1)
+    public void release(nint update)
     {
         CudaThread.ThrowIfStopped();
         if (update < 0)
@@ -189,7 +210,8 @@ public sealed class CudaCountingSemaphore
                     return false;
                 }
 
-                var remainingMs = (int)Math.Min(WaitPollMilliseconds, Math.Max(1L, remainingTicks * 1000L / Stopwatch.Frequency));
+                var computedMs = remainingTicks * 1000L / Stopwatch.Frequency;
+                var remainingMs = computedMs > WaitPollMilliseconds ? WaitPollMilliseconds : (int)computedMs;
                 _ = Monitor.Wait(_gate, remainingMs);
             }
 

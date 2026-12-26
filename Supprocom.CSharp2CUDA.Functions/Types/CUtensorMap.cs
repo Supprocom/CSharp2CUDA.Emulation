@@ -80,33 +80,33 @@ public struct CUtensorMap : IEquatable<CUtensorMap>
     }
 
     internal readonly ulong GetGlobalDim(uint ord) =>
-        ord switch
+        (TensorAxis)ord switch
         {
-            0 => _fields.GlobalDim0,
-            1 => _fields.GlobalDim1,
-            2 => _fields.GlobalDim2,
-            3 => _fields.GlobalDim3,
-            4 => _fields.GlobalDim4,
+            TensorAxis.Dim0 => _fields.GlobalDim0,
+            TensorAxis.Dim1 => _fields.GlobalDim1,
+            TensorAxis.Dim2 => _fields.GlobalDim2,
+            TensorAxis.Dim3 => _fields.GlobalDim3,
+            TensorAxis.Dim4 => _fields.GlobalDim4,
             _ => throw new ArgumentOutOfRangeException(nameof(ord), ord, "Dimension ordinal must be in 0..4."),
         };
 
     internal void SetGlobalDim(uint ord, ulong value)
     {
-        switch (ord)
+        switch ((TensorAxis)ord)
         {
-            case 0:
+            case TensorAxis.Dim0:
                 _fields.GlobalDim0 = value;
                 break;
-            case 1:
+            case TensorAxis.Dim1:
                 _fields.GlobalDim1 = value;
                 break;
-            case 2:
+            case TensorAxis.Dim2:
                 _fields.GlobalDim2 = value;
                 break;
-            case 3:
+            case TensorAxis.Dim3:
                 _fields.GlobalDim3 = value;
                 break;
-            case 4:
+            case TensorAxis.Dim4:
                 _fields.GlobalDim4 = value;
                 break;
             default:
@@ -115,29 +115,29 @@ public struct CUtensorMap : IEquatable<CUtensorMap>
     }
 
     internal readonly ulong GetGlobalStride(uint ord) =>
-        ord switch
+        (TensorAxis)ord switch
         {
-            0 => _fields.GlobalStride0,
-            1 => _fields.GlobalStride1,
-            2 => _fields.GlobalStride2,
-            3 => _fields.GlobalStride3,
+            TensorAxis.Dim0 => _fields.GlobalStride0,
+            TensorAxis.Dim1 => _fields.GlobalStride1,
+            TensorAxis.Dim2 => _fields.GlobalStride2,
+            TensorAxis.Dim3 => _fields.GlobalStride3,
             _ => throw new ArgumentOutOfRangeException(nameof(ord), ord, "Stride ordinal must be in 0..3."),
         };
 
     internal void SetGlobalStride(uint ord, ulong value)
     {
-        switch (ord)
+        switch ((TensorAxis)ord)
         {
-            case 0:
+            case TensorAxis.Dim0:
                 _fields.GlobalStride0 = value;
                 break;
-            case 1:
+            case TensorAxis.Dim1:
                 _fields.GlobalStride1 = value;
                 break;
-            case 2:
+            case TensorAxis.Dim2:
                 _fields.GlobalStride2 = value;
                 break;
-            case 3:
+            case TensorAxis.Dim3:
                 _fields.GlobalStride3 = value;
                 break;
             default:
@@ -146,33 +146,33 @@ public struct CUtensorMap : IEquatable<CUtensorMap>
     }
 
     internal readonly uint GetBoxDim(uint ord) =>
-        ord switch
+        (TensorAxis)ord switch
         {
-            0 => _fields.BoxDim0,
-            1 => _fields.BoxDim1,
-            2 => _fields.BoxDim2,
-            3 => _fields.BoxDim3,
-            4 => _fields.BoxDim4,
+            TensorAxis.Dim0 => _fields.BoxDim0,
+            TensorAxis.Dim1 => _fields.BoxDim1,
+            TensorAxis.Dim2 => _fields.BoxDim2,
+            TensorAxis.Dim3 => _fields.BoxDim3,
+            TensorAxis.Dim4 => _fields.BoxDim4,
             _ => throw new ArgumentOutOfRangeException(nameof(ord), ord, "Box dimension ordinal must be in 0..4."),
         };
 
     internal void SetBoxDim(uint ord, uint value)
     {
-        switch (ord)
+        switch ((TensorAxis)ord)
         {
-            case 0:
+            case TensorAxis.Dim0:
                 _fields.BoxDim0 = value;
                 break;
-            case 1:
+            case TensorAxis.Dim1:
                 _fields.BoxDim1 = value;
                 break;
-            case 2:
+            case TensorAxis.Dim2:
                 _fields.BoxDim2 = value;
                 break;
-            case 3:
+            case TensorAxis.Dim3:
                 _fields.BoxDim3 = value;
                 break;
-            case 4:
+            case TensorAxis.Dim4:
                 _fields.BoxDim4 = value;
                 break;
             default:
@@ -181,33 +181,33 @@ public struct CUtensorMap : IEquatable<CUtensorMap>
     }
 
     internal readonly uint GetElementStride(uint ord) =>
-        ord switch
+        (TensorAxis)ord switch
         {
-            0 => _fields.ElementStride0,
-            1 => _fields.ElementStride1,
-            2 => _fields.ElementStride2,
-            3 => _fields.ElementStride3,
-            4 => _fields.ElementStride4,
+            TensorAxis.Dim0 => _fields.ElementStride0,
+            TensorAxis.Dim1 => _fields.ElementStride1,
+            TensorAxis.Dim2 => _fields.ElementStride2,
+            TensorAxis.Dim3 => _fields.ElementStride3,
+            TensorAxis.Dim4 => _fields.ElementStride4,
             _ => throw new ArgumentOutOfRangeException(nameof(ord), ord, "Element stride ordinal must be in 0..4."),
         };
 
     internal void SetElementStride(uint ord, uint value)
     {
-        switch (ord)
+        switch ((TensorAxis)ord)
         {
-            case 0:
+            case TensorAxis.Dim0:
                 _fields.ElementStride0 = value;
                 break;
-            case 1:
+            case TensorAxis.Dim1:
                 _fields.ElementStride1 = value;
                 break;
-            case 2:
+            case TensorAxis.Dim2:
                 _fields.ElementStride2 = value;
                 break;
-            case 3:
+            case TensorAxis.Dim3:
                 _fields.ElementStride3 = value;
                 break;
-            case 4:
+            case TensorAxis.Dim4:
                 _fields.ElementStride4 = value;
                 break;
             default:
@@ -238,6 +238,15 @@ public struct CUtensorMap : IEquatable<CUtensorMap>
 
     private static ReadOnlySpan<byte> AsBytes(ref readonly CUtensorMap value) =>
         MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1));
+
+    private enum TensorAxis : uint
+    {
+        Dim0 = 0,
+        Dim1 = 1,
+        Dim2 = 2,
+        Dim3 = 3,
+        Dim4 = 4,
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct TensorMapFields

@@ -32,7 +32,7 @@ public struct CudaPipeline : IEquatable<CudaPipeline>
         _isUnified = isUnified;
     }
 
-    private bool IsThreadScope => _runtimeId == 0;
+    private readonly bool IsThreadScope => _runtimeId == 0;
 
     /// <summary>Acquires the next producer stage, blocking while all stages are in use.</summary>
     /// <remarks>
@@ -267,20 +267,18 @@ public struct CudaPipeline : IEquatable<CudaPipeline>
         EnsureActiveConsumer();
         if (IsThreadScope)
         {
-            if (_committed - _tail <= keepInFlight)
-            {
-                return;
-            }
+            var pendingStages = _committed - _tail;
+            Interlocked.MemoryBarrier();
+            _waitedCount += pendingStages > keepInFlight ? 1 : 0;
+            return;
         }
-        else
-        {
-            var sync = BlockSyncState.For(CudaThread.Current.Block);
-            var runtime = sync.GetPipelineRuntime(_runtimeId);
-            var tail = _tail;
-            sync.WaitCondition(
-                "cuda::pipeline_consumer_wait_prior",
-                () => runtime.CanConsumerWaitPrior(tail, keepInFlight));
-        }
+
+        var sync = BlockSyncState.For(CudaThread.Current.Block);
+        var runtime = sync.GetPipelineRuntime(_runtimeId);
+        var tail = _tail;
+        sync.WaitCondition(
+            "cuda::pipeline_consumer_wait_prior",
+            () => runtime.CanConsumerWaitPrior(tail, keepInFlight));
 
         Interlocked.MemoryBarrier();
         _waitedCount++;

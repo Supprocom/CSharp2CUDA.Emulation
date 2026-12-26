@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -10,19 +11,17 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </summary>
 internal sealed class BlockSyncState
 {
-    // UGG override: UGG7001
-    // Why: PTX ISA mbarrier .layout::v0 stores 20-bit expected and pending counts with maximum 2^20 - 1 (1048575).
     internal const uint MaximumExpectedCount = 1048575u;
 
-    // UGG override: UGG7001
-    // Why: 20-bit bitmask extracts expected/pending counts from the 64-bit mbarrier and token representations.
     private const ulong CountMask = 0xFFFFFu;
 
+    // UGG override: UGG7001
+    // Why: PTX ISA mbarrier .layout::v0 reserves bits 0..19 (20 bits) for expected and pending arrival counts.
     private const int PendingShift = 20;
     private const int PhaseShift = 40;
     private const ulong InitializedBit = 1UL << 63;
-    // UGG override: UGG7001
-    // Why: the specification requires terminating spin-waiting launches after 1000 try_wait returns with no progress.
+    private const ulong CompletedPhaseLag = 1UL;
+    private const long NanosecondsPerMillisecond = TimeSpan.TicksPerMillisecond * TimeSpan.NanosecondsPerTick;
     private const int DeadlockTryWaitLimit = 1000;
     private const int WaitPollMilliseconds = 5;
 
@@ -275,6 +274,8 @@ internal sealed class BlockSyncState
 
                     _waitingThreads[threadId] = new WaitEntry(callName);
                     CheckDeadlockLocked(thread.Block);
+                    // UGG override: UGG7001
+                    // Why: polling interval lets waiting threads wake to observe ThreadBlock.ThrowIfStopped() and live-lane deadlock updates.
                     _ = Monitor.Wait(_gate, WaitPollMilliseconds);
                 }
             }
@@ -345,6 +346,8 @@ internal sealed class BlockSyncState
 
                     _waitingThreads[threadId] = new WaitEntry(reason);
                     CheckDeadlockLocked(thread.Block);
+                    // UGG override: UGG7001
+                    // Why: polling interval lets waiting threads wake to observe ThreadBlock.ThrowIfStopped() and live-lane deadlock updates.
                     _ = Monitor.Wait(_gate, WaitPollMilliseconds);
                 }
             }
@@ -434,13 +437,13 @@ internal sealed class BlockSyncState
         }
 
         var diff = currentPhase - tokenPhase;
-        if (diff > 1)
+        if (diff > CompletedPhaseLag)
         {
             throw new InvalidOperationException(
                 "The barrier token is older than the preceding phase and is no longer valid.");
         }
 
-        return diff == 1;
+        return diff == CompletedPhaseLag;
     }
 
     private void ResetIfBlockChanged(uint3 blockIdx)
@@ -500,6 +503,8 @@ internal sealed class BlockSyncState
                 return extra;
             }
 
+            // UGG override: UGG7001
+            // Why: polling interval lets waiting threads wake to observe ThreadBlock.ThrowIfStopped() while completion runs.
             _ = Monitor.Wait(_gate, WaitPollMilliseconds);
         }
     }
@@ -562,31 +567,24 @@ internal sealed class BlockSyncState
 
     private void FinishPhase(ref __mbarrier_t bar, BarrierExtra extra, Action? completionToRun)
     {
-        Exception? completionError = null;
         try
         {
             completionToRun?.Invoke();
         }
-        catch (Exception ex)
+        finally
         {
-            completionError = ex;
-        }
+            lock (_gate)
+            {
+                var (expected, _) = UnpackCounts(bar._bits);
+                extra.Phase++;
+                extra.TxExpected = 0;
+                extra.TxCompleted = 0;
+                extra.Completing = false;
+                bar._bits = PackBarrierBits(expected, expected, extra.Phase);
+                SignalProgressLocked();
+            }
 
-        lock (_gate)
-        {
-            var (expected, _) = UnpackCounts(bar._bits);
-            extra.Phase++;
-            extra.TxExpected = 0;
-            extra.TxCompleted = 0;
-            extra.Completing = false;
-            bar._bits = PackBarrierBits(expected, expected, extra.Phase);
-            SignalProgressLocked();
-        }
-
-        Interlocked.MemoryBarrier();
-        if (completionError is not null)
-        {
-            throw completionError;
+            Interlocked.MemoryBarrier();
         }
     }
 
@@ -616,12 +614,13 @@ internal sealed class BlockSyncState
                     break;
                 }
 
-                var waitMs = maxSleepNanosec >= TimeSpan.NanosecondsPerMillisecond ? 1 : 0;
-                _ = Monitor.Wait(_gate, waitMs);
-                if (waitMs == 0)
+                if (maxSleepNanosec < NanosecondsPerMillisecond)
                 {
+                    _ = Monitor.Wait(_gate, 0);
                     break;
                 }
+
+                _ = Monitor.Wait(_gate, 1);
             }
 
             if (!done)
@@ -730,5 +729,6 @@ internal sealed class BlockSyncState
 
     private readonly record struct WaitEntry(string Reason);
 
+    [StructLayout(LayoutKind.Sequential)]
     private readonly record struct TryWaitStreak(long Version, int Count);
 }

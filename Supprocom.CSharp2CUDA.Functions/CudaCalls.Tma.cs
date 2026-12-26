@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-
 namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class CudaCalls
@@ -313,7 +311,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cuda::ptx::mbarrier_init")]
     public static void mbarrier_init(ref ulong bar, uint count) =>
-        __mbarrier_init(ref Unsafe.As<ulong, __mbarrier_t>(ref bar), count);
+        __mbarrier_init(ref AtomicBits.As<ulong, __mbarrier_t>(ref bar), count);
 
     /// <summary>Arrives once on a 64-bit shared-memory mbarrier via <c>cuda::ptx::mbarrier_arrive</c>.</summary>
     /// <remarks>
@@ -322,7 +320,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cuda::ptx::mbarrier_arrive")]
     public static ulong mbarrier_arrive(ref ulong bar) =>
-        __mbarrier_arrive(ref Unsafe.As<ulong, __mbarrier_t>(ref bar))._bits;
+        __mbarrier_arrive(ref AtomicBits.As<ulong, __mbarrier_t>(ref bar))._bits;
 
     /// <summary>Arrives once on a 64-bit shared-memory mbarrier expecting <paramref name="tx_count"/> transaction bytes.</summary>
     /// <remarks>
@@ -351,7 +349,7 @@ public static partial class CudaCalls
         _ = scope;
         _ = space;
         return BlockSyncState.For(CudaThread.Current.Block)
-            .Arrive(ref Unsafe.As<ulong, __mbarrier_t>(ref bar), arrive_count, drop: false, tx_count, "cuda::ptx::mbarrier_arrive_expect_tx")
+            .Arrive(ref AtomicBits.As<ulong, __mbarrier_t>(ref bar), arrive_count, drop: false, tx_count, "cuda::ptx::mbarrier_arrive_expect_tx")
             ._bits;
     }
 
@@ -362,7 +360,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cuda::ptx::mbarrier_try_wait")]
     public static bool mbarrier_try_wait(ref ulong bar, ulong token) =>
-        __mbarrier_try_wait(ref Unsafe.As<ulong, __mbarrier_t>(ref bar), new __mbarrier_token_t(token), max_sleep_nanosec: 0);
+        __mbarrier_try_wait(ref AtomicBits.As<ulong, __mbarrier_t>(ref bar), new __mbarrier_token_t(token), max_sleep_nanosec: 0);
 
     /// <summary>Non-blocking parity wait test on a 64-bit shared-memory mbarrier.</summary>
     /// <remarks>
@@ -371,7 +369,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cuda::ptx::mbarrier_try_wait_parity")]
     public static bool mbarrier_try_wait_parity(ref ulong bar, bool phase_parity) =>
-        __mbarrier_try_wait_parity(ref Unsafe.As<ulong, __mbarrier_t>(ref bar), phase_parity, max_sleep_nanosec: 0);
+        __mbarrier_try_wait_parity(ref AtomicBits.As<ulong, __mbarrier_t>(ref bar), phase_parity, max_sleep_nanosec: 0);
 
     /// <summary>Non-blocking parity wait test on a 64-bit shared-memory mbarrier with explicit semantics and scope tags.</summary>
     /// <remarks>
@@ -519,7 +517,7 @@ public static partial class CudaCalls
             Buffer.MemoryCopy(source, destination, (ulong)bytes, (ulong)bytes);
         }
 
-        BlockSyncState.For(CudaThread.Current.Block).CompleteTx(ref Unsafe.As<ulong, __mbarrier_t>(ref bar), bytes);
+        BlockSyncState.For(CudaThread.Current.Block).CompleteTx(ref AtomicBits.As<ulong, __mbarrier_t>(ref bar), bytes);
     }
 
     /// <summary>Copies a tensor tile from global to shared memory via <c>cuda::ptx::cp_async_bulk_tensor</c> and reports bytes on <paramref name="bar"/>.</summary>
@@ -540,7 +538,7 @@ public static partial class CudaCalls
     {
         _ = dstSpace;
         _ = srcSpace;
-        BulkLoad(destination, tensor_map, coordinates, ref Unsafe.As<ulong, __mbarrier_t>(ref bar));
+        BulkLoad(destination, tensor_map, coordinates, ref AtomicBits.As<ulong, __mbarrier_t>(ref bar));
     }
 
     /// <summary>Copies a tensor tile from shared to global memory via <c>cuda::ptx::cp_async_bulk_tensor</c>.</summary>
@@ -580,6 +578,8 @@ public static partial class CudaCalls
             throw new ArgumentException($"CUtensorMap copy size must be {TensorMapByteSize} bytes, got {bytes}.", nameof(bytes));
         }
 
+        // UGG override: UGG7001
+        // Why: CUtensorMap (.b1024) has a fixed architectural size of 128 bytes per CUDA Driver API and PTX ISA 9.5.
         Buffer.MemoryCopy(source, destination, TensorMapByteSize, TensorMapByteSize);
         Interlocked.MemoryBarrier();
     }
@@ -813,7 +813,7 @@ public static partial class CudaCalls
         const nuint Align16 = 16;
         if (((nuint)destination % Align16) != 0 || ((nuint)source % Align16) != 0 || ((nuint)bytes % Align16) != 0)
         {
-            throw new ArgumentException("cp_async_bulk requires 16-byte aligned pointers and a byte count divisible by 16.");
+            throw new ArgumentException("cp_async_bulk requires 16-byte aligned pointers and a byte count divisible by 16.", nameof(bytes));
         }
     }
 }

@@ -10,12 +10,22 @@ public sealed class CudaBinarySemaphore
 {
     private readonly CudaCountingSemaphore _inner;
 
-    /// <summary>Creates a binary semaphore with the given scope and optional initial state (0 or 1, default 0).</summary>
+    /// <summary>Creates a binary semaphore with the given scope and initial state 0.</summary>
     /// <remarks>
     /// <para>Result: exact; <see cref="max"/> always returns <c>1</c>.</para>
     /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
     /// </remarks>
-    public CudaBinarySemaphore([CudaTemplateArgument] cuda_thread_scope scope, nint desired = 0)
+    public CudaBinarySemaphore([CudaTemplateArgument] cuda_thread_scope scope)
+        : this(scope, desired: 0)
+    {
+    }
+
+    /// <summary>Creates a binary semaphore with the given scope and initial state (0 or 1).</summary>
+    /// <remarks>
+    /// <para>Result: exact; <see cref="max"/> always returns <c>1</c>.</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// </remarks>
+    public CudaBinarySemaphore([CudaTemplateArgument] cuda_thread_scope scope, nint desired)
     {
         _inner = new CudaCountingSemaphore(scope, desired, leastMaxValue: 1);
     }
@@ -28,13 +38,21 @@ public sealed class CudaBinarySemaphore
     [CudaName("max")]
     public nint max() => _inner.max();
 
+    /// <summary>Atomically increments the counter by 1 and unblocks waiting threads.</summary>
+    /// <remarks>
+    /// <para>Result: exact.</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// </remarks>
+    [CudaName("release")]
+    public void release() => release(1);
+
     /// <summary>Atomically increments the counter by <paramref name="update"/> (0 or 1) and unblocks waiting threads.</summary>
     /// <remarks>
     /// <para>Result: exact.</para>
     /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
     /// </remarks>
     [CudaName("release")]
-    public void release(nint update = 1) => _inner.release(update);
+    public void release(nint update) => _inner.release(update);
 
     /// <summary>Acquires the semaphore, blocking while its value is 0.</summary>
     /// <remarks>

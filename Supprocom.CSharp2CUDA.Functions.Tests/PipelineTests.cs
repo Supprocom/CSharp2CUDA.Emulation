@@ -368,7 +368,7 @@ public sealed class PipelineTests
     public void PipelineSharedStateIsUnmanagedEightBytes() =>
         Assert.Equal(8, Unsafe.SizeOf<CudaPipelineSharedState>());
 
-    private readonly struct BlockTestGroup(uint count)
+    private readonly struct BlockTestGroup(uint count) : ICooperativeGroup
     {
         private readonly uint _count = count;
 
@@ -379,5 +379,9 @@ public sealed class PipelineTests
             _ = _count;
             CudaCalls.__syncthreads();
         }
+
+        int ICooperativeGroup.GroupSize => checked((int)_count);
+
+        void ICooperativeGroup.GroupSync() => sync();
     }
 }
