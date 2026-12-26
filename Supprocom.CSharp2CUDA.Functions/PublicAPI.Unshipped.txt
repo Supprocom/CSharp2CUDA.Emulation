@@ -2394,6 +2394,39 @@ static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator /(System.Half le
 static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator ==(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> bool
 static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator ==(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf left, System.Half right) -> bool
 static Supprocom.CSharp2CUDA.Functions.CudaComplexHalf.operator ==(System.Half left, Supprocom.CSharp2CUDA.Functions.CudaComplexHalf right) -> bool
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex1D<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex1DGrad<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float dx, float dy) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex1DLayered<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, int layer) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex1DLayeredGrad<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, int layer, float dx, float dy) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex1DLayeredLod<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, int layer, float level) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex1DLod<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float level) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex1Dfetch<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, int x) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2D<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2D<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, out bool isResident) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2DGrad<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, Supprocom.CSharp2CUDA.Functions.float2 dx, Supprocom.CSharp2CUDA.Functions.float2 dy) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2DGrad<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, Supprocom.CSharp2CUDA.Functions.float2 dx, Supprocom.CSharp2CUDA.Functions.float2 dy, out bool isResident) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2DLayered<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, int layer) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2DLayered<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, int layer, out bool isResident) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2DLayeredGrad<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, int layer, Supprocom.CSharp2CUDA.Functions.float2 dx, Supprocom.CSharp2CUDA.Functions.float2 dy) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2DLayeredGrad<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, int layer, Supprocom.CSharp2CUDA.Functions.float2 dx, Supprocom.CSharp2CUDA.Functions.float2 dy, out bool isResident) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2DLayeredLod<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, int layer, float level) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2DLayeredLod<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, int layer, float level, out bool isResident) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2DLod<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float level) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2DLod<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float level, out bool isResident) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2Dgather<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, int comp = 0) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex2Dgather<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, out bool isResident, int comp = 0) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex3D<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float z) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex3D<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float z, out bool isResident) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex3DGrad<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float z, Supprocom.CSharp2CUDA.Functions.float4 dx, Supprocom.CSharp2CUDA.Functions.float4 dy) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex3DGrad<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float z, Supprocom.CSharp2CUDA.Functions.float4 dx, Supprocom.CSharp2CUDA.Functions.float4 dy, out bool isResident) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex3DLod<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float z, float level) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.tex3DLod<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float z, float level, out bool isResident) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.texCubemap<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float z) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.texCubemapGrad<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float z, Supprocom.CSharp2CUDA.Functions.float4 dx, Supprocom.CSharp2CUDA.Functions.float4 dy) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.texCubemapLayered<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float z, int layer) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.texCubemapLayeredGrad<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float z, int layer, Supprocom.CSharp2CUDA.Functions.float4 dx, Supprocom.CSharp2CUDA.Functions.float4 dy) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.texCubemapLayeredLod<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float z, int layer, float level) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.texCubemapLod<T>(Supprocom.CSharp2CUDA.Functions.cudaTextureObject_t texObj, float x, float y, float z, float level) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaFloat.cuCabsf(Supprocom.CSharp2CUDA.Functions.float2 z) -> float
 static Supprocom.CSharp2CUDA.Functions.CudaFloat.cuCaddf(Supprocom.CSharp2CUDA.Functions.float2 x, Supprocom.CSharp2CUDA.Functions.float2 y) -> Supprocom.CSharp2CUDA.Functions.float2
 static Supprocom.CSharp2CUDA.Functions.CudaFloat.cuCdivf(Supprocom.CSharp2CUDA.Functions.float2 x, Supprocom.CSharp2CUDA.Functions.float2 y) -> Supprocom.CSharp2CUDA.Functions.float2
