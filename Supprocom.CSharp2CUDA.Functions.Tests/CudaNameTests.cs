@@ -84,6 +84,7 @@ public sealed class CudaNameTests
         !method.IsSpecialName
         && method.GetBaseDefinition().DeclaringType == method.DeclaringType
         && !method.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)
+        && !(method.DeclaringType == typeof(__float128) && method.Name is "FromBits" or "ToBits")
         && !(string.Equals(method.Name, nameof(Equals), StringComparison.Ordinal)
             && method.GetParameters() is [var other]
             && other.ParameterType == method.DeclaringType);

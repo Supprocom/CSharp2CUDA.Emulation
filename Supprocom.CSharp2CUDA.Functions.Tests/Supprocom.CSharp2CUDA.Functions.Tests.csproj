@@ -27,5 +27,6 @@
 
   <ItemGroup>
     <None Include="CoreMath/Double/Data/*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data/fp128_exact.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
