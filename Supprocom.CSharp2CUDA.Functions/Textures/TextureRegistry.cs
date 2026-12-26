@@ -21,6 +21,33 @@ internal static unsafe class TextureRegistry
 
     public static cudaArray_t AddArray(TextureArrayEntry entry) => new(Arrays.Add(entry));
 
+    public static cudaArray_t AddMultiPlanarArray(TextureArrayEntry parent, TextureArrayEntry[] planeEntries)
+    {
+        var planeHandles = new cudaArray_t[planeEntries.Length];
+        var registeredCount = 0;
+        try
+        {
+            for (var i = 0; i < planeEntries.Length; i++)
+            {
+                planeHandles[i] = new cudaArray_t(Arrays.Add(planeEntries[i]));
+                registeredCount++;
+            }
+
+            parent.Planes = planeHandles;
+            return new cudaArray_t(Arrays.Add(parent));
+        }
+        catch
+        {
+            for (var i = 0; i < registeredCount; i++)
+            {
+                Arrays.Remove(planeHandles[i].Handle);
+            }
+
+            NativeMemory.Free(parent.Data);
+            throw;
+        }
+    }
+
     public static TextureArrayEntry GetArray(ulong handle) => Arrays.Get(handle);
 
     public static void FreeArray(ulong handle, string paramName)
@@ -31,6 +58,11 @@ internal static unsafe class TextureRegistry
         }
 
         var entry = Arrays.RemoveIfOwned(handle, paramName);
+        for (var i = 0; i < entry.Planes.Length; i++)
+        {
+            Arrays.Remove(entry.Planes[i].Handle);
+        }
+
         NativeMemory.Free(entry.Data);
     }
 
@@ -41,7 +73,8 @@ internal static unsafe class TextureRegistry
         uint flags,
         nuint elementSize,
         int componentCount,
-        TextureArrayEntry[] levelEntries)
+        TextureArrayEntry[] levelEntries,
+        cudaArraySparseProperties sparseProperties = default)
     {
         var levels = new cudaArray_t[levelEntries.Length];
         var registeredCount = 0;
@@ -61,7 +94,8 @@ internal static unsafe class TextureRegistry
                 elementSize,
                 componentCount,
                 levelEntries,
-                levels);
+                levels,
+                sparseProperties);
             return new cudaMipmappedArray_t(MipmappedArrays.Add(entry));
         }
         catch

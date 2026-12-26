@@ -10,7 +10,8 @@ internal sealed unsafe class MipmappedArrayEntry : TextureHandleEntry
         nuint elementSize,
         int componentCount,
         TextureArrayEntry[] levelEntries,
-        cudaArray_t[] levels)
+        cudaArray_t[] levels,
+        cudaArraySparseProperties sparseProperties = default)
     {
         Data = data;
         Desc = desc;
@@ -20,6 +21,8 @@ internal sealed unsafe class MipmappedArrayEntry : TextureHandleEntry
         ComponentCount = componentCount;
         LevelEntries = levelEntries;
         Levels = levels;
+        IsSparse = (flags & CudaCalls.cudaArraySparse) != 0;
+        SparseProperties = sparseProperties;
     }
 
     public byte* Data { get; }
@@ -39,4 +42,8 @@ internal sealed unsafe class MipmappedArrayEntry : TextureHandleEntry
     public cudaArray_t[] Levels { get; }
 
     public uint LevelCount => (uint)Levels.Length;
+
+    public bool IsSparse { get; }
+
+    public cudaArraySparseProperties SparseProperties { get; }
 }

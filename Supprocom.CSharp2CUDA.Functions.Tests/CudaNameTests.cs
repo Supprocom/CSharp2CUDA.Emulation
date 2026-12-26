@@ -43,7 +43,13 @@ public sealed class CudaNameTests
                 || type == typeof(cudaResourceLinear)
                 || type == typeof(cudaResourcePitch2D)
                 || type == typeof(cudaTextureAddressMode3)
-                || type == typeof(cudaTextureBorderColor4))
+                || type == typeof(cudaTextureBorderColor4)
+                || type == typeof(cudaArraySparseTileExtent)
+                || type == typeof(CUarrayMapInfoResource)
+                || type == typeof(CUarrayMapInfoSparseLevel)
+                || type == typeof(CUarrayMapInfoMiptail)
+                || type == typeof(CUarrayMapInfoSubresource)
+                || type == typeof(CUarrayMapInfoMemHandle))
             {
                 continue;
             }
