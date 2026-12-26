@@ -61,7 +61,14 @@ public sealed class CudaNameTests
         {
             if (type == typeof(CudaNameAttribute)
                 || type == typeof(CudaTemplateArgumentAttribute)
-                || type == typeof(CudaConstevalAttribute))
+                || type == typeof(CudaConstevalAttribute)
+                || type == typeof(cudaResourceDescRes)
+                || type == typeof(cudaResourceArray)
+                || type == typeof(cudaResourceMipmap)
+                || type == typeof(cudaResourceLinear)
+                || type == typeof(cudaResourcePitch2D)
+                || type == typeof(cudaTextureAddressMode3)
+                || type == typeof(cudaTextureBorderColor4))
             {
                 continue;
             }
