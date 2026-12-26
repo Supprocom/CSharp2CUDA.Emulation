@@ -72,7 +72,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Programming Guide, Programming Model and C++ Language Extensions.</para>
     /// </remarks>
     [CudaName("<<<grid, block, sharedBytes>>>")]
-    public static void launch(dim3 grid, dim3 block, Action kernel) => ThreadBlock.Run(grid, block, 0, kernel);
+    public static void launch(dim3 grid, dim3 block, Action kernel) => DeviceRuntime.Launch(grid, block, 0, kernel);
 
     /// <summary>Runs a kernel as the other overload does, with dynamic shared memory for every block.</summary>
     /// <param name="grid">The number of blocks.</param>
@@ -85,7 +85,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("<<<grid, block, sharedBytes>>>")]
     public static void launch(dim3 grid, dim3 block, int sharedBytes, Action kernel) =>
-        ThreadBlock.Run(grid, block, sharedBytes, kernel);
+        DeviceRuntime.Launch(grid, block, sharedBytes, kernel);
 
     /// <summary>Waits until every unfinished thread of the block has reached this call.</summary>
     /// <remarks>

@@ -20,6 +20,7 @@ public sealed class CudaNameTests
         "is_layout_compatible=std::is_layout_compatible_v",
         "is_standard_layout=std::is_standard_layout_v",
         "launch=<<<grid, block, sharedBytes>>>",
+        "launch=<<<grid, block, sharedBytes, stream>>>",
         "new_array=new",
         "shared=__shared__",
         "sharedArray=__shared__",
@@ -74,6 +75,7 @@ public sealed class CudaNameTests
             && property.Name is nameof(ClusterDimsAttribute.X) or nameof(ClusterDimsAttribute.Y) or nameof(ClusterDimsAttribute.Z))
         || (type == typeof(CudaAlignAttribute) && string.Equals(property.Name, nameof(CudaAlignAttribute.Bytes), StringComparison.Ordinal))
         || (type == typeof(CudaWChar) && string.Equals(property.Name, nameof(CudaWChar.Value), StringComparison.Ordinal))
+        || (type == typeof(cudaGraphConditionalHandle) && string.Equals(property.Name, nameof(cudaGraphConditionalHandle.Value), StringComparison.Ordinal))
         || (type == typeof(CudaCalls) && string.Equals(property.Name, nameof(CudaCalls.deviceHeapBytes), StringComparison.Ordinal));
 
     private static bool HasName(MemberInfo member) =>
