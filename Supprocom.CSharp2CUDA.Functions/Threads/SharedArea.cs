@@ -1,56 +1,34 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>
-/// The shared memory of a launch: a pinned array, so that it never moves, for each __shared__ variable and one
-/// for the dynamic bytes, each made when a thread first asks for it. Blocks run one after another and use the
-/// variables' arrays again.
+/// The shared memory of a block: a pinned array, so that it never moves, for each __shared__ variable and one
+/// for the dynamic bytes, each made when a thread first asks for it. When a launch reuses a block across waves,
+/// it clears the variables' arrays and drops the dynamic view between waves.
 /// </summary>
 internal sealed class SharedArea(int dynamicBytes)
 {
+    private const int PinnedArrayAlignmentBytes = 8;
+
     private readonly Lock _gate = new();
     private readonly Dictionary<(string Name, string File, string Member), Variable> _variables = [];
     private Variable? _dynamic;
 
-    // All arrays. Replaced as a whole when one is added, so that Contains reads it without the lock.
-    private (Array Array, nint Start, int Bytes)[] _arrays = [];
+    // All non-empty arrays. Replaced as a whole when one is added, so that Contains and TryLocate read it without the lock.
+    private Variable[] _arrays = [];
 
     /// <summary>The variable of this name in this method, the same for every thread that asks.</summary>
     public Span<T> Get<T>((string Name, string File, string Member) key, int length)
-        where T : unmanaged
-    {
-        lock (_gate)
-        {
-            if (!_variables.TryGetValue(key, out var stored))
-            {
-                stored = new Variable<T>(Allocate<T>(length));
-                _variables.Add(key, stored);
-            }
-
-            // The array is wrapped, since an int[] by itself would pass for a uint[] in this pattern.
-            return stored is Variable<T> variable && variable.Array.Length == length
-                ? variable.Array
-                : throw new InvalidOperationException(
-                    $"The shared variable '{key.Name}' of {key.Member} is {stored}, not {typeof(T)}[{length}].");
-        }
-    }
+        where T : unmanaged =>
+        GetOrCreateVariable<T>(key, length).Array;
 
     /// <summary>The dynamic bytes as elements of <typeparamref name="T"/>, the same type for a whole block.</summary>
     public Span<T> Dynamic<T>()
-        where T : unmanaged
-    {
-        lock (_gate)
-        {
-            _dynamic ??= new Variable<T>(Allocate<T>(dynamicBytes / Unsafe.SizeOf<T>()));
-            return _dynamic is Variable<T> variable
-                ? variable.Array
-                : throw new InvalidOperationException(
-                    $"The dynamic shared memory of this block is {_dynamic}, not {typeof(T)}. " +
-                    "MemoryMarshal.Cast gives another view of the same memory.");
-        }
-    }
+        where T : unmanaged =>
+        GetOrCreateDynamic<T>().Array;
 
     /// <summary>Whether the location lies in one of the arrays.</summary>
     public unsafe bool Contains<T>(ref readonly T location) =>
@@ -58,41 +36,97 @@ internal sealed class SharedArea(int dynamicBytes)
         Contains((nint)Unsafe.AsPointer(ref Unsafe.AsRef(in location)));
 
     /// <summary>Whether the address lies in one of the arrays.</summary>
-    public bool Contains(nint address)
+    public bool Contains(nint address) => TryLocate(address, out _, out _);
+
+    /// <summary>Finds the shared variable and byte offset containing <paramref name="address"/>.</summary>
+    public bool TryLocate(nint address, [NotNullWhen(true)] out Variable? variable, out int byteOffset)
     {
-        foreach (var (_, start, bytes) in Volatile.Read(ref _arrays))
+        foreach (var entry in Volatile.Read(ref _arrays))
         {
-            if (address >= start && address < start + bytes)
+            if (address >= entry.Start && address < entry.Start + entry.ByteLength)
             {
+                variable = entry;
+                byteOffset = checked((int)(address - entry.Start));
                 return true;
             }
         }
 
+        variable = null;
+        byteOffset = 0;
         return false;
     }
 
     /// <summary>Makes the memory ready for the next block: all zero. No thread may be running.</summary>
     public void StartBlock()
     {
-        _arrays = [.. _arrays.Where(entry => entry.Array != _dynamic?.Untyped)];
+        _arrays = [.. _arrays.Where(entry => entry != _dynamic)];
         _dynamic = null;
-        foreach (var (array, _, _) in _arrays)
+        foreach (var entry in _arrays)
         {
-            Array.Clear(array);
+            Array.Clear(entry.Untyped);
         }
     }
 
-    private const int PinnedArrayAlignmentBytes = 8;
+    private Variable<T> GetOrCreateVariable<T>((string Name, string File, string Member) key, int length)
+        where T : unmanaged
+    {
+        lock (_gate)
+        {
+            if (!_variables.TryGetValue(key, out var stored))
+            {
+                var (array, start, bytes) = Allocate<T>(length);
+                stored = new Variable<T>(array, key, isDynamic: false, start, bytes);
+                _variables.Add(key, stored);
+                if (bytes > 0)
+                {
+                    Publish(stored);
+                }
+            }
+
+            // The array is wrapped, since an int[] by itself would pass for a uint[] in this pattern.
+            return stored is Variable<T> variable && variable.Array.Length == length
+                ? variable
+                : throw new InvalidOperationException(
+                    $"The shared variable '{key.Name}' of {key.Member} is {stored}, not {typeof(T)}[{length}].");
+        }
+    }
+
+    private Variable<T> GetOrCreateDynamic<T>()
+        where T : unmanaged
+    {
+        lock (_gate)
+        {
+            if (_dynamic is null)
+            {
+                var (array, start, bytes) = Allocate<T>(dynamicBytes / Unsafe.SizeOf<T>());
+                var variable = new Variable<T>(array, key: null, isDynamic: true, start, bytes);
+                _dynamic = variable;
+                if (bytes > 0)
+                {
+                    Publish(variable);
+                }
+            }
+
+            return _dynamic is Variable<T> typed
+                ? typed
+                : throw new InvalidOperationException(
+                    $"The dynamic shared memory of this block is {_dynamic}, not {typeof(T)}. " +
+                    "MemoryMarshal.Cast gives another view of the same memory.");
+        }
+    }
+
+    private void Publish(Variable variable) =>
+        Volatile.Write(ref _arrays, [.. _arrays, variable]);
 
     // A new pinned array starts at a multiple of 8. Types aligned to 16 or 32 bytes need an address on that
     // boundary, so arrays are allocated with cycling filler lengths 0, 8, 16, 24 until one aligns. The rejected
     // arrays stay referenced until then, so that the next allocation cannot reuse their address.
-    private T[] Allocate<T>(int length)
+    private static (T[] Array, nint Start, int Bytes) Allocate<T>(int length)
         where T : unmanaged
     {
         if (length == 0)
         {
-            return [];
+            return ([], 0, 0);
         }
 
         var byteLength = checked(length * Unsafe.SizeOf<T>());
@@ -110,18 +144,45 @@ internal sealed class SharedArea(int dynamicBytes)
             start = Marshal.UnsafeAddrOfPinnedArrayElement(array, 0);
         }
 
-        Volatile.Write(ref _arrays, [.. _arrays, (array, start, byteLength)]);
-        return array;
+        return (array, start, byteLength);
     }
 
-    private abstract class Variable(Array untyped)
+    /// <summary>A pinned shared-memory variable allocated in a block.</summary>
+    public abstract class Variable(
+        Array untyped,
+        (string Name, string File, string Member)? key,
+        bool isDynamic,
+        nint start,
+        int byteLength)
     {
         public Array Untyped { get; } = untyped;
+
+        protected (string Name, string File, string Member)? Key { get; } = key;
+
+        protected bool IsDynamic { get; } = isDynamic;
+
+        public nint Start { get; } = start;
+
+        public int ByteLength { get; } = byteLength;
+
+        /// <summary>Ensures the same variable exists in <paramref name="target"/> and returns its start address.</summary>
+        public abstract nint EnsureIn(SharedArea target);
     }
 
-    private sealed class Variable<T>(T[] array) : Variable(array)
+    private sealed class Variable<T>(
+        T[] array,
+        (string Name, string File, string Member)? key,
+        bool isDynamic,
+        nint start,
+        int byteLength) : Variable(array, key, isDynamic, start, byteLength)
+        where T : unmanaged
     {
         public T[] Array { get; } = array;
+
+        public override nint EnsureIn(SharedArea target) =>
+            IsDynamic
+                ? target.GetOrCreateDynamic<T>().Start
+                : target.GetOrCreateVariable<T>(Key!.Value, Array.Length).Start;
 
         public override string ToString() => $"{typeof(T)}[{Array.Length}]";
     }
