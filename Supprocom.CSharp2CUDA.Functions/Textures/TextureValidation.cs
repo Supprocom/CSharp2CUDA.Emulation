@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -39,6 +40,62 @@ internal static class TextureValidation
         | CudaCalls.cudaArrayCubemap
         | CudaCalls.cudaArrayTextureGather
         | CudaCalls.cudaArraySparse;
+
+    // The types a channel descriptor can be made from.
+    private static readonly (Type Type, cudaChannelFormatKind Kind, int Bits, int Channels)[] ElementTypes =
+    [
+        (typeof(sbyte), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits8, 1),
+        (typeof(char1), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits8, 1),
+        (typeof(char2), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits8, 2),
+        (typeof(char4), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits8, PackedComponents),
+        (typeof(byte), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits8, 1),
+        (typeof(uchar1), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits8, 1),
+        (typeof(uchar2), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits8, 2),
+        (typeof(uchar4), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits8, PackedComponents),
+        (typeof(short), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits16, 1),
+        (typeof(short1), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits16, 1),
+        (typeof(short2), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits16, 2),
+        (typeof(short4), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits16, PackedComponents),
+        (typeof(ushort), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits16, 1),
+        (typeof(ushort1), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits16, 1),
+        (typeof(ushort2), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits16, 2),
+        (typeof(ushort4), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits16, PackedComponents),
+        (typeof(int), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits32, 1),
+        (typeof(int1), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits32, 1),
+        (typeof(int2), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits32, 2),
+        (typeof(int4), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits32, PackedComponents),
+        (typeof(uint), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits32, 1),
+        (typeof(uint1), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits32, 1),
+        (typeof(uint2), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits32, 2),
+        (typeof(uint4), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits32, PackedComponents),
+        (typeof(float), cudaChannelFormatKind.cudaChannelFormatKindFloat, ChannelBits32, 1),
+        (typeof(float1), cudaChannelFormatKind.cudaChannelFormatKindFloat, ChannelBits32, 1),
+        (typeof(float2), cudaChannelFormatKind.cudaChannelFormatKindFloat, ChannelBits32, 2),
+        (typeof(float4), cudaChannelFormatKind.cudaChannelFormatKindFloat, ChannelBits32, PackedComponents),
+        (typeof(Half), cudaChannelFormatKind.cudaChannelFormatKindFloat, ChannelBits16, 1),
+        (typeof(Half2), cudaChannelFormatKind.cudaChannelFormatKindFloat, ChannelBits16, 2),
+    ];
+
+    // The descriptor of T, looked up once per type; all zero when T isn't a channel element type.
+    internal static class ChannelElement<T>
+    {
+        public static readonly cudaChannelFormatDesc Desc = Find(typeof(T));
+    }
+
+    private static cudaChannelFormatDesc Find(Type type)
+    {
+        foreach (var (candidate, kind, bits, channels) in ElementTypes)
+        {
+            if (candidate == type)
+            {
+                var second = channels >= 2 ? bits : 0;
+                var rest = channels == PackedComponents ? bits : 0;
+                return new() { x = bits, y = second, z = rest, w = rest, f = kind };
+            }
+        }
+
+        return default;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     internal readonly record struct PlaneSpec(
@@ -92,15 +149,7 @@ internal static class TextureValidation
         _ => 0,
     };
 
-    public static bool IsChannelElementType<T>() =>
-        typeof(T) == typeof(sbyte) || typeof(T) == typeof(char1) || typeof(T) == typeof(char2) || typeof(T) == typeof(char4)
-        || typeof(T) == typeof(byte) || typeof(T) == typeof(uchar1) || typeof(T) == typeof(uchar2) || typeof(T) == typeof(uchar4)
-        || typeof(T) == typeof(short) || typeof(T) == typeof(short1) || typeof(T) == typeof(short2) || typeof(T) == typeof(short4)
-        || typeof(T) == typeof(ushort) || typeof(T) == typeof(ushort1) || typeof(T) == typeof(ushort2) || typeof(T) == typeof(ushort4)
-        || typeof(T) == typeof(int) || typeof(T) == typeof(int1) || typeof(T) == typeof(int2) || typeof(T) == typeof(int4)
-        || typeof(T) == typeof(uint) || typeof(T) == typeof(uint1) || typeof(T) == typeof(uint2) || typeof(T) == typeof(uint4)
-        || typeof(T) == typeof(float) || typeof(T) == typeof(float1) || typeof(T) == typeof(float2) || typeof(T) == typeof(float4)
-        || typeof(T) == typeof(Half) || typeof(T) == typeof(Half2);
+    public static bool IsChannelElementType<T>() => ChannelElement<T>.Desc.x != 0;
 
     public static void ValidateChannelDesc(
         cudaChannelFormatDesc desc,
@@ -108,10 +157,7 @@ internal static class TextureValidation
         out nuint elementSize,
         out int componentCount)
     {
-        if (!IsValidChannelDesc(desc))
-        {
-            throw new ArgumentException("Invalid or unsupported channel format descriptor.", paramName);
-        }
+        ThrowIf(!IsValidChannelDesc(desc), "Invalid or unsupported channel format descriptor.", paramName);
 
         if (IsBlockCompressed(desc.f))
         {
@@ -154,10 +200,7 @@ internal static class TextureValidation
 
     public static void ValidateArrayFlags(uint flags, string paramName)
     {
-        if ((flags & ~ValidArrayFlags) != 0)
-        {
-            throw new ArgumentException("Unsupported CUDA array creation flag.", paramName);
-        }
+        ThrowIf((flags & ~ValidArrayFlags) != 0, "Unsupported CUDA array creation flag.", paramName);
     }
 
     public static void ValidateArrayExtent(
@@ -166,10 +209,7 @@ internal static class TextureValidation
         cudaChannelFormatKind kind,
         string paramName)
     {
-        if (extent.width == 0)
-        {
-            throw new ArgumentException("Array width must be greater than zero.", paramName);
-        }
+        ThrowIf(extent.width == 0, "Array width must be greater than zero.", paramName);
 
         var isLayered = (flags & CudaCalls.cudaArrayLayered) != 0;
         var isCubemap = (flags & CudaCalls.cudaArrayCubemap) != 0;
@@ -183,15 +223,10 @@ internal static class TextureValidation
 
         if (IsBlockCompressed(kind))
         {
-            if (isSparse)
-            {
-                throw new ArgumentException("Sparse allocation is not supported for block-compressed arrays.", nameof(flags));
-            }
+            ThrowIf(isSparse, "Sparse allocation is not supported for block-compressed arrays.", nameof(flags));
 
-            if (extent.width % BcBlockDimension != 0 || extent.height == 0 || extent.height % BcBlockDimension != 0)
-            {
-                throw new ArgumentException("Block-compressed array width and height must be positive multiples of 4.", paramName);
-            }
+            ThrowIf(extent.width % BcBlockDimension != 0 || extent.height == 0 || extent.height % BcBlockDimension != 0,
+                "Block-compressed array width and height must be positive multiples of 4.", paramName);
         }
         else if (IsPacked422(kind) && extent.width % 2 != 0)
         {
@@ -204,10 +239,7 @@ internal static class TextureValidation
         }
         else if (isLayered)
         {
-            if (extent.depth == 0)
-            {
-                throw new ArgumentException("Layered array depth (layer count) must be greater than zero.", paramName);
-            }
+            ThrowIf(extent.depth == 0, "Layered array depth (layer count) must be greater than zero.", paramName);
         }
         else if (extent.height == 0 && extent.depth != 0)
         {
@@ -323,10 +355,7 @@ internal static class TextureValidation
 
     public static void ValidateMemcpyKind(cudaMemcpyKind kind, string paramName)
     {
-        if ((uint)kind > (uint)cudaMemcpyKind.cudaMemcpyDefault)
-        {
-            throw new ArgumentException("Invalid memory copy kind.", paramName);
-        }
+        ThrowIf((uint)kind > (uint)cudaMemcpyKind.cudaMemcpyDefault, "Invalid memory copy kind.", paramName);
     }
 
     public static cudaTextureDesc ValidateAndNormalizeTextureDesc(
@@ -336,19 +365,14 @@ internal static class TextureValidation
         string paramName)
     {
         ValidateTextureEnums(texDesc, paramName);
-        if (resType == cudaResourceType.cudaResourceTypeMipmappedArray && texDesc.normalizedCoords == 0)
-        {
-            throw new ArgumentException("Mipmapped texture resources require normalized coordinates.", paramName);
-        }
+        ThrowIf(resType == cudaResourceType.cudaResourceTypeMipmappedArray && texDesc.normalizedCoords == 0,
+            "Mipmapped texture resources require normalized coordinates.", paramName);
 
-        if (resType != cudaResourceType.cudaResourceTypeLinear
-            && texDesc.filterMode == cudaTextureFilterMode.cudaFilterModeLinear
-            && ReturnsIntegerType(channelDesc, texDesc.readMode))
-        {
-            throw new ArgumentException(
-                "Linear filtering is not supported when the texture fetch returns an integer type.",
-                paramName);
-        }
+        ThrowIf(
+            resType != cudaResourceType.cudaResourceTypeLinear
+                && texDesc.filterMode == cudaTextureFilterMode.cudaFilterModeLinear
+                && ReturnsIntegerType(channelDesc, texDesc.readMode),
+            "Linear filtering is not supported when the texture fetch returns an integer type.", paramName);
 
         var normalized = texDesc;
         if (resType != cudaResourceType.cudaResourceTypeLinear && normalized.normalizedCoords == 0)
@@ -459,20 +483,20 @@ internal static class TextureValidation
         bool isSparse,
         string paramName)
     {
-        if (isLayered || isCubemap || isSparse)
-        {
-            throw new ArgumentException("Multi-planar arrays do not support layered, cubemap, or sparse flags.", paramName);
-        }
+        ThrowIf(isLayered || isCubemap || isSparse, "Multi-planar arrays do not support layered, cubemap, or sparse flags.", paramName);
 
-        if (extent.height == 0 || extent.depth != 0)
-        {
-            throw new ArgumentException("Multi-planar arrays must be 2D.", paramName);
-        }
+        ThrowIf(extent.height == 0 || extent.depth != 0, "Multi-planar arrays must be 2D.", paramName);
 
         var (subX, subY, _) = GetSubsampling(kind);
-        if (extent.width % subX != 0 || extent.height % subY != 0)
+        ThrowIf(extent.width % subX != 0 || extent.height % subY != 0,
+            "Multi-planar array dimensions must be divisible by chroma subsampling.", paramName);
+    }
+
+    public static void ThrowIf([DoesNotReturnIf(true)] bool invalid, string message, string paramName)
+    {
+        if (invalid)
         {
-            throw new ArgumentException("Multi-planar array dimensions must be divisible by chroma subsampling.", paramName);
+            throw new ArgumentException(message, paramName);
         }
     }
 
@@ -483,22 +507,12 @@ internal static class TextureValidation
 
     private static void ValidateCubemapExtent(cudaExtent extent, bool isLayered, string paramName)
     {
-        if (extent.height != extent.width)
-        {
-            throw new ArgumentException("Cubemap array width and height must be equal.", paramName);
-        }
+        ThrowIf(extent.height != extent.width, "Cubemap array width and height must be equal.", paramName);
 
         var validDepth = isLayered
             ? extent.depth != 0 && extent.depth % CubemapFaces == 0
             : extent.depth == CubemapFaces;
-        if (!validDepth)
-        {
-            throw new ArgumentException(
-                isLayered
-                    ? "Layered cubemap depth must be a positive multiple of 6."
-                    : "Cubemap depth must be 6.",
-                paramName);
-        }
+        ThrowIf(!validDepth, isLayered ? "Layered cubemap depth must be a positive multiple of 6." : "Cubemap depth must be 6.", paramName);
     }
 
     private static nuint ShrinkDimension(nuint size, int level)
@@ -509,49 +523,31 @@ internal static class TextureValidation
 
     private static nuint MultiplyChecked(nuint left, nuint right, string paramName)
     {
-        if (left != 0 && right > nuint.MaxValue / left)
-        {
-            throw new ArgumentException("Array size overflows addressable memory.", paramName);
-        }
+        ThrowIf(left != 0 && right > nuint.MaxValue / left, "Array size overflows addressable memory.", paramName);
 
         return left * right;
     }
 
     private static nuint AddChecked(nuint left, nuint right, string paramName)
     {
-        if (right > nuint.MaxValue - left)
-        {
-            throw new ArgumentException("Array size overflows addressable memory.", paramName);
-        }
+        ThrowIf(right > nuint.MaxValue - left, "Array size overflows addressable memory.", paramName);
 
         return left + right;
     }
 
     private static void ValidateTextureEnums(cudaTextureDesc texDesc, string paramName)
     {
-        if ((uint)texDesc.filterMode > (uint)cudaTextureFilterMode.cudaFilterModeLinear)
-        {
-            throw new ArgumentException("Invalid texture filter mode.", paramName);
-        }
+        ThrowIf((uint)texDesc.filterMode > (uint)cudaTextureFilterMode.cudaFilterModeLinear, "Invalid texture filter mode.", paramName);
 
-        if ((uint)texDesc.readMode > (uint)cudaTextureReadMode.cudaReadModeNormalizedFloat)
-        {
-            throw new ArgumentException("Invalid texture read mode.", paramName);
-        }
+        ThrowIf((uint)texDesc.readMode > (uint)cudaTextureReadMode.cudaReadModeNormalizedFloat, "Invalid texture read mode.", paramName);
 
-        if ((uint)texDesc.mipmapFilterMode > (uint)cudaTextureFilterMode.cudaFilterModeLinear)
-        {
-            throw new ArgumentException("Invalid mipmap filter mode.", paramName);
-        }
+        ThrowIf((uint)texDesc.mipmapFilterMode > (uint)cudaTextureFilterMode.cudaFilterModeLinear, "Invalid mipmap filter mode.", paramName);
 
         // UGG override: UGG7001
         // Why: CUDA texture descriptors store addressMode for 3 coordinate axes (x, y, z).
         for (var i = 0; i < 3; i++)
         {
-            if ((uint)texDesc.addressMode[i] > (uint)cudaTextureAddressMode.cudaAddressModeBorder)
-            {
-                throw new ArgumentException("Invalid texture address mode.", paramName);
-            }
+            ThrowIf((uint)texDesc.addressMode[i] > (uint)cudaTextureAddressMode.cudaAddressModeBorder, "Invalid texture address mode.", paramName);
         }
     }
 

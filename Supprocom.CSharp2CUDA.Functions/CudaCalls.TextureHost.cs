@@ -82,37 +82,8 @@ public static partial class CudaCalls
     [CudaName("cudaCreateChannelDesc")]
     public static cudaChannelFormatDesc cudaCreateChannelDesc<T>()
     {
-        if (typeof(T) == typeof(sbyte) || typeof(T) == typeof(char1))
-        {
-            return cudaCreateChannelDesc(8, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(char2))
-        {
-            return cudaCreateChannelDesc(8, 8, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(char4))
-        {
-            return cudaCreateChannelDesc(8, 8, 8, 8, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(byte) || typeof(T) == typeof(uchar1))
-        {
-            return cudaCreateChannelDesc(8, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        if (typeof(T) == typeof(uchar2))
-        {
-            return cudaCreateChannelDesc(8, 8, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        if (typeof(T) == typeof(uchar4))
-        {
-            return cudaCreateChannelDesc(8, 8, 8, 8, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        return CreateWideChannelDesc<T>();
+        var desc = TextureValidation.ChannelElement<T>.Desc;
+        return desc.x != 0 ? desc : throw new NotSupportedException($"Unsupported channel descriptor type '{typeof(T).Name}'.");
     }
 
     /// <summary>Constructs a channel format descriptor for a single 16-bit floating-point channel.</summary>
@@ -269,10 +240,7 @@ public static partial class CudaCalls
         TextureValidation.ValidateChannelDesc(desc, nameof(desc), out var elementSize, out var componentCount);
         TextureValidation.ValidateArrayFlags(flags, nameof(flags));
         TextureValidation.ValidateArrayExtent(extent, flags, desc.f, nameof(extent));
-        if (TextureValidation.IsMultiPlanar(desc.f))
-        {
-            throw new ArgumentException("Multi-planar mipmapped arrays are not supported.", nameof(desc));
-        }
+        TextureValidation.ThrowIf(TextureValidation.IsMultiPlanar(desc.f), "Multi-planar mipmapped arrays are not supported.", nameof(desc));
 
         var levelCount = TextureValidation.ComputeLevelCount(extent, flags, numLevels);
         var layout = ComputeMipmapLayout(extent, desc.f, flags, elementSize, levelCount);
@@ -303,10 +271,8 @@ public static partial class CudaCalls
     public static void cudaArrayGetPlane(out cudaArray_t pPlaneArray, cudaArray_t hArray, uint planeIdx)
     {
         var entry = TextureRegistry.GetArray(hArray.Handle);
-        if (!entry.IsMultiPlanar || planeIdx >= (uint)entry.Planes.Length)
-        {
-            throw new ArgumentException("Plane index is out of range or array is not multi-planar.", nameof(planeIdx));
-        }
+        TextureValidation.ThrowIf(!entry.IsMultiPlanar || planeIdx >= (uint)entry.Planes.Length,
+            "Plane index is out of range or array is not multi-planar.", nameof(planeIdx));
 
         pPlaneArray = entry.Planes[planeIdx];
     }
@@ -323,10 +289,7 @@ public static partial class CudaCalls
         cudaArray_t array)
     {
         var entry = TextureRegistry.GetArray(array.Handle);
-        if (!entry.IsSparse || !entry.OwnsMemory)
-        {
-            throw new ArgumentException("Array is not a standalone sparse CUDA array.", nameof(array));
-        }
+        TextureValidation.ThrowIf(!entry.IsSparse || !entry.OwnsMemory, "Array is not a standalone sparse CUDA array.", nameof(array));
 
         sparseProperties = entry.SparseProperties;
     }
@@ -343,10 +306,7 @@ public static partial class CudaCalls
         cudaMipmappedArray_t mipmappedArray)
     {
         var entry = TextureRegistry.GetMipmappedArray(mipmappedArray.Handle);
-        if (!entry.IsSparse)
-        {
-            throw new ArgumentException("Mipmapped array was not allocated with cudaArraySparse.", nameof(mipmappedArray));
-        }
+        TextureValidation.ThrowIf(!entry.IsSparse, "Mipmapped array was not allocated with cudaArraySparse.", nameof(mipmappedArray));
 
         sparseProperties = entry.SparseProperties;
     }
@@ -380,10 +340,7 @@ public static partial class CudaCalls
         uint level)
     {
         var entry = TextureRegistry.GetMipmappedArray(mipmappedArray.Handle);
-        if (level >= entry.LevelCount)
-        {
-            throw new ArgumentException("Mipmap level is outside the allocated level count.", nameof(level));
-        }
+        TextureValidation.ThrowIf(level >= entry.LevelCount, "Mipmap level is outside the allocated level count.", nameof(level));
 
         levelArray = entry.Levels[level];
     }
@@ -629,21 +586,14 @@ public static partial class CudaCalls
     [CudaName("cudaCreateSurfaceObject")]
     public static void cudaCreateSurfaceObject(out cudaSurfaceObject_t pSurfObject, ref readonly cudaResourceDesc pResDesc)
     {
-        if (pResDesc.resType != cudaResourceType.cudaResourceTypeArray)
-        {
-            throw new ArgumentException("Surface objects require a CUDA array resource.", nameof(pResDesc));
-        }
+        TextureValidation.ThrowIf(pResDesc.resType != cudaResourceType.cudaResourceTypeArray,
+            "Surface objects require a CUDA array resource.", nameof(pResDesc));
 
         var arrayEntry = TextureRegistry.GetArray(pResDesc.res.array.array.Handle);
-        if ((arrayEntry.Flags & cudaArraySurfaceLoadStore) == 0)
-        {
-            throw new ArgumentException("Surface objects require an array created with cudaArraySurfaceLoadStore.", nameof(pResDesc));
-        }
+        TextureValidation.ThrowIf((arrayEntry.Flags & cudaArraySurfaceLoadStore) == 0,
+            "Surface objects require an array created with cudaArraySurfaceLoadStore.", nameof(pResDesc));
 
-        if (arrayEntry.IsBlockCompressed)
-        {
-            throw new ArgumentException("Surface objects are not supported on block-compressed arrays.", nameof(pResDesc));
-        }
+        TextureValidation.ThrowIf(arrayEntry.IsBlockCompressed, "Surface objects are not supported on block-compressed arrays.", nameof(pResDesc));
 
         if (arrayEntry.IsMultiPlanar || TextureValidation.IsPacked422(arrayEntry.Desc.f))
         {
@@ -800,10 +750,7 @@ public static partial class CudaCalls
                 out rowPitches[i],
                 out storageRows[i],
                 out blockBytes[i]);
-            if (levelBytes > nuint.MaxValue - totalBytes)
-            {
-                throw new ArgumentException("Mipmapped array size overflows addressable memory.", nameof(extent));
-            }
+            TextureValidation.ThrowIf(levelBytes > nuint.MaxValue - totalBytes, "Mipmapped array size overflows addressable memory.", nameof(extent));
 
             offsets[i] = totalBytes;
             bytes[i] = levelBytes;
@@ -856,106 +803,6 @@ public static partial class CudaCalls
         nuint[] BlockBytes,
         nuint TotalBytes);
 
-    private static cudaChannelFormatDesc CreateWideChannelDesc<T>()
-    {
-        if (typeof(T) == typeof(short) || typeof(T) == typeof(short1))
-        {
-            return cudaCreateChannelDesc(16, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(short2))
-        {
-            return cudaCreateChannelDesc(16, 16, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(short4))
-        {
-            return cudaCreateChannelDesc(16, 16, 16, 16, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(ushort) || typeof(T) == typeof(ushort1))
-        {
-            return cudaCreateChannelDesc(16, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        if (typeof(T) == typeof(ushort2))
-        {
-            return cudaCreateChannelDesc(16, 16, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        if (typeof(T) == typeof(ushort4))
-        {
-            return cudaCreateChannelDesc(16, 16, 16, 16, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        return CreateWordAndFloatChannelDesc<T>();
-    }
-
-    private static cudaChannelFormatDesc CreateWordAndFloatChannelDesc<T>()
-    {
-        if (typeof(T) == typeof(int) || typeof(T) == typeof(int1))
-        {
-            return cudaCreateChannelDesc(32, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(int2))
-        {
-            return cudaCreateChannelDesc(32, 32, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(int4))
-        {
-            return cudaCreateChannelDesc(32, 32, 32, 32, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(uint) || typeof(T) == typeof(uint1))
-        {
-            return cudaCreateChannelDesc(32, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        if (typeof(T) == typeof(uint2))
-        {
-            return cudaCreateChannelDesc(32, 32, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        if (typeof(T) == typeof(uint4))
-        {
-            return cudaCreateChannelDesc(32, 32, 32, 32, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        return CreateFloatChannelDesc<T>();
-    }
-
-    private static cudaChannelFormatDesc CreateFloatChannelDesc<T>()
-    {
-        if (typeof(T) == typeof(float) || typeof(T) == typeof(float1))
-        {
-            return cudaCreateChannelDesc(32, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindFloat);
-        }
-
-        if (typeof(T) == typeof(float2))
-        {
-            return cudaCreateChannelDesc(32, 32, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindFloat);
-        }
-
-        if (typeof(T) == typeof(float4))
-        {
-            return cudaCreateChannelDesc(32, 32, 32, 32, cudaChannelFormatKind.cudaChannelFormatKindFloat);
-        }
-
-        if (typeof(T) == typeof(Half))
-        {
-            return cudaCreateChannelDesc(16, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindFloat);
-        }
-
-        if (typeof(T) == typeof(Half2))
-        {
-            return cudaCreateChannelDesc(16, 16, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindFloat);
-        }
-
-        throw new NotSupportedException($"Unsupported channel descriptor type '{typeof(T).Name}'.");
-    }
-
     private static unsafe void ResolveTextureResource(
         cudaResourceDesc pResDesc,
         out cudaChannelFormatDesc channelDesc,
@@ -981,10 +828,7 @@ public static partial class CudaCalls
                 componentCount = mipmappedEntry.ComponentCount;
                 return;
             case cudaResourceType.cudaResourceTypeLinear:
-                if ((nuint)pResDesc.res.linear.devPtr == 0)
-                {
-                    throw new ArgumentException("Linear resource device pointer cannot be null.", nameof(pResDesc));
-                }
+                TextureValidation.ThrowIf((nuint)pResDesc.res.linear.devPtr == 0, "Linear resource device pointer cannot be null.", nameof(pResDesc));
 
                 TextureValidation.ValidateChannelDesc(pResDesc.res.linear.desc, nameof(pResDesc), out elementSize, out componentCount);
                 channelDesc = pResDesc.res.linear.desc;
@@ -1004,25 +848,14 @@ public static partial class CudaCalls
         out nuint elementSize,
         out int componentCount)
     {
-        if ((nuint)pitch2D.devPtr == 0)
-        {
-            throw new ArgumentException("Pitch2D resource device pointer cannot be null.", paramName);
-        }
+        TextureValidation.ThrowIf((nuint)pitch2D.devPtr == 0, "Pitch2D resource device pointer cannot be null.", paramName);
 
         TextureValidation.ValidateChannelDesc(pitch2D.desc, paramName, out elementSize, out componentCount);
-        if (pitch2D.width == 0 || pitch2D.height == 0)
-        {
-            throw new ArgumentException("Pitch2D resource dimensions must be greater than zero.", paramName);
-        }
+        TextureValidation.ThrowIf(pitch2D.width == 0 || pitch2D.height == 0, "Pitch2D resource dimensions must be greater than zero.", paramName);
 
-        if (elementSize > nuint.MaxValue / pitch2D.width)
-        {
-            throw new ArgumentException("Pitch2D row width overflows addressable memory.", paramName);
-        }
+        TextureValidation.ThrowIf(elementSize > nuint.MaxValue / pitch2D.width, "Pitch2D row width overflows addressable memory.", paramName);
 
-        if (pitch2D.pitchInBytes < pitch2D.width * elementSize)
-        {
-            throw new ArgumentException("Pitch2D pitchInBytes is smaller than row width in bytes.", paramName);
-        }
+        TextureValidation.ThrowIf(pitch2D.pitchInBytes < pitch2D.width * elementSize,
+            "Pitch2D pitchInBytes is smaller than row width in bytes.", paramName);
     }
 }

@@ -138,10 +138,8 @@ internal sealed unsafe class SparseResidency
             return new cudaArraySparseTileExtent { width = (uint)(TileSizeBytes / elementSize), height = 1, depth = 1 };
         }
 
-        if (elementSize == 0 || elementSize > MaxStandardElementSize || !BitOperations.IsPow2(elementSize))
-        {
-            throw new ArgumentException("Sparse arrays require element sizes of 1, 2, 4, 8, or 16 bytes.", nameof(flags));
-        }
+        TextureValidation.ThrowIf(elementSize == 0 || elementSize > MaxStandardElementSize || !BitOperations.IsPow2(elementSize),
+            "Sparse arrays require element sizes of 1, 2, 4, 8, or 16 bytes.", nameof(flags));
 
         var index = BitOperations.Log2(elementSize);
         return is3D ? Standard3DTiles[index] : Standard2DTiles[index];
@@ -202,10 +200,7 @@ internal sealed unsafe class SparseResidency
             return;
         }
 
-        if ((nuint)mapInfoList == 0)
-        {
-            throw new ArgumentException("Map info list cannot be null when count is greater than zero.", paramName);
-        }
+        TextureValidation.ThrowIf((nuint)mapInfoList == 0, "Map info list cannot be null when count is greater than zero.", paramName);
 
         var ops = new MapOp[count];
         for (var i = 0; i < count; i++)
@@ -260,10 +255,8 @@ internal sealed unsafe class SparseResidency
 
     private static MapOp ValidateMapOp(CUarrayMapInfo info, string paramName)
     {
-        if (info.memOperationType is not (CUmemOperationType.CU_MEM_OPERATION_TYPE_MAP or CUmemOperationType.CU_MEM_OPERATION_TYPE_UNMAP))
-        {
-            throw new ArgumentException("Invalid memory operation type in map info.", paramName);
-        }
+        TextureValidation.ThrowIf(info.memOperationType is not (CUmemOperationType.CU_MEM_OPERATION_TYPE_MAP or CUmemOperationType.CU_MEM_OPERATION_TYPE_UNMAP),
+            "Invalid memory operation type in map info.", paramName);
 
         var map = info.memOperationType == CUmemOperationType.CU_MEM_OPERATION_TYPE_MAP;
         TextureArrayEntry[] targets;
@@ -273,10 +266,7 @@ internal sealed unsafe class SparseResidency
         {
             case CUresourcetype.CU_RESOURCE_TYPE_ARRAY:
                 var arr = TextureRegistry.GetArray(info.resource.array.Handle);
-                if (!arr.IsSparse)
-                {
-                    throw new ArgumentException("Target array was not allocated with cudaArraySparse.", paramName);
-                }
+                TextureValidation.ThrowIf(!arr.IsSparse, "Target array was not allocated with cudaArraySparse.", paramName);
 
                 targets = [arr];
                 props = arr.SparseProperties;
@@ -284,10 +274,7 @@ internal sealed unsafe class SparseResidency
                 break;
             case CUresourcetype.CU_RESOURCE_TYPE_MIPMAPPED_ARRAY:
                 var mip = TextureRegistry.GetMipmappedArray(info.resource.mipmap.Handle);
-                if (!mip.IsSparse)
-                {
-                    throw new ArgumentException("Target mipmapped array was not allocated with cudaArraySparse.", paramName);
-                }
+                TextureValidation.ThrowIf(!mip.IsSparse, "Target mipmapped array was not allocated with cudaArraySparse.", paramName);
 
                 targets = mip.LevelEntries;
                 props = mip.SparseProperties;
@@ -314,10 +301,8 @@ internal sealed unsafe class SparseResidency
         bool map,
         string paramName)
     {
-        if (props.miptailFirstLevel >= (uint)targets.Length || miptail.layer != 0)
-        {
-            throw new ArgumentException("Target resource has no matching single mip tail.", paramName);
-        }
+        TextureValidation.ThrowIf(props.miptailFirstLevel >= (uint)targets.Length || miptail.layer != 0,
+            "Target resource has no matching single mip tail.", paramName);
 
         return new MapOp(targets, true, (int)props.miptailFirstLevel, 0, 0, 0, 0, 0, 0, 0, map);
     }
@@ -330,34 +315,25 @@ internal sealed unsafe class SparseResidency
         bool map,
         string paramName)
     {
-        if (region.level >= (uint)targets.Length || (isMipmapped && region.level >= props.miptailFirstLevel))
-        {
-            throw new ArgumentException("Sparse level index is out of range or inside the mip tail.", paramName);
-        }
+        TextureValidation.ThrowIf(region.level >= (uint)targets.Length || (isMipmapped && region.level >= props.miptailFirstLevel),
+            "Sparse level index is out of range or inside the mip tail.", paramName);
 
         var level = targets[region.level];
-        if (region.extentWidth == 0 || region.extentHeight == 0 || region.extentDepth == 0)
-        {
-            throw new ArgumentException("Sparse mapping extent must be non-zero.", paramName);
-        }
+        TextureValidation.ThrowIf(region.extentWidth == 0 || region.extentHeight == 0 || region.extentDepth == 0,
+            "Sparse mapping extent must be non-zero.", paramName);
 
         ValidateAxis(region.offsetX, region.extentWidth, level.Width, props.tileExtent.width, paramName);
         ValidateAxis(region.offsetY, region.extentHeight, level.Height, props.tileExtent.height, paramName);
         if (level.Is3D)
         {
-            if (region.layer != 0)
-            {
-                throw new ArgumentException("Layer must be zero for a 3D sparse array.", paramName);
-            }
+            TextureValidation.ThrowIf(region.layer != 0, "Layer must be zero for a 3D sparse array.", paramName);
 
             ValidateAxis(region.offsetZ, region.extentDepth, level.Slices, props.tileExtent.depth, paramName);
         }
         else
         {
-            if (region.offsetZ != 0 || region.extentDepth != 1 || region.layer >= level.Slices)
-            {
-                throw new ArgumentException("Sparse layer or Z range is out of bounds.", paramName);
-            }
+            TextureValidation.ThrowIf(region.offsetZ != 0 || region.extentDepth != 1 || region.layer >= level.Slices,
+                "Sparse layer or Z range is out of bounds.", paramName);
         }
 
         return new MapOp(
@@ -376,20 +352,13 @@ internal sealed unsafe class SparseResidency
 
     private static void ValidateAxis(uint offset, uint extent, nuint size, uint tileSize, string paramName)
     {
-        if (offset % tileSize != 0 || offset >= size)
-        {
-            throw new ArgumentException("Sparse mapping offset must be a tile-aligned coordinate inside the level.", paramName);
-        }
+        TextureValidation.ThrowIf(offset % tileSize != 0 || offset >= size,
+            "Sparse mapping offset must be a tile-aligned coordinate inside the level.", paramName);
 
-        if (extent > size - offset)
-        {
-            throw new ArgumentException("Sparse mapping extent exceeds the level bounds.", paramName);
-        }
+        TextureValidation.ThrowIf(extent > size - offset, "Sparse mapping extent exceeds the level bounds.", paramName);
 
-        if (extent % tileSize != 0 && offset + extent != size)
-        {
-            throw new ArgumentException("Sparse mapping extent must be a multiple of the tile size or end at the level edge.", paramName);
-        }
+        TextureValidation.ThrowIf(extent % tileSize != 0 && offset + extent != size,
+            "Sparse mapping extent must be a multiple of the tile size or end at the level edge.", paramName);
     }
 
     private void ZeroTile(nuint tx, nuint ty, nuint tz)

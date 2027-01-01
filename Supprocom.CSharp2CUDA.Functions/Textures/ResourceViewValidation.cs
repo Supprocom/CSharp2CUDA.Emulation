@@ -8,6 +8,7 @@ internal static class ResourceViewValidation
     // Why: block-compressed views always expand each 2- or 4-channel 32-bit block element into a 4x4 texel block, and channels use fixed 8/16/32-bit widths.
     private const int
         BcTexelFactor = 4,
+        Channels3 = 3,
         Channels4 = 4,
         Bits8 = 8,
         Bits16 = 16,
@@ -24,10 +25,8 @@ internal static class ResourceViewValidation
         out int effectiveComponentCount,
         out bool isBlockCompressedView)
     {
-        if (resType is not (cudaResourceType.cudaResourceTypeArray or cudaResourceType.cudaResourceTypeMipmappedArray))
-        {
-            throw new ArgumentException("Resource view descriptors require an array or mipmapped array resource.", paramName);
-        }
+        TextureValidation.ThrowIf(resType is not (cudaResourceType.cudaResourceTypeArray or cudaResourceType.cudaResourceTypeMipmappedArray),
+            "Resource view descriptors require an array or mipmapped array resource.", paramName);
 
         GetResourceMetadata(
             arrayEntry,
@@ -39,10 +38,8 @@ internal static class ResourceViewValidation
             out var levelCount,
             out var topExtent);
 
-        if (TextureValidation.IsBlockCompressed(baseDesc.f) || TextureValidation.IsMultiPlanar(baseDesc.f))
-        {
-            throw new ArgumentException("Resource views are not supported on block-compressed or planar arrays.", paramName);
-        }
+        TextureValidation.ThrowIf(TextureValidation.IsBlockCompressed(baseDesc.f) || TextureValidation.IsMultiPlanar(baseDesc.f),
+            "Resource views are not supported on block-compressed or planar arrays.", paramName);
 
         ValidateRanges(topExtent, flags, levelCount, viewDesc, paramName);
         var baseExtent = mipmappedEntry is not null
@@ -70,10 +67,8 @@ internal static class ResourceViewValidation
 
         effectiveDesc = MapElementFormat(viewDesc.format, paramName);
         TextureValidation.ValidateChannelDesc(effectiveDesc, paramName, out effectiveElementSize, out effectiveComponentCount);
-        if (effectiveElementSize != baseElementSize)
-        {
-            throw new ArgumentException("Resource view format element size must match the underlying array element size.", paramName);
-        }
+        TextureValidation.ThrowIf(effectiveElementSize != baseElementSize,
+            "Resource view format element size must match the underlying array element size.", paramName);
 
         ValidateSameExtent(baseExtent, viewDesc, paramName);
         isBlockCompressedView = false;
@@ -120,10 +115,8 @@ internal static class ResourceViewValidation
         // Why: non-mipmapped resources have exactly 1 level (level 0).
         if (levelCount == 1)
         {
-            if (viewDesc.firstMipmapLevel != 0 || viewDesc.lastMipmapLevel != 0)
-            {
-                throw new ArgumentException("Mipmap level range must be zero for non-mipmapped resources.", paramName);
-            }
+            TextureValidation.ThrowIf(viewDesc.firstMipmapLevel != 0 || viewDesc.lastMipmapLevel != 0,
+                "Mipmap level range must be zero for non-mipmapped resources.", paramName);
         }
         else if (viewDesc.firstMipmapLevel > viewDesc.lastMipmapLevel || viewDesc.lastMipmapLevel >= levelCount)
         {
@@ -133,10 +126,8 @@ internal static class ResourceViewValidation
         var hasLayers = (flags & (CudaCalls.cudaArrayLayered | CudaCalls.cudaArrayCubemap)) != 0;
         if (!hasLayers)
         {
-            if (viewDesc.firstLayer != 0 || viewDesc.lastLayer != 0)
-            {
-                throw new ArgumentException("Layer range must be zero for non-layered resources.", paramName);
-            }
+            TextureValidation.ThrowIf(viewDesc.firstLayer != 0 || viewDesc.lastLayer != 0,
+                "Layer range must be zero for non-layered resources.", paramName);
         }
         else if (viewDesc.firstLayer > viewDesc.lastLayer || viewDesc.lastLayer >= (uint)extent.depth)
         {
@@ -146,10 +137,8 @@ internal static class ResourceViewValidation
 
     private static void ValidateSameExtent(cudaExtent baseExtent, cudaResourceViewDesc viewDesc, string paramName)
     {
-        if (viewDesc.width != baseExtent.width || viewDesc.height != baseExtent.height || viewDesc.depth != baseExtent.depth)
-        {
-            throw new ArgumentException("Resource view dimensions must match the underlying array dimensions.", paramName);
-        }
+        TextureValidation.ThrowIf(viewDesc.width != baseExtent.width || viewDesc.height != baseExtent.height || viewDesc.depth != baseExtent.depth,
+            "Resource view dimensions must match the underlying array dimensions.", paramName);
     }
 
     private static void ValidateBcView(
@@ -163,20 +152,17 @@ internal static class ResourceViewValidation
         var isUint4 = baseDesc is { f: cudaChannelFormatKind.cudaChannelFormatKindUnsigned, x: Bits32, y: Bits32, z: Bits32, w: Bits32 };
         // UGG override: UGG7001
         // Why: 64-bit BC1/BC4 blocks map to 2-channel uint2 arrays and 128-bit BC blocks map to 4-channel uint4 arrays.
-        if ((requiredChannels == 2 && !isUint2) || (requiredChannels == Channels4 && !isUint4))
-        {
-            throw new ArgumentException("Block-compressed resource view requires a matching unsigned 32-bit 2- or 4-channel array.", paramName);
-        }
+        TextureValidation.ThrowIf((requiredChannels == 2 && !isUint2) || (requiredChannels == Channels4 && !isUint4),
+            "Block-compressed resource view requires a matching unsigned 32-bit 2- or 4-channel array.", paramName);
 
-        if (baseExtent.height == 0
-            || baseExtent.width > nuint.MaxValue / BcTexelFactor
-            || baseExtent.height > nuint.MaxValue / BcTexelFactor
-            || viewDesc.width != baseExtent.width * BcTexelFactor
-            || viewDesc.height != baseExtent.height * BcTexelFactor
-            || viewDesc.depth != baseExtent.depth)
-        {
-            throw new ArgumentException("Block-compressed resource view width and height must be 4 times the underlying array dimensions.", paramName);
-        }
+        TextureValidation.ThrowIf(
+            baseExtent.height == 0
+                || baseExtent.width > nuint.MaxValue / BcTexelFactor
+                || baseExtent.height > nuint.MaxValue / BcTexelFactor
+                || viewDesc.width != baseExtent.width * BcTexelFactor
+                || viewDesc.height != baseExtent.height * BcTexelFactor
+                || viewDesc.depth != baseExtent.depth,
+            "Block-compressed resource view width and height must be 4 times the underlying array dimensions.", paramName);
     }
 
     private static bool TryMapBlockCompressedFormat(
@@ -184,53 +170,31 @@ internal static class ResourceViewValidation
         out cudaChannelFormatDesc desc,
         out int requiredChannels)
     {
-        switch (format)
+        (desc, requiredChannels) = format switch
         {
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed1:
-                desc = new cudaChannelFormatDesc { x = Bits8, y = Bits8, z = Bits8, w = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1 };
-                requiredChannels = 2;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed2:
-                desc = new cudaChannelFormatDesc { x = Bits8, y = Bits8, z = Bits8, w = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2 };
-                requiredChannels = Channels4;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed3:
-                desc = new cudaChannelFormatDesc { x = Bits8, y = Bits8, z = Bits8, w = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3 };
-                requiredChannels = Channels4;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed4:
-                desc = new cudaChannelFormatDesc { x = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed4 };
-                requiredChannels = 2;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed4:
-                desc = new cudaChannelFormatDesc { x = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed4 };
-                requiredChannels = 2;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed5:
-                desc = new cudaChannelFormatDesc { x = Bits8, y = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed5 };
-                requiredChannels = Channels4;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed5:
-                desc = new cudaChannelFormatDesc { x = Bits8, y = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed5 };
-                requiredChannels = Channels4;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed6H:
-                desc = new cudaChannelFormatDesc { x = Bits16, y = Bits16, z = Bits16, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed6H };
-                requiredChannels = Channels4;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed6H:
-                desc = new cudaChannelFormatDesc { x = Bits16, y = Bits16, z = Bits16, f = cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed6H };
-                requiredChannels = Channels4;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed7:
-                desc = new cudaChannelFormatDesc { x = Bits8, y = Bits8, z = Bits8, w = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7 };
-                requiredChannels = Channels4;
-                return true;
-            default:
-                desc = default;
-                requiredChannels = 0;
-                return false;
-        }
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed1 =>
+                (MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1), 2),
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed2 =>
+                (MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2), Channels4),
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed3 =>
+                (MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3), Channels4),
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed4 =>
+                (MakeDesc(Bits8, 1, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed4), 2),
+            cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed4 =>
+                (MakeDesc(Bits8, 1, cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed4), 2),
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed5 =>
+                (MakeDesc(Bits8, 2, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed5), Channels4),
+            cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed5 =>
+                (MakeDesc(Bits8, 2, cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed5), Channels4),
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed6H =>
+                (MakeDesc(Bits16, Channels3, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed6H), Channels4),
+            cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed6H =>
+                (MakeDesc(Bits16, Channels3, cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed6H), Channels4),
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed7 =>
+                (MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7), Channels4),
+            _ => (default(cudaChannelFormatDesc), 0),
+        };
+        return requiredChannels != 0;
     }
 
     private static cudaChannelFormatDesc MapElementFormat(cudaResourceViewFormat format, string paramName) => format switch
@@ -262,18 +226,15 @@ internal static class ResourceViewValidation
         _ => throw new ArgumentException("Invalid resource view format.", paramName),
     };
 
-    private static cudaChannelFormatDesc MakeDesc(int bits, int channels, cudaChannelFormatKind kind)
-    {
-        // UGG override: UGG7001
-        // Why: 2- and 4-channel formats populate the y component while 1-channel formats set y to 0.
-        var yBits = channels >= 2 ? bits : 0;
-        return new()
+    // UGG override: UGG7001
+    // Why: x is always set; y, z and w only when the format has a second, third or fourth channel.
+    private static cudaChannelFormatDesc MakeDesc(int bits, int channels, cudaChannelFormatKind kind) =>
+        new()
         {
             x = bits,
-            y = yBits,
-            z = channels >= Channels4 ? bits : 0,
+            y = channels >= 2 ? bits : 0,
+            z = channels >= Channels3 ? bits : 0,
             w = channels >= Channels4 ? bits : 0,
             f = kind,
         };
-    }
 }
