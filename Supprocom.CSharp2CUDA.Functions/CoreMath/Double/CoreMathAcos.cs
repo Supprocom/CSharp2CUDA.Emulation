@@ -23,18 +23,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// Ported to C# from src/binary64/acos/acos.c at commit 441f0ee.
+// Ported to C# from src/binary64/acos/acos.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
 internal static partial class CoreMathAcos
 {
-    // UGG override: UGG7001
-    // Why: these are field widths of a double used by CORE-MATH's acos.
-    private const int
-        ExponentMask = 0x7ff, // the 11 exponent bits
-        MantissaWidth = 52; // the stored mantissa bits
-
     // UGG override: UGG7001
     // Why: these are the interval ends of CORE-MATH's acos, as bits of |x| without the sign.
     private const ulong
@@ -95,7 +90,7 @@ internal static partial class CoreMathAcos
         fh = DoubleDouble.FastSum(f0h, f0l, fh, fl, out fl);
         var lb = fh + (fl - eps);
         var ub = fh + (fl + eps);
-        return lb == ub ? lb : Refine(x, lb);
+        return lb == ub ? lb : Undecided(x);
     }
 
     // pi/2 - x - x^3/6 for small |x|
@@ -107,63 +102,11 @@ internal static partial class CoreMathAcos
         const double eps = 1.990403348955723e-24;
         var lb = h + (l - eps);
         var ub = h + (l + eps);
-        return lb == ub ? lb : Refine(x, lb);
+        return lb == ub ? lb : Undecided(x);
     }
 
-    private static double Refine(double x, double phi)
-    {
-        var jf = (int)Math.Round(Math.Abs(phi - 1.5707963267948966) * 20.371832715762604, MidpointRounding.ToEven);
-        var v = CoreMathArcsine.Residual(x, jf, out var dv);
-        var sgn = Math.CopySign(1.0, x);
-        var jt = 32 - jf * sgn;
-        var v2 = DoubleDouble.Multiply(v, dv, v, dv, out var dv2);
-        v *= -sgn;
-        dv *= -sgn;
-        var fh = CoreMathArcsine.Series(v, dv, v2, dv2, out var fl);
-        // pi/64 in three parts
-        var ph = jt * 0.04908738521234035;
-        var pl = 1.684469643174416e-16 * jt;
-        var ps = -3.917809439666406e-31 * jt;
-        var sh = DoubleDouble.TwoSum(fh, pl, out var sl);
-        ps = (fl + ps) + sl;
-        pl = sh;
-        ph = DoubleDouble.FastTwoSum(ph, pl, out pl);
-        pl = DoubleDouble.FastTwoSum(pl, ps, out ps);
-        ph = DoubleDouble.FastTwoSum(ph, pl, out pl);
-        pl = DoubleDouble.FastTwoSum(pl, ps, out ps);
-        return Round(x, ph, pl, ps);
-    }
-
-    // ph + pl, settling the cases where pl ends too close to a rounding boundary.
-    private static double Round(double x, double ph, double pl, double ps)
-    {
-        var t = BitConverter.DoubleToUInt64Bits(pl);
-        var exponent = (long)((t >> 52) & ExponentMask) - 1023;
-        var zeros = (int)Math.Min(Math.Max(52 - (107 + exponent), 0), MantissaWidth);
-        var m = (1UL << 52) - (1UL << zeros);
-        var half = zeros == 0 ? 1UL << 63 : 1UL << (zeros - 1);
-        if ((unchecked(t + half) & m) == 0)
-        {
-            switch (x)
-            {
-                case 0.999999999999936:
-                    return 3.5762786865234566e-07 + 1.3234889800848443e-23;
-                case 0.08298723566019295:
-                    return 1.4877135408445967 + 5.551115123125783e-17;
-                case 0.0009717008771394217:
-                    return 1.5698246257648432 + 1.6653345369377348e-16;
-                case 0.999999999999984:
-                    return 1.788139343261721e-07 + 6.617444900424222e-24;
-                case 0.038214879531014476:
-                    return 1.5325721397906955 - 1.5407439555097887e-33;
-                default:
-                    var w = BitConverter.DoubleToUInt64Bits(ps);
-                    t = ((w ^ t) >> 63) != 0 ? t - 1 : t + 1;
-                    pl = BitConverter.UInt64BitsToDouble(t);
-                    break;
-            }
-        }
-
-        return ph + pl;
-    }
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.Acos(Dint64.FromDouble(x)), out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.Acos, x);
 }

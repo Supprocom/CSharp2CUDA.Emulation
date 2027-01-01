@@ -299,4 +299,19 @@ internal static class SecondPass
             result[k] = Divide(One, FromDouble((2 * k) + 1));
         return result;
     }
+
+    // asin, acos.
+
+    // For 0 < |x| < 1.
+    internal static Dint64 Asin(in Dint64 x) => Atan2(x with { Sign = 0 }, OtherLeg(x)) with { Sign = x.Sign };
+
+    // For 0 < |x| < 1.
+    internal static Dint64 Acos(in Dint64 x)
+    {
+        var angle = Atan2(OtherLeg(x), x with { Sign = 0 });
+        return x.Sign == 0 ? angle : Subtract(Pi, angle);
+    }
+
+    // sqrt((1 - x)(1 + x)). For a double |x| >= 2^-74 both factors are exact; below, their error is under 2^-126.
+    private static Dint64 OtherLeg(in Dint64 x) => Sqrt(Multiply(Subtract(One, x), Add(One, x)));
 }

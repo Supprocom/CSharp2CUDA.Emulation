@@ -23,7 +23,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// Ported to C# from src/binary64/asin/asin.c at commit 441f0ee.
+// Ported to C# from src/binary64/asin/asin.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
@@ -36,13 +37,6 @@ internal static partial class CoreMathAsin
         OneBits = 0x7fe0000000000000UL, // 1
         InfinityBits = 0xffe0000000000000UL, // infinity
         TinyBits = 0x7cae26e892247decUL; // below it asin(x) rounds like x
-
-    // UGG override: UGG7001
-    // Why: these are the exception row width and the rounding-boundary window of CORE-MATH's asin.
-    private const int
-        Row = 3, // argument, result, correction
-        NearBits = 2, // bit patterns this near to half an ulp count as too close
-        FarExponents = 47; // exponents below half an ulp beyond which the tail counts as too close
 
     internal static double Asin(double x)
     {
@@ -94,65 +88,11 @@ internal static partial class CoreMathAsin
         fh = DoubleDouble.FastSum(f0h, f0l, fh, fl, out fl);
         var lb = fh + (fl - eps);
         var ub = fh + (fl + eps);
-        return lb == ub ? lb : Refine(x, lb);
+        return lb == ub ? lb : Undecided(x);
     }
 
-    private static double Refine(double x, double phi)
-    {
-        var jf = Math.Round(Math.Abs(phi) * 20.371832715762604, MidpointRounding.ToEven);
-        var v = CoreMathArcsine.Residual(x, (int)jf, out var dv);
-        var sgn = Math.CopySign(1.0, x);
-        var jt = jf * sgn;
-        var v2 = DoubleDouble.Multiply(v, dv, v, dv, out var dv2);
-        v *= sgn;
-        dv *= sgn;
-        var fh = CoreMathArcsine.Series(v, dv, v2, dv2, out var fl);
-        // pi/64 in three parts
-        var ph = jt * 0.04908738521234035;
-        var pl = jt * 1.684469643174416e-16;
-        var ps = jt * -3.917809439666406e-31;
-        pl = DoubleDouble.FastSum(fh, fl, pl, ps, out ps);
-        ph = DoubleDouble.FastTwoSum(ph, pl, out pl);
-        pl = DoubleDouble.FastTwoSum(pl, ps, out ps);
-        ph = DoubleDouble.FastTwoSum(ph, pl, out pl);
-        pl = DoubleDouble.FastTwoSum(pl, ps, out _);
-        var th = BitConverter.DoubleToUInt64Bits(ph);
-        var tl = BitConverter.DoubleToUInt64Bits(pl);
-        var tn = (th & (0x7ffUL << 52)) - (53UL << 52);
-        tl &= ~0UL >> 1;
-        var gap = unchecked(tn - tl);
-        var hard = gap <= NearBits || (gap >> 52) > FarExponents;
-        var result = ph + pl;
-        return hard ? Database(x, result) : result;
-    }
-
-    // Arguments too close to a rounding boundary for the accurate phase, sorted by |x|:
-    // (|x|, result, correction) per row.
-    private static double Database(double x, double fallback)
-    {
-        var ax = Math.Abs(x);
-        var a = 0;
-        var b = Exceptions.Length / Row;
-        while (a + 1 < b)
-        {
-            var m = (a + b) / 2;
-            if (Exceptions[Row * m] <= ax)
-            {
-                a = m;
-            }
-            else
-            {
-                b = m;
-            }
-        }
-
-        if (Exceptions[Row * a] != ax)
-        {
-            return fallback;
-        }
-
-        var high = Exceptions[Row * a + 1];
-        var low = Exceptions[Row * a + 2];
-        return x > 0 ? high + low : -high - low;
-    }
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.Asin(Dint64.FromDouble(x)), out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.Asin, x);
 }
