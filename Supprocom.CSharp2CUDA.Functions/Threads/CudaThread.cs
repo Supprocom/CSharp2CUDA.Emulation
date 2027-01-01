@@ -76,13 +76,14 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, 
     /// <summary>Gets or sets the last round in which <see cref="ClusterRuntime.CountMiss"/> counted this thread.</summary>
     public long MissRound { get; set; }
 
-    /// <summary>Resets thread state when starting a new block or cluster wave.</summary>
+    /// <summary>Ends the thread's wait: it waits for nothing, and its lane no longer counts as waiting.</summary>
     public void Leave()
     {
         WaitsFor = null;
         Block.ClearWaitingLane(this);
     }
 
+    /// <summary>Resets thread state when starting a new block or cluster wave.</summary>
     public void ResetForWave()
     {
         IsLive = true;

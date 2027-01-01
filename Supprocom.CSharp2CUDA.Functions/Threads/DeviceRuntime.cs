@@ -463,7 +463,8 @@ internal static unsafe class DeviceRuntime
         var current = CurrentGrid.Value;
         while (current is not null)
         {
-            if (current.Block is { } block && block.Shared.Contains(address))
+            if (current.Block is { } block
+                && Array.Exists(block.ClusterBlocks, member => member.Shared.Contains(address)))
             {
                 return true;
             }
