@@ -1,3 +1,6 @@
+using Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
+using Supprocom.CSharp2CUDA.Functions.CoreMath.Single;
+
 namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class ct
@@ -167,7 +170,7 @@ public static partial class ct
     [CudaName("cuda::tiles::pow")]
     public static tile<T, S> pow<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
-        MapBinary(x, y, static (a, b) => TileArithmetic.ApplyBinaryMath(a, b, TileArithmetic.PowF, TileArithmetic.PowD));
+        MapBinary(x, y, static (a, b) => TileArithmetic.ApplyBinaryMath(a, b, CoreMathPowf.Pow, CoreMathPow.Pow));
 
     /// <summary>Raises <paramref name="x"/> to the integer power <paramref name="exponent"/> element-wise using binary exponentiation.</summary>
     /// <remarks>
@@ -196,7 +199,7 @@ public static partial class ct
     [CudaName("cuda::tiles::atan2")]
     public static tile<T, S> atan2<T, S>(in tile<T, S> y, in tile<T, S> x)
         where S : struct, IShape =>
-        MapBinary(y, x, static (a, b) => TileArithmetic.ApplyBinaryMath(a, b, TileArithmetic.Atan2F, TileArithmetic.Atan2D));
+        MapBinary(y, x, static (a, b) => TileArithmetic.ApplyBinaryMath(a, b, CoreMathAtan2f.Atan2, CoreMathAtan2.Atan2));
 
     /// <summary>Computes element-wise minimum (suppresses single NaN by default).</summary>
     /// <remarks>
@@ -264,7 +267,7 @@ public static partial class ct
     [CudaName("cuda::tiles::exp")]
     public static tile<T, S> exp<T, S>(in tile<T, S> x)
         where S : struct, IShape =>
-        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.ExpF, TileArithmetic.ExpD));
+        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, CoreMathExpf.Exp, CoreMathExp.Exp));
 
     /// <summary>Computes element-wise <c>exp2(x)</c> using CORE-MATH.</summary>
     /// <remarks>
@@ -274,7 +277,7 @@ public static partial class ct
     [CudaName("cuda::tiles::exp2")]
     public static tile<T, S> exp2<T, S>(in tile<T, S> x)
         where S : struct, IShape =>
-        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.Exp2F, TileArithmetic.Exp2D));
+        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, CoreMathExp2f.Exp2, CoreMathExp2.Exp2));
 
     /// <summary>Computes element-wise <c>log(x)</c> using CORE-MATH.</summary>
     /// <remarks>
@@ -284,7 +287,7 @@ public static partial class ct
     [CudaName("cuda::tiles::log")]
     public static tile<T, S> log<T, S>(in tile<T, S> x)
         where S : struct, IShape =>
-        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.LogF, TileArithmetic.LogD));
+        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, CoreMathLogf.Log, CoreMathLog.Log));
 
     /// <summary>Computes element-wise <c>log2(x)</c> using CORE-MATH.</summary>
     /// <remarks>
@@ -294,7 +297,7 @@ public static partial class ct
     [CudaName("cuda::tiles::log2")]
     public static tile<T, S> log2<T, S>(in tile<T, S> x)
         where S : struct, IShape =>
-        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.Log2F, TileArithmetic.Log2D));
+        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, CoreMathLog2f.Log2, CoreMathLog2.Log2));
 
     /// <summary>Computes element-wise square root.</summary>
     /// <remarks>
@@ -314,7 +317,7 @@ public static partial class ct
     [CudaName("cuda::tiles::rsqrt")]
     public static tile<T, S> rsqrt<T, S>(in tile<T, S> x)
         where S : struct, IShape =>
-        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.RsqrtF, TileArithmetic.RsqrtD));
+        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, CoreMathRsqrtf.Rsqrt, CoreMathRsqrt.Rsqrt));
 
     /// <summary>Computes element-wise <c>sin(x)</c> using CORE-MATH.</summary>
     /// <remarks>
@@ -324,7 +327,7 @@ public static partial class ct
     [CudaName("cuda::tiles::sin")]
     public static tile<T, S> sin<T, S>(in tile<T, S> x)
         where S : struct, IShape =>
-        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.SinF, TileArithmetic.SinD));
+        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, CoreMathSinf.Sin, CoreMathSin.Sin));
 
     /// <summary>Computes element-wise <c>cos(x)</c> using CORE-MATH.</summary>
     /// <remarks>
@@ -334,7 +337,7 @@ public static partial class ct
     [CudaName("cuda::tiles::cos")]
     public static tile<T, S> cos<T, S>(in tile<T, S> x)
         where S : struct, IShape =>
-        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.CosF, TileArithmetic.CosD));
+        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, CoreMathCosf.Cos, CoreMathCos.Cos));
 
     /// <summary>Computes element-wise <c>tan(x)</c> using CORE-MATH.</summary>
     /// <remarks>
@@ -344,7 +347,7 @@ public static partial class ct
     [CudaName("cuda::tiles::tan")]
     public static tile<T, S> tan<T, S>(in tile<T, S> x)
         where S : struct, IShape =>
-        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.TanF, TileArithmetic.TanD));
+        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, CoreMathTanf.Tan, CoreMathTan.Tan));
 
     /// <summary>Computes element-wise <c>sinh(x)</c> using CORE-MATH.</summary>
     /// <remarks>
@@ -354,7 +357,7 @@ public static partial class ct
     [CudaName("cuda::tiles::sinh")]
     public static tile<T, S> sinh<T, S>(in tile<T, S> x)
         where S : struct, IShape =>
-        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.SinhF, TileArithmetic.SinhD));
+        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, CoreMathSinhf.Sinh, CoreMathSinh.Sinh));
 
     /// <summary>Computes element-wise <c>cosh(x)</c> using CORE-MATH.</summary>
     /// <remarks>
@@ -364,7 +367,7 @@ public static partial class ct
     [CudaName("cuda::tiles::cosh")]
     public static tile<T, S> cosh<T, S>(in tile<T, S> x)
         where S : struct, IShape =>
-        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.CoshF, TileArithmetic.CoshD));
+        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, CoreMathCoshf.Cosh, CoreMathCosh.Cosh));
 
     /// <summary>Computes element-wise <c>tanh(x)</c> using CORE-MATH.</summary>
     /// <remarks>
@@ -374,7 +377,7 @@ public static partial class ct
     [CudaName("cuda::tiles::tanh")]
     public static tile<T, S> tanh<T, S>(in tile<T, S> x)
         where S : struct, IShape =>
-        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.TanhF, TileArithmetic.TanhD));
+        MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, CoreMathTanhf.Tanh, CoreMathTanh.Tanh));
 
     /// <summary>Rounds each element toward negative infinity.</summary>
     /// <remarks>

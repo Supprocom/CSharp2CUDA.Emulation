@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
-using Supprocom.CSharp2CUDA.Functions.CoreMath.Single;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -119,58 +117,6 @@ internal static class TileArithmetic
 
     internal static T FlushSubnormal<T>(T value, subnormals_rounding_mode subnormals) =>
         subnormals == subnormals_rounding_mode.round_subnormals_to_zero ? Numbers<T>.Of.Flush(value) : value;
-
-    internal static float ExpF(float x) => CoreMathExpf.Exp(x);
-
-    internal static double ExpD(double x) => CoreMathExp.Exp(x);
-
-    internal static float Exp2F(float x) => CoreMathExp2f.Exp2(x);
-
-    internal static double Exp2D(double x) => CoreMathExp2.Exp2(x);
-
-    internal static float LogF(float x) => CoreMathLogf.Log(x);
-
-    internal static double LogD(double x) => CoreMathLog.Log(x);
-
-    internal static float Log2F(float x) => CoreMathLog2f.Log2(x);
-
-    internal static double Log2D(double x) => CoreMathLog2.Log2(x);
-
-    internal static float RsqrtF(float x) => CoreMathRsqrtf.Rsqrt(x);
-
-    internal static double RsqrtD(double x) => CoreMathRsqrt.Rsqrt(x);
-
-    internal static float SinF(float x) => CoreMathSinf.Sin(x);
-
-    internal static double SinD(double x) => CoreMathSin.Sin(x);
-
-    internal static float CosF(float x) => CoreMathCosf.Cos(x);
-
-    internal static double CosD(double x) => CoreMathCos.Cos(x);
-
-    internal static float TanF(float x) => CoreMathTanf.Tan(x);
-
-    internal static double TanD(double x) => CoreMathTan.Tan(x);
-
-    internal static float SinhF(float x) => CoreMathSinhf.Sinh(x);
-
-    internal static double SinhD(double x) => CoreMathSinh.Sinh(x);
-
-    internal static float CoshF(float x) => CoreMathCoshf.Cosh(x);
-
-    internal static double CoshD(double x) => CoreMathCosh.Cosh(x);
-
-    internal static float TanhF(float x) => CoreMathTanhf.Tanh(x);
-
-    internal static double TanhD(double x) => CoreMathTanh.Tanh(x);
-
-    internal static float PowF(float x, float y) => CoreMathPowf.Pow(x, y);
-
-    internal static double PowD(double x, double y) => CoreMathPow.Pow(x, y);
-
-    internal static float Atan2F(float y, float x) => CoreMathAtan2f.Atan2(y, x);
-
-    internal static double Atan2D(double y, double x) => CoreMathAtan2.Atan2(y, x);
 
     private static TTo As<TFrom, TTo>(TFrom value) =>
         value is TTo result ? result : throw new UnreachableException($"Expected {typeof(TTo).Name}.");
