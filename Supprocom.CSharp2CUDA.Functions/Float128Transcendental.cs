@@ -80,325 +80,154 @@ internal static class Float128Transcendental
 
     internal static UInt128 Exp(UInt128 bits)
     {
-        var negative = IsNeg(bits);
         var magnitude = bits & MagnitudeMask;
         if (magnitude > InfBits)
         {
             return QuietNanBits;
         }
 
-        if (magnitude == InfBits)
+        if (magnitude >= Pow2Exact(ExpOverflowTop + 1))
         {
-            return negative ? UInt128.Zero : InfBits;
+            return IsNeg(bits) ? UInt128.Zero : InfBits;
         }
 
-        if (magnitude == UInt128.Zero)
-        {
-            return OneBits;
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        var top = TopBit(mantissa, exponent);
-        if (top > ExpOverflowTop)
-        {
-            return negative ? UInt128.Zero : InfBits;
-        }
-
-        if (top < TinyOneExp)
+        if (magnitude < Pow2Exact(TinyOneExp))
         {
             return OneBits;
         }
 
-        var input = new BigFloat(negative ? -mantissa : mantissa, exponent);
-        return ZivRound(false, precision => ExpBigFloat(input, precision + ExtraGuardBits), DefaultErrorBits);
+        var input = SignedValue(bits);
+        return ZivRound(false, work => ExpBigFloat(input, work));
     }
 
     internal static UInt128 Exp2(UInt128 bits)
     {
-        var negative = IsNeg(bits);
         var magnitude = bits & MagnitudeMask;
         if (magnitude > InfBits)
         {
             return QuietNanBits;
         }
 
-        if (magnitude == InfBits)
+        if (magnitude >= Pow2Exact(Exp2OverflowTop + 1))
         {
-            return negative ? UInt128.Zero : InfBits;
-        }
-
-        if (magnitude == UInt128.Zero)
-        {
-            return OneBits;
+            return IsNeg(bits) ? UInt128.Zero : InfBits;
         }
 
         var (mantissa, exponent) = SplitStripped(magnitude);
-        var top = TopBit(mantissa, exponent);
-        if (top > Exp2OverflowTop)
-        {
-            return negative ? UInt128.Zero : InfBits;
-        }
-
-        if (exponent >= 0)
+        if (magnitude != UInt128.Zero && exponent >= 0)
         {
             var exactInt = (int)(mantissa << exponent);
-            return Pow2Exact(negative ? -exactInt : exactInt);
+            return Pow2Exact(IsNeg(bits) ? -exactInt : exactInt);
         }
 
-        if (top < TinyOneExp)
+        if (magnitude < Pow2Exact(TinyOneExp))
         {
             return OneBits;
         }
 
-        var input = new BigFloat(negative ? -mantissa : mantissa, exponent);
-        return ZivRound(false, precision => Exp2BigFloat(input, precision + ExtraGuardBits), DefaultErrorBits);
+        var input = SignedValue(bits);
+        return ZivRound(false, work => Exp2BigFloat(input, work));
     }
 
     internal static UInt128 Exp10(UInt128 bits)
     {
-        var negative = IsNeg(bits);
         var magnitude = bits & MagnitudeMask;
         if (magnitude > InfBits)
         {
             return QuietNanBits;
         }
 
-        if (magnitude == InfBits)
+        if (magnitude >= Pow2Exact(Exp10OverflowTop + 1))
         {
-            return negative ? UInt128.Zero : InfBits;
-        }
-
-        if (magnitude == UInt128.Zero)
-        {
-            return OneBits;
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        var top = TopBit(mantissa, exponent);
-        if (top > Exp10OverflowTop)
-        {
-            return negative ? UInt128.Zero : InfBits;
+            return IsNeg(bits) ? UInt128.Zero : InfBits;
         }
 
         // Here |x| < 2^14, so an integer fits in an int.
-        if (exponent >= 0 && (int)(mantissa << exponent) <= Exp10ExactIntBound)
+        var (mantissa, exponent) = SplitStripped(magnitude);
+        if (magnitude != UInt128.Zero && exponent >= 0 && (int)(mantissa << exponent) <= Exp10ExactIntBound)
         {
             var power = BigInteger.Pow(BigTen, (int)(mantissa << exponent));
-            return negative ? RoundReciprocal(false, power, 0) : Round(false, power, 0, sticky: false);
+            return IsNeg(bits) ? RoundReciprocal(false, power, 0) : Round(false, power, 0, sticky: false);
         }
 
-        if (top < TinyExp10Exp)
+        if (magnitude < Pow2Exact(TinyExp10Exp))
         {
             return OneBits;
         }
 
-        var input = new BigFloat(negative ? -mantissa : mantissa, exponent);
-        return ZivRound(
-            false,
-            precision =>
-            {
-                var work = precision + ExtraGuardBits;
-                return ExpBigFloat(Multiply(input, GetLn10(work), work), work);
-            },
-            DefaultErrorBits);
+        var input = SignedValue(bits);
+        return ZivRound(false, work => ExpBigFloat(Multiply(input, GetLn10(work), work), work));
     }
 
     internal static UInt128 Expm1(UInt128 bits)
     {
-        var negative = IsNeg(bits);
         var magnitude = bits & MagnitudeMask;
         if (magnitude > InfBits)
         {
             return QuietNanBits;
         }
 
-        if (magnitude == UInt128.Zero)
+        if (magnitude < Pow2Exact(TinyOneExp))
         {
             return bits;
         }
 
-        if (magnitude == InfBits)
-        {
-            return negative ? NegativeOneBits : InfBits;
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        var top = TopBit(mantissa, exponent);
-        if (!negative && top > ExpOverflowTop)
+        if (!IsNeg(bits) && magnitude >= Pow2Exact(ExpOverflowTop + 1))
         {
             return InfBits;
         }
 
-        if (negative && top > Expm1NegSaturateTop)
+        if (IsNeg(bits) && magnitude >= Pow2Exact(Expm1NegSaturateTop + 1))
         {
             return NegativeOneBits;
         }
 
-        if (top < TinyOneExp)
-        {
-            return bits;
-        }
-
-        var input = new BigFloat(negative ? -mantissa : mantissa, exponent);
-        return ZivRoundSigned(precision => Expm1BigFloat(input, precision + ExtraGuardBits), DefaultErrorBits);
+        var input = SignedValue(bits);
+        return ZivRound(false, work => Expm1BigFloat(input, work));
     }
 
-    internal static UInt128 Log(UInt128 bits)
-    {
-        var negative = IsNeg(bits);
-        var magnitude = bits & MagnitudeMask;
-        if (magnitude > InfBits)
-        {
-            return QuietNanBits;
-        }
+    internal static UInt128 Log(UInt128 bits) => Logarithm(bits, static (_, _) => null, LnBigFloat);
 
-        if (magnitude == UInt128.Zero)
-        {
-            return NegInfBits;
-        }
+    internal static UInt128 Log2(UInt128 bits) =>
+        Logarithm(
+            bits,
+            static (mantissa, exponent) => mantissa.IsOne ? FromInt64(exponent) : null,
+            static (input, work) => Divide(LnBigFloat(input, work), GetLn2(work), work));
 
-        if (negative)
-        {
-            return QuietNanBits;
-        }
-
-        if (magnitude == InfBits)
-        {
-            return InfBits;
-        }
-
-        if (magnitude == OneBits)
-        {
-            return UInt128.Zero;
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        var input = new BigFloat(mantissa, exponent);
-        return ZivRoundSigned(precision => LnBigFloat(input, precision + ExtraGuardBits), DefaultErrorBits);
-    }
-
-    internal static UInt128 Log2(UInt128 bits)
-    {
-        var negative = IsNeg(bits);
-        var magnitude = bits & MagnitudeMask;
-        if (magnitude > InfBits)
-        {
-            return QuietNanBits;
-        }
-
-        if (magnitude == UInt128.Zero)
-        {
-            return NegInfBits;
-        }
-
-        if (negative)
-        {
-            return QuietNanBits;
-        }
-
-        if (magnitude == InfBits)
-        {
-            return InfBits;
-        }
-
-        if (magnitude == OneBits)
-        {
-            return UInt128.Zero;
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        if (mantissa.IsOne)
-        {
-            return FromInt64(exponent);
-        }
-
-        var input = new BigFloat(mantissa, exponent);
-        return ZivRoundSigned(
-            precision =>
-            {
-                var work = precision + ExtraGuardBits;
-                return Divide(LnBigFloat(input, work), GetLn2(work), work);
-            },
-            DefaultErrorBits);
-    }
-
-    internal static UInt128 Log10(UInt128 bits)
-    {
-        var negative = IsNeg(bits);
-        var magnitude = bits & MagnitudeMask;
-        if (magnitude > InfBits)
-        {
-            return QuietNanBits;
-        }
-
-        if (magnitude == UInt128.Zero)
-        {
-            return NegInfBits;
-        }
-
-        if (negative)
-        {
-            return QuietNanBits;
-        }
-
-        if (magnitude == InfBits)
-        {
-            return InfBits;
-        }
-
-        if (magnitude == OneBits)
-        {
-            return UInt128.Zero;
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        if (exponent >= 0 && exponent <= Log10ExactMaxPower && mantissa == BigInteger.Pow(BigFive, exponent))
-        {
-            return FromInt64(exponent);
-        }
-
-        var input = new BigFloat(mantissa, exponent);
-        return ZivRoundSigned(
-            precision =>
-            {
-                var work = precision + ExtraGuardBits;
-                return Divide(LnBigFloat(input, work), GetLn10(work), work);
-            },
-            DefaultErrorBits);
-    }
+    internal static UInt128 Log10(UInt128 bits) =>
+        Logarithm(
+            bits,
+            static (mantissa, exponent) =>
+                exponent >= 0 && exponent <= Log10ExactMaxPower && mantissa == BigInteger.Pow(BigFive, exponent)
+                    ? FromInt64(exponent)
+                    : null,
+            static (input, work) => Divide(LnBigFloat(input, work), GetLn10(work), work));
 
     internal static UInt128 Log1p(UInt128 bits)
     {
-        var negative = IsNeg(bits);
         var magnitude = bits & MagnitudeMask;
         if (magnitude > InfBits)
         {
             return QuietNanBits;
         }
 
-        if (magnitude == UInt128.Zero)
+        if (magnitude < Pow2Exact(TinyOneExp))
         {
             return bits;
         }
 
-        if (magnitude == InfBits)
-        {
-            return negative ? QuietNanBits : InfBits;
-        }
-
-        if (negative && magnitude >= OneBits)
+        if (IsNeg(bits) && magnitude >= OneBits)
         {
             return magnitude == OneBits ? NegInfBits : QuietNanBits;
         }
 
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        if (TopBit(mantissa, exponent) < TinyOneExp)
+        if (magnitude == InfBits)
         {
-            return bits;
+            return InfBits;
         }
 
-        var input = new BigFloat(negative ? -mantissa : mantissa, exponent);
-        return ZivRoundSigned(precision => Log1pBigFloat(input, precision + ExtraGuardBits), DefaultErrorBits);
+        var input = SignedValue(bits);
+        return ZivRound(false, work => Log1pBigFloat(input, work));
     }
 
     internal static UInt128 Pow(UInt128 bitsX, UInt128 bitsY)
@@ -428,34 +257,10 @@ internal static class Float128Transcendental
         return PowFiniteNonZero(absX, absY, yNeg, negResult, sign);
     }
 
-    internal static UInt128 Sin(UInt128 bits)
-    {
-        var magnitude = bits & MagnitudeMask;
-        if (magnitude >= InfBits)
-        {
-            return QuietNanBits;
-        }
-
-        if (magnitude == UInt128.Zero)
-        {
-            return bits;
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        if (TopBit(mantissa, exponent) < TinyLinearExp)
-        {
-            return bits;
-        }
-
-        var negative = IsNeg(bits);
-        return ZivRoundSigned(
-            precision =>
-            {
-                var (sinVal, _) = SinCosBigFloat(mantissa, exponent, precision + ExtraGuardBits);
-                return negative ? Negate(sinVal) : sinVal;
-            },
-            DefaultErrorBits);
-    }
+    internal static UInt128 Sin(UInt128 bits) =>
+        (bits & MagnitudeMask) == InfBits
+            ? QuietNanBits
+            : Odd(bits, static (x, work) => SinCosBigFloat(x.Mantissa, x.Exponent, work).Sin);
 
     internal static UInt128 Cos(UInt128 bits)
     {
@@ -465,90 +270,39 @@ internal static class Float128Transcendental
             return QuietNanBits;
         }
 
-        if (magnitude == UInt128.Zero)
+        if (magnitude < Pow2Exact(TinyLinearExp))
         {
             return OneBits;
         }
 
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        if (TopBit(mantissa, exponent) < TinyLinearExp)
-        {
-            return OneBits;
-        }
-
-        return ZivRoundSigned(
-            precision =>
-            {
-                var (_, cosVal) = SinCosBigFloat(mantissa, exponent, precision + ExtraGuardBits);
-                return cosVal;
-            },
-            DefaultErrorBits);
+        var x = SplitStripped(magnitude);
+        return ZivRound(false, work => SinCosBigFloat(x.Mantissa, x.Exponent, work).Cos);
     }
 
-    internal static UInt128 Tan(UInt128 bits)
-    {
-        var magnitude = bits & MagnitudeMask;
-        if (magnitude >= InfBits)
-        {
-            return QuietNanBits;
-        }
-
-        if (magnitude == UInt128.Zero)
-        {
-            return bits;
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        if (TopBit(mantissa, exponent) < TinyLinearExp)
-        {
-            return bits;
-        }
-
-        var negative = IsNeg(bits);
-        return ZivRoundSigned(
-            precision =>
+    internal static UInt128 Tan(UInt128 bits) =>
+        (bits & MagnitudeMask) == InfBits
+            ? QuietNanBits
+            : Odd(bits, static (x, work) =>
             {
-                var work = precision + ExtraGuardBits;
-                var (sinVal, cosVal) = SinCosBigFloat(mantissa, exponent, work);
-                var result = Divide(sinVal, cosVal, work);
-                return negative ? Negate(result) : result;
-            },
-            DefaultErrorBits);
-    }
+                var (sinVal, cosVal) = SinCosBigFloat(x.Mantissa, x.Exponent, work);
+                return Divide(sinVal, cosVal, work);
+            });
 
     internal static UInt128 Asin(UInt128 bits)
     {
         var magnitude = bits & MagnitudeMask;
-        if (magnitude > InfBits || magnitude > OneBits)
+        if (magnitude > OneBits)
         {
             return QuietNanBits;
         }
 
-        if (magnitude == UInt128.Zero)
-        {
-            return bits;
-        }
-
-        var sign = bits & SignMask;
-        if (magnitude == OneBits)
-        {
-            return sign | HalfPiRounded();
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        if (TopBit(mantissa, exponent) < TinyLinearExp)
-        {
-            return bits;
-        }
-
-        var xAbs = new BigFloat(mantissa, exponent);
-        return ZivRound(IsNeg(bits), precision => AsinPositive(xAbs, precision + ExtraGuardBits), DefaultErrorBits);
+        return magnitude == OneBits ? (bits & SignMask) | HalfPiRounded() : Odd(bits, AsinPositive);
     }
 
     internal static UInt128 Acos(UInt128 bits)
     {
         var magnitude = bits & MagnitudeMask;
-        if (magnitude > InfBits || magnitude > OneBits)
+        if (magnitude > OneBits)
         {
             return QuietNanBits;
         }
@@ -563,85 +317,30 @@ internal static class Float128Transcendental
             return PiRounded();
         }
 
-        if (magnitude == UInt128.Zero)
-        {
-            return HalfPiRounded();
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        if (TopBit(mantissa, exponent) < TinyOneExp)
+        if (magnitude < Pow2Exact(TinyOneExp))
         {
             return HalfPiRounded();
         }
 
         var negative = IsNeg(bits);
-        var xAbs = new BigFloat(mantissa, exponent);
-        return ZivRound(false, precision => AcosBigFloat(xAbs, negative, precision + ExtraGuardBits), DefaultErrorBits);
+        var xAbs = SplitStripped(magnitude);
+        return ZivRound(false, work => AcosBigFloat(xAbs, negative, work));
     }
 
     internal static UInt128 Atan(UInt128 bits)
     {
         var magnitude = bits & MagnitudeMask;
-        if (magnitude > InfBits)
-        {
-            return QuietNanBits;
-        }
-
-        if (magnitude == UInt128.Zero)
-        {
-            return bits;
-        }
-
-        var sign = bits & SignMask;
-        if (magnitude == InfBits)
-        {
-            return sign | HalfPiRounded();
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        var top = TopBit(mantissa, exponent);
-        if (top < TinyLinearExp)
-        {
-            return bits;
-        }
-
-        if (top > AtanLargeExp)
-        {
-            return sign | HalfPiRounded();
-        }
-
-        var xAbs = new BigFloat(mantissa, exponent);
-        return ZivRound(IsNeg(bits), precision => AtanPositive(xAbs, precision + ExtraGuardBits), DefaultErrorBits);
+        return magnitude >= Pow2Exact(AtanLargeExp + 1) && magnitude <= InfBits
+            ? (bits & SignMask) | HalfPiRounded()
+            : Odd(bits, AtanPositive);
     }
 
     internal static UInt128 Sinh(UInt128 bits)
     {
         var magnitude = bits & MagnitudeMask;
-        if (magnitude > InfBits)
-        {
-            return QuietNanBits;
-        }
-
-        if (magnitude == UInt128.Zero || magnitude == InfBits)
-        {
-            return bits;
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        var top = TopBit(mantissa, exponent);
-        var sign = bits & SignMask;
-        if (top > ExpOverflowTop)
-        {
-            return sign | InfBits;
-        }
-
-        if (top < TinyLinearExp)
-        {
-            return bits;
-        }
-
-        var xAbs = new BigFloat(mantissa, exponent);
-        return ZivRound(IsNeg(bits), precision => SinhPositive(xAbs, precision + ExtraGuardBits), DefaultErrorBits);
+        return magnitude >= Pow2Exact(ExpOverflowTop + 1) && magnitude <= InfBits
+            ? (bits & SignMask) | InfBits
+            : Odd(bits, SinhPositive);
     }
 
     internal static UInt128 Cosh(UInt128 bits)
@@ -652,98 +351,36 @@ internal static class Float128Transcendental
             return QuietNanBits;
         }
 
-        if (magnitude == InfBits)
+        if (magnitude >= Pow2Exact(ExpOverflowTop + 1))
         {
             return InfBits;
         }
 
-        if (magnitude == UInt128.Zero)
+        if (magnitude < Pow2Exact(TinyLinearExp))
         {
             return OneBits;
         }
 
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        var top = TopBit(mantissa, exponent);
-        if (top > ExpOverflowTop)
-        {
-            return InfBits;
-        }
-
-        if (top < TinyLinearExp)
-        {
-            return OneBits;
-        }
-
-        var xAbs = new BigFloat(mantissa, exponent);
-        return ZivRound(false, precision => CoshPositive(xAbs, precision + ExtraGuardBits), DefaultErrorBits);
+        var xAbs = SplitStripped(magnitude);
+        return ZivRound(false, work => CoshPositive(xAbs, work));
     }
 
     internal static UInt128 Tanh(UInt128 bits)
     {
         var magnitude = bits & MagnitudeMask;
-        if (magnitude > InfBits)
-        {
-            return QuietNanBits;
-        }
-
-        if (magnitude == UInt128.Zero)
-        {
-            return bits;
-        }
-
-        var sign = bits & SignMask;
-        if (magnitude == InfBits)
-        {
-            return sign | OneBits;
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        var top = TopBit(mantissa, exponent);
-        if (top > TanhSaturateTop)
-        {
-            return sign | OneBits;
-        }
-
-        if (top < TinyLinearExp)
-        {
-            return bits;
-        }
-
-        var twiceX = new BigFloat(mantissa, exponent + 1);
-        return ZivRound(
-            IsNeg(bits),
-            precision =>
+        return magnitude >= Pow2Exact(TanhSaturateTop + 1) && magnitude <= InfBits
+            ? (bits & SignMask) | OneBits
+            : Odd(bits, static (x, work) =>
             {
-                var work = precision + ExtraGuardBits;
-                var exp2m1 = Expm1BigFloat(twiceX, work);
+                var exp2m1 = Expm1BigFloat(ScalePow2(x, 1), work);
                 return Divide(exp2m1, Add(exp2m1, BigTwo, work), work);
-            },
-            DefaultErrorBits);
+            });
     }
 
-    internal static UInt128 Asinh(UInt128 bits)
-    {
-        var magnitude = bits & MagnitudeMask;
-        if (magnitude > InfBits)
-        {
-            return QuietNanBits;
-        }
-
-        if (magnitude == UInt128.Zero || magnitude == InfBits)
-        {
-            return bits;
-        }
-
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        var top = TopBit(mantissa, exponent);
-        if (top < TinyLinearExp)
-        {
-            return bits;
-        }
-
-        var xAbs = new BigFloat(mantissa, exponent);
-        return ZivRound(IsNeg(bits), precision => AsinhPositive(xAbs, top, precision + ExtraGuardBits), DefaultErrorBits);
-    }
+    internal static UInt128 Asinh(UInt128 bits) =>
+        (bits & MagnitudeMask) == InfBits
+            ? bits
+            : Odd(bits, static (x, work) => AsinhPositive(x, TopBit(x.Mantissa, x.Exponent), work));
 
     internal static UInt128 Acosh(UInt128 bits)
     {
@@ -763,48 +400,77 @@ internal static class Float128Transcendental
             return UInt128.Zero;
         }
 
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        var top = TopBit(mantissa, exponent);
-        var xAbs = new BigFloat(mantissa, exponent);
-        return ZivRound(false, precision => AcoshBigFloat(xAbs, top, precision + ExtraGuardBits), DefaultErrorBits);
+        var xAbs = SplitStripped(magnitude);
+        var top = TopBit(xAbs.Mantissa, xAbs.Exponent);
+        return ZivRound(false, work => AcoshBigFloat(xAbs, top, work));
     }
 
     internal static UInt128 Atanh(UInt128 bits)
     {
         var magnitude = bits & MagnitudeMask;
-        if (magnitude > InfBits || magnitude > OneBits)
+        if (magnitude > OneBits)
+        {
+            return QuietNanBits;
+        }
+
+        return magnitude == OneBits
+            ? (bits & SignMask) | InfBits
+            : Odd(bits, static (x, work) =>
+            {
+                var arg = Divide(ScalePow2(x, 1), AddExact(BigOne, Negate(x)), work);
+                return ScalePow2(Log1pBigFloat(arg, work), -1);
+            });
+    }
+
+    // Log, Log2 and Log10: the same special values and exact one; only the exact powers and the quotient differ.
+    private static UInt128 Logarithm(UInt128 bits, Func<BigInteger, int, UInt128?> exact, Func<BigFloat, int, BigFloat> compute)
+    {
+        var magnitude = bits & MagnitudeMask;
+        if (magnitude > InfBits)
         {
             return QuietNanBits;
         }
 
         if (magnitude == UInt128.Zero)
         {
-            return bits;
+            return NegInfBits;
         }
 
-        var sign = bits & SignMask;
+        if (IsNeg(bits))
+        {
+            return QuietNanBits;
+        }
+
+        if (magnitude == InfBits)
+        {
+            return InfBits;
+        }
+
         if (magnitude == OneBits)
         {
-            return sign | InfBits;
+            return UInt128.Zero;
         }
 
-        var (mantissa, exponent) = SplitStripped(magnitude);
-        if (TopBit(mantissa, exponent) < TinyLinearExp)
+        var input = SplitStripped(magnitude);
+        return exact(input.Mantissa, input.Exponent) ?? ZivRound(false, work => compute(input, work));
+    }
+
+    // NaN gives the canonical NaN and everything below 2^-60, zero included, the argument itself. Otherwise the result for |x| takes the sign of x.
+    private static UInt128 Odd(UInt128 bits, Func<BigFloat, int, BigFloat> compute)
+    {
+        var magnitude = bits & MagnitudeMask;
+        if (magnitude > InfBits)
+        {
+            return QuietNanBits;
+        }
+
+        if (magnitude < Pow2Exact(TinyLinearExp))
         {
             return bits;
         }
 
-        var xAbs = new BigFloat(mantissa, exponent);
-        return ZivRound(
-            IsNeg(bits),
-            precision =>
-            {
-                var work = precision + ExtraGuardBits;
-                var oneMinus = AddExact(BigOne, Negate(xAbs));
-                var arg = Divide(new BigFloat(mantissa, exponent + 1), oneMinus, work);
-                return ScalePow2(Log1pBigFloat(arg, work), -1);
-            },
-            DefaultErrorBits);
+        var x = SplitStripped(magnitude);
+        return ZivRound(IsNeg(bits), work => compute(x, work));
     }
 
     internal static UInt128 Hypot(UInt128 bitsX, UInt128 bitsY)
@@ -833,7 +499,7 @@ internal static class Float128Transcendental
 
         var (mx, ex) = SplitStripped(absX);
         var (my, ey) = SplitStripped(absY);
-        var topDiff = (ex + (int)mx.GetBitLength()) - (ey + (int)my.GetBitLength());
+        var topDiff = TopBit(mx, ex) - TopBit(my, ey);
         if (topDiff > HypotExponentGapLimit)
         {
             return absX;
@@ -1385,27 +1051,14 @@ internal static class Float128Transcendental
         return sum;
     }
 
-    private static UInt128 ZivRound(bool negative, Func<int, BigFloat> compute, int errorBits)
+    // Doubles the precision until both ends of the error bracket round to the same bits; negate flips the sign of the value.
+    private static UInt128 ZivRound(bool negate, Func<int, BigFloat> compute)
     {
         var precision = InitialPrecision;
         while (true)
         {
-            if (TryRound(negative, compute(precision), errorBits, out var rounded))
-            {
-                return rounded;
-            }
-
-            precision *= Two;
-        }
-    }
-
-    private static UInt128 ZivRoundSigned(Func<int, BigFloat> compute, int errorBits)
-    {
-        var precision = InitialPrecision;
-        while (true)
-        {
-            var value = compute(precision);
-            if (TryRound(value.Mantissa.Sign < 0, value, errorBits, out var rounded))
+            var value = compute(precision + ExtraGuardBits);
+            if (TryRound((value.Mantissa.Sign < 0) != negate, value, DefaultErrorBits, out var rounded))
             {
                 return rounded;
             }
@@ -1706,6 +1359,12 @@ internal static class Float128Transcendental
         }
 
         return negative ? -rounded : rounded;
+    }
+
+    private static BigFloat SignedValue(UInt128 bits)
+    {
+        var value = SplitStripped(bits & MagnitudeMask);
+        return IsNeg(bits) ? Negate(value) : value;
     }
 
     private static UInt128 Pow2Exact(int exponent)
