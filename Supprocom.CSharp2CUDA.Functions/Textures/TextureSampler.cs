@@ -109,18 +109,25 @@ internal static unsafe class TextureSampler
     private readonly struct AxisSample(int index0, int index1, ulong weight0, ulong weight1)
     {
         public readonly int Index0 = index0;
-        public readonly int Index1 = index1;
-        public readonly ulong Weight0 = weight0;
-        public readonly ulong Weight1 = weight1;
+        private readonly int _index1 = index1;
+        private readonly ulong _weight0 = weight0;
+        private readonly ulong _weight1 = weight1;
+
+        public static AxisSample One(int index) => new(index, index, 1UL, 0UL);
+
+        public int Index(int tap) => tap == 0 ? Index0 : _index1;
+
+        public ulong Weight(int tap) => tap == 0 ? _weight0 : _weight1;
     }
 
+    // The texels that a read takes along each axis. SeamlessFace is set where they may lie beyond the edge of that face.
     [StructLayout(LayoutKind.Auto)]
-    private readonly struct CubeSelection(int face, double m, double s, double t)
+    private readonly struct Taps(AxisSample x, AxisSample y, AxisSample z, int? seamlessFace = null)
     {
-        public readonly int Face = face;
-        public readonly double M = m;
-        public readonly double S = s;
-        public readonly double T = t;
+        public readonly AxisSample X = x;
+        public readonly AxisSample Y = y;
+        public readonly AxisSample Z = z;
+        public readonly int? SeamlessFace = seamlessFace;
     }
 
     /// <summary>Decodes one floating-point component from a resident texel pointer.</summary>
@@ -187,7 +194,7 @@ internal static unsafe class TextureSampler
         where T : unmanaged
     {
         var entry = TextureRegistry.GetTextureObject(texObj.Handle);
-        var kind = ValidateReturnType<T>(entry, nameof(texObj));
+        var kind = ValidateReturnType<T>(entry, entry.ComponentCount, "Generic return type does not match the texture channel format and read mode.", nameof(texObj));
         if (entry.ResourceDesc.resType == cudaResourceType.cudaResourceTypePitch2D)
         {
             throw new ArgumentException("Texture resource does not support tex1Dfetch.", nameof(texObj));
@@ -223,7 +230,7 @@ internal static unsafe class TextureSampler
         where T : unmanaged
     {
         var entry = TextureRegistry.GetTextureObject(texObj.Handle);
-        var kind = ValidateReturnType<T>(entry, nameof(texObj));
+        var kind = ValidateReturnType<T>(entry, entry.ComponentCount, "Generic return type does not match the texture channel format and read mode.", nameof(texObj));
         isResident = true;
         return IsMipmapped(entry, nameof(texObj))
             ? SampleMipmapped<T>(entry, dim, in coords, kind, hasLevel ? level : 0.0f, ref isResident)
@@ -249,7 +256,7 @@ internal static unsafe class TextureSampler
         where T : unmanaged
     {
         var entry = TextureRegistry.GetTextureObject(texObj.Handle);
-        var kind = ValidateReturnType<T>(entry, nameof(texObj));
+        var kind = ValidateReturnType<T>(entry, entry.ComponentCount, "Generic return type does not match the texture channel format and read mode.", nameof(texObj));
         isResident = true;
         return IsMipmapped(entry, nameof(texObj))
             ? SampleMipmapped<T>(entry, dim, in coords, kind, ComputeGradLevel(dim, in coords, entry.Levels[0], dx, dy), ref isResident)
@@ -273,7 +280,7 @@ internal static unsafe class TextureSampler
             throw new ArgumentException("tex2Dgather requires a 2D CUDA array created with cudaArrayTextureGather.", nameof(texObj));
         }
 
-        var kind = ValidateGatherReturnType<T>(entry, nameof(texObj));
+        var kind = ValidateReturnType<T>(entry, QuadComponents, "Generic return type does not match the texture gather return type.", nameof(texObj));
         if ((uint)comp >= (uint)entry.ComponentCount)
         {
             throw new ArgumentException("Component index is out of range for the texture channel format.", nameof(comp));
@@ -282,8 +289,8 @@ internal static unsafe class TextureSampler
         var am0 = entry.TextureDesc.addressMode[0];
         var am1 = entry.TextureDesc.addressMode[1];
         var normalized = entry.TextureDesc.normalizedCoords != Disabled;
-        var i = ComputeLinearBaseIndex(x, plane.Width, am0, normalized);
-        var j = ComputeLinearBaseIndex(y, plane.Height, am1, normalized);
+        var i = LinearPosition(x, plane.Width, am0, normalized) >> FilterShift;
+        var j = LinearPosition(y, plane.Height, am1, normalized) >> FilterShift;
         var i0 = ApplyAddressMode(i, (long)plane.Width, am0);
         var i1 = ApplyAddressMode(i + 1, (long)plane.Width, am0);
         var j0 = ApplyAddressMode(j, (long)plane.Height, am1);
@@ -338,33 +345,8 @@ internal static unsafe class TextureSampler
         var q = (long)Math.Floor((clamped * FilterScale) + HalfStep);
         var d = (int)(q >> FilterShift);
         var f = (ulong)(q & FilterMask);
-        var d0 = Math.Clamp(d, 0, lastLevel);
-        var d1 = Math.Clamp(d + 1, 0, lastLevel);
-        var w0 = FilterSteps - f;
-        var w1 = f;
-        var plane0 = entry.Levels[d0];
-        var plane1 = entry.Levels[d1];
-        var sRgb = AppliesSrgb(entry);
-        var spatialShift = GetSpatialWeightShift(dim, entry.TextureDesc.filterMode == cudaTextureFilterMode.cudaFilterModeLinear);
-
-        Span<float> c = stackalloc float[QuadComponents];
-        for (var comp = 0; comp < entry.ComponentCount; comp++)
-        {
-            var acc = TexAccumulator.Create();
-            if (w0 != 0)
-            {
-                AccumulatePlaneComponent(plane0, entry.TextureDesc, dim, in coords, comp, sRgb, w0, ref acc, ref isResident);
-            }
-
-            if (w1 != 0)
-            {
-                AccumulatePlaneComponent(plane1, entry.TextureDesc, dim, in coords, comp, sRgb, w1, ref acc, ref isResident);
-            }
-
-            c[comp] = acc.Finish(spatialShift + FilterShift);
-        }
-
-        return PackFloat<T>(c, entry.ComponentCount);
+        return Blend<T>(
+            entry, entry.Levels[Math.Min(d, lastLevel)], FilterSteps - f, entry.Levels[Math.Min(d + 1, lastLevel)], f, FilterShift, dim, in coords, ref isResident);
     }
 
     private static T SamplePlane<T>(
@@ -376,19 +358,44 @@ internal static unsafe class TextureSampler
         ref bool isResident)
         where T : unmanaged
     {
-        if (kind != TexResultKind.Float || entry.TextureDesc.filterMode != cudaTextureFilterMode.cudaFilterModeLinear)
+        if (kind == TexResultKind.Float && entry.TextureDesc.filterMode == cudaTextureFilterMode.cudaFilterModeLinear)
         {
-            ResolvePointTexel(plane, entry.TextureDesc, dim, in coords, out var ix, out var iy, out var iz);
-            return ReadTexel<T>(entry, plane, ix, iy, iz, kind, ref isResident);
+            return Blend<T>(entry, plane, 1UL, plane, 0UL, 0, dim, in coords, ref isResident);
         }
 
+        var point = FindTaps(plane, entry.TextureDesc, dim, in coords, linear: false);
+        return ReadTexel<T>(entry, plane, point.X.Index0, point.Y.Index0, point.Z.Index0, kind, ref isResident);
+    }
+
+    // The weighted sum of two planes; the weights add up to 2^weightShift, and weight0 isn't zero.
+    private static T Blend<T>(
+        TextureObjectEntry entry,
+        TexPlane plane0,
+        ulong weight0,
+        TexPlane plane1,
+        ulong weight1,
+        int weightShift,
+        TexDimension dim,
+        in TexCoords coords,
+        ref bool isResident)
+        where T : unmanaged
+    {
+        var texDesc = entry.TextureDesc;
+        var linear = texDesc.filterMode == cudaTextureFilterMode.cudaFilterModeLinear;
+        var taps0 = FindTaps(plane0, texDesc, dim, in coords, linear);
+        var taps1 = weight1 == 0 ? taps0 : FindTaps(plane1, texDesc, dim, in coords, linear);
         var sRgb = AppliesSrgb(entry);
-        var weightShift = GetSpatialWeightShift(dim, linear: true);
+        weightShift += GetSpatialWeightShift(dim, linear);
         Span<float> c = stackalloc float[QuadComponents];
         for (var comp = 0; comp < entry.ComponentCount; comp++)
         {
             var acc = TexAccumulator.Create();
-            AccumulatePlaneComponent(plane, entry.TextureDesc, dim, in coords, comp, sRgb, 1UL, ref acc, ref isResident);
+            Accumulate(plane0, texDesc, in taps0, comp, sRgb, weight0, ref acc, ref isResident);
+            if (weight1 != 0)
+            {
+                Accumulate(plane1, texDesc, in taps1, comp, sRgb, weight1, ref acc, ref isResident);
+            }
+
             c[comp] = acc.Finish(weightShift);
         }
 
@@ -426,77 +433,38 @@ internal static unsafe class TextureSampler
         return PackFloat<T>(c, plane.ComponentCount);
     }
 
-    private static void ResolvePointTexel(
-        TexPlane plane,
-        cudaTextureDesc texDesc,
-        TexDimension dim,
-        in TexCoords coords,
-        out int ix,
-        out int iy,
-        out int iz)
+    private static Taps FindTaps(TexPlane plane, cudaTextureDesc texDesc, TexDimension dim, in TexCoords coords, bool linear)
     {
-        var norm = texDesc.normalizedCoords != Disabled;
         if (dim is TexDimension.Cubemap or TexDimension.CubemapLayered)
         {
-            var sel = SelectCubeFace(coords.X, coords.Y, coords.Z);
+            var (face, m, s, t) = SelectCubeFace(coords.X, coords.Y, coords.Z);
             var seamless = texDesc.seamlessCubemap != Disabled;
-            ix = ComputeCubeAxis(sel.S, sel.M, plane.Width, texDesc.addressMode[0], linear: false, seamless).Index0;
-            iy = ComputeCubeAxis(sel.T, sel.M, plane.Width, texDesc.addressMode[1], linear: false, seamless).Index0;
-            iz = dim == TexDimension.CubemapLayered ? ClampCubeOffset(coords.Layer, plane.Slices) + sel.Face : sel.Face;
-            return;
-        }
-
-        ix = ComputeAxis(coords.X, plane.Width, texDesc.addressMode[0], norm, linear: false).Index0;
-        iy = dim is TexDimension.Dim1D or TexDimension.Dim1DLayered
-            ? 0
-            : ComputeAxis(coords.Y, plane.Height, texDesc.addressMode[1], norm, linear: false).Index0;
-        iz = dim switch
-        {
-            TexDimension.Dim3D => ComputeAxis(coords.Z, plane.Slices, texDesc.addressMode[2], norm, linear: false).Index0,
-            TexDimension.Dim1DLayered or TexDimension.Dim2DLayered => ClampLayer(coords.Layer, plane.Slices),
-            _ => 0,
-        };
-    }
-
-    private static void AccumulatePlaneComponent(
-        TexPlane plane,
-        cudaTextureDesc texDesc,
-        TexDimension dim,
-        in TexCoords coords,
-        int comp,
-        bool sRgb,
-        ulong levelWeight,
-        ref TexAccumulator acc,
-        ref bool isResident)
-    {
-        var linear = texDesc.filterMode == cudaTextureFilterMode.cudaFilterModeLinear;
-        if (dim is TexDimension.Cubemap or TexDimension.CubemapLayered)
-        {
             var cubeOffset = dim == TexDimension.CubemapLayered ? ClampCubeOffset(coords.Layer, plane.Slices) : 0;
-            AccumulateCubeComponent(plane, texDesc, in coords, cubeOffset, comp, sRgb, levelWeight, linear, ref acc, ref isResident);
-            return;
+            return new Taps(
+                ComputeCubeAxis(s, m, plane.Width, texDesc.addressMode[0], linear, seamless),
+                ComputeCubeAxis(t, m, plane.Width, texDesc.addressMode[1], linear, seamless),
+                AxisSample.One(cubeOffset + face),
+                seamless && linear ? face : null);
         }
 
         var norm = texDesc.normalizedCoords != Disabled;
-        var ax = ComputeAxis(coords.X, plane.Width, texDesc.addressMode[0], norm, linear);
-        var ay = dim is TexDimension.Dim1D or TexDimension.Dim1DLayered
-            ? new AxisSample(0, 0, 1UL, 0UL)
-            : ComputeAxis(coords.Y, plane.Height, texDesc.addressMode[1], norm, linear);
-        var az = dim switch
-        {
-            TexDimension.Dim3D => ComputeAxis(coords.Z, plane.Slices, texDesc.addressMode[2], norm, linear),
-            TexDimension.Dim1DLayered or TexDimension.Dim2DLayered => new AxisSample(ClampLayer(coords.Layer, plane.Slices), 0, 1UL, 0UL),
-            _ => new AxisSample(0, 0, 1UL, 0UL),
-        };
-        AccumulateGrid(plane, texDesc, in ax, in ay, in az, comp, sRgb, levelWeight, ref acc, ref isResident);
+        return new Taps(
+            ComputeAxis(coords.X, plane.Width, texDesc.addressMode[0], norm, linear),
+            dim is TexDimension.Dim1D or TexDimension.Dim1DLayered
+                ? AxisSample.One(0)
+                : ComputeAxis(coords.Y, plane.Height, texDesc.addressMode[1], norm, linear),
+            dim switch
+            {
+                TexDimension.Dim3D => ComputeAxis(coords.Z, plane.Slices, texDesc.addressMode[2], norm, linear),
+                TexDimension.Dim1DLayered or TexDimension.Dim2DLayered => AxisSample.One(ClampLayer(coords.Layer, plane.Slices)),
+                _ => AxisSample.One(0),
+            });
     }
 
-    private static void AccumulateGrid(
+    private static void Accumulate(
         TexPlane plane,
         cudaTextureDesc texDesc,
-        in AxisSample ax,
-        in AxisSample ay,
-        in AxisSample az,
+        in Taps taps,
         int comp,
         bool sRgb,
         ulong levelWeight,
@@ -505,129 +473,65 @@ internal static unsafe class TextureSampler
     {
         for (var kz = 0; kz < LinearTapsPerAxis; kz++)
         {
-            var wz = kz == 0 ? az.Weight0 : az.Weight1;
-            if (wz == 0)
+            var wz = levelWeight * taps.Z.Weight(kz);
+            for (var ky = 0; wz != 0 && ky < LinearTapsPerAxis; ky++)
             {
-                continue;
-            }
-
-            var iz = kz == 0 ? az.Index0 : az.Index1;
-            var wlz = levelWeight * wz;
-            for (var ky = 0; ky < LinearTapsPerAxis; ky++)
-            {
-                var wy = ky == 0 ? ay.Weight0 : ay.Weight1;
-                if (wy == 0)
+                var wy = wz * taps.Y.Weight(ky);
+                for (var kx = 0; wy != 0 && kx < LinearTapsPerAxis; kx++)
                 {
-                    continue;
-                }
-
-                var iy = ky == 0 ? ay.Index0 : ay.Index1;
-                var wlzy = wlz * wy;
-                for (var kx = 0; kx < LinearTapsPerAxis; kx++)
-                {
-                    var wx = kx == 0 ? ax.Weight0 : ax.Weight1;
-                    if (wx == 0)
+                    var weight = wy * taps.X.Weight(kx);
+                    if (weight == 0)
                     {
                         continue;
                     }
 
-                    var ix = kx == 0 ? ax.Index0 : ax.Index1;
-                    var val = ReadSingleFloat(plane, texDesc, ix, iy, iz, comp, sRgb, ref isResident);
-                    acc.AddTerm(val, wlzy * wx);
+                    int ix = taps.X.Index(kx), iy = taps.Y.Index(ky), iz = taps.Z.Index(kz);
+                    if (taps.SeamlessFace is { } face && (IsOutside(ix, plane) || IsOutside(iy, plane)))
+                    {
+                        AccumulateAcrossEdge(plane, texDesc, face, iz - face, ix, iy, comp, sRgb, weight, ref acc, ref isResident);
+                        continue;
+                    }
+
+                    acc.AddTerm(ReadSingleFloat(plane, texDesc, ix, iy, iz, comp, sRgb, ref isResident), weight);
                 }
             }
         }
     }
 
-    private static void AccumulateCubeComponent(
-        TexPlane plane,
-        cudaTextureDesc texDesc,
-        in TexCoords coords,
-        int cubeOffset,
-        int comp,
-        bool sRgb,
-        ulong levelWeight,
-        bool linear,
-        ref TexAccumulator acc,
-        ref bool isResident)
-    {
-        var sel = SelectCubeFace(coords.X, coords.Y, coords.Z);
-        var seamless = texDesc.seamlessCubemap != Disabled;
-        var ax = ComputeCubeAxis(sel.S, sel.M, plane.Width, texDesc.addressMode[0], linear, seamless);
-        var ay = ComputeCubeAxis(sel.T, sel.M, plane.Width, texDesc.addressMode[1], linear, seamless);
-        if (!seamless || !linear)
-        {
-            var az = new AxisSample(cubeOffset + sel.Face, 0, 1UL, 0UL);
-            AccumulateGrid(plane, texDesc, in ax, in ay, in az, comp, sRgb, levelWeight, ref acc, ref isResident);
-            return;
-        }
+    private static bool IsOutside(int index, TexPlane cubeFace) => (uint)index >= cubeFace.Width;
 
-        var size = (int)plane.Width;
-        for (var ky = 0; ky < LinearTapsPerAxis; ky++)
-        {
-            var wy = ky == 0 ? ay.Weight0 : ay.Weight1;
-            if (wy == 0)
-            {
-                continue;
-            }
-
-            var iv = ky == 0 ? ay.Index0 : ay.Index1;
-            for (var kx = 0; kx < LinearTapsPerAxis; kx++)
-            {
-                var wx = kx == 0 ? ax.Weight0 : ax.Weight1;
-                if (wx == 0)
-                {
-                    continue;
-                }
-
-                var iu = kx == 0 ? ax.Index0 : ax.Index1;
-                AccumulateSeamlessCubeTexel(
-                    plane, texDesc, sel.Face, cubeOffset, iu, iv, size, comp, sRgb, levelWeight * wy * wx, ref acc, ref isResident);
-            }
-        }
-    }
-
-    private static void AccumulateSeamlessCubeTexel(
+    // A texel beyond an edge of a face lies on the neighbouring face; one beyond a corner is the mean of the three there.
+    private static void AccumulateAcrossEdge(
         TexPlane plane,
         cudaTextureDesc texDesc,
         int face,
         int cubeOffset,
         int iu,
         int iv,
-        int size,
         int comp,
         bool sRgb,
         ulong weight,
         ref TexAccumulator acc,
         ref bool isResident)
     {
-        var outU = (uint)iu >= (uint)size;
-        var outV = (uint)iv >= (uint)size;
-        if (!outU && !outV)
-        {
-            var val = ReadSingleFloat(plane, texDesc, iu, iv, cubeOffset + face, comp, sRgb, ref isResident);
-            acc.AddTerm(val, weight);
-            return;
-        }
-
-        if (outU && outV)
+        var size = (int)plane.Width;
+        if (IsOutside(iu, plane) && IsOutside(iv, plane))
         {
             var cu = iu < 0 ? 0 : size - 1;
             var cv = iv < 0 ? 0 : size - 1;
-            var v0 = ReadSingleFloat(plane, texDesc, cu, cv, cubeOffset + face, comp, sRgb, ref isResident);
-            MapSeamlessNeighbor(face, iu, cv, size, out var f1, out var u1, out var v1Idx);
-            var v1 = ReadSingleFloat(plane, texDesc, u1, v1Idx, cubeOffset + f1, comp, sRgb, ref isResident);
-            MapSeamlessNeighbor(face, cu, iv, size, out var f2, out var u2, out var v2Idx);
-            var v2 = ReadSingleFloat(plane, texDesc, u2, v2Idx, cubeOffset + f2, comp, sRgb, ref isResident);
-            acc.AddCornerTerm(v0, weight);
-            acc.AddCornerTerm(v1, weight);
-            acc.AddCornerTerm(v2, weight);
+            acc.AddCornerTerm(ReadSingleFloat(plane, texDesc, cu, cv, cubeOffset + face, comp, sRgb, ref isResident), weight);
+            acc.AddCornerTerm(ReadNeighbor(iu, cv, ref isResident), weight);
+            acc.AddCornerTerm(ReadNeighbor(cu, iv, ref isResident), weight);
             return;
         }
 
-        MapSeamlessNeighbor(face, iu, iv, size, out var nf, out var nu, out var nv);
-        var neighborVal = ReadSingleFloat(plane, texDesc, nu, nv, cubeOffset + nf, comp, sRgb, ref isResident);
-        acc.AddTerm(neighborVal, weight);
+        acc.AddTerm(ReadNeighbor(iu, iv, ref isResident), weight);
+
+        float ReadNeighbor(int u, int v, ref bool resident)
+        {
+            MapSeamlessNeighbor(face, u, v, size, out var neighbor, out var nu, out var nv);
+            return ReadSingleFloat(plane, texDesc, nu, nv, cubeOffset + neighbor, comp, sRgb, ref resident);
+        }
     }
 
     private static void MapSeamlessNeighbor(int face, int iu, int iv, int size, out int outFace, out int outU, out int outV)
@@ -645,25 +549,7 @@ internal static unsafe class TextureSampler
             _ => (-sN, -tN, -mN),
         };
 
-        var ax = Math.Abs(dx);
-        var ay = Math.Abs(dy);
-        var az = Math.Abs(dz);
-        long m;
-        long s;
-        long t;
-        if (ax >= ay && ax >= az)
-        {
-            (outFace, m, s, t) = dx >= 0 ? (0, dx, -dz, -dy) : (1, -dx, dz, -dy);
-        }
-        else if (ay >= az)
-        {
-            (outFace, m, s, t) = dy >= 0 ? (2, dy, dx, dz) : (3, -dy, dx, -dz);
-        }
-        else
-        {
-            (outFace, m, s, t) = dz >= 0 ? (4, dz, dx, -dy) : (5, -dz, -dx, -dy);
-        }
-
+        (outFace, var m, var s, var t) = SelectFace(dx, dy, dz);
         outU = (int)Math.Clamp(((s + m) * size) / (2L * m), 0L, size - 1L);
         outV = (int)Math.Clamp(((t + m) * size) / (2L * m), 0L, size - 1L);
     }
@@ -675,62 +561,47 @@ internal static unsafe class TextureSampler
         float4 dx,
         float4 dy)
     {
-        double pxSq;
-        double pySq;
-        switch (dim)
+        if (dim is TexDimension.Cubemap or TexDimension.CubemapLayered)
         {
-            case TexDimension.Dim1D:
-            case TexDimension.Dim1DLayered:
-                var px1 = (double)dx.x * baseLevel.Width;
-                var py1 = (double)dy.x * baseLevel.Width;
-                pxSq = px1 * px1;
-                pySq = py1 * py1;
-                break;
-            case TexDimension.Dim2D:
-            case TexDimension.Dim2DLayered:
-                var px2x = (double)dx.x * baseLevel.Width;
-                var px2y = (double)dx.y * baseLevel.Height;
-                var py2x = (double)dy.x * baseLevel.Width;
-                var py2y = (double)dy.y * baseLevel.Height;
-                pxSq = (px2x * px2x) + (px2y * px2y);
-                pySq = (py2x * py2x) + (py2y * py2y);
-                break;
-            case TexDimension.Dim3D:
-                var px3x = (double)dx.x * baseLevel.Width;
-                var px3y = (double)dx.y * baseLevel.Height;
-                var px3z = (double)dx.z * baseLevel.Slices;
-                var py3x = (double)dy.x * baseLevel.Width;
-                var py3y = (double)dy.y * baseLevel.Height;
-                var py3z = (double)dy.z * baseLevel.Slices;
-                pxSq = (px3x * px3x) + (px3y * px3y) + (px3z * px3z);
-                pySq = (py3x * py3x) + (py3y * py3y) + (py3z * py3z);
-                break;
-            default:
-                return ComputeCubeGradLevel(in coords, baseLevel.Width, dx, dy);
+            return ComputeCubeGradLevel(in coords, baseLevel.Width, dx, dy);
         }
 
-        var maxSq = Math.Max(pxSq, pySq);
+        // The components beyond the texture's dimensions are zero.
+        return LevelOfStep(
+            Square(dx.x, baseLevel.Width) + Square(dx.y, baseLevel.Height) + Square(dx.z, baseLevel.Slices),
+            Square(dy.x, baseLevel.Width) + Square(dy.y, baseLevel.Height) + Square(dy.z, baseLevel.Slices));
+
+        static double Square(float step, nuint size)
+        {
+            var texels = (double)step * size;
+            return texels * texels;
+        }
+    }
+
+    // log2 of the longer of two steps in texels, from their squares.
+    private static double LevelOfStep(double xSquared, double ySquared)
+    {
+        var maxSq = Math.Max(xSquared, ySquared);
         return maxSq == 0.0 ? double.NegativeInfinity : HalfStep * CudaCalls.log2(maxSq);
     }
 
     private static double ComputeCubeGradLevel(in TexCoords coords, nuint faceWidth, float4 dx, float4 dy)
     {
-        var sel = SelectCubeFace(coords.X, coords.Y, coords.Z);
-        if (sel.M == 0.0 || double.IsInfinity(sel.M))
+        var (face, m, _, _) = SelectCubeFace(coords.X, coords.Y, coords.Z);
+        if (m == 0.0 || double.IsInfinity(m))
         {
             return double.NegativeInfinity;
         }
 
-        var (dsx, dtx) = ProjectCubeGradient(sel.Face, dx);
-        var (dsy, dty) = ProjectCubeGradient(sel.Face, dy);
-        var denom = 2.0 * sel.M;
+        var (dsx, dtx) = ProjectCubeGradient(face, dx);
+        var (dsy, dty) = ProjectCubeGradient(face, dy);
+        var denom = 2.0 * m;
         var width = (double)faceWidth;
         var px0 = (dsx * width) / denom;
         var px1 = (dtx * width) / denom;
         var py0 = (dsy * width) / denom;
         var py1 = (dty * width) / denom;
-        var maxSq = Math.Max((px0 * px0) + (px1 * px1), (py0 * py0) + (py1 * py1));
-        return maxSq == 0.0 ? double.NegativeInfinity : HalfStep * CudaCalls.log2(maxSq);
+        return LevelOfStep((px0 * px0) + (px1 * px1), (py0 * py0) + (py1 * py1));
     }
 
     private static (double Ds, double Dt) ProjectCubeGradient(int face, float4 d) =>
@@ -771,36 +642,30 @@ internal static unsafe class TextureSampler
         return level > lastLevel ? lastLevel : level;
     }
 
-    private static CubeSelection SelectCubeFace(float fx, float fy, float fz)
+    // A direction's face with its major axis m and the face's coordinates s and t, each to be divided by m.
+    private static (int Face, double M, double S, double T) SelectCubeFace(float fx, float fy, float fz)
     {
         double x = double.IsNaN(fx) ? 0.0 : fx;
         double y = double.IsNaN(fy) ? 0.0 : fy;
         double z = double.IsNaN(fz) ? 0.0 : fz;
-        var ax = Math.Abs(x);
-        var ay = Math.Abs(y);
-        var az = Math.Abs(z);
-        if (ax == 0.0 && ay == 0.0 && az == 0.0)
-        {
-            return new CubeSelection(0, 1.0, 0.0, 0.0);
-        }
+        return x == 0.0 && y == 0.0 && z == 0.0 ? (0, 1.0, 0.0, 0.0) : SelectFace(x, y, z);
+    }
 
+    private static (int Face, TValue M, TValue S, TValue T) SelectFace<TValue>(TValue x, TValue y, TValue z)
+        where TValue : INumber<TValue>
+    {
+        TValue ax = TValue.Abs(x), ay = TValue.Abs(y), az = TValue.Abs(z);
         if (ax >= ay && ax >= az)
         {
-            return x >= 0.0
-                ? new CubeSelection(0, x, -z, -y)
-                : new CubeSelection(1, -x, z, -y);
+            return x >= TValue.Zero ? (0, x, -z, -y) : (1, -x, z, -y);
         }
 
         if (ay >= az)
         {
-            return y >= 0.0
-                ? new CubeSelection(2, y, x, z)
-                : new CubeSelection(3, -y, x, -z);
+            return y >= TValue.Zero ? (2, y, x, z) : (3, -y, x, -z);
         }
 
-        return z >= 0.0
-            ? new CubeSelection(4, z, x, -y)
-            : new CubeSelection(5, -z, -x, -y);
+        return z >= TValue.Zero ? (4, z, x, -y) : (5, -z, -x, -y);
     }
 
     private static AxisSample ComputeCubeAxis(
@@ -813,11 +678,7 @@ internal static unsafe class TextureSampler
     {
         if (double.IsInfinity(m))
         {
-            var u = double.IsInfinity(s) ? HalfStep : ((s / m) + 1.0) * HalfStep;
-            var fallback = (float)u;
-            return seamless
-                ? ComputeSeamlessAxisFromCoord(u * size, (long)size, linear)
-                : ComputeAxis(fallback, size, mode, normalized: true, linear);
+            (s, m) = (0.0, 1.0); // the middle of the face
         }
 
         var (sMant, sExp) = SplitFiniteFloat((float)s);
@@ -838,132 +699,57 @@ internal static unsafe class TextureSampler
             var idx = seamless
                 ? (int)Math.Clamp(rawIdx, 0L, (long)size - 1L)
                 : ApplyAddressMode(rawIdx, (long)size, mode);
-            return new AxisSample(idx, idx, 1UL, 0UL);
+            return AxisSample.One(idx);
         }
 
         var q = (long)FloorDiv((sum * ((long)size * (long)FilterSteps)) - (bigM * FilterMask), den);
-        var i0 = q >> FilterShift;
-        var frac = (ulong)(q & FilterMask);
-        if (seamless)
-        {
-            return new AxisSample((int)i0, (int)(i0 + 1L), FilterSteps - frac, frac);
-        }
-
-        var r0 = ApplyAddressMode(i0, (long)size, mode);
-        var r1 = ApplyAddressMode(i0 + 1L, (long)size, mode);
-        return new AxisSample(r0, r1, FilterSteps - frac, frac);
+        return LinearTaps(q, (long)size, seamless ? null : mode);
     }
 
-    private static AxisSample ComputeSeamlessAxisFromCoord(double c, long size, bool linear)
+    // The two texels around a position in 1/256 texel. Without a mode, a texel may lie beyond the edge.
+    private static AxisSample LinearTaps(long position, long size, cudaTextureAddressMode? mode)
     {
-        if (!linear)
-        {
-            var idx = (int)Math.Clamp((long)Math.Floor(c), 0L, size - 1L);
-            return new AxisSample(idx, idx, 1UL, 0UL);
-        }
+        var first = position >> FilterShift;
+        var fraction = (ulong)(position & FilterMask);
+        return new AxisSample(Resolve(first), Resolve(first + 1L), FilterSteps - fraction, fraction);
 
-        var q = (long)Math.Floor(((c - HalfStep) * FilterScale) + HalfStep);
-        var i0 = q >> FilterShift;
-        var frac = (ulong)(q & FilterMask);
-        return new AxisSample((int)i0, (int)(i0 + 1L), FilterSteps - frac, frac);
+        int Resolve(long index) => mode is { } known ? ApplyAddressMode(index, size, known) : (int)index;
     }
 
-    private static AxisSample ComputeAxis(
-        float coord,
-        nuint size,
-        cudaTextureAddressMode mode,
-        bool normalized,
-        bool linear)
+    private static AxisSample ComputeAxis(float coord, nuint size, cudaTextureAddressMode mode, bool normalized, bool linear) =>
+        linear
+            ? LinearTaps(LinearPosition(coord, size, mode, normalized), (long)size, mode)
+            : AxisSample.One(ComputePointIndex(MapCoordinate(coord, size, mode, normalized), (long)size, mode));
+
+    // The first of the two texels around a coordinate, in 1/256 texel.
+    private static long LinearPosition(float coord, nuint size, cudaTextureAddressMode mode, bool normalized)
     {
-        var c = MapCoordinate(coord, size, mode, normalized, out var isExtreme, out var extremeIndex);
-        if (isExtreme)
-        {
-            var resolved = ApplyAddressMode(extremeIndex, (long)size, mode);
-            return new AxisSample(resolved, resolved, linear ? FilterSteps : 1UL, 0UL);
-        }
-
-        if (!linear)
-        {
-            var idx = ComputePointIndex(c, (long)size, mode);
-            return new AxisSample(idx, idx, 1UL, 0UL);
-        }
-
-        var b = c - HalfStep;
+        var b = MapCoordinate(coord, size, mode, normalized) - HalfStep;
         if (mode is cudaTextureAddressMode.cudaAddressModeClamp or cudaTextureAddressMode.cudaAddressModeBorder)
         {
+            // Both texels lie outside, however far.
             if (b < ClampLowBound)
             {
-                var edge = ApplyAddressMode(-1L, (long)size, mode);
-                return new AxisSample(edge, edge, FilterSteps, 0UL);
+                return -2L << FilterShift;
             }
 
             if (b > (double)size + HalfStep)
             {
-                var edge = ApplyAddressMode((long)size, (long)size, mode);
-                return new AxisSample(edge, edge, FilterSteps, 0UL);
+                return (long)size << FilterShift;
             }
         }
 
-        var q = (long)Math.Floor((b * FilterScale) + HalfStep);
-        var i0 = q >> FilterShift;
-        var frac = (ulong)(q & FilterMask);
-        var r0 = ApplyAddressMode(i0, (long)size, mode);
-        var r1 = ApplyAddressMode(i0 + 1L, (long)size, mode);
-        return new AxisSample(r0, r1, FilterSteps - frac, frac);
+        return (long)Math.Floor((b * FilterScale) + HalfStep);
     }
 
-    private static long ComputeLinearBaseIndex(float coord, nuint size, cudaTextureAddressMode mode, bool normalized)
-    {
-        var c = MapCoordinate(coord, size, mode, normalized, out var isExtreme, out var extremeIndex);
-        if (isExtreme)
-        {
-            return extremeIndex < 0 ? -2L : (long)size;
-        }
-
-        var b = c - HalfStep;
-        if (mode is cudaTextureAddressMode.cudaAddressModeClamp or cudaTextureAddressMode.cudaAddressModeBorder)
-        {
-            if (b < ClampLowBound)
-            {
-                return -2L;
-            }
-
-            if (b > (double)size + HalfStep)
-            {
-                return (long)size;
-            }
-        }
-
-        return (long)Math.Floor((b * FilterScale) + HalfStep) >> FilterShift;
-    }
-
-    private static double MapCoordinate(
-        float coord,
-        nuint size,
-        cudaTextureAddressMode mode,
-        bool normalized,
-        out bool isExtreme,
-        out long extremeIndex)
+    // The coordinate in texels; infinite only where the mode clamps it or reads the border.
+    private static double MapCoordinate(float coord, nuint size, cudaTextureAddressMode mode, bool normalized)
     {
         double x = coord;
-        isExtreme = false;
-        extremeIndex = 0;
-        if (double.IsNaN(x))
+        if (double.IsNaN(x)
+            || (double.IsInfinity(x) && mode is cudaTextureAddressMode.cudaAddressModeWrap or cudaTextureAddressMode.cudaAddressModeMirror))
         {
             x = 0.0;
-        }
-        else if (double.IsInfinity(x))
-        {
-            if (mode is cudaTextureAddressMode.cudaAddressModeWrap or cudaTextureAddressMode.cudaAddressModeMirror)
-            {
-                x = 0.0;
-            }
-            else
-            {
-                isExtreme = true;
-                extremeIndex = x < 0.0 ? -1L : (long)size;
-                return 0.0;
-            }
         }
 
         if (!normalized)
@@ -1132,27 +918,11 @@ internal static unsafe class TextureSampler
         return DecodeRawComponent(plane.TexelAddress(x, y, z), plane.ChannelDesc, comp);
     }
 
-    private static TexResultKind ValidateReturnType<T>(TextureObjectEntry entry, string paramName)
+    private static TexResultKind ValidateReturnType<T>(TextureObjectEntry entry, int components, string message, string paramName)
         where T : unmanaged
     {
         var kind = GetResultKind(entry.ChannelDesc, entry.TextureDesc.readMode);
-        if (ReturnShape<T>.Value != (kind, entry.ComponentCount))
-        {
-            throw new ArgumentException("Generic return type does not match the texture channel format and read mode.", paramName);
-        }
-
-        return kind;
-    }
-
-    private static TexResultKind ValidateGatherReturnType<T>(TextureObjectEntry entry, string paramName)
-        where T : unmanaged
-    {
-        var kind = GetResultKind(entry.ChannelDesc, entry.TextureDesc.readMode);
-        if (ReturnShape<T>.Value != (kind, QuadComponents))
-        {
-            throw new ArgumentException("Generic return type does not match the texture gather return type.", paramName);
-        }
-
+        TextureValidation.ThrowIf(ReturnShape<T>.Value != (kind, components), message, paramName);
         return kind;
     }
 
