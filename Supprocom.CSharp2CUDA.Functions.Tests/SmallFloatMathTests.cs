@@ -12,7 +12,7 @@ public sealed class SmallFloatMathTests
     private const ushort MagnitudeMask = 0x7FFF;
 
     // A double result this many double ulps or less from a rounding border of the format is not trusted.
-    // It covers the error of the System.Math functions used below (glibc's largest, tanh, stays under 3 ulps).
+    // System.Math promises no bound; a function that is further off shows up here as a wrong expected value.
     private const int UncertainUlps = 4;
 
     private static readonly SmallFormat HalfFormat = new(10, -14, 0x7C00, HalfCanonicalNan);
