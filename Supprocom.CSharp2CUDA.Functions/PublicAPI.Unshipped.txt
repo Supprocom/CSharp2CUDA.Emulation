@@ -370,7 +370,6 @@ Supprocom.CSharp2CUDA.Functions.CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_AT
 Supprocom.CSharp2CUDA.Functions.CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B = 6 -> Supprocom.CSharp2CUDA.Functions.CUtensorMapSwizzle
 Supprocom.CSharp2CUDA.Functions.CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_32B = 1 -> Supprocom.CSharp2CUDA.Functions.CUtensorMapSwizzle
 Supprocom.CSharp2CUDA.Functions.CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_64B = 2 -> Supprocom.CSharp2CUDA.Functions.CUtensorMapSwizzle
-Supprocom.CSharp2CUDA.Functions.CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_96B = 7 -> Supprocom.CSharp2CUDA.Functions.CUtensorMapSwizzle
 Supprocom.CSharp2CUDA.Functions.CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_NONE = 0 -> Supprocom.CSharp2CUDA.Functions.CUtensorMapSwizzle
 Supprocom.CSharp2CUDA.Functions.ClusterDimsAttribute
 Supprocom.CSharp2CUDA.Functions.ClusterDimsAttribute.ClusterDimsAttribute() -> void
