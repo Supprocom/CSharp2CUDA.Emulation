@@ -326,8 +326,9 @@ internal static unsafe class DeviceRuntime
             return RecordError((int)cudaError_t.cudaErrorInvalidValue);
         }
 
-        DeviceHeap.LimitBytes = (long)value;
-        return (int)cudaError_t.cudaSuccess;
+        return DeviceHeap.TrySetLimit((long)value)
+            ? (int)cudaError_t.cudaSuccess
+            : RecordError((int)cudaError_t.cudaErrorInvalidValue);
     }
 
     public static int CreateStream(out cudaStream_t stream, uint flags)

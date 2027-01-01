@@ -187,12 +187,12 @@ public static partial class CudaCalls
     /// <summary>Sets a device runtime resource limit.</summary>
     /// <param name="limit">The <see cref="cudaLimit"/> identifier to configure.</param>
     /// <param name="value">The requested limit value in bytes.</param>
-    /// <returns>0 on success, 1 (<c>cudaErrorInvalidValue</c>) if <paramref name="value"/> exceeds <see cref="long.MaxValue"/>, or 215 (<c>cudaErrorUnsupportedLimit</c>) for unsupported limits.</returns>
+    /// <returns>0 on success, 1 (<c>cudaErrorInvalidValue</c>) if <paramref name="value"/> exceeds <see cref="long.MaxValue"/> or the device heap is already reserved, or 215 (<c>cudaErrorUnsupportedLimit</c>) for unsupported limits.</returns>
     /// <remarks>
     /// <para>
-    /// Supports <see cref="cudaLimit.cudaLimitMallocHeapSize"/> (default 8388608 bytes). Changing the device heap
-    /// limit discards the current heap immediately, invalidating all live heap pointers; the next allocation
-    /// reserves a new native block of the configured size.
+    /// Supports <see cref="cudaLimit.cudaLimitMallocHeapSize"/> (default 8388608 bytes). The first allocation from the
+    /// device heap reserves it. From then on the size can't be changed: the call returns
+    /// <see cref="cudaError_t.cudaErrorInvalidValue"/> and changes nothing.
     /// </para>
     /// <para>Result: exact limit update for <see cref="cudaLimit.cudaLimitMallocHeapSize"/>; returns <see cref="cudaError_t.cudaErrorUnsupportedLimit"/> for other limits.</para>
     /// <para>Source: CUDA Runtime API 13.5, "Device Management", <c>cudaDeviceSetLimit</c>.</para>
