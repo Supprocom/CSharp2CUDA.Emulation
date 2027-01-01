@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
@@ -57,9 +56,7 @@ internal static unsafe class TextureSampler
         PairComponents = 2,
         QuadComponents = 4,
         SrgbComponentCount = 3,
-        LinearTapsPerAxis = 2,
-        ChannelY = 1,
-        ChannelZ = 2;
+        LinearTapsPerAxis = 2;
 
     private enum CubeFace
     {
@@ -339,22 +336,27 @@ internal static unsafe class TextureSampler
         var j1 = ApplyAddressMode(j + 1, (long)arr.Height, am1);
 
         isResident = true;
+        Span<int> us = [i0, i1, i1, i0];
+        Span<int> vs = [j1, j1, j0, j0];
         if (kind == TexResultKind.Float)
         {
             var sRgb = entry.TextureDesc.sRGB != Disabled && IsSrgbEligible(entry.ChannelDesc, entry.TextureDesc.readMode);
-            var rx = ReadSingleFloat(in plane, entry.TextureDesc, i0, j1, 0, comp, sRgb, ref isResident);
-            var ry = ReadSingleFloat(in plane, entry.TextureDesc, i1, j1, 0, comp, sRgb, ref isResident);
-            var rz = ReadSingleFloat(in plane, entry.TextureDesc, i1, j0, 0, comp, sRgb, ref isResident);
-            var rw = ReadSingleFloat(in plane, entry.TextureDesc, i0, j0, 0, comp, sRgb, ref isResident);
-            var vec = new float4 { x = rx, y = ry, z = rz, w = rw };
-            return PackSingle<float4, T>(vec);
+            Span<float> c = stackalloc float[QuadComponents];
+            for (var k = 0; k < c.Length; k++)
+            {
+                c[k] = ReadSingleFloat(in plane, entry.TextureDesc, us[k], vs[k], 0, comp, sRgb, ref isResident);
+            }
+
+            return PackFloat<T>(c, QuadComponents);
         }
 
-        var ix = ReadSingleRaw(in plane, entry.TextureDesc, i0, j1, 0, comp, ref isResident);
-        var iy = ReadSingleRaw(in plane, entry.TextureDesc, i1, j1, 0, comp, ref isResident);
-        var iz = ReadSingleRaw(in plane, entry.TextureDesc, i1, j0, 0, comp, ref isResident);
-        var iw = ReadSingleRaw(in plane, entry.TextureDesc, i0, j0, 0, comp, ref isResident);
-        return PackInt<T>(kind, 4, ix, iy, iz, iw);
+        Span<uint> raw = stackalloc uint[QuadComponents];
+        for (var k = 0; k < raw.Length; k++)
+        {
+            raw[k] = ReadSingleRaw(in plane, entry.TextureDesc, us[k], vs[k], 0, comp, ref isResident);
+        }
+
+        return PackInt<T>(kind, raw, QuadComponents);
     }
 
     private static T SampleMipmapped<T>(
@@ -393,10 +395,7 @@ internal static unsafe class TextureSampler
         var sRgb = entry.TextureDesc.sRGB != Disabled && IsSrgbEligible(entry.ChannelDesc, entry.TextureDesc.readMode);
         var spatialShift = GetSpatialWeightShift(dim, entry.TextureDesc.filterMode == cudaTextureFilterMode.cudaFilterModeLinear);
 
-        var c0 = 0.0f;
-        var c1 = 0.0f;
-        var c2 = 0.0f;
-        var c3 = 0.0f;
+        Span<float> c = stackalloc float[QuadComponents];
         for (var comp = 0; comp < entry.ComponentCount; comp++)
         {
             var acc = TexAccumulator.Create();
@@ -410,11 +409,10 @@ internal static unsafe class TextureSampler
                 AccumulatePlaneComponent(in plane1, entry.TextureDesc, dim, in coords, comp, sRgb, w1, ref acc, ref isResident);
             }
 
-            var val = acc.Finish(spatialShift + FilterShift);
-            SetFloatComponent(comp, val, ref c0, ref c1, ref c2, ref c3);
+            c[comp] = acc.Finish(spatialShift + FilterShift);
         }
 
-        return PackFloat<T>(entry.ComponentCount, c0, c1, c2, c3);
+        return PackFloat<T>(c, entry.ComponentCount);
     }
 
     private static T SamplePlane<T>(
@@ -439,18 +437,15 @@ internal static unsafe class TextureSampler
         }
 
         var weightShift = GetSpatialWeightShift(dim, linear: true);
-        var c0 = 0.0f;
-        var c1 = 0.0f;
-        var c2 = 0.0f;
-        var c3 = 0.0f;
+        Span<float> c = stackalloc float[QuadComponents];
         for (var comp = 0; comp < entry.ComponentCount; comp++)
         {
             var acc = TexAccumulator.Create();
             AccumulatePlaneComponent(in plane, entry.TextureDesc, dim, in coords, comp, sRgb, 1UL, ref acc, ref isResident);
-            SetFloatComponent(comp, acc.Finish(weightShift), ref c0, ref c1, ref c2, ref c3);
+            c[comp] = acc.Finish(weightShift);
         }
 
-        return PackFloat<T>(entry.ComponentCount, c0, c1, c2, c3);
+        return PackFloat<T>(c, entry.ComponentCount);
     }
 
     private static T SamplePlanePointFloat<T>(
@@ -463,17 +458,13 @@ internal static unsafe class TextureSampler
         where T : unmanaged
     {
         ResolvePointTexel(in plane, texDesc, dim, in coords, out var ix, out var iy, out var iz);
-        var c0 = 0.0f;
-        var c1 = 0.0f;
-        var c2 = 0.0f;
-        var c3 = 0.0f;
+        Span<float> c = stackalloc float[QuadComponents];
         for (var comp = 0; comp < plane.ComponentCount; comp++)
         {
-            var val = ReadSingleFloat(in plane, texDesc, ix, iy, iz, comp, sRgb, ref isResident);
-            SetFloatComponent(comp, val, ref c0, ref c1, ref c2, ref c3);
+            c[comp] = ReadSingleFloat(in plane, texDesc, ix, iy, iz, comp, sRgb, ref isResident);
         }
 
-        return PackFloat<T>(plane.ComponentCount, c0, c1, c2, c3);
+        return PackFloat<T>(c, plane.ComponentCount);
     }
 
     private static T SamplePlaneInt<T>(
@@ -486,17 +477,13 @@ internal static unsafe class TextureSampler
         where T : unmanaged
     {
         ResolvePointTexel(in plane, texDesc, dim, in coords, out var ix, out var iy, out var iz);
-        var c0 = 0U;
-        var c1 = 0U;
-        var c2 = 0U;
-        var c3 = 0U;
+        Span<uint> c = stackalloc uint[QuadComponents];
         for (var comp = 0; comp < plane.ComponentCount; comp++)
         {
-            var val = ReadSingleRaw(in plane, texDesc, ix, iy, iz, comp, ref isResident);
-            SetRawComponent(comp, val, ref c0, ref c1, ref c2, ref c3);
+            c[comp] = ReadSingleRaw(in plane, texDesc, ix, iy, iz, comp, ref isResident);
         }
 
-        return PackInt<T>(kind, plane.ComponentCount, c0, c1, c2, c3);
+        return PackInt<T>(kind, c, plane.ComponentCount);
     }
 
     private static void ResolvePointTexel(
@@ -1136,7 +1123,7 @@ internal static unsafe class TextureSampler
 
         if (TryDecodeExtendedFloat(in plane, x, y, z, sRgb, out var extended))
         {
-            return GetFloatComponent(extended, comp);
+            return MemoryMarshal.CreateReadOnlySpan(ref extended.x, QuadComponents)[comp];
         }
 
         if (!TryReadSparseTexel(in plane, x, y, z, out var texel))
@@ -1214,14 +1201,6 @@ internal static unsafe class TextureSampler
         _ => false,
     };
 
-    private static float GetFloatComponent(float4 value, int comp) => comp switch
-    {
-        0 => value.x,
-        ChannelY => value.y,
-        ChannelZ => value.z,
-        _ => value.w,
-    };
-
     private static uint ReadSingleRaw(
         in TexPlane plane,
         cudaTextureDesc texDesc,
@@ -1248,33 +1227,25 @@ internal static unsafe class TextureSampler
     private static T ReadAndPackFloat<T>(byte* texel, TextureObjectEntry entry, bool sRgb)
         where T : unmanaged
     {
-        var c0 = 0.0f;
-        var c1 = 0.0f;
-        var c2 = 0.0f;
-        var c3 = 0.0f;
+        Span<float> c = stackalloc float[QuadComponents];
         for (var comp = 0; comp < entry.ComponentCount; comp++)
         {
-            var val = DecodeTexel(texel, entry.ChannelDesc, entry.TextureDesc.readMode, sRgb, comp);
-            SetFloatComponent(comp, val, ref c0, ref c1, ref c2, ref c3);
+            c[comp] = DecodeTexel(texel, entry.ChannelDesc, entry.TextureDesc.readMode, sRgb, comp);
         }
 
-        return PackFloat<T>(entry.ComponentCount, c0, c1, c2, c3);
+        return PackFloat<T>(c, entry.ComponentCount);
     }
 
     private static T ReadAndPackInt<T>(byte* texel, TextureObjectEntry entry, TexResultKind kind)
         where T : unmanaged
     {
-        var c0 = 0U;
-        var c1 = 0U;
-        var c2 = 0U;
-        var c3 = 0U;
+        Span<uint> c = stackalloc uint[QuadComponents];
         for (var comp = 0; comp < entry.ComponentCount; comp++)
         {
-            var val = DecodeRawComponent(texel, entry.ChannelDesc, comp);
-            SetRawComponent(comp, val, ref c0, ref c1, ref c2, ref c3);
+            c[comp] = DecodeRawComponent(texel, entry.ChannelDesc, comp);
         }
 
-        return PackInt<T>(kind, entry.ComponentCount, c0, c1, c2, c3);
+        return PackInt<T>(kind, c, entry.ComponentCount);
     }
 
     private static TexPlane GetLinearOrBasePlane(TextureObjectEntry entry, string paramName)
@@ -1446,106 +1417,47 @@ internal static unsafe class TextureSampler
         };
     }
 
-    private static T PackFloat<T>(int componentCount, float c0, float c1, float c2, float c3)
-        where T : unmanaged
-    {
-        if (componentCount == ScalarComponents)
-        {
-            return PackSingle<float, T>(c0);
-        }
-
-        if (componentCount == PairComponents)
-        {
-            var v2 = new float2 { x = c0, y = c1 };
-            return PackSingle<float2, T>(v2);
-        }
-
-        var v4 = new float4 { x = c0, y = c1, z = c2, w = c3 };
-        return PackSingle<float4, T>(v4);
-    }
-
-    private static T PackInt<T>(TexResultKind kind, int componentCount, uint c0, uint c1, uint c2, uint c3)
-        where T : unmanaged
-    {
-        if (componentCount == ScalarComponents)
-        {
-            return kind switch
-            {
-                TexResultKind.SByte => PackSingle<sbyte, T>(unchecked((sbyte)c0)),
-                TexResultKind.Byte => PackSingle<byte, T>((byte)c0),
-                TexResultKind.Short => PackSingle<short, T>(unchecked((short)c0)),
-                TexResultKind.UShort => PackSingle<ushort, T>((ushort)c0),
-                TexResultKind.Int => PackSingle<int, T>(unchecked((int)c0)),
-                _ => PackSingle<uint, T>(c0),
-            };
-        }
-
-        if (componentCount == PairComponents)
-        {
-            return kind switch
-            {
-                TexResultKind.SByte => PackSingle<char2, T>(new char2 { x = unchecked((sbyte)c0), y = unchecked((sbyte)c1) }),
-                TexResultKind.Byte => PackSingle<uchar2, T>(new uchar2 { x = (byte)c0, y = (byte)c1 }),
-                TexResultKind.Short => PackSingle<short2, T>(new short2 { x = unchecked((short)c0), y = unchecked((short)c1) }),
-                TexResultKind.UShort => PackSingle<ushort2, T>(new ushort2 { x = (ushort)c0, y = (ushort)c1 }),
-                TexResultKind.Int => PackSingle<int2, T>(new int2 { x = unchecked((int)c0), y = unchecked((int)c1) }),
-                _ => PackSingle<uint2, T>(new uint2 { x = c0, y = c1 }),
-            };
-        }
-
-        return kind switch
-        {
-            TexResultKind.SByte => PackSingle<char4, T>(new char4 { x = unchecked((sbyte)c0), y = unchecked((sbyte)c1), z = unchecked((sbyte)c2), w = unchecked((sbyte)c3) }),
-            TexResultKind.Byte => PackSingle<uchar4, T>(new uchar4 { x = (byte)c0, y = (byte)c1, z = (byte)c2, w = (byte)c3 }),
-            TexResultKind.Short => PackSingle<short4, T>(new short4 { x = unchecked((short)c0), y = unchecked((short)c1), z = unchecked((short)c2), w = unchecked((short)c3) }),
-            TexResultKind.UShort => PackSingle<ushort4, T>(new ushort4 { x = (ushort)c0, y = (ushort)c1, z = (ushort)c2, w = (ushort)c3 }),
-            TexResultKind.Int => PackSingle<int4, T>(new int4 { x = unchecked((int)c0), y = unchecked((int)c1), z = unchecked((int)c2), w = unchecked((int)c3) }),
-            _ => PackSingle<uint4, T>(new uint4 { x = c0, y = c1, z = c2, w = c3 }),
-        };
-    }
-
-    private static T PackSingle<TSource, T>(TSource value)
-        where TSource : unmanaged
+    // float, floatN and the integer vectors are their components side by side, so T is read straight from them.
+    private static T PackFloat<T>(ReadOnlySpan<float> c, int count)
         where T : unmanaged =>
-        Unsafe.BitCast<TSource, T>(value);
+        Pack<T>(MemoryMarshal.AsBytes(c[..PackedCount(count)]));
 
-    private static void SetFloatComponent(int comp, float value, ref float c0, ref float c1, ref float c2, ref float c3)
+    private static T PackInt<T>(TexResultKind kind, ReadOnlySpan<uint> c, int count)
+        where T : unmanaged
     {
-        switch (comp)
+        var length = PackedCount(count);
+        Span<uint> narrowed = stackalloc uint[QuadComponents];
+        var bytes = MemoryMarshal.AsBytes(narrowed);
+        for (var i = 0; i < length; i++)
         {
-            case 0:
-                c0 = value;
-                break;
-            case ChannelY:
-                c1 = value;
-                break;
-            case ChannelZ:
-                c2 = value;
-                break;
-            default:
-                c3 = value;
-                break;
+            switch (kind)
+            {
+                case TexResultKind.SByte or TexResultKind.Byte:
+                    bytes[i] = (byte)c[i];
+                    break;
+                case TexResultKind.Short or TexResultKind.UShort:
+                    MemoryMarshal.Cast<byte, ushort>(bytes)[i] = (ushort)c[i];
+                    break;
+                default:
+                    narrowed[i] = c[i];
+                    break;
+            }
         }
+
+        var width = kind switch
+        {
+            TexResultKind.SByte or TexResultKind.Byte => sizeof(byte),
+            TexResultKind.Short or TexResultKind.UShort => sizeof(ushort),
+            _ => sizeof(uint),
+        };
+        return Pack<T>(bytes[..(length * width)]);
     }
 
-    private static void SetRawComponent(int comp, uint value, ref uint c0, ref uint c1, ref uint c2, ref uint c3)
-    {
-        switch (comp)
-        {
-            case 0:
-                c0 = value;
-                break;
-            case ChannelY:
-                c1 = value;
-                break;
-            case ChannelZ:
-                c2 = value;
-                break;
-            default:
-                c3 = value;
-                break;
-        }
-    }
+    private static int PackedCount(int count) => count is ScalarComponents or PairComponents ? count : QuadComponents;
+
+    private static T Pack<T>(ReadOnlySpan<byte> bytes)
+        where T : unmanaged =>
+        bytes.Length == sizeof(T) ? MemoryMarshal.Read<T>(bytes) : throw new NotSupportedException();
 
     private static int GetSpatialWeightShift(TexDimension dim, bool linear)
     {
