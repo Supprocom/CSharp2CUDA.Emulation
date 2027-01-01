@@ -71,49 +71,57 @@ public readonly struct gather_scatter_view<T, TTile>
         where TG : struct, IShape =>
         StoreCore(value, gatherIndices, scalarIndices, masked: true, atomic: false, memory_order.relaxed, thread_scope.device);
 
-    /// <summary>Atomically loads elements (relaxed, device scope).</summary>
+    /// <summary>Atomically loads elements. The thread scope is the default one, system.</summary>
+    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load</c>.</para></remarks>
     [CudaName("atomic_load")]
-    public tile<T, TTile> atomic_load<TG>(in tile<int, TG> gatherIndices, params int[] scalarIndices)
+    public tile<T, TTile> atomic_load<TG>(in tile<int, TG> gatherIndices, memory_order order, params int[] scalarIndices)
         where TG : struct, IShape =>
-        LoadCore(gatherIndices, scalarIndices, masked: false, atomic: true, memory_order.relaxed, thread_scope.device);
+        LoadCore(gatherIndices, scalarIndices, masked: false, atomic: true, order, thread_scope.system);
 
-    /// <summary>Atomically loads elements with explicit memory order and thread scope.</summary>
+    /// <summary>Atomically loads elements.</summary>
+    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load</c>.</para></remarks>
     [CudaName("atomic_load")]
     public tile<T, TTile> atomic_load<TG>(in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>
         LoadCore(gatherIndices, scalarIndices, masked: false, atomic: true, order, scope);
 
-    /// <summary>Atomically loads elements with masking (relaxed, device scope).</summary>
+    /// <summary>Atomically loads elements with masking. The thread scope is the default one, system.</summary>
+    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load_masked</c>.</para></remarks>
     [CudaName("atomic_load_masked")]
-    public tile<T, TTile> atomic_load_masked<TG>(in tile<int, TG> gatherIndices, params int[] scalarIndices)
+    public tile<T, TTile> atomic_load_masked<TG>(in tile<int, TG> gatherIndices, memory_order order, params int[] scalarIndices)
         where TG : struct, IShape =>
-        LoadCore(gatherIndices, scalarIndices, masked: true, atomic: true, memory_order.relaxed, thread_scope.device);
+        LoadCore(gatherIndices, scalarIndices, masked: true, atomic: true, order, thread_scope.system);
 
-    /// <summary>Atomically loads elements with masking, explicit memory order, and thread scope.</summary>
+    /// <summary>Atomically loads elements with masking.</summary>
+    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load_masked</c>.</para></remarks>
     [CudaName("atomic_load_masked")]
     public tile<T, TTile> atomic_load_masked<TG>(in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>
         LoadCore(gatherIndices, scalarIndices, masked: true, atomic: true, order, scope);
 
-    /// <summary>Atomically stores elements (relaxed, device scope).</summary>
+    /// <summary>Atomically stores elements. The thread scope is the default one, system.</summary>
+    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store</c>.</para></remarks>
     [CudaName("atomic_store")]
-    public void atomic_store<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, params int[] scalarIndices)
+    public void atomic_store<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, params int[] scalarIndices)
         where TG : struct, IShape =>
-        StoreCore(value, gatherIndices, scalarIndices, masked: false, atomic: true, memory_order.relaxed, thread_scope.device);
+        StoreCore(value, gatherIndices, scalarIndices, masked: false, atomic: true, order, thread_scope.system);
 
-    /// <summary>Atomically stores elements with explicit memory order and thread scope.</summary>
+    /// <summary>Atomically stores elements.</summary>
+    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store</c>.</para></remarks>
     [CudaName("atomic_store")]
     public void atomic_store<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>
         StoreCore(value, gatherIndices, scalarIndices, masked: false, atomic: true, order, scope);
 
-    /// <summary>Atomically stores elements with masking (relaxed, device scope).</summary>
+    /// <summary>Atomically stores elements with masking. The thread scope is the default one, system.</summary>
+    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store_masked</c>.</para></remarks>
     [CudaName("atomic_store_masked")]
-    public void atomic_store_masked<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, params int[] scalarIndices)
+    public void atomic_store_masked<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, params int[] scalarIndices)
         where TG : struct, IShape =>
-        StoreCore(value, gatherIndices, scalarIndices, masked: true, atomic: true, memory_order.relaxed, thread_scope.device);
+        StoreCore(value, gatherIndices, scalarIndices, masked: true, atomic: true, order, thread_scope.system);
 
-    /// <summary>Atomically stores elements with masking, explicit memory order, and thread scope.</summary>
+    /// <summary>Atomically stores elements with masking.</summary>
+    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store_masked</c>.</para></remarks>
     [CudaName("atomic_store_masked")]
     public void atomic_store_masked<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>

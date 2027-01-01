@@ -11,7 +11,9 @@ internal static class TileViewOps
         Xor,
         Min,
         Max,
+        Xchg,
     }
+
     internal static int[] ValidateChunkBases(in extents extents, int[] tileDims, ulong[] chunkStrides, uint[] idx, bool masked)
     {
         var rank = extents.Rank;
@@ -239,39 +241,11 @@ internal static class TileViewOps
             TileShape.Unravel(i, dims, local);
             if (TryLinearInBounds(span.Extents, extStrides, bases, local, memory.Length, out var linear))
             {
-                ApplyReduce(span.Data, linear, value[i], opKind);
+                TileAtomics.Update(ref memory[linear], value[i], opKind);
             }
         }
     }
 
     internal static T ResolvePad<T>(bool hasPad, T pad) =>
         hasPad ? pad : TileArithmetic.Zero<T>();
-
-    private static void ApplyReduce<T>(Memory<T> memory, int offset, T val, Op opKind)
-    {
-        switch (opKind)
-        {
-            case Op.Add:
-                TileAtomics.ApplyAdd(memory, offset, val);
-                break;
-            case Op.Sub:
-                TileAtomics.ApplySub(memory, offset, val);
-                break;
-            case Op.And:
-                TileAtomics.ApplyAnd(memory, offset, val);
-                break;
-            case Op.Or:
-                TileAtomics.ApplyOr(memory, offset, val);
-                break;
-            case Op.Xor:
-                TileAtomics.ApplyXor(memory, offset, val);
-                break;
-            case Op.Min:
-                TileAtomics.ApplyMin(memory, offset, val);
-                break;
-            default:
-                TileAtomics.ApplyMax(memory, offset, val);
-                break;
-        }
-    }
 }
