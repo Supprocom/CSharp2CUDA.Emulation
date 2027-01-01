@@ -11,8 +11,8 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// maximum natural alignment. Internal fields are opaque and updated by <c>cuTensorMapEncodeTiled</c> and
 /// <c>tensormap_replace_*</c>.
 /// </para>
-/// <para>Result: exact size (128 bytes) and 64-byte logical alignment per PTX ISA 9.5 and CUDA Driver API (R3 #37).</para>
-/// <para>Source: CUDA Driver API, Tensor Map Object Management; PTX ISA 9.5, <c>tensormap</c> (R3 #37).</para>
+/// <para>Result: exact size (128 bytes) and 64-byte logical alignment per PTX ISA 9.5 and CUDA Driver API.</para>
+/// <para>Source: CUDA Driver API, Tensor Map Object Management; PTX ISA 9.5, <c>tensormap</c>.</para>
 /// </remarks>
 [CudaName("CUtensorMap")]
 [StructLayout(LayoutKind.Explicit, Size = 128)]

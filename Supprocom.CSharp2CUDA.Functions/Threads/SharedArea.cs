@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -12,7 +11,9 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </summary>
 internal sealed class SharedArea(int dynamicBytes)
 {
-    private const int PinnedArrayAlignmentBytes = 8;
+    // UGG override: UGG7001
+    // Why: the longest swizzle pattern of the PTX ISA document, 128B, starts at addresses that are multiples of 1024, so a tile's layout in a variable must not depend on where the variable happens to lie.
+    private const int VariableAlignment = 1024;
 
     private readonly Lock _gate = new();
     private readonly Dictionary<(string Name, string File, string Member), Variable> _variables = [];
@@ -24,12 +25,12 @@ internal sealed class SharedArea(int dynamicBytes)
     /// <summary>The variable of this name in this method, the same for every thread that asks.</summary>
     public Span<T> Get<T>((string Name, string File, string Member) key, int length)
         where T : unmanaged =>
-        GetOrCreateVariable<T>(key, length).Array;
+        GetOrCreateVariable<T>(key, length).Values;
 
     /// <summary>The dynamic bytes as elements of <typeparamref name="T"/>, the same type for a whole block.</summary>
     public Span<T> Dynamic<T>()
         where T : unmanaged =>
-        GetOrCreateDynamic<T>().Array;
+        GetOrCreateDynamic<T>().Values;
 
     /// <summary>Whether the location lies in one of the arrays.</summary>
     public unsafe bool Contains<T>(ref readonly T location) =>
@@ -64,7 +65,7 @@ internal sealed class SharedArea(int dynamicBytes)
         _dynamic = null;
         foreach (var entry in _arrays)
         {
-            Array.Clear(entry.Untyped);
+            entry.Clear();
         }
     }
 
@@ -75,17 +76,12 @@ internal sealed class SharedArea(int dynamicBytes)
         {
             if (!_variables.TryGetValue(key, out var stored))
             {
-                var (array, start, bytes) = Allocate<T>(length);
-                stored = new Variable<T>(array, key, isDynamic: false, start, bytes);
+                stored = new Variable<T>(key, length);
                 _variables.Add(key, stored);
-                if (bytes > 0)
-                {
-                    Publish(stored);
-                }
+                Publish(stored);
             }
 
-            // The array is wrapped, since an int[] by itself would pass for a uint[] in this pattern.
-            return stored is Variable<T> variable && variable.Array.Length == length
+            return stored is Variable<T> variable && variable.Values.Length == length
                 ? variable
                 : throw new InvalidOperationException(
                     $"The shared variable '{key.Name}' of {key.Member} is {stored}, not {typeof(T)}[{length}].");
@@ -99,13 +95,8 @@ internal sealed class SharedArea(int dynamicBytes)
         {
             if (_dynamic is null)
             {
-                var (array, start, bytes) = Allocate<T>(dynamicBytes / Unsafe.SizeOf<T>());
-                var variable = new Variable<T>(array, key: null, isDynamic: true, start, bytes);
-                _dynamic = variable;
-                if (bytes > 0)
-                {
-                    Publish(variable);
-                }
+                _dynamic = new Variable<T>(key: null, dynamicBytes / Unsafe.SizeOf<T>());
+                Publish(_dynamic);
             }
 
             return _dynamic is Variable<T> typed
@@ -116,113 +107,72 @@ internal sealed class SharedArea(int dynamicBytes)
         }
     }
 
-    private void Publish(Variable variable) =>
-        Volatile.Write(ref _arrays, [.. _arrays, variable]);
-
-    // A new pinned array starts at a multiple of 8. Types aligned to 16 or 32 bytes need an address on that
-    // boundary, so arrays are allocated with cycling filler lengths 0, 8, 16, 24 until one aligns. The rejected
-    // arrays stay referenced until then, so that the next allocation cannot reuse their address.
-    private static (T[] Array, nint Start, int Bytes) Allocate<T>(int length)
-        where T : unmanaged
+    private void Publish(Variable variable)
     {
-        if (length == 0)
+        if (variable.ByteLength > 0)
         {
-            return ([], 0, 0);
+            Volatile.Write(ref _arrays, [.. _arrays, variable]);
         }
-
-        var byteLength = checked(length * Unsafe.SizeOf<T>());
-        var alignment = Unsafe.SizeOf<AfterByte<T>>() - Unsafe.SizeOf<T>();
-        var elsewhere = new List<Array>();
-        var array = GC.AllocateArray<T>(length, pinned: true);
-        var start = Marshal.UnsafeAddrOfPinnedArrayElement(array, 0);
-        var filler = 0;
-        while (start % alignment != 0)
-        {
-            elsewhere.Add(array);
-            elsewhere.Add(GC.AllocateArray<byte>(filler, pinned: true));
-            filler = (filler + PinnedArrayAlignmentBytes) % alignment;
-            array = GC.AllocateArray<T>(length, pinned: true);
-            start = Marshal.UnsafeAddrOfPinnedArrayElement(array, 0);
-        }
-
-        return (array, start, byteLength);
     }
 
-    /// <summary>A pinned shared-memory variable allocated in a block.</summary>
-    public abstract class Variable(
-        Array untyped,
-        (string Name, string File, string Member)? key,
-        bool isDynamic,
-        nint start,
-        int byteLength)
+    public abstract class Variable
     {
-        public Array Untyped { get; } = untyped;
+        // Pinned, and long enough for an aligned start. A null key is the block's dynamic shared memory.
+        private readonly byte[] _storage;
+        private readonly int _offset;
 
-        protected (string Name, string File, string Member)? Key { get; } = key;
+        protected Variable((string Name, string File, string Member)? key, int byteLength)
+        {
+            Key = key;
+            ByteLength = byteLength;
+            _storage = GC.AllocateArray<byte>(checked(byteLength + VariableAlignment), pinned: true);
+            var address = Marshal.UnsafeAddrOfPinnedArrayElement(_storage, 0);
+            _offset = (int)(-address & (VariableAlignment - 1));
+            Start = address + _offset;
+        }
 
-        protected bool IsDynamic { get; } = isDynamic;
+        public nint Start { get; }
 
-        public nint Start { get; } = start;
+        public int ByteLength { get; }
 
-        public int ByteLength { get; } = byteLength;
+        protected (string Name, string File, string Member)? Key { get; }
 
-        /// <summary>Ensures the same variable exists in <paramref name="target"/> and returns a direct reference at <paramref name="byteOffset"/>.</summary>
+        protected Span<byte> Bytes => _storage.AsSpan(_offset, ByteLength);
+
+        public void Clear() => Bytes.Clear();
+
         public abstract ref T MapRef<T>(SharedArea target, int byteOffset)
             where T : unmanaged;
 
-        /// <summary>Ensures the same variable exists in <paramref name="target"/> and returns a direct span at <paramref name="byteOffset"/>.</summary>
         public abstract Span<T> MapSpan<T>(SharedArea target, int byteOffset, int length)
             where T : unmanaged;
     }
 
-    private sealed class Variable<T>(
-        T[] array,
-        (string Name, string File, string Member)? key,
-        bool isDynamic,
-        nint start,
-        int byteLength) : Variable(array, key, isDynamic, start, byteLength)
+    private sealed class Variable<T>((string Name, string File, string Member)? key, int length)
+        : Variable(key, checked(length * Unsafe.SizeOf<T>()))
         where T : unmanaged
     {
-        public T[] Array { get; } = array;
+        // UGG override: UGG4002
+        // Why: views the variable's own bytes, a whole number of elements at an aligned address, as its unmanaged element type.
+        public Span<T> Values => MemoryMarshal.Cast<byte, T>(Bytes);
 
-        public override ref TElement MapRef<TElement>(SharedArea target, int byteOffset)
-        {
-            var destination = EnsureVariable(target);
-            var bytes = MemoryMarshal.AsBytes(destination.Array.AsSpan());
-            // UGG override: UGG4002
-            // Why: maps a bounds-checked byte slice of the block's shared-memory array to the caller's unmanaged element type.
-            return ref MemoryMarshal.Cast<byte, TElement>(bytes.Slice(byteOffset, Unsafe.SizeOf<TElement>()))[0];
-        }
+        public override ref TElement MapRef<TElement>(SharedArea target, int byteOffset) =>
+            ref MapSpan<TElement>(target, byteOffset, 1)[0];
 
         public override Span<TElement> MapSpan<TElement>(SharedArea target, int byteOffset, int length)
         {
-            var destination = EnsureVariable(target);
-            var bytes = MemoryMarshal.AsBytes(destination.Array.AsSpan());
-            var sliceBytes = checked(length * Unsafe.SizeOf<TElement>());
+            var bytes = MemoryMarshal.AsBytes(EnsureVariable(target).Values);
+
             // UGG override: UGG4002
-            // Why: maps a bounds-checked byte slice of the block's shared-memory array to a typed span of the caller's unmanaged element type.
-            return MemoryMarshal.Cast<byte, TElement>(bytes.Slice(byteOffset, sliceBytes));
+            // Why: maps a bounds-checked byte slice of the block's shared memory to a typed span of the caller's unmanaged element type.
+            return MemoryMarshal.Cast<byte, TElement>(bytes.Slice(byteOffset, checked(length * Unsafe.SizeOf<TElement>())));
         }
 
-        public override string ToString() => $"{typeof(T)}[{Array.Length}]";
+        public override string ToString() => $"{typeof(T)}[{Values.Length}]";
 
-        private Variable<T> EnsureVariable(SharedArea target)
-        {
-            if (IsDynamic)
-            {
-                return target.GetOrCreateDynamic<T>();
-            }
-
-            var variableKey = Key ?? throw new UnreachableException("Non-dynamic shared variable must have a key.");
-            return target.GetOrCreateVariable<T>(variableKey, Array.Length);
-        }
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private readonly struct AfterByte<T>
-        where T : unmanaged
-    {
-        public readonly byte First;
-        public readonly T Value;
+        private Variable<T> EnsureVariable(SharedArea target) =>
+            Key is { } variableKey
+                ? target.GetOrCreateVariable<T>(variableKey, Values.Length)
+                : target.GetOrCreateDynamic<T>();
     }
 }
