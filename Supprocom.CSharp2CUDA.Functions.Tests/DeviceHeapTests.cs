@@ -8,13 +8,40 @@ namespace Supprocom.CSharp2CUDA.Functions.Tests;
 [Collection("DeviceHeap")]
 public sealed class DeviceHeapTests : IDisposable
 {
-    public void Dispose() => _ = cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, (nuint)DeviceHeap.DefaultLimitBytes);
+    public void Dispose() => ResetHeap((nuint)DeviceHeap.DefaultLimitBytes);
+
+    private static void ResetHeap(nuint limit)
+    {
+        Assert.True(DeviceHeap.ReleaseIfUnused());
+        Assert.Equal(0, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, limit));
+    }
 
     [Fact]
     public void DefaultLimitIsEightMiB()
     {
         Assert.Equal(0, cudaDeviceGetLimit(out var limit, cudaLimit.cudaLimitMallocHeapSize));
         Assert.Equal((nuint)8388608, limit);
+    }
+
+    [Fact]
+    public unsafe void CudaMallocIsNotBoundByTheDeviceHeap()
+    {
+        Assert.Equal(0, cudaMalloc(out var p, 16777216));
+        Assert.True(p is not null);
+        Assert.Equal((nuint)0, (nuint)p % 256);
+        Assert.Equal(0, cudaFree(p));
+        Assert.Equal(1, cudaFree(p));
+        Assert.Equal(2, cudaMalloc(out var tooLarge, nuint.MaxValue));
+        Assert.True(tooLarge is null);
+        _ = cudaGetLastError();
+    }
+
+    [Fact]
+    public unsafe void CudaFreeRefusesADeviceMallocPointer()
+    {
+        var p = malloc(16);
+        Assert.Equal(1, cudaFree(p));
+        free(p);
     }
 
     [Fact]
@@ -40,7 +67,7 @@ public sealed class DeviceHeapTests : IDisposable
     [Fact]
     public unsafe void H2RoundedUpSizesExhaustSixtyFourByteHeap()
     {
-        Assert.Equal(0, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, 64));
+        ResetHeap(64);
         var p1 = malloc(17);
         var p2 = malloc(32);
         var p3 = malloc(1);
@@ -60,14 +87,14 @@ public sealed class DeviceHeapTests : IDisposable
     [Fact]
     public unsafe void H3AllocationLargerThanHeapReturnsNull()
     {
-        Assert.Equal(0, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, 64));
+        ResetHeap(64);
         Assert.True(malloc(65) is null);
     }
 
     [Fact]
     public unsafe void H4FreeReclaimsEntireHeapForReuse()
     {
-        Assert.Equal(0, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, 64));
+        ResetHeap(64);
         var p1 = malloc(64);
         Assert.True(p1 is not null);
         free(p1);
@@ -283,7 +310,7 @@ public sealed class DeviceHeapTests : IDisposable
     [Fact]
     public unsafe void H14AllocaReturnsDistinctSixteenAlignedBlocksOutsideHeapLimit()
     {
-        Assert.Equal(0, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, 16));
+        ResetHeap(16);
         var filler = malloc(16);
         nuint first = 0;
         nuint second = 0;
@@ -374,14 +401,16 @@ public sealed class DeviceHeapTests : IDisposable
     }
 
     [Fact]
-    public unsafe void SetLimitMallocHeapSizeDiscardsPreviousHeapAndValidatesArguments()
+    public unsafe void SetLimitMallocHeapSizeIsRefusedAfterMallocAndValidatesArguments()
     {
-        var p = malloc(32);
+        var p = (int*)malloc(sizeof(int));
         Assert.True(p is not null);
-        Assert.Equal((int)cudaError_t.cudaSuccess, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, 128));
-        Assert.Equal(0, cudaDeviceGetLimit(out var updatedLimit, cudaLimit.cudaLimitMallocHeapSize));
-        Assert.Equal((nuint)128, updatedLimit);
-        Assert.Throws<InvalidOperationException>(() => free(p));
+        *p = 42;
+        Assert.Equal((int)cudaError_t.cudaErrorInvalidValue, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, 128));
+        Assert.Equal(0, cudaDeviceGetLimit(out var keptLimit, cudaLimit.cudaLimitMallocHeapSize));
+        Assert.Equal((nuint)8388608, keptLimit);
+        Assert.Equal(42, *p);
+        free(p);
         Assert.Equal((int)cudaError_t.cudaErrorInvalidValue, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, unchecked((nuint)long.MaxValue) + 1));
         Assert.Equal((int)cudaError_t.cudaErrorUnsupportedLimit, cudaDeviceSetLimit(cudaLimit.cudaLimitPrintfFifoSize, 1024));
         Assert.Equal((int)cudaError_t.cudaErrorUnsupportedLimit, cudaDeviceSetLimit(cudaLimit.cudaLimitDevRuntimePendingLaunchCount, 1024));
@@ -392,7 +421,7 @@ public sealed class DeviceHeapTests : IDisposable
     [Fact]
     public unsafe void CudaStdFunctionsAndMemcpyWorkAndMallocDoesNotZero()
     {
-        Assert.Equal(0, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, 1024));
+        ResetHeap(1024);
         var p = (byte*)cuda_std_malloc(32);
         Assert.True(p is not null);
         _ = memset(p, 0xA5, 32);
@@ -427,7 +456,7 @@ public sealed class DeviceHeapTests : IDisposable
     [Fact]
     public void NewArrayAndDeleteArrayAllocateReadWriteAndReclaim()
     {
-        Assert.Equal(0, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, 64));
+        ResetHeap(64);
         var first = new_array<int>(16);
         for (var i = 0; i < first.Length; i++)
         {

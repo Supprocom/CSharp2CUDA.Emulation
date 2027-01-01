@@ -59,7 +59,7 @@ public static partial class CudaCalls
     public static void launchCluster(dim3 grid, dim3 block, dim3 cluster, Action kernel, int sharedBytes = 0)
     {
         ArgumentNullException.ThrowIfNull(kernel);
-        ClusterRuntime.Run(grid, block, sharedBytes, kernel, cluster, isCooperative: false);
+        DeviceRuntime.RunGrid(() => ClusterRuntime.Run(grid, block, sharedBytes, kernel, cluster, isCooperative: false));
     }
 
     /// <summary>Returns the cooperative group representing all threads in the calling thread's cluster.</summary>

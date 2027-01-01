@@ -26,6 +26,28 @@ public sealed class ClusterLaunchTests
     }
 
     [Fact]
+    public void AnErrorOfOneClusterLaunchIsNotSeenByTheNext()
+    {
+        var recorded = new int[64];
+        var seen = new int[64];
+        launchCluster(1, 64, new dim3(1), () =>
+            recorded[threadIdx.x] = cudaDeviceGetAttribute(out _, (cudaDeviceAttr)999, 0));
+        launchCluster(1, 64, new dim3(1), () => seen[threadIdx.x] = cudaGetLastError());
+
+        Assert.Equal(Enumerable.Repeat(1, 64).ToArray(), recorded);
+        Assert.Equal(new int[64], seen);
+    }
+
+    [Fact]
+    public void ATailLaunchFromAClusterLaunchRuns()
+    {
+        var ran = 0;
+        launchCluster(1, 1, new dim3(1), () => launch(1, 1, 0, cudaStreamTailLaunch, () => ran = 1));
+
+        Assert.Equal(1, ran);
+    }
+
+    [Fact]
     public void C2GridNotDivisibleByClusterThrowsArgumentException()
     {
         var error = Assert.Throws<ArgumentException>("cluster", () => launchCluster(3, 1, new dim3(2), () => { }));

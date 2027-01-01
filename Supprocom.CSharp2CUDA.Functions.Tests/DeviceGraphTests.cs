@@ -115,4 +115,16 @@ public sealed class DeviceGraphTests
         Assert.Equal(0, fafErr);
         Assert.Equal(0, siblingErr);
     }
+
+    [Fact]
+    public void GraphLaunchOutsideAKernelIsRefused()
+    {
+        var runs = 0;
+        var graph = new cudaGraphExec_t(() => runs++);
+
+        Assert.Equal(400, cudaGraphLaunch(graph, cudaStreamGraphTailLaunch));
+        launch(1, 1, () => _ = cudaGraphLaunch(graph, cudaStreamGraphTailLaunch));
+
+        Assert.Equal(1, runs);
+    }
 }

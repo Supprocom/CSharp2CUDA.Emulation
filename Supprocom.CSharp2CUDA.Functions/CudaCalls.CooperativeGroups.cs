@@ -25,7 +25,7 @@ public static partial class CudaCalls
     public static void cudaLaunchCooperativeKernel(dim3 grid, dim3 block, int sharedBytes, Action kernel)
     {
         ArgumentNullException.ThrowIfNull(kernel);
-        ClusterRuntime.Run(grid, block, sharedBytes, kernel, cluster: null, isCooperative: true);
+        DeviceRuntime.RunGrid(() => ClusterRuntime.Run(grid, block, sharedBytes, kernel, cluster: null, isCooperative: true));
     }
 
     /// <summary>Returns the cooperative group representing the calling thread's block.</summary>

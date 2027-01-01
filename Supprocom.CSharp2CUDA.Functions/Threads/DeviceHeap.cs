@@ -39,27 +39,42 @@ internal static unsafe class DeviceHeap
                 return _limit;
             }
         }
+    }
 
-        set
+    // The size is fixed once the heap has been reserved.
+    public static bool TrySetLimit(long value)
+    {
+        lock (Gate)
         {
-            if (value < 0)
+            if (_base is not null)
             {
-                throw new ArgumentOutOfRangeException(nameof(value), value, "The device heap size cannot be negative.");
+                return false;
             }
 
-            lock (Gate)
-            {
-                if (_base is not null)
-                {
-                    NativeMemory.AlignedFree(_base);
-                    _base = null;
-                }
+            _limit = value;
+            return true;
+        }
+    }
 
-                _capacity = 0;
-                _limit = value;
-                Allocations.Clear();
-                FreeBlocks.Clear();
+    // Gives a reserved heap back, only when nothing in it is allocated, so that a test can set another size.
+    public static bool ReleaseIfUnused()
+    {
+        lock (Gate)
+        {
+            if (Allocations.Count != 0)
+            {
+                return false;
             }
+
+            if (_base is not null)
+            {
+                NativeMemory.AlignedFree(_base);
+                _base = null;
+            }
+
+            _capacity = 0;
+            FreeBlocks.Clear();
+            return true;
         }
     }
 
