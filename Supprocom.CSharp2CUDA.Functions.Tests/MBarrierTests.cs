@@ -136,8 +136,10 @@ public sealed class MBarrierTests
             }));
     }
 
-    [Fact]
-    public void M6SixtyFourThreadsHundredPhasesHundredRunsSeeAllValues()
+    [Theory]
+    [InlineData(0u)]
+    [InlineData(25_000_000u)]
+    public void M6SixtyFourThreadsHundredPhasesHundredRunsSeeAllValues(uint sleep)
     {
         const int threads = 64;
         const int phases = 100;
@@ -161,9 +163,8 @@ public sealed class MBarrierTests
                     var offset = (phase & 1) * threads;
                     values[offset + rank] = (phase * 1000) + rank;
                     var token = CudaCalls.__mbarrier_arrive(ref bar);
-                    while (!CudaCalls.__mbarrier_try_wait(ref bar, token, 25_000_000))
+                    while (!CudaCalls.__mbarrier_try_wait(ref bar, token, sleep))
                     {
-                        Thread.SpinWait(1);
                     }
 
                     var expectedBase = phase * 1000;
