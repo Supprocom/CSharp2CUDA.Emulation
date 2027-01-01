@@ -218,107 +218,21 @@ public static partial class CudaCalls
     public static T reduce<TGroup, T>(TGroup group, T val, Func<T, T, T> op) =>
         CooperativeRuntime.Reduce(group, $"reduce({typeof(T).Name})", val, op);
 
-    /// <summary>Reduces <paramref name="val"/> across <paramref name="group"/> using <see cref="plus{T}"/>.</summary>
+    /// <summary>Reduces <paramref name="val"/> across <paramref name="group"/> using <see cref="plus{T}"/>, <see cref="less{T}"/>, <see cref="greater{T}"/>, <see cref="bit_and{T}"/>, <see cref="bit_or{T}"/> or <see cref="bit_xor{T}"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
     /// <typeparam name="T">The value type.</typeparam>
+    /// <typeparam name="TOp">The operator type.</typeparam>
     /// <param name="group">The cooperative group.</param>
     /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
+    /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for wrapping integer arithmetic; left-to-right rounded order for floating point.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce")]
-    public static T reduce<TGroup, T>(TGroup group, T val, plus<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Reduce(group, $"reduce+({typeof(T).Name})", val, CooperativeRuntime.Add);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> across <paramref name="group"/> using <see cref="less{T}"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce")]
-    public static T reduce<TGroup, T>(TGroup group, T val, less<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Reduce(group, $"reduce<({typeof(T).Name})", val, CooperativeRuntime.Min);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> across <paramref name="group"/> using <see cref="greater{T}"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce")]
-    public static T reduce<TGroup, T>(TGroup group, T val, greater<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Reduce(group, $"reduce>({typeof(T).Name})", val, CooperativeRuntime.Max);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> across <paramref name="group"/> using <see cref="bit_and{T}"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce")]
-    public static T reduce<TGroup, T>(TGroup group, T val, bit_and<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Reduce(group, $"reduce&({typeof(T).Name})", val, CooperativeRuntime.BitAnd);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> across <paramref name="group"/> using <see cref="bit_xor{T}"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce")]
-    public static T reduce<TGroup, T>(TGroup group, T val, bit_xor<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Reduce(group, $"reduce^({typeof(T).Name})", val, CooperativeRuntime.BitXor);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> across <paramref name="group"/> using <see cref="bit_or{T}"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce")]
-    public static T reduce<TGroup, T>(TGroup group, T val, bit_or<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Reduce(group, $"reduce|({typeof(T).Name})", val, CooperativeRuntime.BitOr);
-    }
+    public static T reduce<TGroup, T, TOp>(TGroup group, T val, TOp op)
+        where TOp : struct, ICudaGroupOperator<T> =>
+        CooperativeRuntime.Reduce(group, $"reduce{op.Symbol}({typeof(T).Name})", val, op.Combine);
 
     /// <summary>Reduces <paramref name="val"/> across <paramref name="group"/> and applies the total once to <paramref name="atomic"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -337,125 +251,23 @@ public static partial class CudaCalls
         CooperativeRuntime.ReduceUpdate(
             group, $"reduce_update_async({typeof(T).Name})", atomic, val, op, CooperativeRuntime.AtomicOpKind.Custom);
 
-    /// <summary>Reduces <paramref name="val"/> using <see cref="plus{T}"/> and updates <paramref name="atomic"/> once per group.</summary>
+    /// <summary>Reduces <paramref name="val"/> using <see cref="plus{T}"/>, <see cref="less{T}"/>, <see cref="greater{T}"/>, <see cref="bit_and{T}"/>, <see cref="bit_or{T}"/> or <see cref="bit_xor{T}"/> and updates <paramref name="atomic"/> once per group.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
     /// <typeparam name="T">The unmanaged value type.</typeparam>
+    /// <typeparam name="TOp">The operator type.</typeparam>
     /// <param name="group">The cooperative group.</param>
     /// <param name="atomic">The target atomic reference.</param>
     /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
+    /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for integers; updated once per group with relaxed memory ordering.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_update_async".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce_update_async")]
-    public static void reduce_update_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, plus<T> op)
+    public static void reduce_update_async<TGroup, T, TOp>(TGroup group, CudaAtomicRef<T> atomic, T val, TOp op)
         where T : unmanaged
-    {
-        _ = op;
-        CooperativeRuntime.ReduceUpdate(
-            group, $"reduce_update_async+({typeof(T).Name})", atomic, val, CooperativeRuntime.Add, CooperativeRuntime.AtomicOpKind.Add);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="less{T}"/> and updates <paramref name="atomic"/> once per group.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact; updated once per group with relaxed memory ordering.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_update_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_update_async")]
-    public static void reduce_update_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, less<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        CooperativeRuntime.ReduceUpdate(
-            group, $"reduce_update_async<({typeof(T).Name})", atomic, val, CooperativeRuntime.Min, CooperativeRuntime.AtomicOpKind.Min);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="greater{T}"/> and updates <paramref name="atomic"/> once per group.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact; updated once per group with relaxed memory ordering.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_update_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_update_async")]
-    public static void reduce_update_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, greater<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        CooperativeRuntime.ReduceUpdate(
-            group, $"reduce_update_async>({typeof(T).Name})", atomic, val, CooperativeRuntime.Max, CooperativeRuntime.AtomicOpKind.Max);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="bit_and{T}"/> and updates <paramref name="atomic"/> once per group.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact; updated once per group with relaxed memory ordering.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_update_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_update_async")]
-    public static void reduce_update_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, bit_and<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        CooperativeRuntime.ReduceUpdate(
-            group, $"reduce_update_async&({typeof(T).Name})", atomic, val, CooperativeRuntime.BitAnd, CooperativeRuntime.AtomicOpKind.BitAnd);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="bit_xor{T}"/> and updates <paramref name="atomic"/> once per group.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact; updated once per group with relaxed memory ordering.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_update_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_update_async")]
-    public static void reduce_update_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, bit_xor<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        CooperativeRuntime.ReduceUpdate(
-            group, $"reduce_update_async^({typeof(T).Name})", atomic, val, CooperativeRuntime.BitXor, CooperativeRuntime.AtomicOpKind.BitXor);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="bit_or{T}"/> and updates <paramref name="atomic"/> once per group.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact; updated once per group with relaxed memory ordering.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_update_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_update_async")]
-    public static void reduce_update_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, bit_or<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        CooperativeRuntime.ReduceUpdate(
-            group, $"reduce_update_async|({typeof(T).Name})", atomic, val, CooperativeRuntime.BitOr, CooperativeRuntime.AtomicOpKind.BitOr);
-    }
+        where TOp : struct, ICudaGroupOperator<T> =>
+        CooperativeRuntime.ReduceUpdate(group, $"reduce_update_async{op.Symbol}({typeof(T).Name})", atomic, val, op.Combine, op.AtomicKind);
 
     /// <summary>Reduces <paramref name="val"/> across <paramref name="group"/> and stores the total once into <paramref name="atomic"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -473,119 +285,23 @@ public static partial class CudaCalls
         where T : unmanaged =>
         CooperativeRuntime.ReduceStore(group, $"reduce_store_async({typeof(T).Name})", atomic, val, op);
 
-    /// <summary>Reduces <paramref name="val"/> using <see cref="plus{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
+    /// <summary>Reduces <paramref name="val"/> using <see cref="plus{T}"/>, <see cref="less{T}"/>, <see cref="greater{T}"/>, <see cref="bit_and{T}"/>, <see cref="bit_or{T}"/> or <see cref="bit_xor{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
     /// <typeparam name="T">The unmanaged value type.</typeparam>
+    /// <typeparam name="TOp">The operator type.</typeparam>
     /// <param name="group">The cooperative group.</param>
     /// <param name="atomic">The target atomic reference.</param>
     /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
+    /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for integers; left-to-right rounded order for floating point.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, plus<T> op)
+    public static void reduce_store_async<TGroup, T, TOp>(TGroup group, CudaAtomicRef<T> atomic, T val, TOp op)
         where T : unmanaged
-    {
-        _ = op;
-        CooperativeRuntime.ReduceStore(group, $"reduce_store_async+({typeof(T).Name})", atomic, val, CooperativeRuntime.Add);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="less{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, less<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        CooperativeRuntime.ReduceStore(group, $"reduce_store_async<({typeof(T).Name})", atomic, val, CooperativeRuntime.Min);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="greater{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, greater<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        CooperativeRuntime.ReduceStore(group, $"reduce_store_async>({typeof(T).Name})", atomic, val, CooperativeRuntime.Max);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="bit_and{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, bit_and<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        CooperativeRuntime.ReduceStore(group, $"reduce_store_async&({typeof(T).Name})", atomic, val, CooperativeRuntime.BitAnd);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="bit_xor{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, bit_xor<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        CooperativeRuntime.ReduceStore(group, $"reduce_store_async^({typeof(T).Name})", atomic, val, CooperativeRuntime.BitXor);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="bit_or{T}"/> and stores the total once into <paramref name="atomic"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, bit_or<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        CooperativeRuntime.ReduceStore(group, $"reduce_store_async|({typeof(T).Name})", atomic, val, CooperativeRuntime.BitOr);
-    }
+        where TOp : struct, ICudaGroupOperator<T> =>
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async{op.Symbol}({typeof(T).Name})", atomic, val, op.Combine);
 
     /// <summary>Reduces <paramref name="val"/> across <paramref name="group"/> and writes the total once to <paramref name="dst"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -602,113 +318,22 @@ public static partial class CudaCalls
     public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, Func<T, T, T> op) =>
         CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref({typeof(T).Name})", ref dst, val, op);
 
-    /// <summary>Reduces <paramref name="val"/> using <see cref="plus{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
+    /// <summary>Reduces <paramref name="val"/> using <see cref="plus{T}"/>, <see cref="less{T}"/>, <see cref="greater{T}"/>, <see cref="bit_and{T}"/>, <see cref="bit_or{T}"/> or <see cref="bit_xor{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
     /// <typeparam name="T">The value type.</typeparam>
+    /// <typeparam name="TOp">The operator type.</typeparam>
     /// <param name="group">The cooperative group.</param>
     /// <param name="dst">The destination location.</param>
     /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
+    /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for integers; left-to-right rounded order for floating point.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, plus<T> op)
-    {
-        _ = op;
-        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref+({typeof(T).Name})", ref dst, val, CooperativeRuntime.Add);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="less{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="dst">The destination location.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, less<T> op)
-    {
-        _ = op;
-        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref<({typeof(T).Name})", ref dst, val, CooperativeRuntime.Min);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="greater{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="dst">The destination location.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, greater<T> op)
-    {
-        _ = op;
-        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref>({typeof(T).Name})", ref dst, val, CooperativeRuntime.Max);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="bit_and{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="dst">The destination location.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, bit_and<T> op)
-    {
-        _ = op;
-        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref&({typeof(T).Name})", ref dst, val, CooperativeRuntime.BitAnd);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="bit_xor{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="dst">The destination location.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, bit_xor<T> op)
-    {
-        _ = op;
-        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref^({typeof(T).Name})", ref dst, val, CooperativeRuntime.BitXor);
-    }
-
-    /// <summary>Reduces <paramref name="val"/> using <see cref="bit_or{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="dst">The destination location.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, bit_or<T> op)
-    {
-        _ = op;
-        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref|({typeof(T).Name})", ref dst, val, CooperativeRuntime.BitOr);
-    }
+    public static void reduce_store_async<TGroup, T, TOp>(TGroup group, ref T dst, T val, TOp op)
+        where TOp : struct, ICudaGroupOperator<T> =>
+        CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref{op.Symbol}({typeof(T).Name})", ref dst, val, op.Combine);
 
     /// <summary>Computes an inclusive prefix sum across <paramref name="group"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -737,107 +362,21 @@ public static partial class CudaCalls
     public static T inclusive_scan<TGroup, T>(TGroup group, T val, Func<T, T, T> op) =>
         CooperativeRuntime.ScanLambda(group, $"inclusive_scan({typeof(T).Name})", val, op, inclusive: true);
 
-    /// <summary>Computes an inclusive prefix scan across <paramref name="group"/> using <see cref="plus{T}"/>.</summary>
+    /// <summary>Computes an inclusive prefix scan across <paramref name="group"/> using <see cref="plus{T}"/>, <see cref="less{T}"/>, <see cref="greater{T}"/>, <see cref="bit_and{T}"/>, <see cref="bit_or{T}"/> or <see cref="bit_xor{T}"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
     /// <typeparam name="T">The value type.</typeparam>
+    /// <typeparam name="TOp">The operator type.</typeparam>
     /// <param name="group">The cooperative group.</param>
     /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
+    /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for wrapping integer arithmetic; left-to-right rounded order for floating point.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan")]
-    public static T inclusive_scan<TGroup, T>(TGroup group, T val, plus<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Scan(group, $"inclusive_scan+({typeof(T).Name})", val, CooperativeRuntime.Add, inclusive: true, CooperativeRuntime.Zero<T>());
-    }
-
-    /// <summary>Computes an inclusive prefix scan across <paramref name="group"/> using <see cref="less{T}"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::inclusive_scan")]
-    public static T inclusive_scan<TGroup, T>(TGroup group, T val, less<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Scan(group, $"inclusive_scan<({typeof(T).Name})", val, CooperativeRuntime.Min, inclusive: true, CooperativeRuntime.MaxValue<T>());
-    }
-
-    /// <summary>Computes an inclusive prefix scan across <paramref name="group"/> using <see cref="greater{T}"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::inclusive_scan")]
-    public static T inclusive_scan<TGroup, T>(TGroup group, T val, greater<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Scan(group, $"inclusive_scan>({typeof(T).Name})", val, CooperativeRuntime.Max, inclusive: true, CooperativeRuntime.MinValue<T>());
-    }
-
-    /// <summary>Computes an inclusive prefix scan across <paramref name="group"/> using <see cref="bit_and{T}"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::inclusive_scan")]
-    public static T inclusive_scan<TGroup, T>(TGroup group, T val, bit_and<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Scan(group, $"inclusive_scan&({typeof(T).Name})", val, CooperativeRuntime.BitAnd, inclusive: true, CooperativeRuntime.AllOnes<T>());
-    }
-
-    /// <summary>Computes an inclusive prefix scan across <paramref name="group"/> using <see cref="bit_xor{T}"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::inclusive_scan")]
-    public static T inclusive_scan<TGroup, T>(TGroup group, T val, bit_xor<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Scan(group, $"inclusive_scan^({typeof(T).Name})", val, CooperativeRuntime.BitXor, inclusive: true, CooperativeRuntime.Zero<T>());
-    }
-
-    /// <summary>Computes an inclusive prefix scan across <paramref name="group"/> using <see cref="bit_or{T}"/>.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::inclusive_scan")]
-    public static T inclusive_scan<TGroup, T>(TGroup group, T val, bit_or<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Scan(group, $"inclusive_scan|({typeof(T).Name})", val, CooperativeRuntime.BitOr, inclusive: true, CooperativeRuntime.Zero<T>());
-    }
+    public static T inclusive_scan<TGroup, T, TOp>(TGroup group, T val, TOp op)
+        where TOp : struct, ICudaGroupOperator<T> =>
+        CooperativeRuntime.Scan(group, $"inclusive_scan{op.Symbol}({typeof(T).Name})", val, op.Combine, inclusive: true, op.Identity());
 
     /// <summary>Computes an exclusive prefix sum across <paramref name="group"/> (rank 0 returns 0).</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -866,107 +405,21 @@ public static partial class CudaCalls
     public static T exclusive_scan<TGroup, T>(TGroup group, T val, Func<T, T, T> op) =>
         CooperativeRuntime.ScanLambda(group, $"exclusive_scan({typeof(T).Name})", val, op, inclusive: false);
 
-    /// <summary>Computes an exclusive prefix scan across <paramref name="group"/> using <see cref="plus{T}"/> (rank 0 returns 0).</summary>
+    /// <summary>Computes an exclusive prefix scan across <paramref name="group"/> using <see cref="plus{T}"/>, <see cref="less{T}"/>, <see cref="greater{T}"/>, <see cref="bit_and{T}"/>, <see cref="bit_or{T}"/> or <see cref="bit_xor{T}"/> (rank 0 returns 0 for <see cref="plus{T}"/>, <see cref="bit_or{T}"/> and <see cref="bit_xor{T}"/>, all ones for <see cref="bit_and{T}"/>, the max value for <see cref="less{T}"/> and the min value for <see cref="greater{T}"/>).</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
     /// <typeparam name="T">The value type.</typeparam>
+    /// <typeparam name="TOp">The operator type.</typeparam>
     /// <param name="group">The cooperative group.</param>
     /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
+    /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for wrapping integer arithmetic; left-to-right rounded order for floating point.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan")]
-    public static T exclusive_scan<TGroup, T>(TGroup group, T val, plus<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Scan(group, $"exclusive_scan+({typeof(T).Name})", val, CooperativeRuntime.Add, inclusive: false, CooperativeRuntime.Zero<T>());
-    }
-
-    /// <summary>Computes an exclusive prefix scan across <paramref name="group"/> using <see cref="less{T}"/> (rank 0 returns max value).</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::exclusive_scan")]
-    public static T exclusive_scan<TGroup, T>(TGroup group, T val, less<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Scan(group, $"exclusive_scan<({typeof(T).Name})", val, CooperativeRuntime.Min, inclusive: false, CooperativeRuntime.MaxValue<T>());
-    }
-
-    /// <summary>Computes an exclusive prefix scan across <paramref name="group"/> using <see cref="greater{T}"/> (rank 0 returns min value).</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::exclusive_scan")]
-    public static T exclusive_scan<TGroup, T>(TGroup group, T val, greater<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Scan(group, $"exclusive_scan>({typeof(T).Name})", val, CooperativeRuntime.Max, inclusive: false, CooperativeRuntime.MinValue<T>());
-    }
-
-    /// <summary>Computes an exclusive prefix scan across <paramref name="group"/> using <see cref="bit_and{T}"/> (rank 0 returns all ones).</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::exclusive_scan")]
-    public static T exclusive_scan<TGroup, T>(TGroup group, T val, bit_and<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Scan(group, $"exclusive_scan&({typeof(T).Name})", val, CooperativeRuntime.BitAnd, inclusive: false, CooperativeRuntime.AllOnes<T>());
-    }
-
-    /// <summary>Computes an exclusive prefix scan across <paramref name="group"/> using <see cref="bit_xor{T}"/> (rank 0 returns 0).</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::exclusive_scan")]
-    public static T exclusive_scan<TGroup, T>(TGroup group, T val, bit_xor<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Scan(group, $"exclusive_scan^({typeof(T).Name})", val, CooperativeRuntime.BitXor, inclusive: false, CooperativeRuntime.Zero<T>());
-    }
-
-    /// <summary>Computes an exclusive prefix scan across <paramref name="group"/> using <see cref="bit_or{T}"/> (rank 0 returns 0).</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::exclusive_scan")]
-    public static T exclusive_scan<TGroup, T>(TGroup group, T val, bit_or<T> op)
-    {
-        _ = op;
-        return CooperativeRuntime.Scan(group, $"exclusive_scan|({typeof(T).Name})", val, CooperativeRuntime.BitOr, inclusive: false, CooperativeRuntime.Zero<T>());
-    }
+    public static T exclusive_scan<TGroup, T, TOp>(TGroup group, T val, TOp op)
+        where TOp : struct, ICudaGroupOperator<T> =>
+        CooperativeRuntime.Scan(group, $"exclusive_scan{op.Symbol}({typeof(T).Name})", val, op.Combine, inclusive: false, op.Identity());
 
     /// <summary>Adds the group total once to <paramref name="atomic"/> (relaxed) and returns each member's inclusive sum plus the prior value.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -1004,125 +457,24 @@ public static partial class CudaCalls
             group, $"inclusive_scan_update({typeof(T).Name})", atomic, val, op, inclusive: true);
     }
 
-    /// <summary>Applies the group total using <see cref="plus{T}"/> once to <paramref name="atomic"/> and returns each member's inclusive scan plus the prior value.</summary>
+    /// <summary>Applies the group total using <see cref="plus{T}"/>, <see cref="less{T}"/>, <see cref="greater{T}"/>, <see cref="bit_and{T}"/>, <see cref="bit_or{T}"/> or <see cref="bit_xor{T}"/> once to <paramref name="atomic"/> and returns each member's inclusive scan combined with the prior value.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
     /// <typeparam name="T">The unmanaged value type.</typeparam>
+    /// <typeparam name="TOp">The operator type.</typeparam>
     /// <param name="group">The cooperative group.</param>
     /// <param name="atomic">The target atomic reference.</param>
     /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
+    /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for integers.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — inclusive_scan_update".</para>
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan_update")]
-    public static T inclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, plus<T> op)
+    public static T inclusive_scan_update<TGroup, T, TOp>(TGroup group, CudaAtomicRef<T> atomic, T val, TOp op)
         where T : unmanaged
-    {
-        _ = op;
-        return CooperativeRuntime.ScanUpdate(
-            group, $"inclusive_scan_update+({typeof(T).Name})", atomic, val, CooperativeRuntime.Add, inclusive: true, CooperativeRuntime.Zero<T>(), CooperativeRuntime.AtomicOpKind.Add);
-    }
-
-    /// <summary>Applies the group minimum once to <paramref name="atomic"/> and returns each member's inclusive scan combined with the prior value.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — inclusive_scan_update".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::inclusive_scan_update")]
-    public static T inclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, less<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        return CooperativeRuntime.ScanUpdate(
-            group, $"inclusive_scan_update<({typeof(T).Name})", atomic, val, CooperativeRuntime.Min, inclusive: true, CooperativeRuntime.MaxValue<T>(), CooperativeRuntime.AtomicOpKind.Min);
-    }
-
-    /// <summary>Applies the group maximum once to <paramref name="atomic"/> and returns each member's inclusive scan combined with the prior value.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — inclusive_scan_update".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::inclusive_scan_update")]
-    public static T inclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, greater<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        return CooperativeRuntime.ScanUpdate(
-            group, $"inclusive_scan_update>({typeof(T).Name})", atomic, val, CooperativeRuntime.Max, inclusive: true, CooperativeRuntime.MinValue<T>(), CooperativeRuntime.AtomicOpKind.Max);
-    }
-
-    /// <summary>Applies the group bitwise AND once to <paramref name="atomic"/> and returns each member's inclusive scan combined with the prior value.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — inclusive_scan_update".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::inclusive_scan_update")]
-    public static T inclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, bit_and<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        return CooperativeRuntime.ScanUpdate(
-            group, $"inclusive_scan_update&({typeof(T).Name})", atomic, val, CooperativeRuntime.BitAnd, inclusive: true, CooperativeRuntime.AllOnes<T>(), CooperativeRuntime.AtomicOpKind.BitAnd);
-    }
-
-    /// <summary>Applies the group bitwise XOR once to <paramref name="atomic"/> and returns each member's inclusive scan combined with the prior value.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — inclusive_scan_update".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::inclusive_scan_update")]
-    public static T inclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, bit_xor<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        return CooperativeRuntime.ScanUpdate(
-            group, $"inclusive_scan_update^({typeof(T).Name})", atomic, val, CooperativeRuntime.BitXor, inclusive: true, CooperativeRuntime.Zero<T>(), CooperativeRuntime.AtomicOpKind.BitXor);
-    }
-
-    /// <summary>Applies the group bitwise OR once to <paramref name="atomic"/> and returns each member's inclusive scan combined with the prior value.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — inclusive_scan_update".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::inclusive_scan_update")]
-    public static T inclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, bit_or<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        return CooperativeRuntime.ScanUpdate(
-            group, $"inclusive_scan_update|({typeof(T).Name})", atomic, val, CooperativeRuntime.BitOr, inclusive: true, CooperativeRuntime.Zero<T>(), CooperativeRuntime.AtomicOpKind.BitOr);
-    }
+        where TOp : struct, ICudaGroupOperator<T> =>
+        CooperativeRuntime.ScanUpdate(
+            group, $"inclusive_scan_update{op.Symbol}({typeof(T).Name})", atomic, val, op.Combine, inclusive: true, op.Identity(), op.AtomicKind);
 
     /// <summary>Adds the group total once to <paramref name="atomic"/> (relaxed) and returns each member's exclusive sum plus the prior value.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
@@ -1160,125 +512,24 @@ public static partial class CudaCalls
             group, $"exclusive_scan_update({typeof(T).Name})", atomic, val, op, inclusive: false);
     }
 
-    /// <summary>Applies the group total using <see cref="plus{T}"/> once to <paramref name="atomic"/> and returns each member's exclusive scan plus the prior value.</summary>
+    /// <summary>Applies the group total using <see cref="plus{T}"/>, <see cref="less{T}"/>, <see cref="greater{T}"/>, <see cref="bit_and{T}"/>, <see cref="bit_or{T}"/> or <see cref="bit_xor{T}"/> once to <paramref name="atomic"/> and returns each member's exclusive scan combined with the prior value.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>
     /// <typeparam name="T">The unmanaged value type.</typeparam>
+    /// <typeparam name="TOp">The operator type.</typeparam>
     /// <param name="group">The cooperative group.</param>
     /// <param name="atomic">The target atomic reference.</param>
     /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
+    /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for integers.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — exclusive_scan_update".</para>
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan_update")]
-    public static T exclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, plus<T> op)
+    public static T exclusive_scan_update<TGroup, T, TOp>(TGroup group, CudaAtomicRef<T> atomic, T val, TOp op)
         where T : unmanaged
-    {
-        _ = op;
-        return CooperativeRuntime.ScanUpdate(
-            group, $"exclusive_scan_update+({typeof(T).Name})", atomic, val, CooperativeRuntime.Add, inclusive: false, CooperativeRuntime.Zero<T>(), CooperativeRuntime.AtomicOpKind.Add);
-    }
-
-    /// <summary>Applies the group minimum once to <paramref name="atomic"/> and returns each member's exclusive scan combined with the prior value.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — exclusive_scan_update".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::exclusive_scan_update")]
-    public static T exclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, less<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        return CooperativeRuntime.ScanUpdate(
-            group, $"exclusive_scan_update<({typeof(T).Name})", atomic, val, CooperativeRuntime.Min, inclusive: false, CooperativeRuntime.MaxValue<T>(), CooperativeRuntime.AtomicOpKind.Min);
-    }
-
-    /// <summary>Applies the group maximum once to <paramref name="atomic"/> and returns each member's exclusive scan combined with the prior value.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — exclusive_scan_update".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::exclusive_scan_update")]
-    public static T exclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, greater<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        return CooperativeRuntime.ScanUpdate(
-            group, $"exclusive_scan_update>({typeof(T).Name})", atomic, val, CooperativeRuntime.Max, inclusive: false, CooperativeRuntime.MinValue<T>(), CooperativeRuntime.AtomicOpKind.Max);
-    }
-
-    /// <summary>Applies the group bitwise AND once to <paramref name="atomic"/> and returns each member's exclusive scan combined with the prior value.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — exclusive_scan_update".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::exclusive_scan_update")]
-    public static T exclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, bit_and<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        return CooperativeRuntime.ScanUpdate(
-            group, $"exclusive_scan_update&({typeof(T).Name})", atomic, val, CooperativeRuntime.BitAnd, inclusive: false, CooperativeRuntime.AllOnes<T>(), CooperativeRuntime.AtomicOpKind.BitAnd);
-    }
-
-    /// <summary>Applies the group bitwise XOR once to <paramref name="atomic"/> and returns each member's exclusive scan combined with the prior value.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — exclusive_scan_update".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::exclusive_scan_update")]
-    public static T exclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, bit_xor<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        return CooperativeRuntime.ScanUpdate(
-            group, $"exclusive_scan_update^({typeof(T).Name})", atomic, val, CooperativeRuntime.BitXor, inclusive: false, CooperativeRuntime.Zero<T>(), CooperativeRuntime.AtomicOpKind.BitXor);
-    }
-
-    /// <summary>Applies the group bitwise OR once to <paramref name="atomic"/> and returns each member's exclusive scan combined with the prior value.</summary>
-    /// <typeparam name="TGroup">The cooperative group type.</typeparam>
-    /// <typeparam name="T">The unmanaged value type.</typeparam>
-    /// <param name="group">The cooperative group.</param>
-    /// <param name="atomic">The target atomic reference.</param>
-    /// <param name="val">The calling member's value.</param>
-    /// <param name="op">The operator tag.</param>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — exclusive_scan_update".</para>
-    /// </remarks>
-    [CudaName("cooperative_groups::exclusive_scan_update")]
-    public static T exclusive_scan_update<TGroup, T>(TGroup group, CudaAtomicRef<T> atomic, T val, bit_or<T> op)
-        where T : unmanaged
-    {
-        _ = op;
-        return CooperativeRuntime.ScanUpdate(
-            group, $"exclusive_scan_update|({typeof(T).Name})", atomic, val, CooperativeRuntime.BitOr, inclusive: false, CooperativeRuntime.Zero<T>(), CooperativeRuntime.AtomicOpKind.BitOr);
-    }
+        where TOp : struct, ICudaGroupOperator<T> =>
+        CooperativeRuntime.ScanUpdate(
+            group, $"exclusive_scan_update{op.Symbol}({typeof(T).Name})", atomic, val, op.Combine, inclusive: false, op.Identity(), op.AtomicKind);
 
     /// <summary>Invokes <paramref name="fn"/> once on the lowest-ranked participating member of <paramref name="group"/>.</summary>
     /// <typeparam name="TGroup">The cooperative group type.</typeparam>

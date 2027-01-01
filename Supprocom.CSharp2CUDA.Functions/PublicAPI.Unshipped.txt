@@ -713,6 +713,7 @@ Supprocom.CSharp2CUDA.Functions.Half2.Half2(Supprocom.CSharp2CUDA.Functions.__ha
 Supprocom.CSharp2CUDA.Functions.Half2.Half2(System.Half x, System.Half y) -> void
 Supprocom.CSharp2CUDA.Functions.Half2.x -> System.Half
 Supprocom.CSharp2CUDA.Functions.Half2.y -> System.Half
+Supprocom.CSharp2CUDA.Functions.ICudaGroupOperator<T>
 Supprocom.CSharp2CUDA.Functions.IDim
 Supprocom.CSharp2CUDA.Functions.IDim.Value.get -> int
 Supprocom.CSharp2CUDA.Functions.IShape
@@ -3071,21 +3072,11 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_free(void* address) ->
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.cuda_std_malloc(nuint size) -> void*
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.current_arch_traits() -> Supprocom.CSharp2CUDA.Functions.arch_traits
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.delete_array<T>(System.Span<T> block) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan<TGroup, T, TOp>(TGroup group, T val, TOp op) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan<TGroup, T>(TGroup group, T val) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.bit_and<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.bit_or<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.bit_xor<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.greater<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.less<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.plus<T> op) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan<TGroup, T>(TGroup group, T val, System.Func<T, T, T>! op) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan_update<TGroup, T, TOp>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, TOp op) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.bit_and<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.bit_or<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.bit_xor<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.greater<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.less<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.plus<T> op) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.exclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, System.Func<T, T, T>! op) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.exp(Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16 value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexBFloat16
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.exp(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
@@ -3171,21 +3162,11 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.imag(Supprocom.CSharp2CUDA.Func
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.imag(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> double
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.imag(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> float
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.imag(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> System.Half
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan<TGroup, T, TOp>(TGroup group, T val, TOp op) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan<TGroup, T>(TGroup group, T val) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.bit_and<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.bit_or<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.bit_xor<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.greater<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.less<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.plus<T> op) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan<TGroup, T>(TGroup group, T val, System.Func<T, T, T>! op) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan_update<TGroup, T, TOp>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, TOp op) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.bit_and<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.bit_or<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.bit_xor<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.greater<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.less<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.plus<T> op) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.inclusive_scan_update<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, System.Func<T, T, T>! op) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.init(ref Supprocom.CSharp2CUDA.Functions.CudaBarrier bar, long expected) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.init(ref Supprocom.CSharp2CUDA.Functions.CudaBarrier bar, long expected, System.Action! completion) -> void
@@ -3302,33 +3283,13 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.real(Supprocom.CSharp2CUDA.Func
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.real(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> double
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.real(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> float
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.real(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> System.Half
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.bit_and<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.bit_or<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.bit_xor<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.greater<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.less<T> op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce<TGroup, T>(TGroup group, T val, Supprocom.CSharp2CUDA.Functions.plus<T> op) -> T
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce<TGroup, T, TOp>(TGroup group, T val, TOp op) -> T
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce<TGroup, T>(TGroup group, T val, System.Func<T, T, T>! op) -> T
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.bit_and<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.bit_or<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.bit_xor<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.greater<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.less<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.plus<T> op) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T, TOp>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, TOp op) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T, TOp>(TGroup group, ref T dst, T val, TOp op) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, System.Func<T, T, T>! op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, Supprocom.CSharp2CUDA.Functions.bit_and<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, Supprocom.CSharp2CUDA.Functions.bit_or<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, Supprocom.CSharp2CUDA.Functions.bit_xor<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, Supprocom.CSharp2CUDA.Functions.greater<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, Supprocom.CSharp2CUDA.Functions.less<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, Supprocom.CSharp2CUDA.Functions.plus<T> op) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, System.Func<T, T, T>! op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_update_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.bit_and<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_update_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.bit_or<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_update_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.bit_xor<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_update_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.greater<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_update_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.less<T> op) -> void
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_update_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, Supprocom.CSharp2CUDA.Functions.plus<T> op) -> void
+static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_update_async<TGroup, T, TOp>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, TOp op) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.reduce_update_async<TGroup, T>(TGroup group, Supprocom.CSharp2CUDA.Functions.CudaAtomicRef<T> atomic, T val, System.Func<T, T, T>! op) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.scalbln(double x, System.Runtime.InteropServices.CLong n) -> double
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.scalblnf(float x, System.Runtime.InteropServices.CLong n) -> float
