@@ -58,17 +58,9 @@ internal static class ResourceViewValidation
 
     private static void ValidateRanges(TextureArrayEntry original, uint levelCount, cudaResourceViewDesc viewDesc, string paramName)
     {
-        // UGG override: UGG7001
-        // Why: non-mipmapped resources have exactly 1 level (level 0).
-        if (levelCount == 1)
-        {
-            TextureValidation.ThrowIf(viewDesc.firstMipmapLevel != 0 || viewDesc.lastMipmapLevel != 0,
-                "Mipmap level range must be zero for non-mipmapped resources.", paramName);
-        }
-        else if (viewDesc.firstMipmapLevel > viewDesc.lastMipmapLevel || viewDesc.lastMipmapLevel >= levelCount)
-        {
-            throw new ArgumentException("Resource view mipmap level range is out of bounds.", paramName);
-        }
+        TextureValidation.ThrowIf(
+            viewDesc.firstMipmapLevel > viewDesc.lastMipmapLevel || viewDesc.lastMipmapLevel >= levelCount,
+            "Resource view mipmap level range is out of bounds.", paramName);
 
         if (!original.IsLayered)
         {
