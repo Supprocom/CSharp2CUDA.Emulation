@@ -246,4 +246,42 @@ internal static class SecondPassReference
         var (value, exponent) = Exponential(y);
         return exponent >= 0 ? value << exponent : value >> -exponent;
     }
+
+    // |x| in units of 2^-1074, which is exact for every finite double.
+    internal static BigInteger Units(double x)
+    {
+        var (mantissa, scale) = Parts(Math.Abs(x));
+        return mantissa << (scale + 1074);
+    }
+
+    // The angle of (x, y), for positive integers x and y: value * 2^scale.
+    internal static (BigInteger Value, int Scale) Angle(BigInteger y, BigInteger x)
+    {
+        var gap = (int)(y.GetBitLength() - x.GetBitLength());
+
+        // Here atan(y/x) is y/x up to a relative error of 2^-198.
+        if (gap < -100)
+            return ((y << (Precision - gap)) / x, gap - Precision);
+        return y <= x
+            ? (Arctangent((y << Precision) / x), -Precision)
+            : ((Pi >> 1) - Arctangent((x << Precision) / y), -Precision);
+    }
+
+    // atan(z) for 0 <= z <= 1 in fixed point: halve the angle until z <= 2^-8, then the series.
+    private static BigInteger Arctangent(BigInteger z)
+    {
+        var halvings = 0;
+        for (; z > One >> 8; halvings++)
+            z = z * One / (One + SquareRoot((One * One) + (z * z)));
+        var square = z * z / One;
+        var sum = BigInteger.Zero;
+        var power = z;
+        for (var n = 1; !power.IsZero; n += 2)
+        {
+            sum += ((n & 2) == 0 ? power : -power) / n;
+            power = power * square / One;
+        }
+
+        return sum << halvings;
+    }
 }

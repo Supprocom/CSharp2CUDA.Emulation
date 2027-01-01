@@ -24,25 +24,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// Ported to C# from src/binary64/atan2/atan2.c at commit 441f0ee.
-
-using System.Diagnostics;
+// Ported to C# from src/binary64/atan2/atan2.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
 internal static partial class CoreMathAtan2
 {
-    // UGG override: UGG7001
-    // Why: these are the shortcut for tiny quotients and the row width of the exception list of CORE-MATH's atan2.
-    private const int
-        TinyExponent = -96, // below 2^-96 the arctangent rounds like its argument
-        Pair = 2; // y and x per exception
-
-    // UGG override: UGG7001
-    // Why: this is the step below z that stands for z - z^3/3 in CORE-MATH's atan2.
-    private const ulong
-        Lowered = 2; // units of the last word
-
     // UGG override: UGG7001
     // Why: these separate the special and far-apart arguments of CORE-MATH's atan2, as bits without the sign.
     private const ulong
@@ -51,18 +39,10 @@ internal static partial class CoreMathAtan2
         FarApartBits = 53UL << 52; // exponents 53 apart
 
     // UGG override: UGG7001
-    // Why: these are the scaling and shortcut bounds of CORE-MATH's atan2.
+    // Why: these are the scaling bounds of CORE-MATH's atan2.
     private const double
         ScaleUpBound = 9.025971879324148e-277, // 2^-917
-        HalveBound = 4.49423283715579e+307, // 2^1022
-        CubeFreeBound = 1.3538603431225864e-08, // about 2^-26
-        UnscaledBound = 3.610388751729659e-276, // about 2^-916
-        SmallestNormal = 2.2250738585072014e-308; // 2^-1022
-
-    // UGG override: UGG7001
-    // Why: this is the number of words of a coefficient of CORE-MATH's atan2.
-    private const int
-        Words = 5; // high, middle, low, exponent, sign
+        HalveBound = 4.49423283715579e+307; // 2^1022
 
     internal static double Atan2(double y0, double x0)
     {
@@ -85,7 +65,7 @@ internal static partial class CoreMathAtan2
         var dxy = unchecked((aix - aiy) ^ (0 - gt));
         if (dxy >= FarApartBits)
         {
-            return Accurate(y0, x0);
+            return Undecided(y0, x0);
         }
 
         var sign = (gt ^ sx ^ sy) == 0 ? 1.0 : -1.0;
@@ -157,7 +137,7 @@ internal static partial class CoreMathAtan2
         fh = DoubleDouble.FastSum(fh, fl, zh, zl, out fl);
         var lb = fh + (fl - eps);
         var ub = fh + (fl + eps);
-        return lb == ub ? ub : Accurate(y0, x0);
+        return lb == ub ? ub : Undecided(y0, x0);
     }
 
     // Zero, infinite and NaN arguments.
@@ -226,137 +206,8 @@ internal static partial class CoreMathAtan2
         return Math.CopySign(1.5707963267948966, y0) + Math.CopySign(6.123233995736766e-17, y0);
     }
 
-    // The accurate phase, in 192-bit arithmetic.
-    private static double Accurate(double y, double x)
-    {
-        var t = y / x;
-        if (t == 0)
-        {
-            if (x > 0)
-            {
-                return t;
-            }
-
-            return y > 0 ? 3.141592653589793 + 1.2246467991473532e-16 : -3.141592653589793 - 1.2246467991473532e-16;
-        }
-
-        var corr = Math.FusedMultiplyAdd(t, x, -y);
-        if (corr == 0 && x > 0 && Math.Abs(t) <= CubeFreeBound)
-        {
-            // atan(y/x) rounds like y/x - (y/x)^3/3 with y/x exact
-            if (Math.Abs(y) >= UnscaledBound)
-            {
-                return Math.FusedMultiplyAdd(t, -5.551115123125783e-17, t);
-            }
-
-            corr = Math.FusedMultiplyAdd(t * 4.056481920730334e+31, x, -y * 4.056481920730334e+31);
-            if (corr == 0)
-            {
-                return Math.FusedMultiplyAdd(t, -5.551115123125783e-17, t);
-            }
-        }
-
-        var inv = Math.Abs(y) > Math.Abs(x);
-        var z = inv
-            ? CoreMathTint.Divide(CoreMathTint.FromDouble(x), CoreMathTint.FromDouble(y))
-            : CoreMathTint.Divide(CoreMathTint.FromDouble(y), CoreMathTint.FromDouble(x));
-        if (!inv)
-        {
-            if (x > 0 && z.Exponent <= TinyExponent)
-            {
-                return ToDouble(JustBelow(z), 1, y, x);
-            }
-        }
-
-        return Quadrant(z, inv, y, x);
-    }
-
-    // z - z^3/3 rounds like a value just below z.
-    private static CoreMathTint JustBelow(in CoreMathTint z)
-    {
-        var low = unchecked(z.Low - Lowered);
-        var middle = unchecked((ulong)z.High - (low < Lowered ? 1UL : 0));
-        var high = unchecked((ulong)(z.High >> 64) - (middle == 0 ? 1UL : 0));
-        return z with { High = new UInt128(high, middle), Low = low };
-    }
-
-    // The arctangent of the quotient z, moved to the quadrant of (x, y).
-    private static double Quadrant(CoreMathTint z, bool inv, double y, double x)
-    {
-        z = Arctangent(z with { Sign = 0 }, z.Sign, out var sign);
-        ulong error = 662;
-        z = z with { Sign = sign };
-        if (inv)
-        {
-            z = z.Sign == 0
-                ? CoreMathTint.Add(HalfPi, z.Negated())
-                : CoreMathTint.Add(HalfPi, z).Negated() with { Sign = 1 };
-            error = 524;
-        }
-
-        if (x < 0)
-        {
-            z = z.Sign == 0
-                ? CoreMathTint.Add(Pi, z with { Sign = 1 }) with { Sign = 1 }
-                : CoreMathTint.Add(Pi, z);
-            error = 266;
-        }
-
-        return ToDouble(z, error, y, x);
-    }
-
-    // atan(|z|) as a quotient of two polynomials.
-    private static CoreMathTint Arctangent(CoreMathTint z, ulong zSign, out ulong sign)
-    {
-        sign = zSign;
-        var last = P.Length / Words - 1;
-        var p = Coefficient(P, last);
-        var q = Coefficient(Q, last);
-        for (var i = last - 1; i >= 0; i--)
-        {
-            p = CoreMathTint.Multiply(p, z);
-            q = CoreMathTint.Multiply(q, z);
-            p = CoreMathTint.Add(p, Coefficient(P, i));
-            q = CoreMathTint.Add(q, Coefficient(Q, i));
-        }
-
-        p = CoreMathTint.Multiply(p, z);
-        return CoreMathTint.Divide(p, q);
-    }
-
-    private static CoreMathTint Coefficient(ReadOnlySpan<ulong> table, int index)
-    {
-        var c = table.Slice(index * Words, Words);
-        return new CoreMathTint(new UInt128(c[0], c[1]), c[2], unchecked((long)c[3]), c[4]);
-    }
-
-    private static double ToDouble(in CoreMathTint z, ulong error, double y, double x)
-    {
-        if (z.Round(error, out var result))
-        {
-            return result;
-        }
-
-        return Exception(y, x)
-            ?? throw new UnreachableException($"atan2({y:R}, {x:R}) is not on CORE-MATH's list of exact cases.");
-    }
-
-    // y/x for the arguments whose arctangent is closer to a midpoint than the accurate phase resolves.
-    private static double? Exception(double y, double x)
-    {
-        var scale = Math.Abs(y) < SmallestNormal ? 18446744073709551616.0 : 1.0;
-        var vy = BitConverter.DoubleToUInt64Bits(y * scale);
-        var vx = BitConverter.DoubleToUInt64Bits(x * scale);
-        for (var i = 0; i < Exceptions.Length; i += Pair)
-        {
-            var dy = unchecked(vy - BitConverter.DoubleToUInt64Bits(Exceptions[i]));
-            var dx = unchecked(vx - BitConverter.DoubleToUInt64Bits(Exceptions[i + 1]));
-            if (x > 0 && (dy << 12) == 0 && (dx << 12) == 0 && (dy << 1) == (dx << 1))
-            {
-                return y / x;
-            }
-        }
-
-        return null;
-    }
+    private static double Undecided(double y, double x) =>
+        SecondPass.TryRound(SecondPass.QuadrantAtan2(Dint64.FromDouble(y), Dint64.FromDouble(x)), out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.Atan2, y, x);
 }

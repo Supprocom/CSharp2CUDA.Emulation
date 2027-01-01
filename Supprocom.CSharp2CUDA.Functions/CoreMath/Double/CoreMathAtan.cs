@@ -24,7 +24,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
-// Ported to C# from src/binary64/atan/atan.c at commit 441f0ee.
+// Ported to C# from src/binary64/atan/atan.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
@@ -37,17 +38,12 @@ internal static partial class CoreMathAtan
         LinearBits = 0x3e40000000000000UL, // 2^-27
         ReciprocalBits = 0x4062ded8e34a9035UL, // 0x1.2ded8e34a9035p+7
         HalfPiBits = 0x434d02967c31cdb5UL, // 0x1.d02967c31cdb5p+53
-        InfinityBits = 0x7ffUL << 52, // infinity
-        NearUlps = 2, // low bits this near to a boundary count as too close
-        FarExponents = 103; // exponents between the parts beyond which the tail counts as too close
+        InfinityBits = 0x7ffUL << 52; // infinity
 
     // UGG override: UGG7001
     // Why: these are the table steps of CORE-MATH's atan.
     private const int
-        ExponentMask = 0x7ff, // the 11 exponent bits
-        HalfTurn = 128, // pi/2 in steps of pi/256
-        Terms = 3, // numbers in a row of Intervals
-        Row = 3; // argument, result, correction
+        Terms = 3; // numbers in a row of Intervals
 
     internal static double Atan(double x)
     {
@@ -93,7 +89,7 @@ internal static partial class CoreMathAtan
         var e = h * 8.743006318923108e-16;
         var ub = (al + e) + ah;
         var lb = (al - e) + ah;
-        return ub == lb ? ub : Refine(x, ub);
+        return ub == lb ? ub : Undecided(x);
     }
 
     // |x| < 0x1.b21c475e6362ap-8
@@ -118,97 +114,11 @@ internal static partial class CoreMathAtan
         var epsMinus = f * 6.106226635438361e-16;
         var ub = (f + epsPlus) + x;
         var lb = (f - epsMinus) + x;
-        return ub == lb ? ub : Refine(x, ub);
+        return ub == lb ? ub : Undecided(x);
     }
 
-    // The accurate phase, from the first phase's approximation a.
-    private static double Refine(double x, double a)
-    {
-        var phi = BitConverter.DoubleToUInt64Bits(Math.Abs(a) * 81.48733086305042 + 256.5);
-        var i = (long)((phi >> (52 - 8)) & 0xff);
-        double h, hl;
-        if (i == HalfTurn)
-        {
-            h = -1.0 / x;
-            hl = Math.FusedMultiplyAdd(h, x, 1) * h;
-        }
-        else
-        {
-            var ta = Math.CopySign(A[2 * (int)i], x);
-            var zta = x * ta;
-            var ztal = Math.FusedMultiplyAdd(x, ta, -zta);
-            var zmta = x - ta;
-            var v = 1 + zta;
-            var d = 1 - v;
-            var ev = (d + zta) - ((d + v) - 1) + ztal;
-            var r = 1.0 / v;
-            var rl = (Math.FusedMultiplyAdd(r, -v, 1.0) - ev * r) * r;
-            h = r * zmta;
-            hl = Math.FusedMultiplyAdd(r, zmta, -h) + rl * zmta;
-        }
-
-        var h2 = DoubleDouble.MultiplyNormalized(h, hl, h, hl, out var h2l);
-        var h4 = h2 * h2;
-        var h3 = DoubleDouble.MultiplyNormalized(h, hl, h2, h2l, out var h3l);
-        var c = AccurateTail;
-        var fl = h2 * ((c[0] + h2 * c[1]) + h4 * (c[2] + h2 * c[3]));
-        var f = DoubleDouble.Polynomial(h2, h2l, AccurateHead, ref fl);
-        f = DoubleDouble.MultiplyNormalized(h3, h3l, f, fl, out fl);
-        double ah, al, at;
-        if (i == 0)
-        {
-            ah = h;
-            al = f;
-            at = fl;
-        }
-        else
-        {
-            double df = 0;
-            if (i < HalfTurn)
-            {
-                df = Math.CopySign(1.0, x) * A[2 * (int)i + 1];
-            }
-
-            var id = Math.CopySign(i, x);
-            // i*pi/256 in three parts
-            ah = 0.012271846303085088 * id;
-            al = 4.21117410793604e-17 * id;
-            at = -9.794523599166037e-32 * id;
-            al = DoubleDouble.Add(al, at, df, 0, out at);
-            al = DoubleDouble.Add(al, at, h, hl, out at);
-            al = DoubleDouble.Add(al, at, f, fl, out at);
-        }
-
-        return Round(x, ah, al, at);
-    }
-
-    // ah + al + at rounded once, with the list of arguments the accurate phase can't settle.
-    private static double Round(double x, double ah, double al, double at)
-    {
-        var v0 = DoubleDouble.FastTwoSum(ah, al, out var v2);
-        var v1 = DoubleDouble.FastTwoSum(v2, at, out v2);
-        var ax = Math.Abs(x);
-        var t0 = BitConverter.DoubleToUInt64Bits(v0);
-        var t1 = BitConverter.DoubleToUInt64Bits(v1);
-        if (((t1 + 1) & (~0UL >> 12)) <= NearUlps
-            || unchecked(((t0 >> 52) & ExponentMask) - ((t1 >> 52) & ExponentMask)) > FarExponents)
-        {
-            for (var j = 0; j < Exceptions.Length; j += Row)
-            {
-                if (ax == Exceptions[j])
-                {
-                    return Math.CopySign(Exceptions[j + 1], x) + Math.CopySign(1.0, x) * Exceptions[j + 2];
-                }
-            }
-
-            if ((t1 & (~0UL >> 12)) == 0)
-            {
-                var w = BitConverter.DoubleToUInt64Bits(v2);
-                t1 = ((w ^ t1) >> 63) != 0 ? t1 - 1 : t1 + 1;
-                v1 = BitConverter.UInt64BitsToDouble(t1);
-            }
-        }
-
-        return v1 + v0;
-    }
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.Atan(Dint64.FromDouble(x)), out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.Atan, x);
 }
