@@ -50,6 +50,11 @@ internal readonly record struct Dint64(UInt128 Mantissa, long Exponent, ulong Si
     internal static Dint64 Read(ReadOnlySpan<ulong> table, int i) =>
         new(new UInt128(table[4 * i], table[(4 * i) + 1]), (long)table[(4 * i) + 2], table[(4 * i) + 3]);
 
+    internal Dint64 Negate() => this with { Sign = Sign ^ 1 };
+
+    // Times 2^power.
+    internal Dint64 Scale(long power) => this with { Exponent = Exponent + power };
+
     private int CompareMagnitude(in Dint64 b) =>
         Exponent != b.Exponent ? Exponent.CompareTo(b.Exponent) : Mantissa.CompareTo(b.Mantissa);
 
