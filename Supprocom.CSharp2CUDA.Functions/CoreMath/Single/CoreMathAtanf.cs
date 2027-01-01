@@ -24,7 +24,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 // ported to C# from src/binary32/atan/atanf.c at commit 441f0ee
-using System.Numerics;
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Single;
 
