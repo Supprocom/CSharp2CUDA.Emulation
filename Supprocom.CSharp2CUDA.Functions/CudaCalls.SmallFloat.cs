@@ -16,7 +16,7 @@ public static partial class CudaCalls
     /// <summary>Converts two raw bfloat16 values to two packed UE5M3 codes (x in low byte, y in high byte).</summary>
     /// <remarks>
     /// <para>Result: exact per element; sign discarded before rounding; overflow checked after rounding; invalid saturation falls back to <c>__NV_SATFINITE</c>; invalid rounding falls back to <c>cudaRoundNearest</c> (undocumented).</para>
-    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c> (lines 215–237).</para>
+    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c>.</para>
     /// </remarks>
     [CudaName("__nv_cvt_bfloat162raw_to_ue5m3x2")]
     public static ushort __nv_cvt_bfloat162raw_to_ue5m3x2(__nv_bfloat162_raw x, __nv_saturation_t saturate, cudaRoundMode rounding) =>
@@ -56,7 +56,7 @@ public static partial class CudaCalls
     /// <summary>Converts a raw bfloat16 value to a UE5M3 code.</summary>
     /// <remarks>
     /// <para>Result: exact; sign discarded before rounding; overflow checked after rounding; invalid saturation falls back to <c>__NV_SATFINITE</c>; invalid rounding falls back to <c>cudaRoundNearest</c> (undocumented).</para>
-    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c> (lines 215–237).</para>
+    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c>.</para>
     /// </remarks>
     [CudaName("__nv_cvt_bfloat16raw_to_ue5m3")]
     public static byte __nv_cvt_bfloat16raw_to_ue5m3(__nv_bfloat16_raw x, __nv_saturation_t saturate, cudaRoundMode rounding) =>
@@ -87,7 +87,7 @@ public static partial class CudaCalls
     /// <summary>Converts a <see cref="double2"/> to two packed UE5M3 codes (x in low byte, y in high byte) with single rounding.</summary>
     /// <remarks>
     /// <para>Result: exact per element without intermediate float rounding; sign discarded before rounding; invalid saturation falls back to <c>__NV_SATFINITE</c>; invalid rounding falls back to <c>cudaRoundNearest</c> (undocumented).</para>
-    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c> (lines 215–237).</para>
+    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c>.</para>
     /// </remarks>
     [CudaName("__nv_cvt_double2_to_ue5m3x2")]
     public static ushort __nv_cvt_double2_to_ue5m3x2(double2 x, __nv_saturation_t saturate, cudaRoundMode rounding) =>
@@ -116,7 +116,7 @@ public static partial class CudaCalls
     /// <summary>Converts a <see cref="double"/> to a UE5M3 code with single rounding.</summary>
     /// <remarks>
     /// <para>Result: exact without intermediate float rounding; sign discarded before rounding; invalid saturation falls back to <c>__NV_SATFINITE</c>; invalid rounding falls back to <c>cudaRoundNearest</c> (undocumented).</para>
-    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c> (lines 215–237).</para>
+    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c>.</para>
     /// </remarks>
     [CudaName("__nv_cvt_double_to_ue5m3")]
     public static byte __nv_cvt_double_to_ue5m3(double x, __nv_saturation_t saturate, cudaRoundMode rounding) =>
@@ -168,7 +168,7 @@ public static partial class CudaCalls
     /// <summary>Converts a <see cref="float2"/> to two packed UE5M3 codes (x in low byte, y in high byte).</summary>
     /// <remarks>
     /// <para>Result: exact per element; sign discarded before rounding; invalid saturation falls back to <c>__NV_SATFINITE</c>; invalid rounding falls back to <c>cudaRoundNearest</c> (undocumented).</para>
-    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c> (lines 215–237).</para>
+    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c>.</para>
     /// </remarks>
     [CudaName("__nv_cvt_float2_to_ue5m3x2")]
     public static ushort __nv_cvt_float2_to_ue5m3x2(float2 x, __nv_saturation_t saturate, cudaRoundMode rounding) =>
@@ -197,7 +197,7 @@ public static partial class CudaCalls
     /// <summary>Converts a <see cref="float"/> to a UE5M3 code.</summary>
     /// <remarks>
     /// <para>Result: exact; sign discarded before rounding; invalid saturation falls back to <c>__NV_SATFINITE</c>; invalid rounding falls back to <c>cudaRoundNearest</c> (undocumented).</para>
-    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c> (lines 215–237).</para>
+    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c>.</para>
     /// </remarks>
     [CudaName("__nv_cvt_float_to_ue5m3")]
     public static byte __nv_cvt_float_to_ue5m3(float x, __nv_saturation_t saturate, cudaRoundMode rounding) =>
@@ -248,7 +248,7 @@ public static partial class CudaCalls
     /// <summary>Converts two raw binary16 values to two packed UE5M3 codes (x in low byte, y in high byte).</summary>
     /// <remarks>
     /// <para>Result: exact per element; sign discarded before rounding; invalid saturation falls back to <c>__NV_SATFINITE</c>; invalid rounding falls back to <c>cudaRoundNearest</c> (undocumented).</para>
-    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c> (lines 215–237).</para>
+    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c>.</para>
     /// </remarks>
     [CudaName("__nv_cvt_half2raw_to_ue5m3x2")]
     public static ushort __nv_cvt_half2raw_to_ue5m3x2(__half2_raw x, __nv_saturation_t saturate, cudaRoundMode rounding) =>
@@ -279,7 +279,7 @@ public static partial class CudaCalls
     /// <summary>Converts a raw binary16 value to a UE5M3 code.</summary>
     /// <remarks>
     /// <para>Result: exact; sign discarded before rounding; invalid saturation falls back to <c>__NV_SATFINITE</c>; invalid rounding falls back to <c>cudaRoundNearest</c> (undocumented).</para>
-    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c> (lines 215–237).</para>
+    /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c>; CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c>.</para>
     /// </remarks>
     [CudaName("__nv_cvt_halfraw_to_ue5m3")]
     public static byte __nv_cvt_halfraw_to_ue5m3(__half_raw x, __nv_saturation_t saturate, cudaRoundMode rounding) =>

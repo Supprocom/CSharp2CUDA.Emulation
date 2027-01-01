@@ -6,7 +6,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <summary>CUDA's __nv_fp8x2_ue5m3: two packed UE5M3 values (x in bits 0–7, y in bits 8–15), 2 bytes aligned to 2.</summary>
 /// <remarks>
 /// <para>Result: exact layout (2 bytes aligned to 2). Each element uses the scalar <see cref="Fp8UE5M3"/> conversion rules.</para>
-/// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c> (<c>struct __nv_fp8x2_ue5m3</c>); CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c> (lines 215–237); PTX ISA 9.5 §9.7.10.24.</para>
+/// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP8__MISC.html</c> (<c>struct __nv_fp8x2_ue5m3</c>); CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c>; PTX ISA 9.5 §9.7.10.24.</para>
 /// </remarks>
 [CudaName("__nv_fp8x2_ue5m3")]
 [StructLayout(LayoutKind.Sequential, Size = 2)]
