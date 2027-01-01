@@ -27,10 +27,12 @@ internal static class PrintfFormatter
         DecimalBase = 10,
         DecimalOddFactor = 5,
         OctalBase = 8,
-        HexBase = 16,
         HexBitsPerDigit = 4,
         MinExponentDigits = 2,
-        MaxIntegerFormatChars = 64,
+        LongBits = 64,
+        IntBits = 32,
+        ShortBits = 16,
+        CharBits = 8,
         DoubleSignShift = 63,
         Log10Of2Numerator = 1233,
         Log10Of2Denominator = 4096;
@@ -262,7 +264,7 @@ internal static class PrintfFormatter
     {
         if (spec.DynamicWidth)
         {
-            var width = unchecked((int)ExtractInt32(args[argIndex], "width *"));
+            var width = unchecked((int)ArgumentBits(args[argIndex], ArgumentSizes.Int, "width *"));
             argIndex++;
             if (width < 0)
             {
@@ -282,7 +284,7 @@ internal static class PrintfFormatter
 
         if (spec.DynamicPrecision)
         {
-            var precision = unchecked((int)ExtractInt32(args[argIndex], "precision .*"));
+            var precision = unchecked((int)ArgumentBits(args[argIndex], ArgumentSizes.Int, "precision .*"));
             argIndex++;
             if (precision < 0)
             {
@@ -305,13 +307,11 @@ internal static class PrintfFormatter
         {
             case 'd':
             case 'i':
-                FormatSignedInteger(dst, spec, value);
-                break;
             case 'u':
             case 'o':
             case 'x':
             case 'X':
-                FormatUnsignedInteger(dst, spec, value);
+                FormatInteger(dst, spec, value);
                 break;
             case 'c':
                 FormatChar(dst, spec, value);
@@ -328,62 +328,40 @@ internal static class PrintfFormatter
         }
     }
 
-    private static void FormatSignedInteger(StringBuilder dst, FormatSpec spec, object? value)
+    private static void FormatInteger(StringBuilder dst, FormatSpec spec, object? value)
     {
-        var signed = ExtractSigned(spec.Length, value);
-        var negative = signed < 0;
-        var magnitude = negative ? unchecked((ulong)(-(signed + 1)) + 1UL) : (ulong)signed;
-        var prefix = negative ? "-" : (spec.PlusSign ? "+" : (spec.SpaceSign ? " " : string.Empty));
-        var digits = FormatIntegerDigits(magnitude, DecimalBase, upper: false, spec);
-        AppendPadded(dst, prefix, digits, spec, zeroPadAllowed: !spec.HasPrecision);
-    }
-
-    private static void FormatUnsignedInteger(StringBuilder dst, FormatSpec spec, object? value)
-    {
-        var unsigned = ExtractUnsigned(spec.Length, value);
-        var (radix, upper, altPrefix) = spec.Conversion switch
-        {
-            'o' => (OctalBase, false, "0"),
-            'x' => (HexBase, false, "0x"),
-            'X' => (HexBase, true, "0X"),
-            _ => (DecimalBase, false, string.Empty),
-        };
-
-        var digits = FormatIntegerDigits(unsigned, radix, upper, spec);
+        var signed = spec.Conversion is 'd' or 'i';
+        var magnitude = IntegerArgument(spec.Length, value, signed);
         var prefix = string.Empty;
-        if (spec.AltForm)
+        if (signed)
         {
-            if (spec.Conversion == 'o')
-            {
-                if (digits.Length == 0 || digits[0] != '0')
-                {
-                    digits = "0" + digits;
-                }
-            }
-            else if (unsigned != 0 && altPrefix.Length > 0)
-            {
-                prefix = altPrefix;
-            }
+            var negative = unchecked((long)magnitude) < 0;
+            magnitude = negative ? unchecked(0UL - magnitude) : magnitude;
+            prefix = SignPrefix(negative, spec);
+        }
+
+        var digits = spec.Conversion switch
+        {
+            'o' => Convert.ToString(unchecked((long)magnitude), OctalBase),
+            'x' => magnitude.ToString("x", CultureInfo.InvariantCulture),
+            'X' => magnitude.ToString("X", CultureInfo.InvariantCulture),
+            _ => magnitude.ToString(CultureInfo.InvariantCulture),
+        };
+        digits = magnitude == 0 && spec is { HasPrecision: true, Precision: 0 } ? string.Empty : digits.PadLeft(spec.Precision, '0');
+        if (spec.AltForm && spec.Conversion == 'o' && !digits.StartsWith('0'))
+        {
+            digits = "0" + digits;
+        }
+        else if (spec.AltForm && spec.Conversion is 'x' or 'X' && magnitude != 0)
+        {
+            prefix = spec.Conversion == 'x' ? "0x" : "0X";
         }
 
         AppendPadded(dst, prefix, digits, spec, zeroPadAllowed: !spec.HasPrecision);
     }
 
-    private static string FormatIntegerDigits(ulong value, int radix, bool upper, FormatSpec spec)
-    {
-        if (value == 0 && spec.HasPrecision && spec.Precision == 0)
-        {
-            return string.Empty;
-        }
-
-        var raw = FormatUInt64Base(value, (uint)radix, upper);
-        if (spec.HasPrecision && spec.Precision > raw.Length)
-        {
-            return new string('0', spec.Precision - raw.Length) + raw;
-        }
-
-        return raw;
-    }
+    private static string SignPrefix(bool negative, FormatSpec spec) =>
+        negative ? "-" : (spec.PlusSign ? "+" : (spec.SpaceSign ? " " : string.Empty));
 
     private static void FormatChar(StringBuilder dst, FormatSpec spec, object? value)
     {
@@ -392,7 +370,7 @@ internal static class PrintfFormatter
             throw InvalidArgument("Invalid length modifier for %c.");
         }
 
-        var ch = (char)(byte)ExtractInt32(value, "%c");
+        var ch = (char)unchecked((byte)ArgumentBits(value, ArgumentSizes.Int, "%c"));
         AppendPadded(dst, string.Empty, ch.ToString(), spec, zeroPadAllowed: false);
     }
 
@@ -429,21 +407,14 @@ internal static class PrintfFormatter
             throw InvalidArgument("Invalid length modifier for %p.");
         }
 
-        ulong address;
-        if (value is nint ni)
+        var address = value switch
         {
-            address = unchecked((ulong)ni);
-        }
-        else if (value is nuint nui)
-        {
-            address = nui;
-        }
-        else
-        {
-            throw InvalidArgument("Expected nint or nuint for %p.");
-        }
+            nint v => unchecked((ulong)v),
+            nuint v => v,
+            _ => throw InvalidArgument("Expected nint or nuint for %p."),
+        };
 
-        var body = address == 0 ? "(nil)" : "0x" + FormatUInt64Base(address, HexBase, upper: false);
+        var body = address == 0 ? "(nil)" : "0x" + address.ToString("x", CultureInfo.InvariantCulture);
         AppendPadded(dst, string.Empty, body, spec, zeroPadAllowed: false);
     }
 
@@ -474,7 +445,7 @@ internal static class PrintfFormatter
         var expBits = (int)((bits >> DoubleFractionBits) & DoubleMaxExponentBits);
         var fracBits = bits & DoubleFractionMask;
         var upper = spec.Conversion is 'F' or 'E' or 'G' or 'A';
-        var prefix = negative ? "-" : (spec.PlusSign ? "+" : (spec.SpaceSign ? " " : string.Empty));
+        var prefix = SignPrefix(negative, spec);
 
         if (expBits == DoubleMaxExponentBits)
         {
@@ -874,150 +845,63 @@ internal static class PrintfFormatter
         return new string(buffer[index..]);
     }
 
+    // The argument as 64 bits, extended from its own type, if the length modifier takes that type.
     [UnnecessaryGuardGuard.GuardBoundary]
-    private static uint ExtractInt32(object? value, string context)
+    private static long ArgumentBits(object? value, ArgumentSizes wanted, string context = "")
     {
-        if (value is sbyte sb)
+        var (bits, sizes) = value switch
         {
-            return unchecked((uint)(int)sb);
+            sbyte v => (v, ArgumentSizes.Int),
+            byte v => (v, ArgumentSizes.Int),
+            short v => (v, ArgumentSizes.Int),
+            ushort v => (v, ArgumentSizes.Int),
+            bool v => (v ? 1 : 0, ArgumentSizes.Int),
+            char v => (v, ArgumentSizes.Int),
+            int v => (v, ArgumentSizes.Int),
+            uint v => (v, ArgumentSizes.Int),
+            long v => (v, ArgumentSizes.Long | ArgumentSizes.LongLong | ArgumentSizes.Size),
+            ulong v => (unchecked((long)v), ArgumentSizes.Long | ArgumentSizes.LongLong | ArgumentSizes.Size),
+            nint v => (v, ArgumentSizes.Long | ArgumentSizes.Size),
+            nuint v => (unchecked((long)v), ArgumentSizes.Long | ArgumentSizes.Size),
+            CLong v => (v.Value, ArgumentSizes.Long),
+            CULong v => (unchecked((long)v.Value), ArgumentSizes.Long),
+            _ => (0L, ArgumentSizes.None),
+        };
+        if ((sizes & wanted) != 0)
+        {
+            return bits;
         }
 
-        if (value is byte b)
+        throw InvalidArgument(wanted switch
         {
-            return b;
-        }
-
-        if (value is short s)
-        {
-            return unchecked((uint)(int)s);
-        }
-
-        if (value is ushort us)
-        {
-            return us;
-        }
-
-        if (value is bool flag)
-        {
-            return flag ? 1u : 0u;
-        }
-
-        if (value is char ch)
-        {
-            return ch;
-        }
-
-        if (value is int i)
-        {
-            return unchecked((uint)i);
-        }
-
-        if (value is uint ui)
-        {
-            return ui;
-        }
-
-        throw InvalidArgument($"Expected 32-bit integer argument for {context}.");
+            ArgumentSizes.Int => $"Expected 32-bit integer argument for {context}.",
+            ArgumentSizes.Long => "Expected l-sized integer argument.",
+            ArgumentSizes.LongLong => "Expected long or ulong argument.",
+            _ => "Expected nint, nuint, long, or ulong argument.",
+        });
     }
 
-    private static long ExtractSigned(LengthKind length, object? value) => length switch
+    // The argument cut to the width of the length modifier, then extended to 64 bits again.
+    private static ulong IntegerArgument(LengthKind length, object? value, bool signed)
     {
-        LengthKind.None => unchecked((int)ExtractInt32(value, "integer specifier")),
-        LengthKind.Short => unchecked((short)(ushort)ExtractInt32(value, "h specifier")),
-        LengthKind.Char => unchecked((sbyte)(byte)ExtractInt32(value, "hh specifier")),
-        LengthKind.Long => ExtractLongLength(value),
-        LengthKind.LongLong or LengthKind.IntMax => ExtractLongLong(value),
-        LengthKind.Size or LengthKind.PtrDiff => ExtractSizeLength(value),
-        _ => throw InvalidArgument("Invalid length modifier for integer specifier."),
-    };
-
-    private static ulong ExtractUnsigned(LengthKind length, object? value) => length switch
-    {
-        LengthKind.None => ExtractInt32(value, "unsigned specifier"),
-        LengthKind.Short => (ushort)ExtractInt32(value, "h unsigned specifier"),
-        LengthKind.Char => (byte)ExtractInt32(value, "hh unsigned specifier"),
-        LengthKind.Long => unchecked((ulong)ExtractLongLength(value)),
-        LengthKind.LongLong or LengthKind.IntMax => unchecked((ulong)ExtractLongLong(value)),
-        LengthKind.Size or LengthKind.PtrDiff => unchecked((ulong)ExtractSizeLength(value)),
-        _ => throw InvalidArgument("Invalid length modifier for unsigned specifier."),
-    };
-
-    [UnnecessaryGuardGuard.GuardBoundary]
-    private static long ExtractLongLength(object? value)
-    {
-        if (value is CLong cl)
+        var bits = length switch
         {
-            return cl.Value;
-        }
-
-        if (value is CULong cul)
+            LengthKind.None => ArgumentBits(value, ArgumentSizes.Int, signed ? "integer specifier" : "unsigned specifier"),
+            LengthKind.Short => ArgumentBits(value, ArgumentSizes.Int, signed ? "h specifier" : "h unsigned specifier"),
+            LengthKind.Char => ArgumentBits(value, ArgumentSizes.Int, signed ? "hh specifier" : "hh unsigned specifier"),
+            LengthKind.Long => ArgumentBits(value, ArgumentSizes.Long),
+            LengthKind.LongLong or LengthKind.IntMax => ArgumentBits(value, ArgumentSizes.LongLong),
+            LengthKind.Size or LengthKind.PtrDiff => ArgumentBits(value, ArgumentSizes.Size),
+            _ => throw InvalidArgument($"Invalid length modifier for {(signed ? "integer" : "unsigned")} specifier."),
+        };
+        var unused = LongBits - length switch
         {
-            return unchecked((long)cul.Value);
-        }
-
-        if (value is long l)
-        {
-            return l;
-        }
-
-        if (value is ulong ul)
-        {
-            return unchecked((long)ul);
-        }
-
-        if (value is nint ni)
-        {
-            return ni;
-        }
-
-        if (value is nuint nui)
-        {
-            return unchecked((long)nui);
-        }
-
-        throw InvalidArgument("Expected l-sized integer argument.");
-    }
-
-    [UnnecessaryGuardGuard.GuardBoundary]
-    private static long ExtractLongLong(object? value)
-    {
-        if (value is long l)
-        {
-            return l;
-        }
-
-        if (value is ulong ul)
-        {
-            return unchecked((long)ul);
-        }
-
-        throw InvalidArgument("Expected long or ulong argument.");
-    }
-
-    [UnnecessaryGuardGuard.GuardBoundary]
-    private static long ExtractSizeLength(object? value)
-    {
-        if (value is nint ni)
-        {
-            return ni;
-        }
-
-        if (value is nuint nui)
-        {
-            return unchecked((long)nui);
-        }
-
-        if (value is long l)
-        {
-            return l;
-        }
-
-        if (value is ulong ul)
-        {
-            return unchecked((long)ul);
-        }
-
-        throw InvalidArgument("Expected nint, nuint, long, or ulong argument.");
+            LengthKind.None => IntBits,
+            LengthKind.Short => ShortBits,
+            LengthKind.Char => CharBits,
+            _ => LongBits,
+        };
+        return signed ? unchecked((ulong)(bits << unused >> unused)) : unchecked((ulong)bits) << unused >> unused;
     }
 
     private static FormatException InvalidArgument(string message) => new(message);
@@ -1033,6 +917,16 @@ internal static class PrintfFormatter
         Size,
         PtrDiff,
         LongDouble,
+    }
+
+    [Flags]
+    private enum ArgumentSizes
+    {
+        None = 0,
+        Int = 1,
+        Long = 2,
+        LongLong = 4,
+        Size = 8,
     }
 
     private struct FormatSpec
