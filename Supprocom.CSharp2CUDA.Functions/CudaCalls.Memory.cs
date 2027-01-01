@@ -70,10 +70,11 @@ public static partial class CudaCalls
     public static T __ldlu<T>(ref T address)
         where T : unmanaged => CudaThread.Live(ref Hinted(ref address));
 
-    /// <summary>Loads a value from memory as volatile, ignoring cached values.</summary>
+    /// <summary>Loads a value from memory with the hint not to use a cached value.</summary>
     /// <typeparam name="T">The type of the value: one of the accepted types named in the remarks.</typeparam>
     /// <remarks>
     /// <para>On the processor there is no separate cache hierarchy; this performs a read with acquire ordering and stops if the launch has failed. bool, sbyte, byte, short, ushort, int, uint, long, ulong, float and double are read via Volatile.Read, Half and BFloat16 via Volatile.Read on the underlying 16-bit storage, and every other accepted type between full memory barriers (Interlocked.MemoryBarrier). Values wider than a single word are not guaranteed to be read atomically.</para>
+    /// <para>On a device this is an ordinary load with a performance hint (PTX ISA, "Cache Operators"), so a loop that waits for another thread's write may never see it. Wait with <c>__nv_atomic_load_n</c> or <c>__nv_atomic_load</c>.</para>
     /// <para>Result: exact (bit-preserving, including NaN payloads and negative zero).</para>
     /// <para>Source: CUDA C++ Programming Guide, "Load Functions Using Cache Hints". For Half, Half2, BFloat16 and BFloat16x2 also CUDA Math API 13.5, group__CUDA__MATH____HALF__MISC.html and group__CUDA__MATH____BFLOAT16__MISC.html.</para>
     /// <para>Accepted types: bool, sbyte, byte, short, ushort, int, uint, long, ulong, float, double, CLong, CULong, Half, Half2, BFloat16, BFloat16x2, char1, char2, char4, uchar1, uchar2, uchar4, short1, short2, short4, ushort1, ushort2, ushort4, int1, int2, int4, uint1, uint2, uint4, longlong1, longlong2, longlong4, ulonglong1, ulonglong2, ulonglong4, float1, float2, float4, double1, double2, double4.</para>
