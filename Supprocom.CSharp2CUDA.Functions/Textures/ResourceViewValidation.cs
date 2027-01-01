@@ -8,6 +8,7 @@ internal static class ResourceViewValidation
     // Why: block-compressed views always expand each 2- or 4-channel 32-bit block element into a 4x4 texel block, and channels use fixed 8/16/32-bit widths.
     private const int
         BcTexelFactor = 4,
+        Channels3 = 3,
         Channels4 = 4,
         Bits8 = 8,
         Bits16 = 16,
@@ -184,53 +185,31 @@ internal static class ResourceViewValidation
         out cudaChannelFormatDesc desc,
         out int requiredChannels)
     {
-        switch (format)
+        (desc, requiredChannels) = format switch
         {
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed1:
-                desc = new cudaChannelFormatDesc { x = Bits8, y = Bits8, z = Bits8, w = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1 };
-                requiredChannels = 2;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed2:
-                desc = new cudaChannelFormatDesc { x = Bits8, y = Bits8, z = Bits8, w = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2 };
-                requiredChannels = Channels4;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed3:
-                desc = new cudaChannelFormatDesc { x = Bits8, y = Bits8, z = Bits8, w = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3 };
-                requiredChannels = Channels4;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed4:
-                desc = new cudaChannelFormatDesc { x = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed4 };
-                requiredChannels = 2;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed4:
-                desc = new cudaChannelFormatDesc { x = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed4 };
-                requiredChannels = 2;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed5:
-                desc = new cudaChannelFormatDesc { x = Bits8, y = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed5 };
-                requiredChannels = Channels4;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed5:
-                desc = new cudaChannelFormatDesc { x = Bits8, y = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed5 };
-                requiredChannels = Channels4;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed6H:
-                desc = new cudaChannelFormatDesc { x = Bits16, y = Bits16, z = Bits16, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed6H };
-                requiredChannels = Channels4;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed6H:
-                desc = new cudaChannelFormatDesc { x = Bits16, y = Bits16, z = Bits16, f = cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed6H };
-                requiredChannels = Channels4;
-                return true;
-            case cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed7:
-                desc = new cudaChannelFormatDesc { x = Bits8, y = Bits8, z = Bits8, w = Bits8, f = cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7 };
-                requiredChannels = Channels4;
-                return true;
-            default:
-                desc = default;
-                requiredChannels = 0;
-                return false;
-        }
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed1 =>
+                (MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1), 2),
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed2 =>
+                (MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2), Channels4),
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed3 =>
+                (MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3), Channels4),
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed4 =>
+                (MakeDesc(Bits8, 1, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed4), 2),
+            cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed4 =>
+                (MakeDesc(Bits8, 1, cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed4), 2),
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed5 =>
+                (MakeDesc(Bits8, 2, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed5), Channels4),
+            cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed5 =>
+                (MakeDesc(Bits8, 2, cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed5), Channels4),
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed6H =>
+                (MakeDesc(Bits16, Channels3, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed6H), Channels4),
+            cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed6H =>
+                (MakeDesc(Bits16, Channels3, cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed6H), Channels4),
+            cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed7 =>
+                (MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7), Channels4),
+            _ => (default(cudaChannelFormatDesc), 0),
+        };
+        return requiredChannels != 0;
     }
 
     private static cudaChannelFormatDesc MapElementFormat(cudaResourceViewFormat format, string paramName) => format switch
@@ -262,18 +241,15 @@ internal static class ResourceViewValidation
         _ => throw new ArgumentException("Invalid resource view format.", paramName),
     };
 
-    private static cudaChannelFormatDesc MakeDesc(int bits, int channels, cudaChannelFormatKind kind)
-    {
-        // UGG override: UGG7001
-        // Why: 2- and 4-channel formats populate the y component while 1-channel formats set y to 0.
-        var yBits = channels >= 2 ? bits : 0;
-        return new()
+    // UGG override: UGG7001
+    // Why: x is always set; y, z and w only when the format has a second, third or fourth channel.
+    private static cudaChannelFormatDesc MakeDesc(int bits, int channels, cudaChannelFormatKind kind) =>
+        new()
         {
             x = bits,
-            y = yBits,
-            z = channels >= Channels4 ? bits : 0,
+            y = channels >= 2 ? bits : 0,
+            z = channels >= Channels3 ? bits : 0,
             w = channels >= Channels4 ? bits : 0,
             f = kind,
         };
-    }
 }
