@@ -24,11 +24,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
-// Ported to C# from src/binary64/sinpi/sinpi.c at commit 441f0ee.
+// ported to C# from src/binary64/sinpi/sinpi.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
-// What sinpi and cospi share: sine and cosine of s*pi/2^11 from tables and the accurate phase.
+// What sinpi and cospi share: sine and cosine of s*pi/2^11 from tables, and the first pass.
 internal static partial class CoreMathSinCosPi
 {
     // UGG override: UGG7001
@@ -39,10 +40,9 @@ internal static partial class CoreMathSinCosPi
         QuadrantMask = 0x3ff, // the steps inside a quarter turn
         FineBits = 5, // bits of the fine tables
         FineMask = 0x1f, // index into the fine tables
-        CoarseSteps = 0x20, // coarse steps in a quarter turn
-        ExceptionRow = 4; // numbers in a row of the exception list
+        CoarseSteps = 0x20; // coarse steps in a quarter turn
 
-    // Sine and cosine of s*pi/2^11, each as a high and a low part, for the first phase.
+    // Sine and cosine of s*pi/2^11, each as a high and a low part.
     internal static void Table(int s, out double sh, out double sl, out double ch, out double cl)
     {
         Entries(s, Sn, Sm, Cm, out var sbh, out var sbl, out var cbh, out var cbl, out var slh, out var sll, out var clh, out var cll);
@@ -63,30 +63,7 @@ internal static partial class CoreMathSinCosPi
         cl = tcl;
     }
 
-    // The same values for the accurate phase.
-    private static void TableAccurate(int s, out double sh, out double sl, out double ch, out double cl)
-    {
-        Entries(s, SnAccurate, SmAccurate, CmAccurate, out var sbh, out var sbl, out var cbh, out var cbl, out var slh, out var sll, out var clh, out var cll);
-        var cch = DoubleDouble.MultiplyNormalized(clh, cll, cbh, cbl, out var ccl);
-        var ssh = DoubleDouble.MultiplyNormalized(slh, sll, sbh, sbl, out var ssl);
-        var csh = DoubleDouble.MultiplyNormalized(clh, cll, sbh, sbl, out var csl);
-        var sch = DoubleDouble.MultiplyNormalized(slh, sll, cbh, cbl, out var scl);
-        var tch = DoubleDouble.FastTwoSum(ssh, cch, out var tcl);
-        tcl += ccl + ssl;
-        var tsh = DoubleDouble.FastTwoSum(-sch, csh, out var tsl);
-        tsl += csl - scl;
-        tch = DoubleDouble.FastTwoSum(cbh, -tch, out var tcl2);
-        tcl = cbl - tcl + tcl2;
-        tsh = DoubleDouble.FastTwoSum(sbh, -tsh, out var tsl2);
-        tsl = sbl - tsl + tsl2;
-        ApplySigns(s, ref tsh, ref tsl, ref tch, ref tcl);
-        sh = tsh;
-        sl = tsl;
-        ch = tch;
-        cl = tcl;
-    }
-
-    // The coarse and fine entries for s from one of the two sets of tables, folded into the first quadrant.
+    // The coarse and fine entries for s, folded into the first quadrant.
     private static void Entries(
         int s, ReadOnlySpan<double> coarseSines, ReadOnlySpan<double> fineSines, ReadOnlySpan<double> fineCosines,
         out double sbh, out double sbl, out double cbh, out double cbl,
@@ -116,44 +93,6 @@ internal static partial class CoreMathSinCosPi
         cl = cosineSign * cl;
         sh = sineSign * sh;
         sl = sineSign * sl;
-    }
-
-    // sin(pi*(iq + z*2^-63*2^-...)/2^11) in double-double; exceptions holds (iq, x, result, correction)
-    // for the arguments too close to a rounding boundary.
-    internal static double Refine(int iq, double z, ReadOnlySpan<double> exceptions)
-    {
-        var x = z * 1.0842021724855044e-19;
-        var x2 = x * x;
-        var dx2 = Math.FusedMultiplyAdd(x, x, -x2);
-        var sll = -1.268991980402342e-22 * x2;
-        var slh = DoubleDouble.Polynomial(x2, dx2, RefineSin, ref sll);
-        slh = DoubleDouble.MultiplyByDouble(slh, sll, x * 0.000244140625, out sll);
-        var cll = x2 * (-2.827528896154601e-22 + 2.9702900969209974e-30 * x2);
-        var clh = DoubleDouble.Polynomial(x2, dx2, RefineCos, ref cll);
-        clh = DoubleDouble.MultiplyNormalized(clh, cll, x2, dx2, out cll);
-        TableAccurate(iq, out var sbh, out var sbl, out var cbh, out var cbl);
-        var csh = DoubleDouble.MultiplyNormalized(clh, cll, sbh, sbl, out var csl);
-        var sch = DoubleDouble.MultiplyNormalized(slh, sll, cbh, cbl, out var scl);
-        var tsh = DoubleDouble.FastTwoSum(sch, csh, out var tsl);
-        tsl += csl + scl;
-        tsh = DoubleDouble.FastTwoSum(sbh, tsh, out var tsl2);
-        tsl = sbl + tsl + tsl2;
-        var t = BitConverter.DoubleToUInt64Bits(tsl);
-        if ((t | (0xfffUL << 52)) == ~0UL || (t << 12) == 0)
-        {
-            var sign = iq > HalfTurn ? -1 : 1;
-            iq &= HalfTurn - 1;
-            for (var i = 0; i < exceptions.Length; i += ExceptionRow)
-            {
-                if ((x == exceptions[i + 1] && iq == exceptions[i])
-                    || (x == -exceptions[i + 1] && iq == HalfTurn - exceptions[i]))
-                {
-                    return sign * exceptions[i + 2] + sign * exceptions[i + 3];
-                }
-            }
-        }
-
-        return tsh + tsl;
     }
 
     // The first phase of the general case: iq is the multiple of pi/2^11 nearest to the argument

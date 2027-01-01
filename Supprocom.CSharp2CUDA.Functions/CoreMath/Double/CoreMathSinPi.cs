@@ -24,7 +24,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
-// Ported to C# from src/binary64/sinpi/sinpi.c at commit 441f0ee.
+// ported to C# from src/binary64/sinpi/sinpi.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
@@ -43,13 +44,10 @@ internal static partial class CoreMathSinPi
         SmallBits = 0x3fa2000000000000UL; // bits of 2^-5 * 1.125
 
     // UGG override: UGG7001
-    // Why: these are the bounds and the parts of pi of CORE-MATH's sinpi near zero, where the result is pi*x.
+    // Why: these are the bounds of CORE-MATH's sinpi near zero, where the result is pi*x.
     private const double
         LinearBound = 5.551115123125783e-17, // 2^-54
-        ScaledBound = 1.0261342003245941e-289, // 2^-960
-        PiHead = 3.140625, // the first bits of pi
-        PiMiddle = 0.0009676535897932385, // the next part of pi
-        PiTail = -5.016557612668332e-20; // the rest of pi
+        ScaledBound = 1.0261342003245941e-289; // 2^-960
 
     internal static double SinPi(double x)
     {
@@ -97,7 +95,7 @@ internal static partial class CoreMathSinPi
         double z = k;
         return CoreMathSinCosPi.TryFast(iq, z, out var result)
             ? result
-            : CoreMathSinCosPi.Refine(iq, z, Exceptions);
+            : Undecided(x);
     }
 
     // |x| >= 2^41, or nearly: x is a multiple of 2^-11 of a half turn.
@@ -152,39 +150,11 @@ internal static partial class CoreMathSinPi
         zl += x3 * ((c[0] + x2 * c[1]) + x4 * (c[2] + x2 * c[3]));
         var lb = (zl - eps) + zh;
         var ub = (zl + eps) + zh;
-        return lb == ub ? lb : NearZero(x);
+        return lb == ub ? lb : Undecided(x);
     }
 
-    // The accurate phase near zero.
-    private static double NearZero(double x)
-    {
-        var x2 = x * x;
-        var dx2 = Math.FusedMultiplyAdd(x, x, -x2);
-        var x3 = x2 * x;
-        var dx3 = Math.FusedMultiplyAdd(x2, x, -x3) + dx2 * x;
-        var cl = TailPoly;
-        var fl = x2 * (cl[0] + x2 * (cl[1] + x2 * cl[2]));
-        var fh = DoubleDouble.Polynomial(x2, dx2, HeadPoly, ref fl);
-        fh = DoubleDouble.MultiplyNormalized(fh, fl, x3, dx3, out fl);
-        var y0 = PiHead * x;
-        var b = BitConverter.UInt64BitsToDouble(
-            (BitConverter.DoubleToUInt64Bits(y0) & (~0UL >> 12)) + (85UL << 51));
-        y0 = (y0 + b) - b;
-        var y0l = Math.FusedMultiplyAdd(PiHead, x, -y0);
-        var y1 = PiMiddle * x;
-        var y2 = Math.FusedMultiplyAdd(PiMiddle, x, -y1) + PiTail * x;
-        y1 = DoubleDouble.Add(y1, y2, y0l, 0, out y2);
-        y1 = DoubleDouble.Add(y1, y2, fh, fl, out y2);
-        y0 = DoubleDouble.FastTwoSum(y0, y1, out y1);
-        y1 = DoubleDouble.FastTwoSum(y1, y2, out y2);
-        var t = BitConverter.DoubleToUInt64Bits(y1);
-        if ((t & (~0UL >> 12)) == 0)
-        {
-            var w = BitConverter.DoubleToUInt64Bits(y2);
-            t = ((w ^ t) >> 63) != 0 ? t - 1 : t + 1;
-            y1 = BitConverter.UInt64BitsToDouble(t);
-        }
-
-        return y0 + y1;
-    }
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.SinCosOfHalfTurns(x).Sine, out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.SinPi, x);
 }

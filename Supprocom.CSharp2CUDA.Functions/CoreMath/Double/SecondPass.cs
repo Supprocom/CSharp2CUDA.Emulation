@@ -335,4 +335,14 @@ internal static class SecondPass
         var (sine, cosine) = SinCosOfRadians(x);
         return Divide(sine, cosine);
     }
+
+    // sinpi, cospi
+
+    // sin(pi x) and cos(pi x), for |x| < 2^52. What is left next to the nearest multiple of 1/2 is exact.
+    internal static (Dint64 Sine, Dint64 Cosine) SinCosOfHalfTurns(double x)
+    {
+        double halves = Math.Round(2.0 * x), rest = x - (0.5 * halves);
+        var angle = rest == 0.0 ? default : Dint64.Multiply(FromDouble(rest), Pi);
+        return SinCosQuadrant((int)((long)halves & 3), angle);
+    }
 }
