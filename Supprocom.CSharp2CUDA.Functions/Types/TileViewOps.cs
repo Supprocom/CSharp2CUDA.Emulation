@@ -180,7 +180,7 @@ internal static class TileViewOps
             TileShape.Unravel(i, dims, local);
             if (TryLinearInBounds(span.Extents, extStrides, bases, local, memory.Length, out var linear))
             {
-                result[i] = TileAtomics.AtomicRead(span.Data, linear, order);
+                result[i] = TileAtomics.AtomicRead(ref memory[linear], order);
             }
             else
             {
@@ -213,7 +213,7 @@ internal static class TileViewOps
             TileShape.Unravel(i, dims, local);
             if (TryLinearInBounds(span.Extents, extStrides, bases, local, memory.Length, out var linear))
             {
-                TileAtomics.AtomicWrite(span.Data, linear, value[i], order);
+                TileAtomics.AtomicWrite(ref memory[linear], value[i], order);
             }
         }
     }

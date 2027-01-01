@@ -915,24 +915,9 @@ public static partial class CudaCalls
             Interlocked.MemoryBarrier();
         }
 
-        if (size == sizeof(byte))
+        if (size is sizeof(byte) or sizeof(ushort) or sizeof(uint) or sizeof(ulong))
         {
-            return Load8(ref address);
-        }
-
-        if (size == sizeof(ushort))
-        {
-            return Load16(ref address);
-        }
-
-        if (size == sizeof(uint))
-        {
-            return Load32(ref address);
-        }
-
-        if (size == sizeof(ulong))
-        {
-            return Load64(ref address);
+            return AtomicBits.LoadVolatile(ref address);
         }
 
         throw new NotSupportedException(
@@ -976,33 +961,32 @@ public static partial class CudaCalls
             return;
         }
 
-        var seqCst = order == __NV_ATOMIC_SEQ_CST;
-        if (size == sizeof(byte))
+        if (size is not (sizeof(byte) or sizeof(ushort) or sizeof(uint) or sizeof(ulong)))
         {
-            Store8(ref address, val, seqCst);
-            return;
+            throw new NotSupportedException(
+                $"__nv_atomic_store supports 1-, 2-, 4-, 8-, and 16-byte types, not {typeof(T)} ({size} bytes).");
         }
 
-        if (size == sizeof(ushort))
+        if (order != __NV_ATOMIC_SEQ_CST)
         {
-            Store16(ref address, val, seqCst);
-            return;
+            AtomicBits.StoreVolatile(ref address, val);
         }
-
-        if (size == sizeof(uint))
+        else if (size == sizeof(byte))
         {
-            Store32(ref address, val, seqCst);
-            return;
+            _ = Interlocked.Exchange(ref AtomicBits.As<T, byte>(ref address), Unsafe.BitCast<T, byte>(val));
         }
-
-        if (size == sizeof(ulong))
+        else if (size == sizeof(ushort))
         {
-            Store64(ref address, val, seqCst);
-            return;
+            _ = Interlocked.Exchange(ref AtomicBits.As<T, ushort>(ref address), Unsafe.BitCast<T, ushort>(val));
         }
-
-        throw new NotSupportedException(
-            $"__nv_atomic_store supports 1-, 2-, 4-, 8-, and 16-byte types, not {typeof(T)} ({size} bytes).");
+        else if (size == sizeof(uint))
+        {
+            _ = Exchange32(ref address, val);
+        }
+        else
+        {
+            _ = Exchange64(ref address, val);
+        }
     }
 
     /// <summary>Establishes memory ordering according to order and scope.</summary>
@@ -1131,22 +1115,6 @@ public static partial class CudaCalls
         where T : unmanaged =>
         Unsafe.BitCast<ulong, T>(Interlocked.Exchange(ref AtomicBits.As<T, ulong>(ref address), Unsafe.BitCast<T, ulong>(val)));
 
-    private static T Load8<T>(ref T address)
-        where T : unmanaged =>
-        Unsafe.BitCast<byte, T>(Volatile.Read(ref AtomicBits.As<T, byte>(ref address)));
-
-    private static T Load16<T>(ref T address)
-        where T : unmanaged =>
-        Unsafe.BitCast<ushort, T>(Volatile.Read(ref AtomicBits.As<T, ushort>(ref address)));
-
-    private static T Load32<T>(ref T address)
-        where T : unmanaged =>
-        Unsafe.BitCast<uint, T>(Volatile.Read(ref AtomicBits.As<T, uint>(ref address)));
-
-    private static T Load64<T>(ref T address)
-        where T : unmanaged =>
-        Unsafe.BitCast<ulong, T>(Volatile.Read(ref AtomicBits.As<T, ulong>(ref address)));
-
     private static bool CompareExchange16<T>(ref T address, ref T expected, T desired)
         where T : unmanaged
     {
@@ -1187,65 +1155,5 @@ public static partial class CudaCalls
 
         expected = Unsafe.BitCast<ulong, T>(oldBits);
         return false;
-    }
-
-    private static void Store8<T>(ref T address, T val, bool seqCst)
-        where T : unmanaged
-    {
-        ref var slot = ref AtomicBits.As<T, byte>(ref address);
-        var bits = Unsafe.BitCast<T, byte>(val);
-        if (seqCst)
-        {
-            _ = Interlocked.Exchange(ref slot, bits);
-        }
-        else
-        {
-            Volatile.Write(ref slot, bits);
-        }
-    }
-
-    private static void Store16<T>(ref T address, T val, bool seqCst)
-        where T : unmanaged
-    {
-        ref var slot = ref AtomicBits.As<T, ushort>(ref address);
-        var bits = Unsafe.BitCast<T, ushort>(val);
-        if (seqCst)
-        {
-            _ = Interlocked.Exchange(ref slot, bits);
-        }
-        else
-        {
-            Volatile.Write(ref slot, bits);
-        }
-    }
-
-    private static void Store32<T>(ref T address, T val, bool seqCst)
-        where T : unmanaged
-    {
-        ref var slot = ref AtomicBits.As<T, uint>(ref address);
-        var bits = Unsafe.BitCast<T, uint>(val);
-        if (seqCst)
-        {
-            _ = Interlocked.Exchange(ref slot, bits);
-        }
-        else
-        {
-            Volatile.Write(ref slot, bits);
-        }
-    }
-
-    private static void Store64<T>(ref T address, T val, bool seqCst)
-        where T : unmanaged
-    {
-        ref var slot = ref AtomicBits.As<T, ulong>(ref address);
-        var bits = Unsafe.BitCast<T, ulong>(val);
-        if (seqCst)
-        {
-            _ = Interlocked.Exchange(ref slot, bits);
-        }
-        else
-        {
-            Volatile.Write(ref slot, bits);
-        }
     }
 }

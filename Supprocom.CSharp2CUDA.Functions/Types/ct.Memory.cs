@@ -110,7 +110,7 @@ public static partial class ct
         var result = new T[count];
         for (var i = 0; i < count; i++)
         {
-            result[i] = TileAtomics.AtomicRead(addresses[i].Memory, addresses[i].ValidateOffset(nameof(addresses)), order);
+            result[i] = TileAtomics.AtomicRead(ref addresses[i].ElementRef(nameof(addresses)), order);
         }
 
         return new tile<T, S>(result);
@@ -136,7 +136,7 @@ public static partial class ct
         for (var i = 0; i < count; i++)
         {
             result[i] = mask[i]
-                ? TileAtomics.AtomicRead(addresses[i].Memory, addresses[i].ValidateOffset(nameof(addresses)), order)
+                ? TileAtomics.AtomicRead(ref addresses[i].ElementRef(nameof(addresses)), order)
                 : pad;
         }
 
@@ -174,7 +174,7 @@ public static partial class ct
         var count = TileShape.Count<S>();
         for (var i = 0; i < count; i++)
         {
-            TileAtomics.AtomicWrite(addresses[i].Memory, addresses[i].ValidateOffset(nameof(addresses)), values[i], order);
+            TileAtomics.AtomicWrite(ref addresses[i].ElementRef(nameof(addresses)), values[i], order);
         }
     }
 
@@ -198,7 +198,7 @@ public static partial class ct
         {
             if (mask[i])
             {
-                TileAtomics.AtomicWrite(addresses[i].Memory, addresses[i].ValidateOffset(nameof(addresses)), values[i], order);
+                TileAtomics.AtomicWrite(ref addresses[i].ElementRef(nameof(addresses)), values[i], order);
             }
         }
     }
