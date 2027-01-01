@@ -3,8 +3,8 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <summary>CUDA Driver API <c>CUtensorMapSwizzle</c> shared-memory swizzle modes for TMA tensor descriptors.</summary>
 /// <remarks>
 /// <para>Use the member names rather than numeric values.</para>
-/// <para>Result: exact swizzle mode set covering all PTX ISA 9.5 §5.5.7 16B-chunk swizzle formulas (R3 #36).</para>
-/// <para>Source: CUDA Driver API, <c>CUtensorMapSwizzle_enum</c>; PTX ISA 9.5 §5.5.7 (R3 #36).</para>
+/// <para>Result: exact swizzle mode set covering all PTX ISA 9.5 §5.5.7 16B-chunk swizzle formulas.</para>
+/// <para>Source: CUDA Driver API, <c>CUtensorMapSwizzle_enum</c>; PTX ISA 9.5 §5.5.7.</para>
 /// </remarks>
 [CudaName("CUtensorMapSwizzle")]
 public enum CUtensorMapSwizzle

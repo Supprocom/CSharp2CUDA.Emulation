@@ -577,17 +577,6 @@ public static partial class CudaCalls
         Interlocked.MemoryBarrier();
     }
 
-    /// <summary>Alias for <see cref="tensormap_cp_fenceproxy{TSem, TScope}"/> matching the work-order spelling.</summary>
-    /// <remarks>
-    /// <para>Result: exact 128-byte copy with full processor memory fence.</para>
-    /// <para>Source: PTX ISA 9.5, <c>tensormap.cp_fenceproxy</c>.</para>
-    /// </remarks>
-    [CudaName("cuda::ptx::tensormap_copy_fenceproxy")]
-    public static unsafe void tensormap_copy_fenceproxy<TSem, TScope>(TSem sem, TScope scope, CUtensorMap* destination, CUtensorMap* source, [CudaTemplateArgument] int bytes)
-        where TSem : struct
-        where TScope : struct =>
-        tensormap_cp_fenceproxy(sem, scope, destination, source, bytes);
-
     /// <summary>Replaces the global base address field of a tiled tensor map.</summary>
     /// <remarks>
     /// <para>Result: exact.</para>

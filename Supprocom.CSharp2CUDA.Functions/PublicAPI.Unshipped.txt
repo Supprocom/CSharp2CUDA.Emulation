@@ -3330,7 +3330,6 @@ static Supprocom.CSharp2CUDA.Functions.CudaCalls.tanh(Supprocom.CSharp2CUDA.Func
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.tanh(Supprocom.CSharp2CUDA.Functions.CudaComplexDouble value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexDouble
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.tanh(Supprocom.CSharp2CUDA.Functions.CudaComplexFloat value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexFloat
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.tanh(Supprocom.CSharp2CUDA.Functions.CudaComplexHalf value) -> Supprocom.CSharp2CUDA.Functions.CudaComplexHalf
-static Supprocom.CSharp2CUDA.Functions.CudaCalls.tensormap_copy_fenceproxy<TSem, TScope>(TSem sem, TScope scope, Supprocom.CSharp2CUDA.Functions.CUtensorMap* destination, Supprocom.CSharp2CUDA.Functions.CUtensorMap* source, int bytes) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.tensormap_cp_fenceproxy<TSem, TScope>(TSem sem, TScope scope, Supprocom.CSharp2CUDA.Functions.CUtensorMap* destination, Supprocom.CSharp2CUDA.Functions.CUtensorMap* source, int bytes) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.tensormap_replace_box_dim<TSpace>(TSpace space, Supprocom.CSharp2CUDA.Functions.CUtensorMap* tensor_map, uint ord, uint new_val) -> void
 static Supprocom.CSharp2CUDA.Functions.CudaCalls.tensormap_replace_element_size<TSpace>(TSpace space, Supprocom.CSharp2CUDA.Functions.CUtensorMap* tensor_map, uint ord, uint new_val) -> void

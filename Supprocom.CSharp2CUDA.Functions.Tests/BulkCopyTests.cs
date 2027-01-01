@@ -255,7 +255,6 @@ public sealed class BulkCopyTests
                     CudaCalls.tensormap_replace_swizzle_atomicity(CudaCalls.space_global, (CUtensorMap*)mapAddr, 2);
 
                     CudaCalls.tensormap_cp_fenceproxy(CudaCalls.sem_release, CudaCalls.scope_sys, globalCopy, (CUtensorMap*)mapAddr, 128);
-                    CudaCalls.tensormap_copy_fenceproxy(CudaCalls.sem_release, CudaCalls.scope_sys, globalCopy, (CUtensorMap*)mapAddr, 128);
                     CudaCalls.fence_proxy_tensormap_generic(CudaCalls.sem_acquire, CudaCalls.scope_sys);
                     CudaCalls.fence_proxy_async(CudaCalls.sem_acq_rel, CudaCalls.scope_cta, CudaCalls.space_shared);
                     CudaCalls.fence_proxy_async_generic_sync_restrict(CudaCalls.sem_release, CudaCalls.space_shared, CudaCalls.scope_cluster);
