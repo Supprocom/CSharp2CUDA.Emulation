@@ -271,35 +271,16 @@ C#: CoreMath/Double/CoreMathLog2.Tables.cs
 C#: CoreMath/Double/CoreMathLog2.cs
 Copyright (c) 2023-2026 Alexei Sibidanov <sibid@uvic.ca>.
 
-src/binary64/pow/dint.h
-C#: CoreMath/Double/CoreMathPow.cs
-C#: CoreMath/Double/CoreMathPowDint.Tables.cs
-C#: CoreMath/Double/CoreMathPowDint.cs
-C#: CoreMath/Double/PowDint.cs
-Copyright (c) 2022, 2023 CERN and Inria
-Authors: Tom Hubrecht and Paul Zimmermann
-
 src/binary64/pow/pow.c
 C#: CoreMath/Double/CoreMathPow.Tables.cs
 C#: CoreMath/Double/CoreMathPow.cs
-C#: CoreMath/Double/CoreMathPowDint.cs
-C#: CoreMath/Double/CoreMathPowQint.cs
 Copyright (c) 2022-2025 CERN and Inria
 Authors: Tom Hubrecht and Paul Zimmermann
 
 src/binary64/pow/pow.h
 C#: CoreMath/Double/CoreMathPow.Tables.cs
 C#: CoreMath/Double/CoreMathPow.cs
-C#: CoreMath/Double/CoreMathPowDint.cs
-C#: CoreMath/Double/CoreMathPowQint.cs
 Copyright (c) 2022-2025 CERN and Inria
-Authors: Tom Hubrecht and Paul Zimmermann
-
-src/binary64/pow/qint.h
-C#: CoreMath/Double/CoreMathPowQint.Tables.cs
-C#: CoreMath/Double/CoreMathPowQint.cs
-C#: CoreMath/Double/Qint.cs
-Copyright (c) 2022, 2023 CERN and Inria
 Authors: Tom Hubrecht and Paul Zimmermann
 
 src/binary64/rsqrt/rsqrt.c
