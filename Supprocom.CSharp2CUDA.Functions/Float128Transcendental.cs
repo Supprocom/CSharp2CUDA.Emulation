@@ -970,14 +970,12 @@ internal static class Float128Transcendental
         {
             var piValue = GetPi(piBits);
             var shift = xExp + piBits + 1;
-            var numerator = shift >= 0 ? xMag << shift : xMag;
-            var denominator = shift >= 0 ? piValue : piValue << -shift;
-            var quotient = BigInteger.DivRem(numerator, denominator, out var remainder);
+            var quotient = BigInteger.DivRem(xMag << shift, piValue, out var remainder);
             var twiceRem = remainder << 1;
-            if (twiceRem > denominator || (twiceRem == denominator && !quotient.IsEven))
+            if (twiceRem > piValue || (twiceRem == piValue && !quotient.IsEven))
             {
                 quotient += BigInteger.One;
-                remainder -= denominator;
+                remainder -= piValue;
             }
 
             var absRem = BigInteger.Abs(remainder);
