@@ -30,7 +30,7 @@ public sealed class TileViewTests
         ct.launchTile(new dim3(3), () =>
         {
             var v = ct.iota<int, shape<_16>>();
-            var buckets = ct.mod(v, ct.full<int, shape<_16>>(4));
+            var buckets = ct.remainder(v, ct.full<int, shape<_16>>(4));
             var ptrs = ct.add(basePtr, buckets);
             _ = ct.atomic_add(ptrs, v);
         });

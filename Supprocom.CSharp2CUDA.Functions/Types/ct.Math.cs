@@ -106,13 +106,13 @@ public static partial class ct
         where SR : struct, IShape =>
         BroadcastBinary<T, SA, SB, SR>(x, y, static (a, b) => TileArithmetic.Mul(a, b));
 
-    /// <summary>Divides element-wise (C truncation toward zero for integers; zero throws <see cref="DivideByZeroException"/>; signed overflow wraps).</summary>
+    /// <summary>Divides element-wise (integers truncate toward zero; zero throws <see cref="DivideByZeroException"/>; signed overflow wraps).</summary>
     /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::truediv</c>.</para>
+    /// <para>Result: exact for integers; IEEE 754 division, ties to even, for floating point.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::div</c>.</para>
     /// </remarks>
-    [CudaName("cuda::tiles::truediv")]
-    public static tile<T, S> truediv<T, S>(in tile<T, S> x, in tile<T, S> y)
+    [CudaName("cuda::tiles::div")]
+    public static tile<T, S> div<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.Div(a, b));
 
@@ -129,16 +129,6 @@ public static partial class ct
     /// <summary>Performs element-wise ceiling division (rounds toward positive infinity; zero throws <see cref="DivideByZeroException"/>; signed overflow wraps).</summary>
     /// <remarks>
     /// <para>Result: exact.</para>
-    /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::cdiv</c>.</para>
-    /// </remarks>
-    [CudaName("cuda::tiles::cdiv")]
-    public static tile<T, S> cdiv<T, S>(in tile<T, S> x, in tile<T, S> y)
-        where S : struct, IShape =>
-        MapBinary(x, y, static (a, b) => TileArithmetic.CeilDiv(a, b));
-
-    /// <summary>Performs element-wise ceiling division (API reference spelling of <see cref="cdiv{T, S}"/>).</summary>
-    /// <remarks>
-    /// <para>Result: exact (zero throws <see cref="DivideByZeroException"/>; signed overflow wraps, disclosed vs CUDA Tile C++ API v13.5 UB).</para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::ceildiv</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::ceildiv")]
@@ -146,13 +136,16 @@ public static partial class ct
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.CeilDiv(a, b));
 
-    /// <summary>Performs element-wise remainder using C truncation-toward-zero semantics.</summary>
+    /// <summary>Computes the element-wise remainder <c>a - trunc(a / b) * b</c>, which takes the sign of <c>a</c>.</summary>
     /// <remarks>
-    /// <para>Result: exact (zero throws <see cref="DivideByZeroException"/>; signed <c>min % -1</c> returns 0).</para>
-    /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::mod</c>.</para>
+    /// <para>
+    /// Result: exact. Integers: zero throws <see cref="DivideByZeroException"/> and signed <c>min % -1</c> returns 0. Floating
+    /// point: NaN for a NaN operand, an infinite <c>a</c> or a zero <c>b</c>; a finite <c>a</c> with infinite <c>b</c> gives <c>a</c>.
+    /// </para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::remainder</c>.</para>
     /// </remarks>
-    [CudaName("cuda::tiles::mod")]
-    public static tile<T, S> mod<T, S>(in tile<T, S> x, in tile<T, S> y)
+    [CudaName("cuda::tiles::remainder")]
+    public static tile<T, S> remainder<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.Mod(a, b));
 
@@ -208,20 +201,20 @@ public static partial class ct
     /// <summary>Computes element-wise minimum (suppresses single NaN by default).</summary>
     /// <remarks>
     /// <para>Result: exact.</para>
-    /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::minimum</c>.</para>
+    /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::min</c>.</para>
     /// </remarks>
-    [CudaName("cuda::tiles::minimum")]
-    public static tile<T, S> minimum<T, S>(in tile<T, S> x, in tile<T, S> y)
+    [CudaName("cuda::tiles::min")]
+    public static tile<T, S> min<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.MinMax(a, b, isMax: false, nan_propagation_mode.suppress_nan));
 
     /// <summary>Computes element-wise minimum with an explicit NaN propagation mode.</summary>
     /// <remarks>
     /// <para>Result: exact.</para>
-    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::minimum</c>.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::min</c>.</para>
     /// </remarks>
-    [CudaName("cuda::tiles::minimum")]
-    public static tile<T, S> minimum<T, S>(in tile<T, S> x, in tile<T, S> y, nan_propagation_mode nanMode)
+    [CudaName("cuda::tiles::min")]
+    public static tile<T, S> min<T, S>(in tile<T, S> x, in tile<T, S> y, nan_propagation_mode nanMode)
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -237,20 +230,20 @@ public static partial class ct
     /// <summary>Computes element-wise maximum (suppresses single NaN by default).</summary>
     /// <remarks>
     /// <para>Result: exact.</para>
-    /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::maximum</c>.</para>
+    /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::max</c>.</para>
     /// </remarks>
-    [CudaName("cuda::tiles::maximum")]
-    public static tile<T, S> maximum<T, S>(in tile<T, S> x, in tile<T, S> y)
+    [CudaName("cuda::tiles::max")]
+    public static tile<T, S> max<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.MinMax(a, b, isMax: true, nan_propagation_mode.suppress_nan));
 
     /// <summary>Computes element-wise maximum with an explicit NaN propagation mode.</summary>
     /// <remarks>
     /// <para>Result: exact.</para>
-    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::maximum</c>.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::max</c>.</para>
     /// </remarks>
-    [CudaName("cuda::tiles::maximum")]
-    public static tile<T, S> maximum<T, S>(in tile<T, S> x, in tile<T, S> y, nan_propagation_mode nanMode)
+    [CudaName("cuda::tiles::max")]
+    public static tile<T, S> max<T, S>(in tile<T, S> x, in tile<T, S> y, nan_propagation_mode nanMode)
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -382,16 +375,6 @@ public static partial class ct
     public static tile<T, S> tanh<T, S>(in tile<T, S> x)
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.TanhF, TileArithmetic.TanhD));
-
-    /// <summary>Negates each element (integers wrap).</summary>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::negative</c>.</para>
-    /// </remarks>
-    [CudaName("cuda::tiles::negative")]
-    public static tile<T, S> negative<T, S>(in tile<T, S> x)
-        where S : struct, IShape =>
-        MapUnary(x, static a => TileArithmetic.Negate(a));
 
     /// <summary>Rounds each element toward negative infinity.</summary>
     /// <remarks>

@@ -249,6 +249,10 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)-As<T, short>(a)));
         if (typeof(T) == typeof(int)) return As<int, T>(unchecked(-As<T, int>(a)));
         if (typeof(T) == typeof(long)) return As<long, T>(unchecked(-As<T, long>(a)));
+        if (typeof(T) == typeof(byte)) return As<byte, T>(unchecked((byte)(0 - As<T, byte>(a))));
+        if (typeof(T) == typeof(ushort)) return As<ushort, T>(unchecked((ushort)(0 - As<T, ushort>(a))));
+        if (typeof(T) == typeof(uint)) return As<uint, T>(unchecked(0U - As<T, uint>(a)));
+        if (typeof(T) == typeof(ulong)) return As<ulong, T>(unchecked(0UL - As<T, ulong>(a)));
         if (typeof(T) == typeof(float)) return As<float, T>(-As<T, float>(a));
         if (typeof(T) == typeof(double)) return As<double, T>(-As<T, double>(a));
         if (typeof(T) == typeof(Half)) return As<Half, T>(-As<T, Half>(a));

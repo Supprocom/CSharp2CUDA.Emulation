@@ -49,10 +49,9 @@ public sealed class TileTests
         var neg7 = ct.full<int, shape<_1>>(-7);
         var two = ct.full<int, shape<_1>>(2);
         Assert.Equal(-4, ct.floordiv(neg7, two)[0]);
-        Assert.Equal(-3, ct.cdiv(neg7, two)[0]);
         Assert.Equal(-3, ct.ceildiv(neg7, two)[0]);
-        Assert.Equal(-1, ct.mod(neg7, two)[0]);
-        Assert.Equal(-3, ct.truediv(neg7, two)[0]);
+        Assert.Equal(-1, ct.remainder(neg7, two)[0]);
+        Assert.Equal(-3, ct.div(neg7, two)[0]);
     }
 
     [Fact]
@@ -131,17 +130,17 @@ public sealed class TileTests
 
         var zero = ct.zeros<int, shape<_1>>();
         var one = ct.ones<int, shape<_1>>();
-        Assert.Throws<DivideByZeroException>(() => ct.truediv(one, zero));
+        Assert.Throws<DivideByZeroException>(() => ct.div(one, zero));
         Assert.Throws<DivideByZeroException>(() => ct.floordiv(one, zero));
         Assert.Throws<DivideByZeroException>(() => ct.ceildiv(one, zero));
-        Assert.Throws<DivideByZeroException>(() => ct.mod(one, zero));
+        Assert.Throws<DivideByZeroException>(() => ct.remainder(one, zero));
 
         var minVal = ct.full<int, shape<_1>>(int.MinValue);
         var negOne = ct.full<int, shape<_1>>(-1);
-        Assert.Equal(int.MinValue, ct.truediv(minVal, negOne)[0]);
+        Assert.Equal(int.MinValue, ct.div(minVal, negOne)[0]);
         Assert.Equal(int.MinValue, ct.floordiv(minVal, negOne)[0]);
         Assert.Equal(int.MinValue, ct.ceildiv(minVal, negOne)[0]);
-        Assert.Equal(0, ct.mod(minVal, negOne)[0]);
+        Assert.Equal(0, ct.remainder(minVal, negOne)[0]);
 
         var maxVal = ct.full<int, shape<_1>>(int.MaxValue);
         Assert.Equal(int.MinValue, (maxVal + 1)[0]);
@@ -180,6 +179,8 @@ public sealed class TileTests
         Assert.Equal([2, 18], ToArray(a * b));
         Assert.Equal([4, 12], ToArray(2 * a));
         Assert.Equal([2, 2], ToArray(a / b));
+        Assert.Equal([-2, -6], ToArray(-a));
+        Assert.Equal(uint.MaxValue, (-ct.ones<uint, shape<_1>>())[0]);
         Assert.Equal([6, 2], ToArray(12 / a));
         Assert.Equal([true, false], ToArray(a <= 2));
         Assert.Equal([false, true], ToArray(a > 2));
@@ -208,7 +209,7 @@ public sealed class TileTests
         Assert.Equal(BitConverter.SingleToUInt32Bits(CudaFloat.tanhf(0.5f)), BitConverter.SingleToUInt32Bits(ct.tanh(xf)[0]));
         Assert.Equal(BitConverter.SingleToUInt32Bits(CudaFloat.powf(0.5f, 2.0f)), BitConverter.SingleToUInt32Bits(ct.pow(xf, yf)[0]));
         Assert.Equal(BitConverter.SingleToUInt32Bits(CudaFloat.atan2f(2.0f, 0.5f)), BitConverter.SingleToUInt32Bits(ct.atan2(yf, xf)[0]));
-        Assert.Equal(-0.5f, ct.negative(xf)[0]);
+        Assert.Equal(-0.5f, (-xf)[0]);
         Assert.Equal(0.0f, ct.floor(xf)[0]);
         Assert.Equal(1.0f, ct.ceil(xf)[0]);
 
@@ -222,11 +223,11 @@ public sealed class TileTests
         var special = new tile<float, shape<_4>>([1.0f, float.PositiveInfinity, float.NegativeInfinity, float.NaN]);
         Assert.Equal([false, true, true, false], ToArray(ct.isinf(special)));
         Assert.Equal([false, false, false, true], ToArray(ct.isnan(special)));
-        Assert.Equal(1.0f, ct.minimum(special, ct.full<float, shape<_4>>(5.0f))[0]);
-        Assert.Equal(5.0f, ct.minimum(special, ct.full<float, shape<_4>>(5.0f))[3]);
-        Assert.True(float.IsNaN(ct.minimum(special, ct.full<float, shape<_4>>(5.0f), nan_propagation_mode.propagate_nan)[3]));
-        Assert.Equal(5.0f, ct.maximum(special, ct.full<float, shape<_4>>(5.0f))[3]);
-        Assert.True(float.IsNaN(ct.maximum(special, ct.full<float, shape<_4>>(5.0f), nan_propagation_mode.propagate_nan)[3]));
+        Assert.Equal(1.0f, ct.min(special, ct.full<float, shape<_4>>(5.0f))[0]);
+        Assert.Equal(5.0f, ct.min(special, ct.full<float, shape<_4>>(5.0f))[3]);
+        Assert.True(float.IsNaN(ct.min(special, ct.full<float, shape<_4>>(5.0f), nan_propagation_mode.propagate_nan)[3]));
+        Assert.Equal(5.0f, ct.max(special, ct.full<float, shape<_4>>(5.0f))[3]);
+        Assert.True(float.IsNaN(ct.max(special, ct.full<float, shape<_4>>(5.0f), nan_propagation_mode.propagate_nan)[3]));
     }
 
     [Fact]
