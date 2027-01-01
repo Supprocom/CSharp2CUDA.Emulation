@@ -105,6 +105,7 @@ internal static class TileViewOps
         bool masked,
         bool hasPad,
         T pad)
+        where T : unmanaged
         where TTile : struct, IShape
     {
         var dims = TileShape.Dims<TTile>();
@@ -137,6 +138,7 @@ internal static class TileViewOps
         in tile<T, TTile> value,
         uint[] idx,
         bool masked)
+        where T : unmanaged
         where TTile : struct, IShape
     {
         var dims = TileShape.Dims<TTile>();
@@ -164,6 +166,7 @@ internal static class TileViewOps
         T pad,
         memory_order order,
         thread_scope scope)
+        where T : unmanaged
         where TTile : struct, IShape
     {
         TileAtomics.ValidateLoadMode(order, scope);
@@ -199,6 +202,7 @@ internal static class TileViewOps
         bool masked,
         memory_order order,
         thread_scope scope)
+        where T : unmanaged
         where TTile : struct, IShape
     {
         TileAtomics.ValidateStoreMode(order, scope);
@@ -227,6 +231,7 @@ internal static class TileViewOps
         memory_order order,
         thread_scope scope,
         Op opKind)
+        where T : unmanaged
         where TTile : struct, IShape
     {
         TileAtomics.ValidateReductionMode(order, scope);

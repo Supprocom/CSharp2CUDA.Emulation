@@ -16,6 +16,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cuda::tiles::gather_scatter_view")]
 public readonly struct gather_scatter_view<T, TTile>
+    where T : unmanaged
     where TTile : struct, IShape
 {
     private readonly tensor_span<T> _span;
