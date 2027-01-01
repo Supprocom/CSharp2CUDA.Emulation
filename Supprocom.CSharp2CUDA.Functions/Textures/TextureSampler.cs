@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -155,12 +156,15 @@ internal static unsafe class TextureSampler
             return false;
         }
 
-        texel = plane.Data
+        texel = TexelAddress(in plane, x, y, z);
+        return true;
+    }
+
+    private static byte* TexelAddress(in TexPlane plane, int x, int y, int z) =>
+        plane.Data
             + ((nuint)z * plane.SlicePitchBytes)
             + ((nuint)y * plane.RowPitchBytes)
             + ((nuint)x * plane.ElementSize);
-        return true;
-    }
 
     /// <summary>Decodes one floating-point component from a resident texel pointer.</summary>
     internal static float DecodeTexel(
@@ -211,19 +215,13 @@ internal static unsafe class TextureSampler
             _ => ReadU32(texel, component),
         };
 
-    private static ushort ReadU16(byte* texel, int component)
-    {
-        var p = texel + (component * sizeof(ushort));
-        return (ushort)(p[0] | (p[1] << Bits8));
-    }
+    private static ushort ReadU16(byte* texel, int component) =>
+        BinaryPrimitives.ReadUInt16LittleEndian(new ReadOnlySpan<byte>(texel + (component * sizeof(ushort)), sizeof(ushort)));
 
     private static short ReadS16(byte* texel, int component) => unchecked((short)ReadU16(texel, component));
 
-    private static uint ReadU32(byte* texel, int component)
-    {
-        var p = texel + (component * sizeof(uint));
-        return p[0] | ((uint)p[1] << Bits8) | ((uint)p[2] << Bits16) | ((uint)p[3] << (Bits8 * 3));
-    }
+    private static uint ReadU32(byte* texel, int component) =>
+        BinaryPrimitives.ReadUInt32LittleEndian(new ReadOnlySpan<byte>(texel + (component * sizeof(uint)), sizeof(uint)));
 
     private static float ReadF32(byte* texel, int component) =>
         BitConverter.UInt32BitsToSingle(ReadU32(texel, component));
@@ -1149,7 +1147,7 @@ internal static unsafe class TextureSampler
         out float4 value)
     {
         var kind = plane.ChannelDesc.f;
-        if (IsBlockCompressedKind(kind))
+        if (TextureValidation.IsBlockCompressed(kind))
         {
             var sliceData = plane.Data + ((nuint)z * plane.SlicePitchBytes);
             value = BlockCompression.DecodeTexel(sliceData, plane.RowPitchBytes, kind, x, y, sRgb);
@@ -1158,20 +1156,14 @@ internal static unsafe class TextureSampler
 
         if (kind == cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized1010102)
         {
-            var texel = plane.Data
-                + ((nuint)z * plane.SlicePitchBytes)
-                + ((nuint)y * plane.RowPitchBytes)
-                + ((nuint)x * plane.ElementSize);
+            var texel = TexelAddress(in plane, x, y, z);
             value = BlockCompression.DecodePacked1010102(ReadU32(texel, 0));
             return true;
         }
 
         if (kind == cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Packed444)
         {
-            var texel = plane.Data
-                + ((nuint)z * plane.SlicePitchBytes)
-                + ((nuint)y * plane.RowPitchBytes)
-                + ((nuint)x * plane.ElementSize);
+            var texel = TexelAddress(in plane, x, y, z);
             var packed = BlockCompression.DecodePacked444(ReadU32(texel, 0));
             value = new float4
             {
@@ -1186,25 +1178,6 @@ internal static unsafe class TextureSampler
         value = default;
         return false;
     }
-
-    private static bool IsBlockCompressedKind(cudaChannelFormatKind kind) => kind switch
-    {
-        cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1
-            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1SRGB
-            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2
-            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2SRGB
-            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3
-            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3SRGB
-            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed4
-            or cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed4
-            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed5
-            or cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed5
-            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed6H
-            or cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed6H
-            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7
-            or cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7SRGB => true,
-        _ => false,
-    };
 
     private static uint ReadSingleRaw(
         in TexPlane plane,
@@ -1258,17 +1231,7 @@ internal static unsafe class TextureSampler
         if (entry.ResourceDesc.resType == cudaResourceType.cudaResourceTypeLinear)
         {
             var linear = entry.ResourceDesc.res.linear;
-            return new TexPlane(
-                (byte*)linear.devPtr,
-                arrayEntry: null,
-                width: linear.sizeInBytes / entry.ElementSize,
-                height: 1,
-                slices: 1,
-                rowPitchBytes: 0,
-                slicePitchBytes: 0,
-                elementSize: entry.ElementSize,
-                componentCount: entry.ComponentCount,
-                channelDesc: entry.ChannelDesc);
+            return BufferPlane(entry, (byte*)linear.devPtr, linear.sizeInBytes / entry.ElementSize, height: 1, rowPitchBytes: 0);
         }
 
         if (entry.ArrayEntry is { } arr)
@@ -1289,17 +1252,7 @@ internal static unsafe class TextureSampler
         if (entry.ResourceDesc.resType == cudaResourceType.cudaResourceTypePitch2D)
         {
             var pitch = entry.ResourceDesc.res.pitch2D;
-            return new TexPlane(
-                (byte*)pitch.devPtr,
-                arrayEntry: null,
-                width: pitch.width,
-                height: pitch.height,
-                slices: 1,
-                rowPitchBytes: pitch.pitchInBytes,
-                slicePitchBytes: 0,
-                elementSize: entry.ElementSize,
-                componentCount: entry.ComponentCount,
-                channelDesc: entry.ChannelDesc);
+            return BufferPlane(entry, (byte*)pitch.devPtr, pitch.width, pitch.height, pitch.pitchInBytes);
         }
 
         if (entry.ArrayEntry is { } arr)
@@ -1309,6 +1262,19 @@ internal static unsafe class TextureSampler
 
         throw new ArgumentException("Texture resource is not a CUDA array or pitched 2D buffer.", paramName);
     }
+
+    private static TexPlane BufferPlane(TextureObjectEntry entry, byte* data, nuint width, nuint height, nuint rowPitchBytes) =>
+        new(
+            data,
+            arrayEntry: null,
+            width,
+            height,
+            slices: 1,
+            rowPitchBytes,
+            slicePitchBytes: 0,
+            entry.ElementSize,
+            entry.ComponentCount,
+            entry.ChannelDesc);
 
     private static TexPlane PlaneFromArray(TextureArrayEntry arr) =>
         new(
