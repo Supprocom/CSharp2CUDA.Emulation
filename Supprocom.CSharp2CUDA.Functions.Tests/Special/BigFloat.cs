@@ -120,14 +120,20 @@ internal readonly record struct BigFloat
         return Math.ScaleB((double)(M >> excess), E + excess);
     }
 
-    /// <summary>The distance of a result from this value in ulps of the given format.</summary>
+    /// <summary>
+    /// The distance of a result from this value in ulps of the given format. An infinite result counts as the power of
+    /// two above the largest finite number, so it's right only from where this value rounds to it.
+    /// </summary>
     public double Ulps(double result, int fractionBits = 52, int smallestExponent = -1022, int largestExponent = 1023)
     {
         var exponent = IsZero ? smallestExponent : Math.Max(Magnitude, smallestExponent);
         var ulp = exponent - fractionBits;
         if (double.IsInfinity(result))
         {
-            return Magnitude >= largestExponent && Math.Sign(result) == Sign ? 0 : double.PositiveInfinity;
+            var infinity = Of(BigInteger.One, Precision).Scale(largestExponent + 1);
+            return Math.Sign(result) != Sign ? double.PositiveInfinity
+                : Magnitude > largestExponent ? 0
+                : (infinity - Abs()).Scale(-ulp).ToDouble();
         }
 
         if (double.IsNaN(result))

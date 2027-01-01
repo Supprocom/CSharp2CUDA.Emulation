@@ -7,6 +7,59 @@ namespace Supprocom.CSharp2CUDA.Functions.Tests;
 public sealed class CooperativeCollectiveTests
 {
     [Fact]
+    public void ALargerValueThanTheGuideAllowsThrows()
+    {
+        Assert.Equal(32, Marshal.SizeOf<double4>());
+        Assert.Equal(16, Marshal.SizeOf<float4>());
+        foreach (var size in (int[])[32, 64])
+        {
+            Exception? Call<T>(Func<thread_block_tile, T, T> call)
+                where T : unmanaged =>
+                Record.Exception(() => launch(1, size, () => call(tiled_partition(this_thread_block(), size), default)));
+
+            Exception?[] small =
+            [
+                Call<double>((tile, value) => tile.shfl(value, 0)),
+                Call<double>((tile, value) => reduce(tile, value, (a, _) => a)),
+                Call<double>((tile, value) => inclusive_scan(tile, value, (a, _) => a)),
+                Call<double>((tile, value) => exclusive_scan(tile, value, (a, _) => a)),
+            ];
+            Exception?[] large =
+            [
+                Call<float4>((tile, value) => tile.shfl(value, 0)),
+                Call<float4>((tile, value) => reduce(tile, value, (a, _) => a)),
+                Call<double4>((tile, value) => inclusive_scan(tile, value, (a, _) => a)),
+                Call<double4>((tile, value) => exclusive_scan(tile, value, (a, _) => a)),
+            ];
+            Exception?[] tooLarge =
+            [
+                Call<Bytes33>((tile, value) => tile.shfl(value, 0)),
+                Call<Bytes33>((tile, value) => reduce(tile, value, (a, _) => a)),
+                Call<Bytes33>((tile, value) => inclusive_scan(tile, value, (a, _) => a)),
+                Call<Bytes33>((tile, value) => exclusive_scan(tile, value, (a, _) => a)),
+            ];
+
+            Assert.All(small, Assert.Null);
+            Assert.All(large, error => Assert.Equal(size == 64, error is NotSupportedException));
+            Assert.All(tooLarge, error => Assert.IsType<NotSupportedException>(error));
+        }
+    }
+
+    [Fact]
+    public void ReduceAndScanRefuseAWholeCluster()
+    {
+        _ = Assert.Throws<NotSupportedException>(() => launch(1, 2, () => _ = reduce(this_cluster(), 1, new plus<int>())));
+        _ = Assert.Throws<NotSupportedException>(() => launch(1, 2, () => _ = inclusive_scan(this_cluster(), 1)));
+
+        var calls = 0;
+        launch(1, 2, () => invoke_one(this_cluster(), () => Interlocked.Increment(ref calls)));
+        Assert.Equal(1, calls);
+    }
+
+    [StructLayout(LayoutKind.Sequential, Size = 33)]
+    private readonly record struct Bytes33(byte First);
+
+    [Fact]
     public void R1ReducePlusOverTilesOfThirtyTwo()
     {
         var output = new int[64];

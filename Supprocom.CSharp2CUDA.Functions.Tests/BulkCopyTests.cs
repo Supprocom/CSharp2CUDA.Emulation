@@ -114,9 +114,10 @@ public sealed class BulkCopyTests
                 });
             }
 
-            Assert.Equal(900, global[(3 * 8) + 6]);
-            Assert.Equal(901, global[(3 * 8) + 7]);
-            Assert.Equal(305, global[(3 * 8) + 5]);
+            int[] expected = [.. Enumerable.Range(0, GridInts).Select(GridValue)];
+            expected[(3 * 8) + 6] = 900;
+            expected[(3 * 8) + 7] = 901;
+            Assert.Equal(expected, new ReadOnlySpan<int>(global, GridInts).ToArray());
         }
         finally
         {
@@ -380,15 +381,17 @@ public sealed class BulkCopyTests
         }
     }
 
+    // Four rows of eight belong to the grid; the four behind them show a store that isn't clipped.
+    private const int GridInts = 64;
+
+    private static int GridValue(int index) => index < 32 ? (100 * (index / 8)) + (index % 8) : -1;
+
     private static unsafe int* AllocateGrid(out CUtensorMap map, CUtensorMapInterleave interleave, CUtensorMapSwizzle swizzle)
     {
-        var global = (int*)NativeMemory.AlignedAlloc(32 * sizeof(int), 32);
-        for (var y = 0; y < 4; y++)
+        var global = (int*)NativeMemory.AlignedAlloc(GridInts * sizeof(int), 32);
+        for (var i = 0; i < GridInts; i++)
         {
-            for (var x = 0; x < 8; x++)
-            {
-                global[(y * 8) + x] = (100 * y) + x;
-            }
+            global[i] = GridValue(i);
         }
 
         ulong[] dims = [8, 4];

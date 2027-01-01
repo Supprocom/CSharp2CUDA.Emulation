@@ -113,6 +113,7 @@ public readonly struct coalesced_group : ICooperativeGroup
     /// <param name="srcRank">The source rank within the group.</param>
     /// <remarks>
     /// <para>Result: exact bit-for-bit value transfer; all bits set if the source member already exited.</para>
+    /// <para>Takes values of at most 32 bytes; larger ones throw <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Coalesced Groups".</para>
     /// </remarks>
     [CudaName("shfl")]
@@ -126,6 +127,7 @@ public readonly struct coalesced_group : ICooperativeGroup
     /// <param name="delta">The rank offset downward.</param>
     /// <remarks>
     /// <para>Result: exact bit-for-bit value transfer.</para>
+    /// <para>Takes values of at most 32 bytes; larger ones throw <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Coalesced Groups".</para>
     /// </remarks>
     [CudaName("shfl_up")]
@@ -139,6 +141,7 @@ public readonly struct coalesced_group : ICooperativeGroup
     /// <param name="delta">The rank offset upward.</param>
     /// <remarks>
     /// <para>Result: exact bit-for-bit value transfer.</para>
+    /// <para>Takes values of at most 32 bytes; larger ones throw <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Coalesced Groups".</para>
     /// </remarks>
     [CudaName("shfl_down")]

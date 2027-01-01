@@ -9,6 +9,11 @@ internal static class CooperativeRuntime
 {
     public const int MaxTiledPartitionSize = 1024;
 
+    // The Programming Guide's largest values for the shuffles, reduce and the scans.
+    private const int
+        MaxValueBytes = 32,
+        MaxValueBytesOverAWarp = 8;
+
     public static void ValidateTileSize(int parentSize, int size, string paramName)
     {
         if (size <= 0 || !BitOperations.IsPow2(size) || size > MaxTiledPartitionSize || parentSize % size != 0)
@@ -96,6 +101,29 @@ internal static class CooperativeRuntime
         }
     }
 
+    // The Programming Guide has reduce and the scans for tiles and coalesced groups; its examples also pass the block.
+    private static GroupDescriptor DescribeForReduction<TGroup, T>(TGroup group, string call)
+    {
+        var desc = Describe(group);
+        if (desc.Key.Kind is GroupKind.Cluster or GroupKind.Grid)
+        {
+            throw new NotSupportedException($"{call} takes a thread block, a tile or a coalesced group, not a {typeof(TGroup).Name}.");
+        }
+
+        AcceptValue<T>(desc, call);
+        return desc;
+    }
+
+    private static void AcceptValue<T>(GroupDescriptor desc, string call)
+    {
+        var largest = desc.MemberCount > ThreadBlock.WarpSize ? MaxValueBytesOverAWarp : MaxValueBytes;
+        if (Unsafe.SizeOf<T>() > largest)
+        {
+            throw new NotSupportedException(
+                $"{call} takes values of at most {largest} bytes in a group of {desc.MemberCount} threads, not {Unsafe.SizeOf<T>()}.");
+        }
+    }
+
     public static ClusterRuntime.SubGroupExchange<T> Exchange<TGroup, T>(TGroup group, string call, T value)
     {
         var desc = Describe(group);
@@ -107,7 +135,7 @@ internal static class CooperativeRuntime
 
     public static T Reduce<TGroup, T>(TGroup group, string call, T value, Func<T, T, T> combine)
     {
-        var desc = Describe(group);
+        var desc = DescribeForReduction<TGroup, T>(group, call);
         var exchange = Exchange(desc, call, value);
         return Fold(exchange, combine);
     }
@@ -121,7 +149,7 @@ internal static class CooperativeRuntime
         AtomicOpKind kind)
         where T : unmanaged
     {
-        var desc = Describe(group);
+        var desc = DescribeForReduction<TGroup, T>(group, call);
         var exchange = Exchange(desc, call, value);
         if (IsLowestPresent(exchange, desc.Rank))
         {
@@ -138,7 +166,7 @@ internal static class CooperativeRuntime
         Func<T, T, T> combine)
         where T : unmanaged
     {
-        var desc = Describe(group);
+        var desc = DescribeForReduction<TGroup, T>(group, call);
         var exchange = Exchange(desc, call, value);
         if (IsLowestPresent(exchange, desc.Rank))
         {
@@ -153,7 +181,7 @@ internal static class CooperativeRuntime
         T value,
         Func<T, T, T> combine)
     {
-        var desc = Describe(group);
+        var desc = DescribeForReduction<TGroup, T>(group, call);
         var exchange = Exchange(desc, call, value);
         if (IsLowestPresent(exchange, desc.Rank))
         {
@@ -170,7 +198,7 @@ internal static class CooperativeRuntime
         bool inclusive,
         T identity)
     {
-        var desc = Describe(group);
+        var desc = DescribeForReduction<TGroup, T>(group, call);
         var exchange = Exchange(desc, call, value);
         return ComputeScan(exchange, desc.Rank, combine, inclusive, identity);
     }
@@ -195,7 +223,7 @@ internal static class CooperativeRuntime
         AtomicOpKind kind)
         where T : unmanaged
     {
-        var desc = Describe(group);
+        var desc = DescribeForReduction<TGroup, T>(group, call);
         var exchange = Exchange(desc, $"{call}:values", value);
         var baseValue = default(T);
         if (IsLowestPresent(exchange, desc.Rank))
@@ -358,6 +386,7 @@ internal static class CooperativeRuntime
     public static T ShuffleIndex<T>(GroupDescriptor desc, T value, uint srcRank)
         where T : unmanaged
     {
+        AcceptValue<T>(desc, "shfl");
         if (desc.MemberCount > ThreadBlock.WarpSize)
         {
             return ShuffleLargeTile(desc, value, srcRank);
@@ -379,6 +408,7 @@ internal static class CooperativeRuntime
         }
 
         var call = up ? $"shfl_up({typeof(T).Name})" : $"shfl_down({typeof(T).Name})";
+        AcceptValue<T>(desc, call);
         var exchange = Exchange(desc, call, value);
         var target = up ? desc.Rank - delta : desc.Rank + delta;
         if (delta < 0 || target < 0 || target >= desc.MemberCount)
@@ -397,6 +427,7 @@ internal static class CooperativeRuntime
             throw new NotSupportedException("shfl_xor is not supported for tiles larger than 32 threads.");
         }
 
+        AcceptValue<T>(desc, "shfl_xor");
         var exchange = Exchange(desc, $"shfl_xor({typeof(T).Name})", value);
         var target = desc.Rank ^ laneMask;
         if (target < 0 || target >= desc.MemberCount)
