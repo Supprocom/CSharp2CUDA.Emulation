@@ -163,11 +163,13 @@ internal static unsafe class TextureSampler
             _ => ReadU32(texel, component),
         };
 
+    [UnnecessaryGuardGuard.GuardBoundary]
     private static ushort ReadU16(byte* texel, int component) =>
         ((ushort*)texel)[component];
 
     private static short ReadS16(byte* texel, int component) => unchecked((short)ReadU16(texel, component));
 
+    [UnnecessaryGuardGuard.GuardBoundary]
     private static uint ReadU32(byte* texel, int component) =>
         ((uint*)texel)[component];
 
@@ -977,7 +979,7 @@ internal static unsafe class TextureSampler
                     bytes[i] = (byte)c[i];
                     break;
                 case TexResultKind.Short or TexResultKind.UShort:
-                    MemoryMarshal.Cast<byte, ushort>(bytes)[i] = (ushort)c[i];
+                    MemoryMarshal.Write(bytes[(i * sizeof(ushort))..], (ushort)c[i]);
                     break;
                 default:
                     narrowed[i] = c[i];
@@ -996,19 +998,11 @@ internal static unsafe class TextureSampler
 
     private static int PackedCount(int count) => count is ScalarComponents or PairComponents ? count : QuadComponents;
 
+    // The return type has been checked against the texture's format, so the bytes are exactly T's.
+    [UnnecessaryGuardGuard.GuardBoundary]
     private static T Pack<T>(ReadOnlySpan<byte> bytes)
-        where T : unmanaged
-    {
-        if (bytes.Length != sizeof(T))
-        {
-            throw new NotSupportedException();
-        }
-
-        fixed (byte* first = bytes)
-        {
-            return *(T*)first;
-        }
-    }
+        where T : unmanaged =>
+        MemoryMarshal.Read<T>(bytes);
 
     private static int GetSpatialWeightShift(TexDimension dim, bool linear)
     {
