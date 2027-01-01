@@ -50,7 +50,7 @@ internal static class TileCast
     internal static void ValidateSaturation<TSrc, TDst>(saturation_mode saturation)
     {
         if (saturation is not (saturation_mode.saturate_none or saturation_mode.saturate_finite)
-            || !IsBasicFloat<TSrc>()
+            || !Numbers<TSrc>.Of.IsBasicFloat
             || !(Numbers<TDst>.Of.IsInteger || typeof(TDst) == typeof(bool)))
         {
             throw new ArgumentException($"element_cast from {typeof(TSrc).Name} to {typeof(TDst).Name} has no saturation mode.", nameof(saturation));
@@ -115,12 +115,6 @@ internal static class TileCast
 
         return typeof(TDst) == typeof(Half) && belowHalf;
     }
-
-    private static bool IsBasicFloat<T>() =>
-        typeof(T) == typeof(double)
-        || typeof(T) == typeof(float)
-        || typeof(T) == typeof(Half)
-        || typeof(T) == typeof(BFloat16);
 
     private const int HalfWordShift = 32;
     private const double TwoPow32 = 4294967296.0;

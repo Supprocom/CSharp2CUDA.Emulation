@@ -71,7 +71,9 @@ internal static class Numbers
 
         internal override TInteger One() => TInteger.One;
 
-        internal override TInteger FromIndex(int index) => TInteger.CreateTruncating(index);
+        internal override TInteger FromIndex(int index) => TInteger.CreateChecked(index);
+
+        internal override int Compare(TInteger a, TInteger b) => a.CompareTo(b);
 
         internal override TInteger Bits(TInteger a, TInteger b, TileArithmetic.BitOpKind kind) =>
             kind switch
@@ -106,14 +108,36 @@ internal static class Numbers
             TInteger.IsNegative(b) && b == ~TInteger.Zero && a == TInteger.MinValue;
     }
 
-    // The floating-point types: their comparisons and classes are those of the same number as a double.
+    // All floating-point types. The restricted ones (Tf32 and the small floats) only convert, move and take part in mma.
     internal abstract class FloatingNumbers<T> : Numbers<T>
     {
         internal override bool IsFloat => true;
 
-        internal override bool Equal(T a, T b) => ToDouble(a) == ToDouble(b);
+        internal override bool Equal(T a, T b) => throw Unsupported("==");
 
-        internal override int Compare(T a, T b) => ToDouble(a).CompareTo(ToDouble(b));
+        internal override bool IsNan(T value) => double.IsNaN(ToDouble(value));
+
+        internal override bool IsInf(T value) => double.IsInfinity(ToDouble(value));
+    }
+
+    // The formats that exact rounding describes.
+    internal abstract class BinaryNumbers<T>(BinaryFormat format) : FloatingNumbers<T>
+    {
+        private readonly BinaryFormat _format = format;
+
+        internal override int BitWidth => Unsafe.SizeOf<T>() * BitsPerByte;
+
+        internal override T Round(ExactSum exact, rounding_mode mode) => WriteRawBits(exact.ToBits(_format, mode));
+    }
+
+    // The types that the reference calls basic: they calculate, and they compare as the same number in double.
+    internal abstract class BasicNumbers<T>(BinaryFormat format) : BinaryNumbers<T>(format)
+    {
+        internal override bool IsBasicFloat => true;
+
+        internal override T Mod(T a, T b) => FromDouble(ToDouble(a) % ToDouble(b));
+
+        internal override bool Equal(T a, T b) => ToDouble(a) == ToDouble(b);
 
         internal override bool Less(T a, T b) => ToDouble(a) < ToDouble(b);
 
@@ -122,30 +146,9 @@ internal static class Numbers
         internal override bool Greater(T a, T b) => ToDouble(a) > ToDouble(b);
 
         internal override bool GreaterOrEqual(T a, T b) => ToDouble(a) >= ToDouble(b);
-
-        internal override bool IsNan(T value) => double.IsNaN(ToDouble(value));
-
-        internal override bool IsInf(T value) => double.IsInfinity(ToDouble(value));
     }
 
-    // The formats that exact rounding describes: they also flush their subnormals.
-    internal abstract class BinaryNumbers<T>(BinaryFormat format) : FloatingNumbers<T>
-    {
-        private readonly BinaryFormat _format = format;
-        private readonly double _smallestNormal = Math.ScaleB(1.0, format.MinSubnormalExponent + format.Precision - 1);
-
-        internal override int BitWidth => Unsafe.SizeOf<T>() * BitsPerByte;
-
-        internal override T Flush(T value)
-        {
-            var d = ToDouble(value);
-            return d != 0 && Math.Abs(d) < _smallestNormal ? FromDouble(Math.CopySign(0.0, d)) : value;
-        }
-
-        internal override T Round(ExactSum exact, rounding_mode mode) => WriteRawBits(exact.ToBits(_format, mode));
-    }
-
-    internal sealed class FloatNumbers<TFloat>(BinaryFormat format) : BinaryNumbers<TFloat>(format)
+    internal sealed class FloatNumbers<TFloat>(BinaryFormat format) : BasicNumbers<TFloat>(format)
         where TFloat : unmanaged, IBinaryFloatingPointIeee754<TFloat>
     {
         internal override double ToDouble(TFloat value) => double.CreateTruncating(value);
@@ -180,7 +183,7 @@ internal static class Numbers
         internal override TFloat MinValue() => TFloat.NegativeInfinity;
     }
 
-    internal sealed class BFloat16Numbers() : BinaryNumbers<BFloat16>(BinaryFormat.BFloat16)
+    internal sealed class BFloat16Numbers() : BasicNumbers<BFloat16>(BinaryFormat.BFloat16)
     {
         internal override double ToDouble(BFloat16 value) => value.ToSingle();
 
@@ -199,8 +202,6 @@ internal static class Numbers
         internal override BFloat16 Div(BFloat16 a, BFloat16 b) => a / b;
 
         internal override BFloat16 Negate(BFloat16 a) => -a;
-
-        internal override BFloat16 FromIndex(int index) => BFloat16.FromSingle(index);
     }
 
     internal sealed class Tf32Numbers() : BinaryNumbers<Tf32>(BinaryFormat.Tf32)
@@ -208,8 +209,6 @@ internal static class Numbers
         internal override double ToDouble(Tf32 value) => (float)value;
 
         internal override Tf32 FromDouble(double value) => new(value);
-
-        internal override Tf32 FromIndex(int index) => new(index);
 
         // TF32 bits sit above the low end of a binary32 word, and NaN and infinity take their own path.
         internal override Tf32 Round(ExactSum exact, rounding_mode mode) => exact.ToTf32(mode);
@@ -260,6 +259,8 @@ internal static class Numbers
 
         internal override bool One() => true;
 
+        internal override int Compare(bool a, bool b) => a.CompareTo(b);
+
         internal override bool Bits(bool a, bool b, TileArithmetic.BitOpKind kind) =>
             kind switch
             {
@@ -284,6 +285,11 @@ internal class Numbers<T>
 
     internal virtual bool IsFloat => false;
 
+    internal virtual bool IsBasicFloat => false;
+
+    // The reference's arithmetic_tile.
+    internal bool IsArithmetic => IsInteger || IsBasicFloat || typeof(T) == typeof(bool);
+
     internal virtual bool IsSmallFloat => false;
 
     // The bits of one element in repack; 0 means that the type has no raw bits.
@@ -291,6 +297,9 @@ internal class Numbers<T>
 
     // The width that repack shapes are checked with, before the raw bits are asked for.
     internal int StorageBits => BitWidth != 0 ? BitWidth : Unsafe.SizeOf<T>() * BitsPerByte;
+
+    internal static NotSupportedException Unsupported(string operation) =>
+        new($"{operation} is not supported on tiles of {typeof(T).Name}.");
 
     internal virtual double ToDouble(T value) =>
         throw new NotSupportedException($"Type {typeof(T).Name} is not supported for floating-point tile operations.");
@@ -309,12 +318,10 @@ internal class Numbers<T>
 
     internal virtual T Round(ExactSum exact, rounding_mode mode) => FromDouble(exact.ToDouble(mode));
 
-    // A subnormal number becomes the zero of its sign.
-    internal virtual T Flush(T value) => value;
-
+    // Tiles of pointers compare for equality only.
     internal virtual bool Equal(T a, T b) => EqualityComparer<T>.Default.Equals(a, b);
 
-    internal virtual int Compare(T a, T b) => Comparer<T>.Default.Compare(a, b);
+    internal virtual int Compare(T a, T b) => throw Unsupported("A comparison");
 
     internal virtual bool Less(T a, T b) => Compare(a, b) < 0;
 
@@ -324,9 +331,9 @@ internal class Numbers<T>
 
     internal virtual bool GreaterOrEqual(T a, T b) => Compare(a, b) >= 0;
 
-    internal virtual bool IsNan(T value) => false;
+    internal virtual bool IsNan(T value) => throw Unsupported("isnan");
 
-    internal virtual bool IsInf(T value) => false;
+    internal virtual bool IsInf(T value) => throw Unsupported("isinf");
 
     internal virtual ulong ReadRawBits(T value)
     {
@@ -361,31 +368,29 @@ internal class Numbers<T>
         };
     }
 
-    internal virtual T Add(T a, T b) => FromDouble(ToDouble(a) + ToDouble(b));
+    internal virtual T Add(T a, T b) => throw Unsupported("+");
 
-    internal virtual T Sub(T a, T b) => FromDouble(ToDouble(a) - ToDouble(b));
+    internal virtual T Sub(T a, T b) => throw Unsupported("-");
 
-    internal virtual T Mul(T a, T b) => FromDouble(ToDouble(a) * ToDouble(b));
+    internal virtual T Mul(T a, T b) => throw Unsupported("*");
 
     // The upper half of the product of both as unsigned numbers.
     internal virtual T MulHi(T a, T b) =>
         throw new NotSupportedException($"mulhi is only supported on integer types, not {typeof(T).Name}.");
 
-    internal virtual T Div(T a, T b) => FromDouble(ToDouble(a) / ToDouble(b));
+    internal virtual T Div(T a, T b) => throw Unsupported("/");
 
-    internal virtual T Mod(T a, T b) => FromDouble(ToDouble(a) % ToDouble(b));
+    internal virtual T Mod(T a, T b) => throw Unsupported("remainder");
 
-    internal virtual T FloorDiv(T a, T b) =>
-        FromDouble(Math.Floor(ToDouble(a) / ToDouble(b)));
+    internal virtual T FloorDiv(T a, T b) => throw Unsupported("floordiv");
 
-    internal virtual T CeilDiv(T a, T b) =>
-        FromDouble(Math.Ceiling(ToDouble(a) / ToDouble(b)));
+    internal virtual T CeilDiv(T a, T b) => throw Unsupported("ceildiv");
 
-    internal virtual T Negate(T a) => FromDouble(-ToDouble(a));
+    internal virtual T Negate(T a) => throw Unsupported("-");
 
     internal virtual T One() => FromDouble(1.0);
 
-    internal virtual T FromIndex(int index) => FromDouble(index);
+    internal virtual T FromIndex(int index) => throw Unsupported("iota");
 
     internal virtual T Bits(T a, T b, TileArithmetic.BitOpKind kind) =>
         throw new NotSupportedException($"Bitwise reduction is only supported on integer or bool types, not {typeof(T).Name}.");
