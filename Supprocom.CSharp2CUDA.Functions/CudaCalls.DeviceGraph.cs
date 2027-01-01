@@ -79,7 +79,7 @@ public static partial class CudaCalls
     /// <summary>Queues a device-side launch of <paramref name="graphExec"/> to run after the current grid completes.</summary>
     /// <param name="graphExec">Executable graph handle created on the host.</param>
     /// <param name="stream">One of <see cref="cudaStreamGraphTailLaunch"/>, <see cref="cudaStreamGraphFireAndForget"/>, or <see cref="cudaStreamGraphFireAndForgetAsSibling"/>.</param>
-    /// <returns>0 on success, 1 if <paramref name="graphExec"/> is <see langword="null"/> or already queued/running, 400 for invalid stream, or 701 if the pending launch queue is full.</returns>
+    /// <returns>0 on success, 1 if <paramref name="graphExec"/> is <see langword="null"/> or already queued/running, 400 for an invalid stream or a call outside a kernel, or 701 if the pending launch queue is full.</returns>
     /// <remarks>
     /// <para>
     /// The graph executes once after the launching grid finishes, resetting any associated

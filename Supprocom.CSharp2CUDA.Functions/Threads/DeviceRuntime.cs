@@ -438,7 +438,8 @@ internal static unsafe class DeviceRuntime
             return RecordError((int)cudaError_t.cudaErrorInvalidValue);
         }
 
-        if (!IsGraphLaunchStream(stream))
+        // The graph streams belong to a running kernel; outside one, nothing would ever run the graph.
+        if (!IsGraphLaunchStream(stream) || CurrentGrid.Value is not { } grid)
         {
             return RecordError((int)cudaError_t.cudaErrorInvalidResourceHandle);
         }
@@ -448,7 +449,6 @@ internal static unsafe class DeviceRuntime
             return RecordError((int)cudaError_t.cudaErrorInvalidValue);
         }
 
-        var grid = CurrentOrHostGrid();
         if (!grid.TryEnqueueTail(graphExec.Execute))
         {
             graphExec.Release();
