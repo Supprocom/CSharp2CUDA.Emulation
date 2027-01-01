@@ -327,6 +327,32 @@ public sealed class PipelineTests
         }
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void WaitPriorReleasesTheStagesBeforeTheOneItWaitsFor(int stages)
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => CudaCalls.launch(1, 1, () =>
+        {
+            var pipe = CudaCalls.make_pipeline();
+            for (var stage = 0; stage < stages; stage++)
+            {
+                pipe.producer_acquire();
+                pipe.producer_commit();
+            }
+
+            CudaCalls.pipeline_consumer_wait_prior(ref pipe, 1);
+            pipe.consumer_release();
+            CudaCalls.pipeline_consumer_wait_prior(ref pipe, 0);
+            pipe.consumer_release();
+
+            // Every stage is released now, so there is none to wait for.
+            pipe.consumer_wait();
+        }));
+
+        Assert.Contains("consumer_wait called with no committed stage", error.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void GroupPipelineConsumerWaitForAndWaitUntilReflectCommitState()
     {

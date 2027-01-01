@@ -12,7 +12,6 @@ internal sealed class PipelineSharedRuntime
     private int _producerCount;
     private int _consumerCount;
     private int _refCount;
-    private long _committedCount;
 
     private PipelineSharedRuntime(ClusterRuntime launch, int stages)
     {
@@ -81,18 +80,14 @@ internal sealed class PipelineSharedRuntime
     {
         lock (_launch.Gate)
         {
-            if (_produced[head % Stages].Arrive())
-            {
-                _committedCount++;
-            }
-
+            _produced[head % Stages].Arrive();
             _launch.Progress();
         }
     }
 
-    /// <summary>Waits until the stage at <paramref name="tail"/> and <paramref name="keepInFlight"/> more are committed.</summary>
-    internal void WaitForConsumer(string call, long tail, int keepInFlight) =>
-        _ = _launch.Wait(CudaThread.Current, call, () => CanConsume(tail, keepInFlight));
+    /// <summary>Waits until the stage at <paramref name="tail"/> is committed.</summary>
+    internal void WaitForConsumer(long tail) =>
+        _ = _launch.Wait(CudaThread.Current, "cuda::pipeline::consumer_wait", () => CanConsume(tail));
 
     internal bool TryWaitForConsumer(long tail, TimeSpan time)
     {
@@ -100,7 +95,7 @@ internal sealed class PipelineSharedRuntime
         var thread = CudaThread.Current;
         var milliseconds = ClusterRuntime.ToMilliseconds(time);
         var endsBy = milliseconds == Timeout.Infinite ? EndsBy.Outside : EndsBy.Miss;
-        if (_launch.Wait(thread, call, () => CanConsume(tail, keepInFlight: 0), endsBy, milliseconds))
+        if (_launch.Wait(thread, call, () => CanConsume(tail), endsBy, milliseconds))
         {
             return true;
         }
@@ -114,7 +109,7 @@ internal sealed class PipelineSharedRuntime
     {
         lock (_launch.Gate)
         {
-            _ = _consumed[tail % Stages].Arrive();
+            _consumed[tail % Stages].Arrive();
             _launch.Progress();
         }
     }
@@ -135,10 +130,7 @@ internal sealed class PipelineSharedRuntime
             {
                 for (var stage = 0; stage < Stages; stage++)
                 {
-                    if (_produced[stage].Drop(Arrivals(head, stage), completesAlone: false))
-                    {
-                        _committedCount++;
-                    }
+                    _produced[stage].Drop(Arrivals(head, stage), completesAlone: false);
                 }
             }
 
@@ -146,7 +138,7 @@ internal sealed class PipelineSharedRuntime
             {
                 for (var stage = 0; stage < Stages; stage++)
                 {
-                    _ = _consumed[stage].Drop(Arrivals(tail, stage), completesAlone: true);
+                    _consumed[stage].Drop(Arrivals(tail, stage), completesAlone: true);
                 }
             }
 
@@ -162,9 +154,7 @@ internal sealed class PipelineSharedRuntime
         }
     }
 
-    private bool CanConsume(long tail, int keepInFlight) =>
-        _produced[tail % Stages].Phase > tail / Stages
-        && (keepInFlight == 0 || _committedCount - tail > keepInFlight);
+    private bool CanConsume(long tail) => _produced[tail % Stages].Phase > tail / Stages;
 
     // How many of a thread's first count commits or releases were at this stage.
     private long Arrivals(long count, int stage) => (count / Stages) + (stage < count % Stages ? 1 : 0);
@@ -182,45 +172,37 @@ internal sealed class PipelineSharedRuntime
         public int Pending;
         public long Phase;
 
-        /// <summary>Arrives once and returns whether that completed the phase.</summary>
-        public bool Arrive()
+        /// <summary>Arrives once; the last arrival completes the phase.</summary>
+        public void Arrive()
         {
             Pending--;
-            if (Pending != 0)
+            if (Pending == 0)
             {
-                return false;
+                Complete();
             }
-
-            Complete();
-            return true;
         }
 
-        /// <summary>
-        /// Leaves the barrier after <paramref name="arrivals"/> arrivals and returns whether that completed the phase.
-        /// </summary>
+        /// <summary>Leaves the barrier after <paramref name="arrivals"/> arrivals, which can complete the phase.</summary>
         /// <param name="arrivals">How often the caller has arrived here.</param>
         /// <param name="completesAlone">
         /// Whether the last one to leave completes a phase that nobody has arrived at. It frees a stage for the
         /// producers, but a stage that nobody wrote has nothing to read.
         /// </param>
-        public bool Drop(long arrivals, bool completesAlone)
+        public void Drop(long arrivals, bool completesAlone)
         {
             var hasArrived = arrivals > Phase;
             var someoneArrived = Pending < Expected;
             Expected--;
             if (hasArrived)
             {
-                return false;
+                return;
             }
 
             Pending--;
-            if (Pending != 0 || !(someoneArrived || completesAlone))
+            if (Pending == 0 && (someoneArrived || completesAlone))
             {
-                return false;
+                Complete();
             }
-
-            Complete();
-            return true;
         }
 
         private void Complete()

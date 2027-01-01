@@ -20,7 +20,6 @@ public struct CudaPipeline
     private readonly bool _isUnified;
     private long _head;
     private long _tail;
-    private long _committed;
     private int _acquiredCount;
     private int _waitedCount;
     private bool _hasQuit;
@@ -73,7 +72,6 @@ public struct CudaPipeline
 
         _acquiredCount--;
         _head++;
-        _committed++;
     }
 
     /// <summary>Blocks until the oldest unconsumed stage has been committed.</summary>
@@ -87,14 +85,14 @@ public struct CudaPipeline
         EnsureActiveConsumer();
         if (IsThreadScope)
         {
-            if (_committed <= _tail)
+            if (_head <= _tail)
             {
                 throw new InvalidOperationException("cuda::pipeline::consumer_wait called with no committed stage available.");
             }
         }
         else
         {
-            PipelineSharedRuntime.Get(_runtimeId).WaitForConsumer("cuda::pipeline::consumer_wait", _tail, keepInFlight: 0);
+            PipelineSharedRuntime.Get(_runtimeId).WaitForConsumer(_tail);
         }
 
         Interlocked.MemoryBarrier();
@@ -148,12 +146,15 @@ public struct CudaPipeline
         }
 
         Interlocked.MemoryBarrier();
-        if (!IsThreadScope)
+        _waitedCount--;
+        if (IsThreadScope)
         {
-            PipelineSharedRuntime.Get(_runtimeId).ConsumerRelease(_tail);
+            // After pipeline_consumer_wait_prior with more stages than are committed, there may be none to release.
+            _tail = Math.Min(_tail + 1, _head);
+            return;
         }
 
-        _waitedCount--;
+        PipelineSharedRuntime.Get(_runtimeId).ConsumerRelease(_tail);
         _tail++;
     }
 
@@ -187,25 +188,21 @@ public struct CudaPipeline
         return PipelineSharedRuntime.Get(_runtimeId).Quit(_role, _isUnified, _head, _tail);
     }
 
-    internal void WaitPrior(int keepInFlight)
+    internal void WaitPrior(int prior)
     {
-        if (keepInFlight < 0)
+        if (prior < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(keepInFlight), keepInFlight, "Prior stage count cannot be negative.");
+            throw new ArgumentOutOfRangeException(nameof(prior), prior, "Prior stage count cannot be negative.");
         }
 
         EnsureActiveConsumer();
-        if (IsThreadScope)
+        if (!IsThreadScope)
         {
-            var pendingStages = _committed - _tail;
-            Interlocked.MemoryBarrier();
-            _waitedCount += pendingStages > keepInFlight ? 1 : 0;
-            return;
+            throw new InvalidOperationException("cuda::pipeline_consumer_wait_prior takes only a pipeline of thread_scope_thread.");
         }
 
-        PipelineSharedRuntime.Get(_runtimeId)
-            .WaitForConsumer("cuda::pipeline_consumer_wait_prior", _tail, keepInFlight);
         Interlocked.MemoryBarrier();
+        _tail = Math.Max(_tail, _head - 1 - prior);
         _waitedCount++;
     }
 
