@@ -767,7 +767,7 @@ public static partial class CudaCalls
     /// Result: exact.
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// Throws <see cref="NotSupportedException"/> for sizes other than 4, 8, or 16 bytes.
-    /// The printed guide for CUDA 13.4 allows integral types only; <c>__nv_atomic_exchange</c> takes the others in both guides.
+    /// The printed guide for CUDA 13.4 allows integral types only here, and any type of these sizes for <c>__nv_atomic_exchange</c>.
     /// </remarks>
     [CudaName("__nv_atomic_exchange_n")]
     public static T __nv_atomic_exchange_n<T>(ref T address, T val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
@@ -838,7 +838,7 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// Comparison is bitwise. The weak parameter is ignored, matching CUDA.
     /// Throws <see cref="NotSupportedException"/> for sizes other than 2, 4, 8, or 16 bytes.
-    /// The printed guide for CUDA 13.4 allows integral types only; <c>__nv_atomic_compare_exchange</c> takes the others in both guides.
+    /// The printed guide for CUDA 13.4 allows integral types only here, and any type of these sizes for <c>__nv_atomic_compare_exchange</c>.
     /// </remarks>
     [CudaName("__nv_atomic_compare_exchange_n")]
     public static bool __nv_atomic_compare_exchange_n<T>(
@@ -899,7 +899,7 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// Rejects <c>__NV_ATOMIC_RELEASE</c> and <c>__NV_ATOMIC_ACQ_REL</c> with <see cref="ArgumentOutOfRangeException"/>.
     /// Throws <see cref="NotSupportedException"/> for sizes other than 1, 2, 4, 8, or 16 bytes.
-    /// The printed guide for CUDA 13.4 allows integral types only; <c>__nv_atomic_load</c> takes the others in both guides.
+    /// The printed guide for CUDA 13.4 allows integral types only here, and any type of these sizes for <c>__nv_atomic_load</c>.
     /// </remarks>
     [CudaName("__nv_atomic_load_n")]
     public static T __nv_atomic_load_n<T>(ref T address, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
@@ -950,7 +950,7 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// Rejects <c>__NV_ATOMIC_CONSUME</c>, <c>__NV_ATOMIC_ACQUIRE</c>, and <c>__NV_ATOMIC_ACQ_REL</c> with <see cref="ArgumentOutOfRangeException"/>.
     /// Throws <see cref="NotSupportedException"/> for sizes other than 1, 2, 4, 8, or 16 bytes.
-    /// The printed guide for CUDA 13.4 allows integral types only; <c>__nv_atomic_store</c> takes the others in both guides.
+    /// The printed guide for CUDA 13.4 allows integral types only here, and any type of these sizes for <c>__nv_atomic_store</c>.
     /// </remarks>
     [CudaName("__nv_atomic_store_n")]
     public static void __nv_atomic_store_n<T>(ref T address, T val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
