@@ -34,6 +34,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::add")]
     public static tile<ptr<T>, S> add<T, S>(ptr<T> address, in tile<int, S> offsets)
+        where T : unmanaged
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -53,6 +54,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::add")]
     public static tile<ptr<T>, S> add<T, S>(in tile<ptr<T>, S> addresses, in tile<int, S> offsets)
+        where T : unmanaged
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();

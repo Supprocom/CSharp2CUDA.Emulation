@@ -81,7 +81,7 @@ public static partial class CudaCalls
     /// <exception cref="NotSupportedException"><typeparamref name="T"/> is not an accepted type.</exception>
     [CudaName("__ldcv")]
     public static T __ldcv<T>(ref T address)
-        where T : unmanaged => LoadVolatile(ref Hinted(ref address));
+        where T : unmanaged => AtomicBits.LoadVolatile(ref CudaThread.Live(ref Hinted(ref address)), HintedType<T>.SingleWord);
 
     /// <summary>Stores a value to memory with the cache-write-back hint.</summary>
     /// <typeparam name="T">The type of the value: one of the accepted types named in the remarks.</typeparam>
@@ -133,7 +133,7 @@ public static partial class CudaCalls
     /// <exception cref="NotSupportedException"><typeparamref name="T"/> is not an accepted type.</exception>
     [CudaName("__stwt")]
     public static void __stwt<T>(ref T address, T value)
-        where T : unmanaged => StoreVolatile(ref Hinted(ref address), value);
+        where T : unmanaged => AtomicBits.StoreVolatile(ref Hinted(ref address), value, HintedType<T>.SingleWord);
 
     private static ref T Hinted<T>(ref T address, [CallerMemberName] string call = "")
         where T : unmanaged
@@ -144,71 +144,6 @@ public static partial class CudaCalls
         }
 
         return ref address;
-    }
-
-    private static T LoadVolatile<T>(ref T address)
-        where T : unmanaged
-    {
-        ref var target = ref CudaThread.Live(ref address);
-        switch (Unsafe.SizeOf<T>())
-        {
-            case sizeof(byte) when HintedType<T>.SingleWord:
-            {
-                var bits = Volatile.Read(ref AtomicBits.As<T, byte>(ref target));
-                return AtomicBits.As<byte, T>(ref bits);
-            }
-
-            case sizeof(ushort) when HintedType<T>.SingleWord:
-            {
-                var bits = Volatile.Read(ref AtomicBits.As<T, ushort>(ref target));
-                return AtomicBits.As<ushort, T>(ref bits);
-            }
-
-            case sizeof(uint) when HintedType<T>.SingleWord:
-            {
-                var bits = Volatile.Read(ref AtomicBits.As<T, uint>(ref target));
-                return AtomicBits.As<uint, T>(ref bits);
-            }
-
-            case sizeof(ulong) when HintedType<T>.SingleWord:
-            {
-                var bits = Volatile.Read(ref AtomicBits.As<T, ulong>(ref target));
-                return AtomicBits.As<ulong, T>(ref bits);
-            }
-
-            default:
-            {
-                Interlocked.MemoryBarrier();
-                var value = target;
-                Interlocked.MemoryBarrier();
-                return value;
-            }
-        }
-    }
-
-    private static void StoreVolatile<T>(ref T address, T value)
-        where T : unmanaged
-    {
-        switch (Unsafe.SizeOf<T>())
-        {
-            case sizeof(byte) when HintedType<T>.SingleWord:
-                Volatile.Write(ref AtomicBits.As<T, byte>(ref address), AtomicBits.As<T, byte>(ref value));
-                break;
-            case sizeof(ushort) when HintedType<T>.SingleWord:
-                Volatile.Write(ref AtomicBits.As<T, ushort>(ref address), AtomicBits.As<T, ushort>(ref value));
-                break;
-            case sizeof(uint) when HintedType<T>.SingleWord:
-                Volatile.Write(ref AtomicBits.As<T, uint>(ref address), AtomicBits.As<T, uint>(ref value));
-                break;
-            case sizeof(ulong) when HintedType<T>.SingleWord:
-                Volatile.Write(ref AtomicBits.As<T, ulong>(ref address), AtomicBits.As<T, ulong>(ref value));
-                break;
-            default:
-                Interlocked.MemoryBarrier();
-                address = value;
-                Interlocked.MemoryBarrier();
-                break;
-        }
     }
 
     private static class HintedTypes

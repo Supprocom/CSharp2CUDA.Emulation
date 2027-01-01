@@ -16,6 +16,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cuda::tiles::gather_scatter_view")]
 public readonly struct gather_scatter_view<T, TTile>
+    where T : unmanaged
     where TTile : struct, IShape
 {
     private readonly tensor_span<T> _span;
@@ -154,7 +155,7 @@ public readonly struct gather_scatter_view<T, TTile>
             TileShape.Unravel(i, dims, local);
             if (TryResolveLinear(gatherIndices, bases, local, extStrides, memory.Length, masked, out var linear))
             {
-                result[i] = atomic ? TileAtomics.AtomicRead(_span.Data, linear, order) : memory[linear];
+                result[i] = atomic ? TileAtomics.AtomicRead(ref memory[linear], order) : memory[linear];
             }
             else
             {
@@ -193,7 +194,7 @@ public readonly struct gather_scatter_view<T, TTile>
             {
                 if (atomic)
                 {
-                    TileAtomics.AtomicWrite(_span.Data, linear, value[i], order);
+                    TileAtomics.AtomicWrite(ref memory[linear], value[i], order);
                 }
                 else
                 {

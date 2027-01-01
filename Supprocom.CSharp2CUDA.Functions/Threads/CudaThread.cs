@@ -64,13 +64,14 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, 
     /// <summary>The thread's last arrival at the barrier of its block, its cluster or the grid in the current wave.</summary>
     public ref Arrival ArrivalAt(GroupLevel level) => ref _arrivals[(int)level];
 
-    /// <summary>Resets thread state when starting a new block or cluster wave.</summary>
+    /// <summary>Ends the thread's wait: it waits for nothing, and its lane no longer counts as waiting.</summary>
     public void Leave()
     {
         WaitsFor = null;
         Block.ClearWaitingLane(this);
     }
 
+    /// <summary>Resets thread state when starting a new block or cluster wave.</summary>
     public void ResetForWave()
     {
         IsLive = true;

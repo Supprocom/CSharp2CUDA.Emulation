@@ -67,6 +67,12 @@ dotnet_diagnostic.CA1720.severity = none
 # CUDA's own runtime API names carry an Async suffix without returning a Task.
 dotnet_diagnostic.VSTHRD200.severity = none
 
+[Supprocom.CSharp2CUDA.Functions/{CudaCalls.AtomicBuiltin.cs,CudaCalls.Surface.cs,Types/ct.Atomic.cs,Types/ct.Memory.cs,Types/wmma.Mma.cs}]
+# CUDA's own overloads share these defaults, such as the scope. They differ in the type of a required parameter,
+# so leaving out the optional one never makes a call ambiguous.
+dotnet_diagnostic.RS0026.severity = none
+dotnet_diagnostic.RS0027.severity = none
+
 [Supprocom.CSharp2CUDA.Functions/CudaCalls.Assert.cs]
 # CUDA's assert(bool, ...) and assert(long, ...) overloads both capture optional caller-info parameters;
 # C# requires a constant default value on [CallerLineNumber] parameters.

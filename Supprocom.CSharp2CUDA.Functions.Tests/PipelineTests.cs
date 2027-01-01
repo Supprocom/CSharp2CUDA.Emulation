@@ -430,6 +430,109 @@ public sealed class PipelineTests
     }
 
     [Fact]
+    public async Task AProducerGetsItsStageBackWhenTheOnlyConsumerQuits()
+    {
+        var launch = Task.Run(() => CudaCalls.launch(1, 2, () =>
+        {
+            var isProducer = CudaCalls.threadIdx.x == 0;
+            ref var state = ref CudaCalls.shared<CudaPipelineSharedState>("state");
+            if (isProducer)
+            {
+                state = new CudaPipelineSharedState(1);
+            }
+
+            CudaCalls.__syncthreads();
+            var role = isProducer ? pipeline_role.producer : pipeline_role.consumer;
+            var pipe = CudaCalls.make_pipeline(new BlockTestGroup(CudaCalls.blockDim.x), ref state, role);
+            CudaCalls.__syncthreads();
+            if (isProducer)
+            {
+                pipe.producer_acquire();
+                pipe.producer_commit();
+                pipe.producer_acquire();
+                pipe.producer_commit();
+            }
+
+            _ = pipe.quit();
+        }));
+        await launch.WaitAsync(TimeSpan.FromSeconds(60));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AConsumerSeesEveryStageAfterOneProducerQuits(bool quitterCommitsFirst)
+    {
+        const int stages = 2;
+        const int batches = 3;
+        var seen = new int[batches];
+        var quitterSaw = 0;
+
+        var launch = Task.Run(() => CudaCalls.launch(1, 3, () =>
+        {
+            var rank = (int)CudaCalls.threadIdx.x;
+            ref var state = ref CudaCalls.shared<CudaPipelineSharedState>("state");
+            var ring = CudaCalls.sharedArray<int>("ring", stages * 2);
+            if (rank == 0)
+            {
+                state = new CudaPipelineSharedState(stages);
+            }
+
+            CudaCalls.__syncthreads();
+            var role = rank < 2 ? pipeline_role.producer : pipeline_role.consumer;
+            var pipe = CudaCalls.make_pipeline(new BlockTestGroup(CudaCalls.blockDim.x), ref state, role);
+
+            // The quitter is rank 0. The other producer commits its first stages before or after that one leaves.
+            if (rank == 1 && !quitterCommitsFirst)
+            {
+                Produce(ref pipe, ring, 0, stages);
+            }
+
+            CudaCalls.__syncthreads();
+            if (rank == 0)
+            {
+                pipe.producer_acquire();
+                ring[0] = 100;
+                pipe.producer_commit();
+                _ = pipe.quit();
+            }
+
+            CudaCalls.__syncthreads();
+            if (rank == 1)
+            {
+                Produce(ref pipe, ring, quitterCommitsFirst ? 0 : stages, batches);
+                _ = pipe.quit();
+            }
+            else if (rank == 2)
+            {
+                for (var b = 0; b < batches; b++)
+                {
+                    pipe.consumer_wait();
+                    seen[b] = ring[((b % stages) * 2) + 1];
+                    quitterSaw += b == 0 ? ring[0] : 0;
+                    pipe.consumer_release();
+                }
+
+                _ = pipe.quit();
+            }
+        }));
+        await launch.WaitAsync(TimeSpan.FromSeconds(60));
+
+        Assert.Equal([1, 11, 21], seen);
+        Assert.Equal(100, quitterSaw);
+
+        static void Produce(ref CudaPipeline pipe, Span<int> ring, int from, int to)
+        {
+            for (var b = from; b < to; b++)
+            {
+                pipe.producer_acquire();
+                ring[((b % stages) * 2) + 1] = (b * 10) + 1;
+                pipe.producer_commit();
+            }
+        }
+    }
+
+    [Fact]
     public void PipelineSharedStateIsUnmanagedEightBytes() =>
         Assert.Equal(8, Unsafe.SizeOf<CudaPipelineSharedState>());
 

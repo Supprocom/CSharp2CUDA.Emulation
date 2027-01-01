@@ -73,6 +73,25 @@ public sealed class CooperativeOperatorTests
         Assert.Equal([0, 6, 9, 14], scanned);
     }
 
+    // CUDA C++ Programming Guide, inclusive_scan_update: the result is op(inclusive_scan(group, val, op), old).
+    [Fact]
+    public void ScanUpdateGivesTheScanFirstAndTheOldValueSecond()
+    {
+        var inclusiveTarget = 7;
+        var exclusiveTarget = 7;
+        var inclusive = 0;
+        var exclusive = 0;
+        launch(1, 1, () =>
+        {
+            var block = this_thread_block();
+            inclusive = inclusive_scan_update(block, new CudaAtomicRef<int>(ref inclusiveTarget), 3, (a, b) => (a * 10) + b);
+            exclusive = exclusive_scan_update(block, new CudaAtomicRef<int>(ref exclusiveTarget), 3, (a, b) => (a * 10) + b);
+        });
+
+        Assert.Equal((37, 7), (inclusive, exclusive));
+        Assert.Equal((73, 73), (inclusiveTarget, exclusiveTarget));
+    }
+
     [Fact]
     public void OperatorInterfaceAndStructsShowNoMembers()
     {

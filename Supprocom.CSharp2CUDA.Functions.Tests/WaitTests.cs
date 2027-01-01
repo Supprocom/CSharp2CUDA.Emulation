@@ -90,6 +90,26 @@ public sealed class WaitTests
     }
 
     [Fact]
+    public async Task AThreadThatSpinsOnAnAtomicLoadEndsWithTheLaunch()
+    {
+        var flag = new int[1];
+        var error = await Fails(2, () =>
+        {
+            if (CudaCalls.threadIdx.x == 1)
+            {
+                throw new InvalidOperationException("The other thread's error.");
+            }
+
+            var addresses = ct.add(ct.make_ptr<int>(flag), new tile<int, shape<_1>>([0]));
+            while (ct.atomic_load(addresses, memory_order.acquire)[0] == 0)
+            {
+            }
+        });
+
+        Assert.Equal("The other thread's error.", error.Message);
+    }
+
+    [Fact]
     public async Task AThreadThatMissesOftenIsNoDeadlockWhileAnotherStillWorks()
     {
         var arrived = 0;
@@ -178,6 +198,61 @@ public sealed class WaitTests
         });
 
         Assert.Equal([0u, 1u], sizes);
+    }
+
+    [Theory]
+    [InlineData("try_acquire")]
+    [InlineData("try_acquire_for")]
+    [InlineData("__mbarrier_test_wait")]
+    [InlineData("__mbarrier_test_wait_parity")]
+    public async Task LanesThatCallCoalescedThreadsDontWaitForOneThatPolls(string call)
+    {
+        var semaphore = new CudaCountingSemaphore(cuda_thread_scope.thread_scope_block);
+        var size = 0u;
+        await Ends(2, () =>
+        {
+            ref var bar = ref Barrier(expected: 2);
+            if (CudaCalls.threadIdx.x == 0)
+            {
+                var token = bar.arrive()._token;
+                ref var native = ref CudaCalls.barrier_native_handle(ref bar);
+                var got = false;
+                while (!got)
+                {
+                    got = call switch
+                    {
+                        "try_acquire" => semaphore.try_acquire(),
+                        "try_acquire_for" => semaphore.try_acquire_for(TimeSpan.FromMilliseconds(1)),
+                        "__mbarrier_test_wait" => CudaCalls.__mbarrier_test_wait(ref native, token),
+                        _ => CudaCalls.__mbarrier_test_wait_parity(ref native, false),
+                    };
+                }
+            }
+            else
+            {
+                size = CudaCalls.coalesced_threads().size();
+                semaphore.release();
+                _ = bar.arrive();
+            }
+        });
+
+        Assert.Equal(1u, size);
+    }
+
+    [Fact]
+    public async Task AThreadThatGivesUpAfterManyFailedTriesEndsItsLaunch()
+    {
+        var semaphore = new CudaCountingSemaphore(cuda_thread_scope.thread_scope_block);
+        var tries = 0;
+        await Ends(1, () =>
+        {
+            while (tries < 5000 && !semaphore.try_acquire())
+            {
+                tries++;
+            }
+        });
+
+        Assert.Equal(5000, tries);
     }
 
     [Theory]

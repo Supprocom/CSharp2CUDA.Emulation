@@ -81,6 +81,23 @@ public sealed class PrintfTests
         AssertOutput("%a %A", [1.0, -2.5], "0x1p+0 -0X1.4P+1", 2);
 
     [Fact]
+    public void P14HexFloatingPointRoundsTiesToEvenAtPrecisionZero() =>
+        AssertOutput(
+            "%.0a %.0a %.0a %.0a %.0a %.0a",
+            [1.5, 3.0, 0.75, 1.25, 1.75, 2.5],
+            "0x1p+1 0x1p+2 0x1p+0 0x1p+0 0x1p+1 0x1p+1",
+            6);
+
+    // 2^-1023 is half of the smallest normal number: its leading digit is 0, which is even, so it stays.
+    [Fact]
+    public void P14HexFloatingPointRoundsASubnormalTieToEven() =>
+        AssertOutput("%.0a", [BitConverter.Int64BitsToDouble(0x0008000000000000)], "0x0p-1022", 1);
+
+    [Fact]
+    public void P14HexFloatingPointRoundsTiesToEvenAtPrecisionOne() =>
+        AssertOutput("%.1a %.1a", [1.03125, 1.09375], "0x1.0p+0 0x1.2p+0", 2);
+
+    [Fact]
     public void P15FloatAndDoubleExactSignificantDigits() =>
         AssertOutput("%.9g %.17g", [0.1f, 0.1], "0.100000001 0.10000000000000001", 2);
 

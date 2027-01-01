@@ -37,6 +37,7 @@ internal sealed class ClusterRuntime
     private long _missRound = 1;
     private int _missed;
     private int _roundsWithoutProgress;
+    private bool _spinMayGiveUp;
 
     private ClusterRuntime(
         dim3 grid,
@@ -245,6 +246,7 @@ internal sealed class ClusterRuntime
         _missRound++;
         _missed = 0;
         _roundsWithoutProgress = 0;
+        _spinMayGiveUp = false;
     }
 
     /// <summary>Wakes, under the lock, every thread whose condition holds now, the longest waiting first.</summary>
@@ -271,27 +273,46 @@ internal sealed class ClusterRuntime
     /// a call, a new round starts, and after <see cref="SpinLimit"/> rounds in which nothing changed the launch is
     /// stopped. A thread that does anything else holds the round up, however often the others call.
     /// </summary>
-    public void CountMiss(CudaThread thread, string call)
+    /// <remarks>
+    /// A caller passes <see cref="EndsBy.Outside"/> for a call whose loop may give up by itself after any number of
+    /// tries. Such a spin releases the lanes that wait in coalesced_threads, but the launch is never stopped for it.
+    /// </remarks>
+    public void CountMiss(CudaThread thread, string call, EndsBy endsBy)
     {
-        if (thread.MissRound != Volatile.Read(ref _missRound))
+        var mayGiveUp = endsBy == EndsBy.Outside;
+        if (thread.MissRound != Volatile.Read(ref _missRound) || (mayGiveUp && !Volatile.Read(ref _spinMayGiveUp)))
         {
             lock (Gate)
             {
-                thread.MissRound = _missRound;
-                _missed++;
-                if (_missed + _waiting == _live && _failure is null)
+                _spinMayGiveUp |= mayGiveUp;
+                if (thread.MissRound != _missRound)
                 {
-                    _missRound++;
-                    _missed = 0;
-                    if (++_roundsWithoutProgress == SpinLimit && !ReleaseCoalescedMeetings() && _waitingForOutside == 0)
-                    {
-                        Stop(BuildDeadlock($"every other thread spins on {call}, {SpinLimit} times without progress"));
-                    }
+                    thread.MissRound = _missRound;
+                    _missed++;
+                    EndRoundIfEveryThreadMissed(call);
                 }
             }
         }
 
         ThrowIfStopped();
+    }
+
+    private void EndRoundIfEveryThreadMissed(string call)
+    {
+        if (_missed + _waiting != _live || _failure is not null)
+        {
+            return;
+        }
+
+        _missRound++;
+        _missed = 0;
+        if (++_roundsWithoutProgress == SpinLimit
+            && !ReleaseCoalescedMeetings()
+            && _waitingForOutside == 0
+            && !_spinMayGiveUp)
+        {
+            Stop(BuildDeadlock($"every other thread spins on {call}, {SpinLimit} times without progress"));
+        }
     }
 
     public void CompleteCoalescedMeetings(ThreadBlock block, int warp)

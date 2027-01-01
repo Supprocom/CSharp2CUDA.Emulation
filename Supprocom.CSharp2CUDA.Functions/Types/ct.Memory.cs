@@ -8,7 +8,9 @@ public static partial class ct
     /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5.</para>
     /// </remarks>
     [CudaName("&")]
-    public static ptr<T> make_ptr<T>(Memory<T> data) => new(data, 0);
+    public static ptr<T> make_ptr<T>(Memory<T> data)
+        where T : unmanaged =>
+        new(data, 0);
 
     /// <summary>Loads values from a tile of pointers (out-of-bounds lanes throw <see cref="ArgumentOutOfRangeException"/>).</summary>
     /// <remarks>
@@ -17,6 +19,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::load")]
     public static tile<T, S> load<T, S>(in tile<ptr<T>, S> addresses)
+        where T : unmanaged
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -36,6 +39,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::load_masked")]
     public static tile<T, S> load_masked<T, S>(in tile<ptr<T>, S> addresses, in tile<bool, S> mask, T pad)
+        where T : unmanaged
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -55,6 +59,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::load_masked")]
     public static tile<T, S> load_masked<T, S>(in tile<ptr<T>, S> addresses, in tile<bool, S> mask)
+        where T : unmanaged
         where S : struct, IShape =>
         load_masked(addresses, mask, TileArithmetic.Zero<T>());
 
@@ -65,6 +70,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::store")]
     public static void store<T, S>(in tile<ptr<T>, S> addresses, in tile<T, S> values)
+        where T : unmanaged
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -81,6 +87,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::store_masked")]
     public static void store_masked<T, S>(in tile<ptr<T>, S> addresses, in tile<T, S> values, in tile<bool, S> mask)
+        where T : unmanaged
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -103,6 +110,7 @@ public static partial class ct
         in tile<ptr<T>, S> addresses,
         memory_order order,
         thread_scope scope = thread_scope.system)
+        where T : unmanaged
         where S : struct, IShape
     {
         TileAtomics.ValidateLoadMode(order, scope);
@@ -110,7 +118,7 @@ public static partial class ct
         var result = new T[count];
         for (var i = 0; i < count; i++)
         {
-            result[i] = TileAtomics.AtomicRead(addresses[i].Memory, addresses[i].ValidateOffset(nameof(addresses)), order);
+            result[i] = TileAtomics.AtomicRead(ref addresses[i].ElementRef(nameof(addresses)), order);
         }
 
         return new tile<T, S>(result);
@@ -128,6 +136,7 @@ public static partial class ct
         T pad,
         memory_order order,
         thread_scope scope = thread_scope.system)
+        where T : unmanaged
         where S : struct, IShape
     {
         TileAtomics.ValidateLoadMode(order, scope);
@@ -136,7 +145,7 @@ public static partial class ct
         for (var i = 0; i < count; i++)
         {
             result[i] = mask[i]
-                ? TileAtomics.AtomicRead(addresses[i].Memory, addresses[i].ValidateOffset(nameof(addresses)), order)
+                ? TileAtomics.AtomicRead(ref addresses[i].ElementRef(nameof(addresses)), order)
                 : pad;
         }
 
@@ -154,6 +163,7 @@ public static partial class ct
         in tile<bool, S> mask,
         memory_order order,
         thread_scope scope = thread_scope.system)
+        where T : unmanaged
         where S : struct, IShape =>
         atomic_load_masked(addresses, mask, TileArithmetic.Zero<T>(), order, scope);
 
@@ -168,13 +178,14 @@ public static partial class ct
         in tile<T, S> values,
         memory_order order,
         thread_scope scope = thread_scope.system)
+        where T : unmanaged
         where S : struct, IShape
     {
         TileAtomics.ValidateStoreMode(order, scope);
         var count = TileShape.Count<S>();
         for (var i = 0; i < count; i++)
         {
-            TileAtomics.AtomicWrite(addresses[i].Memory, addresses[i].ValidateOffset(nameof(addresses)), values[i], order);
+            TileAtomics.AtomicWrite(ref addresses[i].ElementRef(nameof(addresses)), values[i], order);
         }
     }
 
@@ -190,6 +201,7 @@ public static partial class ct
         in tile<bool, S> mask,
         memory_order order,
         thread_scope scope = thread_scope.system)
+        where T : unmanaged
         where S : struct, IShape
     {
         TileAtomics.ValidateStoreMode(order, scope);
@@ -198,7 +210,7 @@ public static partial class ct
         {
             if (mask[i])
             {
-                TileAtomics.AtomicWrite(addresses[i].Memory, addresses[i].ValidateOffset(nameof(addresses)), values[i], order);
+                TileAtomics.AtomicWrite(ref addresses[i].ElementRef(nameof(addresses)), values[i], order);
             }
         }
     }

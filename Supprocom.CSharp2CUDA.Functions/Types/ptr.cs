@@ -18,6 +18,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
     "CA2225:Operator overloads have named alternates",
     Justification = "CUDA represents pointer offsets with + and -; tile offsets use ct.add.")]
 public readonly struct ptr<T>
+    where T : unmanaged
 {
     internal ptr(Memory<T> memory, int offset)
     {
@@ -41,8 +42,8 @@ public readonly struct ptr<T>
         return Offset;
     }
 
-    internal ref T ElementRef() =>
-        ref Memory.Span[ValidateOffset("address")];
+    internal ref T ElementRef(string paramName = "address") =>
+        ref Memory.Span[ValidateOffset(paramName)];
 
     /// <summary>Returns a pointer offset forward by <paramref name="offset"/> elements.</summary>
     public static ptr<T> operator +(ptr<T> address, int offset) =>

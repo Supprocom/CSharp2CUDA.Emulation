@@ -147,7 +147,13 @@ public sealed class CudaCountingSemaphore
     public bool try_acquire()
     {
         CudaThread.ThrowIfStopped();
-        return TryTake();
+        if (TryTake())
+        {
+            return true;
+        }
+
+        CountMiss();
+        return false;
     }
 
     /// <summary>Attempts to decrement the counter by 1, waiting at most <paramref name="rel_time"/>.</summary>
@@ -182,15 +188,27 @@ public sealed class CudaCountingSemaphore
         }
     }
 
+    // A loop on try_acquire may give up by itself after any number of tries, so the launch is never stopped for it.
+    // The caller doesn't hold _gate, because the launch takes its own lock.
+    private static void CountMiss()
+    {
+        if (CudaThread.Running is { } thread)
+        {
+            thread.Block.Runtime.CountMiss(thread, "cuda::counting_semaphore::try_acquire", EndsBy.Outside);
+        }
+    }
+
     private bool Take(int milliseconds)
     {
-        if (try_acquire())
+        CudaThread.ThrowIfStopped();
+        if (TryTake())
         {
             return true;
         }
 
         if (milliseconds == 0)
         {
+            CountMiss();
             return false;
         }
 
@@ -207,10 +225,13 @@ public sealed class CudaCountingSemaphore
             _waiting.Add(launch);
         }
 
+        bool taken;
         try
         {
-            var endsBy = milliseconds == Timeout.Infinite && _releasedInsideOnly ? EndsBy.Launch : EndsBy.Outside;
-            return launch.Wait(thread, "cuda::counting_semaphore::acquire", TryTake, endsBy, milliseconds);
+            var endsBy = milliseconds != Timeout.Infinite ? EndsBy.Miss
+                : _releasedInsideOnly ? EndsBy.Launch
+                : EndsBy.Outside;
+            taken = launch.Wait(thread, "cuda::counting_semaphore::acquire", TryTake, endsBy, milliseconds);
         }
         finally
         {
@@ -219,6 +240,13 @@ public sealed class CudaCountingSemaphore
                 _ = _waiting.Remove(launch);
             }
         }
+
+        if (!taken)
+        {
+            CountMiss();
+        }
+
+        return taken;
     }
 
     private bool TakeOutsideALaunch(int milliseconds)

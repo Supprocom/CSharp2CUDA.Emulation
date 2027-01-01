@@ -101,13 +101,13 @@ internal sealed class BlockBarriers(ClusterRuntime runtime)
     public bool TestWait(ref __mbarrier_t bar, __mbarrier_token_t token)
     {
         runtime.ThrowIfStopped();
-        return IsPassed(Find(ref bar), token) || Yield();
+        return IsPassed(Find(ref bar), token) || Missed("__mbarrier_test_wait");
     }
 
     public bool TestWaitParity(ref __mbarrier_t bar, bool phaseParity)
     {
         runtime.ThrowIfStopped();
-        return HasParity(Find(ref bar), phaseParity) || Yield();
+        return HasParity(Find(ref bar), phaseParity) || Missed("__mbarrier_test_wait_parity");
     }
 
     public bool TryWait(ref __mbarrier_t bar, __mbarrier_token_t token, uint maxSleepNanosec)
@@ -173,6 +173,13 @@ internal sealed class BlockBarriers(ClusterRuntime runtime)
         return false;
     }
 
+    // A loop on a test may give up by itself after any number of tries, so the launch is never stopped for it.
+    private bool Missed(string call)
+    {
+        runtime.CountMiss(CudaThread.Current, call, EndsBy.Outside);
+        return Yield();
+    }
+
     private bool Sleep(BarrierState state, uint maxSleepNanosec, Func<bool> ready)
     {
         var thread = CudaThread.Current;
@@ -183,7 +190,7 @@ internal sealed class BlockBarriers(ClusterRuntime runtime)
             return true;
         }
 
-        runtime.CountMiss(thread, "__mbarrier_try_wait");
+        runtime.CountMiss(thread, "__mbarrier_try_wait", EndsBy.Launch);
         return Yield();
     }
 

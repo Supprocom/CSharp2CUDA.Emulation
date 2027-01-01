@@ -473,8 +473,10 @@ internal static class StdComplex<T, TComplex, TReal>
         }
 
         var r = TReal.Hypot(absX, absY);
-        var u = TReal.ScaleB(T.Sqrt((absX * Half) + (r * Half)), upScale);
-        var v = TReal.ScaleB(absY, upScale) / (Two * u);
+        var u = T.Sqrt((absX * Half) + (r * Half));
+        var v = absY / (Two * u);
+        u = TReal.ScaleB(u, upScale);
+        v = TReal.ScaleB(v, upScale);
         return x >= T.Zero
             ? TReal.Create(u, T.CopySign(v, y))
             : TReal.Create(v, T.CopySign(u, y));

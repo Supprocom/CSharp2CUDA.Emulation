@@ -479,7 +479,7 @@ internal static class PrintfFormatter
             var kept = fracBits >> dropBits;
             var rem = fracBits & ((1UL << dropBits) - 1UL);
             var half = 1UL << (dropBits - 1);
-            if (rem > half || (rem == half && (kept & 1UL) != 0))
+            if (rem > half || (rem == half && ((spec.Precision == 0 ? (ulong)lead : kept) & 1UL) != 0))
             {
                 kept++;
             }
