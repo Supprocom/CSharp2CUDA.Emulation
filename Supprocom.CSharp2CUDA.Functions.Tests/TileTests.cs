@@ -280,7 +280,11 @@ public sealed class TileTests
 
         var inserted = ct.insert(joined, new tile<int, shape<_2>>([9, 8]), 1);
         Assert.Equal([1, 2, 3, 4], ToArray(joined));
-        Assert.Equal([1, 9, 8, 4], ToArray(inserted));
+        Assert.Equal([1, 2, 9, 8], ToArray(inserted));
+
+        var quadrant = ct.insert(ct.iota<int, shape<_4, _4>>(), ct.iota<int, shape<_2, _2>>(), 0, 1);
+        Assert.Equal([0, 1, 0, 1, 4, 5, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15], ToArray(quadrant));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ct.insert(joined, new tile<int, shape<_2>>([9, 8]), 2));
 
         var packedBytes = new tile<byte, shape<_1, _2>>([0x21, 0x43]);
         var unpacked = ct.repack<Fp4E2M1, byte, shape<_1, _2>, shape<_2, _2>>(packedBytes, 0);

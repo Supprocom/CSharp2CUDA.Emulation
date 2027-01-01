@@ -3848,7 +3848,7 @@ static Supprocom.CSharp2CUDA.Functions.ct.exp<T, S>(in Supprocom.CSharp2CUDA.Fun
 static Supprocom.CSharp2CUDA.Functions.ct.floor<T, S>(in Supprocom.CSharp2CUDA.Functions.tile<T, S> x) -> Supprocom.CSharp2CUDA.Functions.tile<T, S>
 static Supprocom.CSharp2CUDA.Functions.ct.floordiv<T, S>(in Supprocom.CSharp2CUDA.Functions.tile<T, S> x, in Supprocom.CSharp2CUDA.Functions.tile<T, S> y) -> Supprocom.CSharp2CUDA.Functions.tile<T, S>
 static Supprocom.CSharp2CUDA.Functions.ct.full<T, S>(T value) -> Supprocom.CSharp2CUDA.Functions.tile<T, S>
-static Supprocom.CSharp2CUDA.Functions.ct.insert<T, SDst, SSrc>(in Supprocom.CSharp2CUDA.Functions.tile<T, SDst> destination, in Supprocom.CSharp2CUDA.Functions.tile<T, SSrc> source, params int[]! offsets) -> Supprocom.CSharp2CUDA.Functions.tile<T, SDst>
+static Supprocom.CSharp2CUDA.Functions.ct.insert<T, SDst, SSrc>(in Supprocom.CSharp2CUDA.Functions.tile<T, SDst> destination, in Supprocom.CSharp2CUDA.Functions.tile<T, SSrc> source, params int[]! indices) -> Supprocom.CSharp2CUDA.Functions.tile<T, SDst>
 static Supprocom.CSharp2CUDA.Functions.ct.iota<T, S>() -> Supprocom.CSharp2CUDA.Functions.tile<T, S>
 static Supprocom.CSharp2CUDA.Functions.ct.irange(int lo, int hi) -> System.Collections.Generic.IEnumerable<int>!
 static Supprocom.CSharp2CUDA.Functions.ct.irange(int lo, int hi, int step) -> System.Collections.Generic.IEnumerable<int>!

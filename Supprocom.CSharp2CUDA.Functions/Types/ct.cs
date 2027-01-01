@@ -249,20 +249,24 @@ public static partial class ct
         return new tile<T, SR>(result);
     }
 
-    /// <summary>Returns a copy of <paramref name="destination"/> with <paramref name="source"/> spliced at <paramref name="offsets"/>.</summary>
+    /// <summary>Returns a copy of <paramref name="destination"/> with one partition overwritten by <paramref name="source"/>.</summary>
     /// <remarks>
-    /// <para>Result: exact (throws <see cref="ArgumentOutOfRangeException"/> if <paramref name="source"/> extends beyond <paramref name="destination"/>).</para>
+    /// <para>
+    /// Result: exact. <paramref name="destination"/> is divided into partitions of the shape of <paramref name="source"/>, and
+    /// <c>indices[d]</c> is the zero-based partition number in dimension <c>d</c> (element <c>indices[d] * extent</c>).
+    /// Throws <see cref="ArgumentOutOfRangeException"/> for a partition outside <paramref name="destination"/> (undefined in CUDA).
+    /// </para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::insert</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::insert")]
-    public static tile<T, SDst> insert<T, SDst, SSrc>(in tile<T, SDst> destination, in tile<T, SSrc> source, params int[] offsets)
+    public static tile<T, SDst> insert<T, SDst, SSrc>(in tile<T, SDst> destination, in tile<T, SSrc> source, params int[] indices)
         where SDst : struct, IShape
         where SSrc : struct, IShape
     {
-        ArgumentNullException.ThrowIfNull(offsets);
+        ArgumentNullException.ThrowIfNull(indices);
         var dstDims = TileShape.Dims<SDst>();
         var srcDims = TileShape.Dims<SSrc>();
-        ValidateInsertOffsets(dstDims, srcDims, offsets);
+        ValidateInsertIndices(dstDims, srcDims, indices);
         var result = destination.CopyData();
         var dstStrides = TileShape.Strides(dstDims);
         var srcCoords = new int[srcDims.Length];
@@ -273,7 +277,7 @@ public static partial class ct
             TileShape.Unravel(i, srcDims, srcCoords);
             for (var k = 0; k < dstDims.Length; k++)
             {
-                dstCoords[k] = srcCoords[k] + offsets[k];
+                dstCoords[k] = (indices[k] * srcDims[k]) + srcCoords[k];
             }
 
             result[TileShape.LinearIndex(dstCoords, dstStrides)] = source[i];
@@ -455,18 +459,18 @@ public static partial class ct
         return result;
     }
 
-    private static void ValidateInsertOffsets(int[] dstDims, int[] srcDims, int[] offsets)
+    private static void ValidateInsertIndices(int[] dstDims, int[] srcDims, int[] indices)
     {
-        if (dstDims.Length != srcDims.Length || offsets.Length != dstDims.Length)
+        if (dstDims.Length != srcDims.Length || indices.Length != dstDims.Length)
         {
-            throw new ArgumentException("insert requires matching tile and offset ranks.", nameof(offsets));
+            throw new ArgumentException("insert requires matching tile and index ranks.", nameof(indices));
         }
 
         for (var k = 0; k < dstDims.Length; k++)
         {
-            if (offsets[k] < 0 || (long)offsets[k] + srcDims[k] > dstDims[k])
+            if (indices[k] < 0 || indices[k] >= dstDims[k] / srcDims[k])
             {
-                throw new ArgumentOutOfRangeException(nameof(offsets), offsets[k], $"insert range on axis {k} exceeds destination extent.");
+                throw new ArgumentOutOfRangeException(nameof(indices), indices[k], $"insert partition on axis {k} is outside the destination.");
             }
         }
     }
