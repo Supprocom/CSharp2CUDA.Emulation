@@ -590,9 +590,9 @@ public static partial class CudaCalls
         tensor_map->GlobalAddress = (ulong)new_val;
     }
 
-    /// <summary>Replaces the tensor rank field (1..5) of a tiled tensor map.</summary>
+    /// <summary>Replaces the tensor rank field of a tiled tensor map.</summary>
     /// <remarks>
-    /// <para>Result: exact; accepts logical ranks 1..5 matching <c>cuTensorMapEncodeTiled</c>.</para>
+    /// <para>Result: exact; <paramref name="new_val"/> is the rank minus one, 0..4 for ranks 1..5.</para>
     /// <para>Source: PTX ISA 9.5, <c>tensormap.replace.tile.rank</c>.</para>
     /// </remarks>
     [CudaName("cuda::ptx::tensormap_replace_rank")]
@@ -600,12 +600,14 @@ public static partial class CudaCalls
         where TSpace : struct
     {
         _ = space;
-        if (new_val is < 1 or > 5)
+        // UGG override: UGG7001
+        // Why: PTX ISA tensormap.replace takes the zero-based rank 0..4.
+        if (new_val > 4)
         {
-            throw new ArgumentOutOfRangeException(nameof(new_val), new_val, "Tensor rank must be in 1..5.");
+            throw new ArgumentOutOfRangeException(nameof(new_val), new_val, "The zero-based tensor rank must be in 0..4.");
         }
 
-        tensor_map->Rank = (byte)new_val;
+        tensor_map->Rank = (byte)(new_val + 1);
     }
 
     /// <summary>Replaces the box dimension field at ordinal <paramref name="ord"/> of a tiled tensor map.</summary>
@@ -692,7 +694,7 @@ public static partial class CudaCalls
 
     /// <summary>Replaces the element data type field of a tiled tensor map.</summary>
     /// <remarks>
-    /// <para>Result: exact.</para>
+    /// <para>Result: exact; 0..15 are PTX's element types u8 to b6x16_p32, not <c>CUtensorMapDataType</c> values.</para>
     /// <para>Source: PTX ISA 9.5, <c>tensormap.replace.tile.elemtype</c>.</para>
     /// </remarks>
     [CudaName("cuda::ptx::tensormap_replace_elemtype")]
@@ -700,18 +702,17 @@ public static partial class CudaCalls
         where TSpace : struct
     {
         _ = space;
-        var dataType = (CUtensorMapDataType)new_val;
-        if (!Enum.IsDefined(dataType))
+        if (new_val >= PtxElementTypes.Length)
         {
             throw new ArgumentOutOfRangeException(nameof(new_val), new_val, "Invalid tensor element type.");
         }
 
-        tensor_map->DataType = (byte)new_val;
+        tensor_map->DataType = (byte)PtxElementTypes[(int)new_val];
     }
 
     /// <summary>Replaces the out-of-bounds fill mode field of a tiled tensor map.</summary>
     /// <remarks>
-    /// <para>Result: exact.</para>
+    /// <para>Result: exact; 0 fills with zero, 1 with NaN.</para>
     /// <para>Source: PTX ISA 9.5, <c>tensormap.replace.tile.fill_mode</c>.</para>
     /// </remarks>
     [CudaName("cuda::ptx::tensormap_replace_fill_mode")]
@@ -730,7 +731,7 @@ public static partial class CudaCalls
 
     /// <summary>Replaces the interleave layout field of a tiled tensor map.</summary>
     /// <remarks>
-    /// <para>Result: exact.</para>
+    /// <para>Result: exact; 0 is no interleave, 1 is 16B, 2 is 32B.</para>
     /// <para>Source: PTX ISA 9.5, <c>tensormap.replace.tile.interleave_layout</c>.</para>
     /// </remarks>
     [CudaName("cuda::ptx::tensormap_replace_interleave_layout")]
@@ -749,7 +750,7 @@ public static partial class CudaCalls
 
     /// <summary>Replaces the swizzle mode field of a tiled tensor map.</summary>
     /// <remarks>
-    /// <para>Result: exact.</para>
+    /// <para>Result: exact; 0 is none, 1 is 32B, 2 is 64B, 3 is 128B, 4 is 96B.</para>
     /// <para>Source: PTX ISA 9.5, <c>tensormap.replace.tile.swizzle_mode</c>.</para>
     /// </remarks>
     [CudaName("cuda::ptx::tensormap_replace_swizzle_mode")]
@@ -757,8 +758,7 @@ public static partial class CudaCalls
         where TSpace : struct
     {
         _ = space;
-        var swizzle = (CUtensorMapSwizzle)new_val;
-        if (!Enum.IsDefined(swizzle))
+        if (new_val > TensorMapOps.Swizzle96B)
         {
             throw new ArgumentOutOfRangeException(nameof(new_val), new_val, "Invalid swizzle mode.");
         }
@@ -776,13 +776,34 @@ public static partial class CudaCalls
         where TSpace : struct
     {
         _ = space;
-        if (new_val > 3)
+        if (new_val > TensorMapOps.Atomicity64B)
         {
             throw new ArgumentOutOfRangeException(nameof(new_val), new_val, "Swizzle atomicity must be 0, 1, 2, or 3.");
         }
 
         tensor_map->SwizzleAtomicity = (byte)new_val;
     }
+
+    // PTX's .elemtype values, indexed by new_val; they differ from the driver API's CUtensorMapDataType values.
+    private static readonly CUtensorMapDataType[] PtxElementTypes =
+    [
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT8,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT16,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT32,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_INT32,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT64,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_INT64,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT16,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT32,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT32_FTZ,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT64,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_BFLOAT16,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32_FTZ,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B,
+        CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B,
+    ];
 
     private static unsafe void BulkLoad(void* destination, CUtensorMap* tensorMap, ReadOnlySpan<int> coordinates, ref __mbarrier_t bar)
     {

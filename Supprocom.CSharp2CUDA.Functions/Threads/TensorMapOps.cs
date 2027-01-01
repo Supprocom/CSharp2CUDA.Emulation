@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>
@@ -54,8 +56,17 @@ internal static unsafe class TensorMapOps
     private const byte InitializedFlag = 1;
 
     // UGG override: UGG7001
+    // Why: PTX ISA tensormap.replace defines swizzle_mode 0 (none), 1 (32B), 2 (64B), 3 (128B) and 4 (96B).
+    internal const byte
+        SwizzleNone = 0,
+        Swizzle32B = 1,
+        Swizzle64B = 2,
+        Swizzle128B = 3,
+        Swizzle96B = 4;
+
+    // UGG override: UGG7001
     // Why: PTX ISA "Swizzling Modes" / tensormap.replace.tile.swizzle_atomicity defines sub-modes 0 (16B), 1 (32B), 2 (32B+8B-flip), and 3 (64B).
-    private const byte
+    internal const byte
         Atomicity16B = 0,
         Atomicity32B = 1,
         Atomicity32BFlip8B = 2,
@@ -100,9 +111,12 @@ internal static unsafe class TensorMapOps
     internal static void CopySharedToGlobal(CUtensorMap* tensorMap, ReadOnlySpan<int> coordinates, void* source)
     {
         ValidateTransfer(source, tensorMap, coordinates, isWrite: true);
-        if (coordinates[0] < 0)
+        for (var d = 0; d < tensorMap->Rank; d++)
         {
-            throw new ArgumentException($"The first coordinate of a TMA write cannot be negative, got {coordinates[0]}.", nameof(coordinates));
+            if (coordinates[d] < 0)
+            {
+                throw new ArgumentException($"Coordinate {d} of a TMA write cannot be negative, got {coordinates[d]}.", nameof(coordinates));
+            }
         }
 
         _ = TransferTile((byte*)source, tensorMap, coordinates, isWrite: true);
@@ -113,37 +127,28 @@ internal static unsafe class TensorMapOps
     /// Computes the swizzled byte offset within a 128-byte line of shared memory, by the PTX ISA's "Swizzling Modes".
     /// Every mode is an involution, so loads and stores apply the identical mapping.
     /// </summary>
-    internal static int SwizzleByteOffset(int row, int colByte, CUtensorMapSwizzle swizzle, byte atomicity)
+    internal static int SwizzleByteOffset(int row, int colByte, byte mode, byte atomicity)
     {
         var chunk = colByte / ChunkBytes;
         var intra = colByte % ChunkBytes;
-        var (swizzledChunk, flip) = SwizzleChunk(row, chunk, swizzle, atomicity);
+        var (swizzledChunk, flip) = SwizzleChunk(row, chunk, mode, atomicity);
         var swizzledIntra = flip && (row & 1) != 0 ? intra ^ Flip8Bytes : intra;
         return (swizzledChunk * ChunkBytes) + swizzledIntra;
     }
 
-    private static (int Chunk, bool Flip8B) SwizzleChunk(int row, int chunk, CUtensorMapSwizzle swizzle, byte atomicity) =>
-        swizzle switch
+    // The PTX ISA's "Valid combination of swizzle-atomicity with swizzling-mode": only 128B takes one other than 16B.
+    private static (int Chunk, bool Flip8B) SwizzleChunk(int row, int chunk, byte mode, byte atomicity) =>
+        (mode, atomicity) switch
         {
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_NONE => (chunk, false),
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_32B => (chunk ^ (row & 1), false),
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_64B => (chunk ^ (row & 3), false),
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_96B => (chunk ^ (row & 1), false),
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B => Swizzle128ByAtomicity(row, chunk, atomicity),
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_32B => (chunk ^ ((row & 3) << 1), false),
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_32B_FLIP_8B => (chunk ^ ((row & 3) << 1), true),
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B => (chunk ^ ((row & 1) << 2), false),
-            _ => throw new ArgumentException($"Unsupported CUtensorMapSwizzle value: {swizzle}.", nameof(swizzle)),
-        };
-
-    private static (int Chunk, bool Flip8B) Swizzle128ByAtomicity(int row, int chunk, byte atomicity) =>
-        atomicity switch
-        {
-            Atomicity16B => (chunk ^ (row & 7), false),
-            Atomicity32B => (chunk ^ ((row & 3) << 1), false),
-            Atomicity32BFlip8B => (chunk ^ ((row & 3) << 1), true),
-            Atomicity64B => (chunk ^ ((row & 1) << 2), false),
-            _ => throw new ArgumentOutOfRangeException(nameof(atomicity), atomicity, "Swizzle atomicity must be 0, 1, 2, or 3."),
+            (SwizzleNone, _) => (chunk, false),
+            (Swizzle32B, Atomicity16B) => (chunk ^ (row & 1), false),
+            (Swizzle64B, Atomicity16B) => (chunk ^ (row & 3), false),
+            (Swizzle96B, Atomicity16B) => (chunk ^ (row & 1), false),
+            (Swizzle128B, Atomicity16B) => (chunk ^ (row & 7), false),
+            (Swizzle128B, Atomicity32B) => (chunk ^ ((row & 3) << 1), false),
+            (Swizzle128B, Atomicity32BFlip8B) => (chunk ^ ((row & 3) << 1), true),
+            (Swizzle128B, Atomicity64B) => (chunk ^ ((row & 1) << 2), false),
+            _ => throw new ArgumentException($"Swizzle atomicity {atomicity} is not valid with swizzle mode {mode}.", nameof(atomicity)),
         };
 
     private static void ValidateEncodeArguments(
@@ -332,8 +337,7 @@ internal static unsafe class TensorMapOps
         map.Rank = (byte)tensorRank;
         map.DataType = (byte)tensorDataType;
         map.Interleave = (byte)interleave;
-        map.Swizzle = (byte)swizzle;
-        map.SwizzleAtomicity = DefaultAtomicity(swizzle);
+        (map.Swizzle, map.SwizzleAtomicity) = PtxSwizzle(swizzle);
         map.L2Promotion = (byte)l2;
         map.OobFill = (byte)fill;
         map.Flags = InitializedFlag;
@@ -352,13 +356,19 @@ internal static unsafe class TensorMapOps
         }
     }
 
-    private static byte DefaultAtomicity(CUtensorMapSwizzle swizzle) =>
+    // The driver API's swizzle as the two fields PTX has: the mode and the atomicity.
+    private static (byte Mode, byte Atomicity) PtxSwizzle(CUtensorMapSwizzle swizzle) =>
         swizzle switch
         {
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_32B => Atomicity32B,
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_32B_FLIP_8B => Atomicity32BFlip8B,
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B => Atomicity64B,
-            _ => Atomicity16B,
+            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_NONE => (SwizzleNone, Atomicity16B),
+            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_32B => (Swizzle32B, Atomicity16B),
+            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_64B => (Swizzle64B, Atomicity16B),
+            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B => (Swizzle128B, Atomicity16B),
+            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_96B => (Swizzle96B, Atomicity16B),
+            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_32B => (Swizzle128B, Atomicity32B),
+            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_32B_FLIP_8B => (Swizzle128B, Atomicity32BFlip8B),
+            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B => (Swizzle128B, Atomicity64B),
+            _ => throw new ArgumentException($"Unsupported CUtensorMapSwizzle value: {swizzle}.", nameof(swizzle)),
         };
 
     private static void ValidateTransfer(void* sharedPtr, CUtensorMap* tensorMap, ReadOnlySpan<int> coordinates, bool isWrite)
@@ -374,14 +384,14 @@ internal static unsafe class TensorMapOps
             throw new ArgumentException($"{dataType} can only be loaded, not stored.", nameof(tensorMap));
         }
 
-        var swizzle = (CUtensorMapSwizzle)tensorMap->Swizzle;
+        var swizzle = (tensorMap->Swizzle, tensorMap->SwizzleAtomicity);
         if (!isWrite && dataType == CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B
-            && swizzle == CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B)
+            && swizzle == (Swizzle128B, Atomicity64B))
         {
-            throw new ArgumentException($"{dataType} can be stored but not loaded with {swizzle}.", nameof(tensorMap));
+            throw new ArgumentException($"{dataType} can be stored but not loaded with 128B swizzling of 64B atomicity.", nameof(tensorMap));
         }
 
-        if (isWrite && tensorMap->SwizzleAtomicity == Atomicity32BFlip8B)
+        if (isWrite && swizzle == (Swizzle128B, Atomicity32BFlip8B))
         {
             throw new ArgumentException("A swizzle that flips 8 bytes can only be loaded, not stored.", nameof(tensorMap));
         }
@@ -514,7 +524,7 @@ internal static unsafe class TensorMapOps
         var address = (nuint)linear;
         var line = (int)(address / Align128 % LinesPerPattern);
         var column = (int)(address % Align128);
-        return linear - column + SwizzleByteOffset(line, column, (CUtensorMapSwizzle)map->Swizzle, map->SwizzleAtomicity);
+        return linear - column + SwizzleByteOffset(line, column, map->Swizzle, map->SwizzleAtomicity);
     }
 
     private static void CopyElement(byte* source, long sourceBit, byte* target, long targetBit, int bits)
@@ -571,27 +581,27 @@ internal static unsafe class TensorMapOps
             return;
         }
 
-        var written = dataType switch
+        switch (dataType)
         {
-            CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT16 => BitConverter.TryWriteBytes(dest, HalfQuietNaN),
-            CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_BFLOAT16 => BitConverter.TryWriteBytes(dest, BFloat16QuietNaN),
-            CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT32
-                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT32_FTZ
-                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32
-                or CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32_FTZ => BitConverter.TryWriteBytes(dest, FloatQuietNaN),
-            CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT64 => BitConverter.TryWriteBytes(dest, DoubleQuietNaN),
-            _ => ClearAndReturnTrue(dest),
-        };
-        if (!written)
-        {
-            throw new InvalidOperationException($"Failed to write out-of-bounds fill for {dataType} ({elemBytes} bytes).");
+            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT16:
+                MemoryMarshal.Write(dest, HalfQuietNaN);
+                break;
+            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_BFLOAT16:
+                MemoryMarshal.Write(dest, BFloat16QuietNaN);
+                break;
+            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT32:
+            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT32_FTZ:
+            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32:
+            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_TFLOAT32_FTZ:
+                MemoryMarshal.Write(dest, FloatQuietNaN);
+                break;
+            case CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_FLOAT64:
+                MemoryMarshal.Write(dest, DoubleQuietNaN);
+                break;
+            default:
+                dest.Clear();
+                break;
         }
-    }
-
-    private static bool ClearAndReturnTrue(Span<byte> dest)
-    {
-        dest.Clear();
-        return true;
     }
 
     // The element's place in the shared tile, counted in elements.
