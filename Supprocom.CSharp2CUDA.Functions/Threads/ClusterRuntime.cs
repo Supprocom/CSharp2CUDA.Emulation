@@ -879,14 +879,14 @@ internal sealed class ClusterRuntime
         {
             while (!Volatile.Read(ref _finished))
             {
-                var allocaMark = DeviceHeap.PushAllocaFrame();
+                var allocaMark = ThreadAlloca.PushAllocaFrame();
                 try
                 {
                     _kernel();
                 }
                 finally
                 {
-                    DeviceHeap.PopAllocaFrame(allocaMark);
+                    ThreadAlloca.PopAllocaFrame(allocaMark);
                 }
 
                 if (!Exit(thread))
@@ -912,7 +912,7 @@ internal sealed class ClusterRuntime
         {
             while (!Volatile.Read(ref _finished))
             {
-                var allocaMark = DeviceHeap.PushAllocaFrame();
+                var allocaMark = ThreadAlloca.PushAllocaFrame();
                 try
                 {
                     // A task run on this thread keeps what the kernel throws, for the launching thread to throw.
@@ -925,7 +925,7 @@ internal sealed class ClusterRuntime
                 }
                 finally
                 {
-                    DeviceHeap.PopAllocaFrame(allocaMark);
+                    ThreadAlloca.PopAllocaFrame(allocaMark);
                 }
 
                 if (!Exit(thread))
