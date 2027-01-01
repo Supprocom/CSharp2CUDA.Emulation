@@ -141,4 +141,72 @@ internal static class SecondPassReference
         var difference = BigInteger.Abs((got << (power - common)) - reference);
         return difference << bits < BigInteger.Abs(reference);
     }
+
+    // Bits that keep the remainder of the largest double modulo pi/2 exact to far below the precision.
+    private const int PiPrecision = 1500;
+
+    // pi = 16 atan(1/5) - 4 atan(1/239), with PiPrecision bits.
+    private static readonly BigInteger LongPi =
+        ((16 * ArctanOfInverse(5)) - (4 * ArctanOfInverse(239))) >> Guard;
+
+    internal static readonly BigInteger Pi = LongPi >> (PiPrecision - Precision);
+
+    // sin r and cos r by their series, r and the results in fixed point.
+    internal static (BigInteger Sine, BigInteger Cosine) SineAndCosine(BigInteger r)
+    {
+        BigInteger term = One, sine = BigInteger.Zero, cosine = One;
+        for (var n = 1; !term.IsZero; n++)
+        {
+            term = term * r / One / n;
+            var signed = (n & 2) == 0 ? term : -term;
+            if ((n & 1) == 0)
+                cosine += signed;
+            else
+                sine += signed;
+        }
+
+        return (sine, cosine);
+    }
+
+    // sin x and cos x in fixed point, for any finite x.
+    internal static (BigInteger Sine, BigInteger Cosine) SineAndCosineOfRadians(double x)
+    {
+        var y = Fixed(Math.Abs(x)) << (PiPrecision - Precision);
+        var halfPi = LongPi >> 1;
+        var quadrant = (y + (halfPi >> 1)) / halfPi;
+        var (sine, cosine) = Turned((int)(quadrant % 4), (y - (quadrant * halfPi)) >> (PiPrecision - Precision));
+        return (x < 0 ? -sine : sine, cosine);
+    }
+
+    // sin(pi x) and cos(pi x) in fixed point.
+    internal static (BigInteger Sine, BigInteger Cosine) SineAndCosineOfHalfTurns(double x)
+    {
+        var y = Fixed(x);
+        var halves = ((2 * y) + (One >> 1)) >> Precision;
+        var rest = y - (halves * (One >> 1));
+        return Turned((int)(halves & 3), rest * Pi / One);
+    }
+
+    // sin and cos of r + quadrant * pi/2.
+    private static (BigInteger Sine, BigInteger Cosine) Turned(int quadrant, BigInteger r)
+    {
+        var (sine, cosine) = SineAndCosine(r);
+        for (var i = 0; i < quadrant; i++)
+            (sine, cosine) = (cosine, -sine);
+        return (sine, cosine);
+    }
+
+    // atan(1/d) with PiPrecision + Guard bits.
+    private static BigInteger ArctanOfInverse(int d)
+    {
+        var power = (BigInteger.One << (PiPrecision + Guard)) / d;
+        var sum = BigInteger.Zero;
+        for (var n = 1; !power.IsZero; n += 2)
+        {
+            sum += (n & 2) == 0 ? power / n : -(power / n);
+            power /= d * d;
+        }
+
+        return sum;
+    }
 }

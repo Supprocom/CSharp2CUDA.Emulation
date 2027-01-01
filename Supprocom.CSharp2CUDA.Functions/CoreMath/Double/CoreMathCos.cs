@@ -23,7 +23,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// Ported to C# from src/binary64/cos/cos.c at commit 441f0ee.
+// ported to C# from src/binary64/cos/cos.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
@@ -78,7 +79,7 @@ internal static partial class CoreMathCos
         const double eps = 1.0122043719688889e-19;
         var lb = fh + (fl - eps);
         var ub = fh + (fl + eps);
-        return ub == lb ? lb : CoreMathTrig.CosAccurate(x);
+        return ub == lb ? lb : Undecided(x);
     }
 
     private static double Large(double x)
@@ -106,6 +107,11 @@ internal static partial class CoreMathCos
         const double eps = 1.088437337221776e-19;
         var lb = fh + (fl - eps);
         var ub = fh + (fl + eps);
-        return lb == ub ? lb : CoreMathTrig.CosAccurate(x);
+        return lb == ub ? lb : Undecided(x);
     }
+
+    internal static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.SinCosOfRadians(x).Cosine, out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.Cos, x);
 }

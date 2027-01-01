@@ -23,7 +23,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// Ported to C# from src/binary64/tan/tan.c at commit 441f0ee.
+// ported to C# from src/binary64/tan/tan.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 using System.Numerics;
 
@@ -36,23 +37,16 @@ internal static partial class CoreMathTan
     private const int
         ExponentMask = 0x7ff, // biased exponent of infinity and NaN
         ShortExponent = 1074, // up to this biased exponent, the first words of 1/(2 pi) suffice
-        SmallExponent = 1, // up to this exponent, the reduction needs two words
-        ShortLimit = 127, // below this exponent, the reduction starts at the first word
         Word = 64, // bits of a word
-        Words = 5, // words of the wide product
-        Products = 3, // partial products that follow the first
-        SplitExponent = -11, // below this exponent, nothing is left to split off
-        Triple = 3, // numbers in a row of Angles and Exceptions
-        Quad = 4; // words of a table entry
+        Triple = 3; // numbers in a row of Angles
 
     // UGG override: UGG7001
-    // Why: these are the bit patterns CORE-MATH's tan compares with, and its error bound in the accurate phase.
+    // Why: these are the bit patterns CORE-MATH's tan compares with.
     private const ulong
         MagnitudeMask = 0x7fffffffffffffffUL, // all bits but the sign
         MantissaMask = 0xfffffffffffffUL, // the 52 stored mantissa bits
         InfinityShifted = 0x7ffUL << 53, // infinity without its sign
-        LinearBits = 0x3e4d12ed0af1a27eUL, // up to it, tan(x) rounds like x
-        AccurateError = 86; // error of the accurate phase in units of the low word
+        LinearBits = 0x3e4d12ed0af1a27eUL; // up to it, tan(x) rounds like x
 
     // UGG override: UGG7001
     // Why: these are the bounds of CORE-MATH's tan in its first phase.
@@ -79,7 +73,7 @@ internal static partial class CoreMathTan
         var error = Fast(out var h, out var l, x);
         var left = h + (l - error);
         var right = h + (l + error);
-        return left == right ? left : Accurate(x);
+        return left == right ? left : Undecided(x);
     }
 
     // tan(x) as h + l, and the bound of its error.
@@ -103,7 +97,7 @@ internal static partial class CoreMathTan
 
         if (i == 0 && h < QuarterGuard)
         {
-            // too close to 0 or to a quarter turn: let the accurate phase decide
+            // too close to 0 or to a quarter turn: let the second pass decide
             return 1.0;
         }
 
@@ -223,15 +217,16 @@ internal static partial class CoreMathTan
         var t = BitConverter.DoubleToUInt64Bits(x);
         var e = (int)(t >> 52) & ExponentMask;
         var m = (1UL << 52) | (t & MantissaMask);
+        var words = CoreMathTrig.TwoOverPi[1..];
         ulong c0, c1, c2;
         UInt128 u, v;
         if (e <= ShortExponent)
         {
-            v = (UInt128)m * TwoOverPi[2];
-            u = (UInt128)m * TwoOverPi[1];
+            v = (UInt128)m * words[2];
+            u = (UInt128)m * words[1];
             c0 = (ulong)(u + (v >> 64));
             c1 = (ulong)(u >> 64) + (c0 < (ulong)u ? 1UL : 0);
-            u = (UInt128)m * TwoOverPi[0];
+            u = (UInt128)m * words[0];
             c1 += (ulong)u;
             c2 = (ulong)(u >> 64) + (c1 < (ulong)u ? 1UL : 0);
             e = 1075 - e;
@@ -239,14 +234,14 @@ internal static partial class CoreMathTan
         else
         {
             var i = (e - 1138 + 63) >> 6;
-            v = (UInt128)m * TwoOverPi[i + 3];
-            u = (UInt128)m * TwoOverPi[i + 2];
+            v = (UInt128)m * words[i + 3];
+            u = (UInt128)m * words[i + 2];
             c0 = (ulong)(u + (v >> 64));
             c1 = (ulong)(u >> 64) + (c0 < (ulong)u ? 1UL : 0);
-            u = (UInt128)m * TwoOverPi[i + 1];
+            u = (UInt128)m * words[i + 1];
             c1 += (ulong)u;
             c2 = (ulong)(u >> 64) + (c1 < (ulong)u ? 1UL : 0);
-            u = (UInt128)m * TwoOverPi[i];
+            u = (UInt128)m * words[i];
             c2 += (ulong)u;
             e = 1139 + (i << 6) - e;
         }
@@ -309,221 +304,8 @@ internal static partial class CoreMathTan
         }
     }
 
-    // The accurate phase, in 128-bit arithmetic.
-    private static double Accurate(double x)
-    {
-        var absx = (x > 0) ? x : -x;
-        var r = Reduce(CoreMathDint.FromDouble(absx));
-        var isTan = true;
-        var neg = x < 0;
-        var i = Split(ref r);
-        i &= 0x3ff;
-        if ((i & 0x200) != 0)
-        {
-            isTan = false;
-            neg = !neg;
-            i &= 0x1ff;
-        }
-
-        if ((i & 0x100) != 0)
-        {
-            isTan = !isTan;
-            // 2^-11 - r
-            r = CoreMathDint.Add(Step, r with { Sign = 1 });
-            i = 0x1ff - i;
-        }
-
-        var u = Evaluate(r, i, isTan);
-        var hi = u.High;
-        var low = u.Low;
-        var lo0 = unchecked(low - AccurateError);
-        var hi0 = unchecked(hi - (lo0 > low ? 1UL : 0));
-        var lo1 = unchecked(low + AccurateError);
-        var hi1 = unchecked(hi + (lo1 < low ? 1UL : 0));
-        if ((hi0 >> 10) != (hi1 >> 10))
-        {
-            var ax = Math.Abs(x);
-            for (var j = 0; j < Exceptions.Length; j += Triple)
-            {
-                if (ax == Exceptions[j])
-                {
-                    var high = Exceptions[j + 1];
-                    var tail = Exceptions[j + 2];
-                    return (x > 0) ? high + tail : -high - tail;
-                }
-            }
-        }
-
-        if (neg)
-        {
-            u = u.Negated();
-        }
-
-        return u.ToDouble();
-    }
-
-    // tan (or cot) of pi*i/2^10 + 2 pi r.
-    private static CoreMathDint Evaluate(in CoreMathDint r, int i, bool isTan)
-    {
-        var r2 = CoreMathDint.Multiply(r, r);
-        var u = CosAccurate(r2);
-        var v = SinAccurate(r, r2);
-        var s = Entry(Sines, i);
-        var c = Entry(Cosines, i);
-        var sine = CoreMathDint.Add(CoreMathDint.Multiply(s, u), CoreMathDint.Multiply(c, v));
-        u = CoreMathDint.Multiply(c, u);
-        v = CoreMathDint.Multiply(s, v).Negated();
-        var cosine = CoreMathDint.Add(u, v);
-        return isTan ? CoreMathDint.Divide(sine, cosine) : CoreMathDint.Divide(cosine, sine);
-    }
-
-    // An element of a table of dint64_t stored as (high, low, exponent, sign).
-    private static CoreMathDint Entry(ReadOnlySpan<ulong> table, int index)
-    {
-        var e = table.Slice(Quad * index, Quad);
-        return new CoreMathDint(new UInt128(e[0], e[1]), unchecked((long)e[2]), e[3]);
-    }
-
-    private static CoreMathDint SinAccurate(in CoreMathDint x, in CoreMathDint x2)
-    {
-        var y = CoreMathDint.MultiplyShort(x2, Entry(SinPoly, 5));
-        y = CoreMathDint.Add(y, Entry(SinPoly, 4));
-        for (var i = 3; i >= 0; i--)
-        {
-            y = CoreMathDint.Multiply(y, x2);
-            y = CoreMathDint.Add(y, Entry(SinPoly, i));
-        }
-
-        return CoreMathDint.Multiply(y, x);
-    }
-
-    private static CoreMathDint CosAccurate(in CoreMathDint x2)
-    {
-        var y = CoreMathDint.MultiplyShort(x2, Entry(CosPoly, 5));
-        y = CoreMathDint.Add(y, Entry(CosPoly, 4));
-        for (var i = 3; i >= 0; i--)
-        {
-            y = CoreMathDint.Multiply(y, x2);
-            y = CoreMathDint.Add(y, Entry(CosPoly, i));
-        }
-
-        return y;
-    }
-
-    // Shifts the leading bit of the mantissa to the top.
-    private static CoreMathDint Normalize(ulong hi, ulong lo, long exponent)
-    {
-        if (hi != 0)
-        {
-            var count = BitOperations.LeadingZeroCount(hi);
-            if (count != 0)
-            {
-                hi = (hi << count) | (lo >> (64 - count));
-                lo <<= count;
-            }
-
-            exponent -= count;
-        }
-        else if (lo != 0)
-        {
-            var count = BitOperations.LeadingZeroCount(lo);
-            hi = lo << count;
-            lo = 0;
-            exponent -= 64 + count;
-        }
-
-        return new CoreMathDint(new UInt128(hi, lo), exponent, 0);
-    }
-
-    // x/(2 pi) mod 1 for x > 0.
-    private static CoreMathDint Reduce(in CoreMathDint x)
-    {
-        var e = (int)x.Exponent;
-        var xh = x.High;
-        if (e > SmallExponent)
-        {
-            return ReduceWide(xh, e);
-        }
-
-        var u = (UInt128)xh * TwoOverPi[1];
-        var tiny = (ulong)u;
-        var lo = (ulong)(u >> 64);
-        u = (UInt128)xh * TwoOverPi[0];
-        lo += (ulong)u;
-        var hi = (ulong)(u >> 64) + (lo < (ulong)u ? 1UL : 0);
-        var result = Normalize(hi, lo, e);
-        var shift = e - (int)result.Exponent;
-        return shift != 0 ? result with { Mantissa = result.Mantissa | (tiny >> (64 - shift)) } : result;
-    }
-
-    private static CoreMathDint ReduceWide(ulong xh, int e)
-    {
-        var i = (e < ShortLimit) ? 0 : (e - 127 + 64 - 1) >> 6;
-        Span<ulong> c = stackalloc ulong[Words];
-        var u = (UInt128)xh * TwoOverPi[i + 3];
-        c[0] = (ulong)u;
-        c[1] = (ulong)(u >> 64);
-        for (var k = 1; k <= Products; k++)
-        {
-            u = (UInt128)xh * TwoOverPi[i + 3 - k];
-            c[k] += (ulong)u;
-            c[k + 1] = (ulong)(u >> 64) + (c[k] < (ulong)u ? 1UL : 0);
-        }
-
-        var f = e - 64 * i;
-        ulong hi, lo, tiny;
-        if (f < Word)
-        {
-            hi = (c[4] << f) | (c[3] >> (64 - f));
-            lo = (c[3] << f) | (c[2] >> (64 - f));
-            tiny = (c[2] << f) | (c[1] >> (64 - f));
-        }
-        else if (f == Word)
-        {
-            hi = c[3];
-            lo = c[2];
-            tiny = c[1];
-        }
-        else
-        {
-            var g = f - 64;
-            u = (UInt128)xh * TwoOverPi[i + 4];
-            u >>= 64;
-            c[0] += (ulong)u;
-            var carry = c[0] < u;
-            foreach (ref var word in c[1..])
-            {
-                if (!carry)
-                {
-                    break;
-                }
-
-                word++;
-                carry = word == 0;
-            }
-
-            hi = (c[3] << g) | (c[2] >> (64 - g));
-            lo = (c[2] << g) | (c[1] >> (64 - g));
-            tiny = (c[1] << g) | (c[0] >> (64 - g));
-        }
-
-        var result = Normalize(hi, lo, 0);
-        return result.Exponent < 0
-            ? result with { Mantissa = result.Mantissa | (tiny >> (64 + (int)result.Exponent)) }
-            : result;
-    }
-
-    // Takes the leading 11 bits of r: returns i and leaves r - i/2^11.
-    private static int Split(ref CoreMathDint r)
-    {
-        if (r.Exponent <= SplitExponent)
-        {
-            return 0;
-        }
-
-        var sh = 64 - 11 - (int)r.Exponent;
-        var i = (int)(r.High >> sh);
-        r = Normalize(r.High & ((1UL << sh) - 1), r.Low, r.Exponent) with { Sign = r.Sign };
-        return i;
-    }
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.Tan(x), out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.Tan, x);
 }

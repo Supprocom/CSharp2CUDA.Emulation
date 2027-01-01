@@ -23,39 +23,20 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// Ported to C# from src/binary64/sin/sin.c at commit 441f0ee.
+// ported to C# from src/binary64/sin/sin.c at commit 441f0ee.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
 internal static partial class CoreMathTrig
 {
-    // uint64_t _T[20]
-    private static ReadOnlySpan<ulong> TwoOverPi =>
+    // uint64_t _T[20]: the 64-bit words of 1/(2 pi) after the binary point, and a zero before them.
+    internal static ReadOnlySpan<ulong> TwoOverPi =>
     [
         0x0000000000000000UL, 0x28be60db9391054aUL, 0x7f09d5f47d4d3770UL, 0x36d8a5664f10e410UL,
         0x7f9458eaf7aef158UL, 0x6dc91b8e909374b8UL, 0x01924bba82746487UL, 0x3f877ac72c4a69cfUL,
         0xba208d7d4baed121UL, 0x3a671c09ad17df90UL, 0x4e64758e60d4ce7dUL, 0x272117e2ef7e4a0eUL,
         0xc7fe25fff7816603UL, 0xfbcbc462d6829b47UL, 0xdb4d9fb3c9f2c26dUL, 0xd3d18fd9a797fa8bUL,
         0x5d49eeb1faf97c5eUL, 0xcf41ce7de294a4baUL, 0x9afed7ec47e35742UL, 0x1580cc11bf1edaeaUL,
-    ];
-
-    // u128 PS[]
-    private static ReadOnlySpan<ulong> SinPoly =>
-    [
-        0xc4c6628b80dbed80UL, 0xc90fdaa22168c234UL,
-        0xabb8e5506ca45b03UL, 0x14abbce625be52beUL,
-        0x044c54995bb97635UL, 0x00a335e33bad570eUL,
-        0x000265a5999d06c4UL, 0x0000000000000000UL,
-    ];
-
-    // u128 PC[]
-    private static ReadOnlySpan<ulong> CosPoly =>
-    [
-        0xffffffffffffffffUL, 0xffffffffffffffffUL,
-        0x2b71366cbcf0b096UL, 0x4ef4f326f9177969UL,
-        0xd4c9076e3db78fedUL, 0x040f07c206d6b0ecUL,
-        0xeec6962368fb7c41UL, 0x00155d3c7e3cbef9UL,
-        0x00003c3e845b5510UL, 0x0000000000000000UL,
     ];
 
     // double U1[128][4]
@@ -170,139 +151,5 @@ internal static partial class CoreMathTrig
         0.9997263914106245, 6.961062173096628e-18, 0.023582768152388894, 2.0725672705782766e-19, 0.9997218878499513, 2.6431756966230512e-17, 0.023774461988827558, -1.5912493488143557e-18, 0.9997173475323622, -2.233774791537826e-17,
         0.023966154951147213, 4.775130940234958e-19, 0.9997127704580239, 3.965310689208705e-17, 0.024157847032299864, -1.7070630703102177e-18, 0.9997081566271049, -3.3511367028085517e-17, 0.024349538225237534, -1.2148277290519903e-18,
         0.9997035060397746, -2.4490873565944873e-17,
-    ];
-
-    // u128 S1u[33]
-    private static ReadOnlySpan<ulong> S1 =>
-    [
-        0x0000000000000000UL, 0x0000000000000000UL,
-        0x76a17954b2b7c517UL, 0x0c8fb2f886ec09f3UL,
-        0xd8e72d912977ee71UL, 0x1917a6bc29b42be1UL,
-        0xc002a2684781f080UL, 0x259020dd1cc27444UL,
-        0x9732300393f33614UL, 0x31f17078d34c156cUL,
-        0x90887712e9dc9663UL, 0x3e33f2f642be355eUL,
-        0xd725d3b9ed35fbaaUL, 0x4a5018bb567c16a2UL,
-        0x408fca9cc277fc1fUL, 0x563e69d6ac7f73f8UL,
-        0x98916152cf7eee1cUL, 0x61f78a9abaa58b46UL,
-        0x9b165cba0c171818UL, 0x6d744027857300adUL,
-        0x362474f1a105878fUL, 0x78ad74e01bd8ec78UL,
-        0xbfd79717f2880abfUL, 0x839c3cc917ff6cb4UL,
-        0xbba4cfecbff54867UL, 0x8e39d9cd73464364UL,
-        0x19cec845ac87a5c6UL, 0x987fbfe70b81a708UL,
-        0x3b5167ee359a234eUL, 0xa267992848eeb0c0UL,
-        0x1becda8089c1a94cUL, 0xabeb49a46764fd15UL,
-        0x597d89b3754abe9fUL, 0xb504f333f9de6484UL,
-        0xac85320f528d6d5dUL, 0xbdaef913557d76f0UL,
-        0x43da25d99267326bUL, 0xc5e40358a8ba05a7UL,
-        0x23af31db7179a4aaUL, 0xcd9f023f9c3a059eUL,
-        0xf630e8b6dac83e69UL, 0xd4db3148750d1819UL,
-        0x2c19b63253da43fcUL, 0xdb941a28cb71ec87UL,
-        0xf4e8a8372f8c5810UL, 0xe1c5978c05ed8691UL,
-        0x125129529d48a92fUL, 0xe76bd7a1e63b9786UL,
-        0x7e610231ac1d6181UL, 0xec835e79946a3145UL,
-        0x67127db35b287316UL, 0xf1090827b43725fdUL,
-        0x163c5c7f03b718c5UL, 0xf4fa0ab6316ed2ecUL,
-        0xc7adc6b4988891bbUL, 0xf853f7dc9186b952UL,
-        0x2172a361fd2a722fUL, 0xfb14be7fbae58156UL,
-        0xeae6bd951c1dabbeUL, 0xfd3aabf84528b50bUL,
-        0x41390efdc726e9efUL, 0xfec46d1e89292cf0UL,
-        0x421e8edaaf59453eUL, 0xffb10f1bcb6bef1dUL,
-        0xffffffffffffffffUL, 0xffffffffffffffffUL,
-    ];
-
-    // u128 S2u[64]
-    private static ReadOnlySpan<ulong> S2 =>
-    [
-        0x0000000000000000UL, 0x0000000000000000UL, 0xc3b0abf2b35a62f8UL,
-        0x003243f655d966c0UL, 0x11ad1d7b5620834aUL, 0x006487eabb991cb6UL,
-        0xc4a32c4560d01e70UL, 0x0096cbdb41258434UL, 0x57480f7956b64707UL,
-        0x00c90fc5f66525d2UL, 0x328421cf8014d698UL, 0x00fb53a8eb3ec385UL,
-        0xf96857b5aa8f6208UL, 0x012d97822f996bc4UL, 0xd230a30592f25049UL,
-        0x015fdb4fd35c8caaUL, 0xab967fe6b7a9b037UL, 0x01921f0fe6700711UL,
-        0x7db6e69ab68f0d10UL, 0x01c462c078bc41b6UL, 0x85cede1f0314607bUL,
-        0x01f6a65f9a2a3c58UL, 0x7c11ebc1b33cafb5UL, 0x0228e9eb5aa3a2d9UL,
-        0xc2dd9c015a46e767UL, 0x025b2d61ca12e05dUL, 0x8e8d6151676ae94dUL,
-        0x028d70c0f863326cUL, 0x053205a54588f0abUL, 0x02bfb406f580bc10UL,
-        0x556febf4862da970UL, 0x02f1f731d15898f5UL, 0xc3c75f41b6ce7aa8UL,
-        0x03243a3f9bd8f08cUL, 0xad8a2d0c1a9e3a8cUL, 0x03567d2e64f10929UL,
-        0x80c1c97a65cf2291UL, 0x0388bffc3c915b22UL, 0xa8493bf9c07f7765UL,
-        0x03bb02a732aba3f0UL, 0x6b5e1380c7e6bddbUL, 0x03ed452d5732f950UL,
-        0xbfeba221fb9d05beUL, 0x041f878cba1bdc60UL, 0x0ed3c01c030008bbUL,
-        0x0451c9c36b5c4cc3UL, 0xe97857207bc589daUL, 0x04840bcf7aebdbbaUL,
-        0xafc8f71b8eb233eeUL, 0x04b64daef8c3bf4dUL, 0x2617b65f5a2a8f5aUL,
-        0x04e88f5ff4dee562UL, 0xf9f89fb65be2a455UL, 0x051ad0e07f3a06dfUL,
-        0x356ef187634a531dUL, 0x054d122ea7d3bacfUL, 0x9fab71e43d71e2b7UL,
-        0x057f53487eac8977UL, 0x0a9f1c1238fd05d5UL, 0x05b1942c13c6ff80UL,
-        0x8ca56cd8d54b97f0UL, 0x05e3d4d77727c10dUL, 0xa58993a76b3f4ffeUL,
-        0x06161548b8d59ce2UL, 0x4e29cf6e5fed0679UL, 0x0648557de8d99f7eUL,
-        0xf1fc3edb7a0f1757UL, 0x067a9575173f263aUL, 0x51b86c83422cbab4UL,
-        0x06acd52c5413f26dUL, 0x4e68e062eb177e2dUL, 0x06df14a1af683c83UL,
-        0x9c28010f1c93a252UL, 0x071153d3394ec722UL, 0x5bcb8fd41cb1096fUL,
-        0x074392bf01dcf247UL, 0x9ac20c033d7f5cc3UL, 0x0775d163192ace62UL,
-        0xb8654aa824578975UL, 0x07a80fbd8f532f78UL, 0xb00590e675e4e556UL,
-        0x07da4dcc7473c03fUL, 0x46f0804dae5f13baUL, 0x080c8b8dd8ad153dUL,
-        0x1db725856ff8c284UL, 0x083ec8ffcc22bfe5UL, 0xa3f67ad05a5be69eUL,
-        0x087106205efb61b6UL, 0xede5b1068d174beaUL, 0x08a342eda160bf5aUL,
-        0x6aed92d34c17df54UL, 0x08d57f65a37fd3c2UL, 0x7c8c5732d89e910bUL,
-        0x0907bb867588e342UL, 0xecc93966728e412dUL, 0x0939f74e27af8eb2UL,
-        0x437b2dd49d5fca3cUL, 0x096c32baca2ae68bUL, 0xf9a60c93317892c4UL,
-        0x099e6dca6d357dffUL, 0x8a318ba775fd7b04UL, 0x09d0a87b210d7e1fUL,
-        0x5f3d645e787b94f2UL, 0x0a02e2caf5f4b8efUL, 0x9b56007d16d4ad5aUL,
-        0x0a351cb7fc30bc88UL, 0xbdcd0d6bb4b9cd3eUL, 0x0a675640440ae634UL,
-        0x217954ed6093c44cUL, 0x0a998f61ddd0758aUL, 0x55213c653bfb79b7UL,
-        0x0acbc81ad9d29f88UL, 0x4cd34d2751c2e1daUL, 0x0afe00694866a1b4UL,
-        0x6b7029d39efd7682UL, 0x0b30384b39e5d534UL, 0x63a95642f565102fUL,
-        0x0b626fbebeadc1ecUL, 0xefb8391d83d6da18UL, 0x0b94a6c1e7203198UL,
-        0x5f10bfca3d646401UL, 0x0bc6dd52c3a342ebUL, 0xf9530f050886d756UL,
-        0x0bf9136f64a17ca4UL, 0x35bfac0f965612e2UL, 0x0c2b4915da89e0b2UL,
-        0xc6718c1dfd2aa612UL, 0x0c5d7e4435cfff45UL,
-    ];
-
-    // u128 C2u[64]
-    private static ReadOnlySpan<ulong> C2 =>
-    [
-        0xffffffffffffffffUL, 0xffffffffffffffffUL, 0x491a703231e0a12eUL,
-        0xfffffb10b0d19f76UL, 0xec9e2e75cb525f2cUL, 0xffffec42c3773235UL,
-        0x6276b75b91de105eUL, 0xffffd3963882d553UL, 0x3031437d7eccb9dfUL,
-        0xffffb10b10e80e95UL, 0x858425d8b397dee6UL, 0xffff84a14dfbcc6aUL,
-        0x177338053fd93920UL, 0xffff4e58f17465deUL, 0x3a11d60588d8b96eUL,
-        0xffff0e31fd699a85UL, 0x38e310779edfec68UL, 0xfffec42c7454926bUL,
-        0xedd8e1034213f22bUL, 0xfffe7048590fddf8UL, 0x96f351efc65556cfUL,
-        0xfffe1285aed775d8UL, 0xea80aedd6a19710fUL, 0xfffdaae47948bad5UL,
-        0x69fff9ae0dedb047UL, 0xfffd3964bc6275baUL, 0xf3a703b987eca44aUL,
-        0xfffcbe067c84d725UL, 0x928db07a0e70ba36UL, 0xfffc38c9be717763UL,
-        0x8d800bed6653dcbaUL, 0xfffba9ae874b563aUL, 0xb47903f7a19f8ee2UL,
-        0xfffb10b4dc96dabbUL, 0xecc7b9244a48eb19UL, 0xfffa6ddcc439d30aUL,
-        0xfbe18032d0016082UL, 0xfff9c126447b7424UL, 0x90e2d2eaf6da4d1eUL,
-        0xfff90a91640459a1UL, 0x8cc193c5d508e13fUL, 0xfff84a1e29de8571UL,
-        0x89332d07a713477eUL, 0xfff77fcc9d755f99UL, 0x9e4938f661aa140cUL,
-        0xfff6ab9cc695b5e8UL, 0x66c785e86dfbb75fUL, 0xfff5cd8ead6dbbabUL,
-        0x43366df666fd54ffUL, 0xfff4e5a25a8d095bUL, 0xdbb49f29fa872a83UL,
-        0xfff3f3d7d6e49c49UL, 0xe08b96133ecce0bdUL, 0xfff2f82f2bc6d648UL,
-        0x098a31bcda3def20UL, 0xfff1f2a862e77d4eUL, 0x5428ed0647c9e5d1UL,
-        0xfff0e343865bbb13UL, 0x807b6e7a4a723daeUL, 0xffefca00a09a1cb3UL,
-        0xccf344c647917821UL, 0xffeea6dfbc7a9242UL, 0xf0f7cb05bde024f1UL,
-        0xffed79e0e5366e63UL, 0x5657552366961732UL, 0xffec4304266865d9UL,
-        0x9195e99fbca2f10aUL, 0xffeb02498c0c8f12UL, 0x191df31aaa6f7f45UL,
-        0xffe9b7b1228061b6UL, 0x3b57790bf77b6b2dUL, 0xffe8633af682b627UL,
-        0x53aa9423bb0adc21UL, 0xffe704e71533c508UL, 0x3e71f7d99688082aUL,
-        0xffe59cb58c1526b9UL, 0x0be28fbec7cfb8a6UL, 0xffe42aa66909d2d2UL,
-        0xf1ed54343fe7be24UL, 0xffe2aeb9ba561f99UL, 0x7d209f32d42d864eUL,
-        0xffe128ef8e9fc17aUL, 0x008e6ee05573d420UL, 0xffdf9947f4edca6fUL,
-        0x44bd28b8d85b530aUL, 0xffddffc2fca8a970UL, 0x75a8951fc304b914UL,
-        0xffdc5c60b59a29dcUL, 0x4fd8f038449ec436UL, 0xffdaaf212fed72dbUL,
-        0x8c9611f0b1d8f023UL, 0xffd8f8047c2f06beUL, 0x8d3cd437dc7fa9d2UL,
-        0xffd7370aab4cc25eUL, 0x45bd035edb0a65f5UL, 0xffd56c33ce95dc73UL,
-        0x664649b4d541b9c5UL, 0xffd3977ff7bae4e9UL, 0xc42aac754bedcfdeUL,
-        0xffd1b8ef38cdc433UL, 0x01fd552bf146b4a6UL, 0xffcfd081a441ba99UL,
-        0x76f487bb853a6989UL, 0xffcdde374ceb5f7dUL, 0x5595ca3f421ae09cUL,
-        0xffcbe2104600a0a9UL, 0x11b369083a7a62e5UL, 0xffc9dc0ca318c18bUL,
-        0x05c2a6019679e41fUL, 0xffc7cc2c782c5a76UL, 0x579207cfe424dcb7UL,
-        0xffc5b26fd99557ddUL, 0x1c676208aa3be545UL, 0xffc38ed6dc0ef98bUL,
-        0xbc8d54e81d94f831UL, 0xffc1616194b5d1d3UL, 0x965827f33d906c7cUL,
-        0xffbf2a101907c4c5UL, 0xe0aa07fcb29eef39UL, 0xffbce8e27ee40754UL,
-        0xccfed60a91097c48UL, 0xffba9dd8dc8b1e83UL, 0xe907d9a298ab1febUL,
-        0xffb848f3489ede86UL, 0xbfdfce09aea7ac02UL, 0xffb5ea31da2269e5UL,
-        0xbadfe70a1ef51116UL, 0xffb38194a87a3097UL,
     ];
 }

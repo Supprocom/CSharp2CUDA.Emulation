@@ -306,4 +306,50 @@ internal static class SecondPass
     internal static Dint64 Log2(in Dint64 x) => Multiply(Log(x), InverseLn2);
 
     internal static Dint64 Log10(in Dint64 x) => Multiply(Log(x), InverseLn10);
+
+    // sin, cos, sincos, tan, sinpi, cospi
+
+    // sin and cos of reduced + quadrant * pi/2, for |reduced| <= pi/4.
+    private static (Dint64 Sine, Dint64 Cosine) SinCosQuadrant(int quadrant, in Dint64 reduced)
+    {
+        var (sine, cosine) = SinCos(reduced with { Sign = 0 });
+        if (reduced.Sign != 0)
+            sine = sine.Negate();
+        return (quadrant & 3) switch
+        {
+            0 => (sine, cosine),
+            1 => (cosine, sine.Negate()),
+            2 => (sine.Negate(), cosine.Negate()),
+            _ => (cosine.Negate(), sine),
+        };
+    }
+
+    // sin, cos, sincos, tan
+
+    // sin x and cos x, for a finite x.
+    internal static (Dint64 Sine, Dint64 Cosine) SinCosOfRadians(double x)
+    {
+        var (quadrant, reduced) = ReduceHalfPi(Math.Abs(x));
+        var (sine, cosine) = SinCosQuadrant(quadrant, reduced);
+        return (x < 0.0 ? sine.Negate() : sine, cosine);
+    }
+
+    // tan
+
+    // tan x, for a finite x other than zero; no double is a multiple of pi/2, so neither sine nor cosine is zero.
+    internal static Dint64 Tan(double x)
+    {
+        var (sine, cosine) = SinCosOfRadians(x);
+        return Divide(sine, cosine);
+    }
+
+    // sinpi, cospi
+
+    // sin(pi x) and cos(pi x), for |x| < 2^52. What is left next to the nearest multiple of 1/2 is exact.
+    internal static (Dint64 Sine, Dint64 Cosine) SinCosOfHalfTurns(double x)
+    {
+        double halves = Math.Round(2.0 * x), rest = x - (0.5 * halves);
+        var angle = rest == 0.0 ? default : Dint64.Multiply(FromDouble(rest), Pi);
+        return SinCosQuadrant((int)((long)halves & 3), angle);
+    }
 }

@@ -23,7 +23,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// Ported to C# from src/binary64/sincos/sincos.c at commit 441f0ee.
+// ported to C# from src/binary64/sincos/sincos.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
@@ -35,11 +36,6 @@ internal static partial class CoreMathSinCos
         TinyExponent = 0x3ff - 27, // biased exponent of 2^-27
         HugeExponent = 0x3ff + 31, // biased exponent of 2^31
         SpecialExponent = 0x7ff; // biased exponent of infinity and NaN
-
-    // UGG override: UGG7001
-    // Why: below this bound, CORE-MATH's sincos takes the sine's accurate phase for small arguments.
-    private const double
-        SmallBound = 1.52587890625e-05; // 2^-16
 
     internal static void SinCos(double x, out double sine, out double cosine)
     {
@@ -87,18 +83,11 @@ internal static partial class CoreMathSinCos
         const double eps = 1.0122043719688889e-19;
         var lb = sh + (sl - eps);
         var ub = sh + (sl + eps);
-        if (ub == lb)
-        {
-            sine = lb;
-        }
-        else
-        {
-            sine = ax < SmallBound ? CoreMathSin.SmallAccurate(x) : CoreMathTrig.SinAccurate(x);
-        }
+        sine = ub == lb ? lb : CoreMathSin.Undecided(x);
 
         lb = ch + (cl - eps);
         ub = ch + (cl + eps);
-        cosine = ub == lb ? lb : CoreMathTrig.CosAccurate(x);
+        cosine = ub == lb ? lb : CoreMathCos.Undecided(x);
     }
 
     private static void Large(double x, out double sine, out double cosine)
@@ -122,10 +111,10 @@ internal static partial class CoreMathSinCos
         const double eps = 1.088437337221776e-19;
         var lb = sh + (sl - eps);
         var ub = sh + (sl + eps);
-        sine = ub == lb ? lb : CoreMathTrig.SinAccurate(x);
+        sine = ub == lb ? lb : CoreMathSin.Undecided(x);
         lb = ch + (cl - eps);
         ub = ch + (cl + eps);
-        cosine = ub == lb ? lb : CoreMathTrig.CosAccurate(x);
+        cosine = ub == lb ? lb : CoreMathCos.Undecided(x);
     }
 
     // Sine and cosine of pi*i1/2^7 + pi*i2/2^14, each as a high and a low part.

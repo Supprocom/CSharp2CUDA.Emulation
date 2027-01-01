@@ -24,7 +24,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
-// Ported to C# from src/binary64/cospi/cospi.c at commit 441f0ee.
+// ported to C# from src/binary64/cospi/cospi.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
@@ -87,7 +88,7 @@ internal static partial class CoreMathCosPi
         double z = k;
         return CoreMathSinCosPi.TryFast(iq, z, out var result)
             ? result
-            : CoreMathSinCosPi.Refine(iq, z, Exceptions);
+            : Undecided(x);
     }
 
     // x is a multiple of 2^-11 of a half turn.
@@ -123,28 +124,11 @@ internal static partial class CoreMathCosPi
         var p = x2 * ((c[0] + x2 * c[1]) + x4 * (c[2] + x2 * c[3]));
         var lb = (p - eps) + 1;
         var ub = (p + eps) + 1;
-        return lb == ub ? lb : NearZero(x);
+        return lb == ub ? lb : Undecided(x);
     }
 
-    // The accurate phase near zero.
-    private static double NearZero(double x)
-    {
-        var x2 = x * x;
-        var dx2 = Math.FusedMultiplyAdd(x, x, -x2);
-        var cl = TailPoly;
-        var fl = x2 * (cl[0] + x2 * cl[1]);
-        var fh = DoubleDouble.Polynomial(x2, dx2, HeadPoly, ref fl);
-        fh = DoubleDouble.MultiplyNormalized(x2, dx2, fh, fl, out fl);
-        var y0 = DoubleDouble.FastTwoSum(1, fh, out var y1);
-        y1 = DoubleDouble.FastTwoSum(y1, fl, out var y2);
-        var t = BitConverter.DoubleToUInt64Bits(y1);
-        if ((t & (~0UL >> 12)) == 0)
-        {
-            var w = BitConverter.DoubleToUInt64Bits(y2);
-            t = ((w ^ t) >> 63) != 0 ? t - 1 : t + 1;
-            y1 = BitConverter.UInt64BitsToDouble(t);
-        }
-
-        return y0 + y1;
-    }
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.SinCosOfHalfTurns(x).Cosine, out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.CosPi, x);
 }
