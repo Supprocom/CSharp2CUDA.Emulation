@@ -422,7 +422,7 @@ internal static class Float128Operations
             return neg ? NegZeroBits : UInt128.Zero;
         }
 
-        var product = (BigInteger)mx * (BigInteger)my;
+        var product = (BigInteger)mx * my;
         return Round(neg, product, (long)ex + ey, sticky: false);
     }
 
@@ -609,7 +609,7 @@ internal static class Float128Operations
             return negative ? NegZeroBits : UInt128.Zero;
         }
 
-        return Round(negative, (BigInteger)sig, newExp, sticky: false);
+        return Round(negative, sig, newExp, sticky: false);
     }
 
     internal static UInt128 Modf(UInt128 x, out UInt128 iptr)
@@ -683,7 +683,7 @@ internal static class Float128Operations
             return z;
         }
 
-        var prod = (BigInteger)mx * (BigInteger)my;
+        var prod = (BigInteger)mx * my;
         var prodExp = (long)ex + ey;
         if (mz == UInt128.Zero)
         {
