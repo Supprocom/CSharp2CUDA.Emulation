@@ -2,13 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
-/// <summary>
-/// Per-block runtime state backing <see cref="CudaPipelineSharedState"/>.
-/// Uses initial parities consumed = true and produced = false so the first <see cref="Stages"/>
-/// producer acquires proceed without blocking. <see cref="Quit"/> decrements the reference count
-/// and destroys stage barriers only on the last caller returning <see langword="true"/> without
-/// calling <c>arrive_and_drop()</c> on stage barriers.
-/// </summary>
+/// <summary>What the threads of a block share behind a <see cref="CudaPipelineSharedState"/>.</summary>
 internal sealed class PipelineSharedRuntime
 {
     private readonly ClusterRuntime _launch;

@@ -73,6 +73,9 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, 
     /// <summary>Gets or sets whether an unconsumed <c>grid_group</c> arrival token is pending.</summary>
     public bool HasPendingGridArrive { get; set; }
 
+    /// <summary>Gets or sets the last round in which <see cref="ClusterRuntime.CountMiss"/> counted this thread.</summary>
+    public long MissRound { get; set; }
+
     /// <summary>Resets thread state when starting a new block or cluster wave.</summary>
     public void ResetForWave()
     {
@@ -85,9 +88,6 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, 
         GridArriveCount = 0;
         HasPendingGridArrive = false;
     }
-
-    /// <summary>Gets or sets the last round in which <see cref="ClusterRuntime.CountMiss"/> counted this thread.</summary>
-    public long MissRound { get; set; }
 
     /// <summary>Blocks until <see cref="Signal"/> has been called. The caller doesn't hold the runtime lock.</summary>
     public void Wait() => _ = Wait(Timeout.Infinite);

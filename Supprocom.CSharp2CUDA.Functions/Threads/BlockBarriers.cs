@@ -12,6 +12,8 @@ internal sealed class BlockBarriers(ClusterRuntime runtime)
 
     public const uint MaximumExpectedCount = (1u << CountBits) - 1;
 
+    private const uint NanosecondsPerMillisecond = 1_000_000;
+
     private readonly ConcurrentDictionary<nint, BarrierState> _states = new();
 
     /// <summary>Gets the barriers of the block that the calling thread runs in.</summary>
@@ -174,7 +176,7 @@ internal sealed class BlockBarriers(ClusterRuntime runtime)
     private bool Sleep(BarrierState state, uint maxSleepNanosec, Func<bool> ready)
     {
         var thread = CudaThread.Current;
-        var milliseconds = (int)(maxSleepNanosec / (uint)TimeSpan.FromMilliseconds(1).TotalNanoseconds);
+        var milliseconds = (int)(maxSleepNanosec / NanosecondsPerMillisecond);
         if (milliseconds > 0 && runtime.TryWait(thread, milliseconds, ready))
         {
             ThrowIfInvalid(state);

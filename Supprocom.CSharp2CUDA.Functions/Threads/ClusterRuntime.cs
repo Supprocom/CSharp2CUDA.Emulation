@@ -631,6 +631,7 @@ internal sealed class ClusterRuntime
 
             var block = thread.Block;
             _live--;
+            CountProgress();
             block.MarkThreadExited(thread);
             block.ClusterState.MarkThreadExited();
 
@@ -648,7 +649,6 @@ internal sealed class ClusterRuntime
                 return !_finished;
             }
 
-            CountProgress();
             thread.WaitsFor = _nextWave;
             _nextWave.Arrived.Add(thread);
             StopIfDeadlocked();
