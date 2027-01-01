@@ -366,8 +366,21 @@ public sealed unsafe class TextureLevelTests
             // Direction (1, 0, 0): face 0, m = 1, s = -z, t = -y. dx = (0, 0, 1) -> ds = -1, dt = 0; px = (-1 * 4) / 2 = -2 -> rho2 = 4 -> L = 1.
             Assert.Equal(0x40400000U, BitConverter.SingleToUInt32Bits(texCubemapLod<float>(cubeTex, 1.0f, 0.0f, 0.0f, 1.0f)));
             Assert.Equal(0x40400000U, BitConverter.SingleToUInt32Bits(texCubemapGrad<float>(cubeTex, 1.0f, 0.0f, 0.0f, new float4 { z = 1.0f }, default)));
-            // Direction (1, 1, 0): face 0, m = 1, s = 0, t = -1. dx.x = 4 is ignored because d(m) is omitted, so L = 1 (not > 2).
-            Assert.Equal(0x40400000U, BitConverter.SingleToUInt32Bits(texCubemapGrad<float>(cubeTex, 1.0f, 1.0f, 0.0f, new float4 { x = 4.0f, z = 1.0f }, default)));
+            // Direction (1, 1, 0): face 0, m = 1, s = 0, t = -1. dx = (4, 0, 1) -> ds = -1, dt = 0, dm = 4. By the quotient rule
+            // the step in texels is (-1 - 0 * 4, 0 + 1 * 4) * 4 / 2 = (-2, 8) -> rho2 = 68 -> L = 3.04, so the last level.
+            Assert.Equal(9.0f, texCubemapGrad<float>(cubeTex, 1.0f, 1.0f, 0.0f, new float4 { x = 4.0f, z = 1.0f }, default));
+            // Direction (-1, 0.5, 0): face 1, m = 1, s = 0, t = -0.5. dx = (2, 1, 0) -> ds = 0, dt = -1, dm = -2, so the step is
+            // (0, -1 - 0.5 * 2) * 2 = (0, -4) -> L = 2. Without dm it would be 1, and with the other sign of dm no step at all.
+            Assert.Equal(9.0f, texCubemapGrad<float>(cubeTex, -1.0f, 0.5f, 0.0f, new float4 { x = 2.0f, y = 1.0f }, default));
+            // On every face: a step along the direction itself stays at the same point of the face.
+            foreach (var (x, y, z) in new[]
+            {
+                (1.0f, 0.5f, 0.25f), (-1.0f, 0.5f, 0.25f), (0.5f, 1.0f, 0.25f), (0.5f, -1.0f, 0.25f), (0.5f, 0.25f, 1.0f), (0.5f, 0.25f, -1.0f),
+            })
+            {
+                var along = new float4 { x = 4.0f * x, y = 4.0f * y, z = 4.0f * z };
+                Assert.Equal(1.0f, texCubemapGrad<float>(cubeTex, x, y, z, along, along));
+            }
         }
         finally
         {
@@ -387,6 +400,7 @@ public sealed unsafe class TextureLevelTests
             Assert.Equal(0x40400000U, BitConverter.SingleToUInt32Bits(texCubemapLayeredGrad<float>(layeredCubeTex, 1.0f, 0.0f, 0.0f, 0, new float4 { z = 1.0f }, default)));
             Assert.Equal(BitConverter.SingleToUInt32Bits(103.0f), BitConverter.SingleToUInt32Bits(texCubemapLayeredLod<float>(layeredCubeTex, 1.0f, 0.0f, 0.0f, 1, 1.0f)));
             Assert.Equal(BitConverter.SingleToUInt32Bits(103.0f), BitConverter.SingleToUInt32Bits(texCubemapLayeredGrad<float>(layeredCubeTex, 1.0f, 0.0f, 0.0f, 1, new float4 { z = 1.0f }, default)));
+            Assert.Equal(109.0f, texCubemapLayeredGrad<float>(layeredCubeTex, -1.0f, 0.5f, 0.0f, 1, new float4 { x = 2.0f, y = 1.0f }, default));
         }
         finally
         {
