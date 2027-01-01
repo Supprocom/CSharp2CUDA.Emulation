@@ -1,4 +1,3 @@
-using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
@@ -20,45 +19,37 @@ internal static class ExactRounding
         Down,
     }
 
-    private static readonly ulong SingleInfinity = BitConverter.SingleToUInt32Bits(float.PositiveInfinity);
-    private static readonly ulong DoubleInfinity = BitConverter.DoubleToUInt64Bits(double.PositiveInfinity);
-
     public static float ToSingle(bool negative, UInt128 significand, int exponent, bool sticky, Mode mode)
     {
-        var magnitude = Round(negative, significand, exponent, sticky, mode, float.Epsilon, SingleInfinity);
-        return BitConverter.UInt32BitsToSingle((uint)magnitude | (negative ? 0x80000000U : 0U));
+        var magnitude = Round(BinaryFormat.Single, negative, significand, exponent, sticky, mode);
+        return BitConverter.UInt32BitsToSingle((uint)(magnitude | (negative ? BinaryFormat.Single.SignBit : 0UL)));
     }
 
     public static double ToDouble(bool negative, UInt128 significand, int exponent, bool sticky, Mode mode)
     {
-        var magnitude = Round(negative, significand, exponent, sticky, mode, double.Epsilon, DoubleInfinity);
-        return BitConverter.UInt64BitsToDouble(magnitude | (negative ? 0x8000000000000000UL : 0UL));
+        var magnitude = Round(BinaryFormat.Double, negative, significand, exponent, sticky, mode);
+        return BitConverter.UInt64BitsToDouble(magnitude | (negative ? BinaryFormat.Double.SignBit : 0UL));
     }
 
     /// <summary>Splits a finite double into its sign and |x| = significand * 2^exponent.</summary>
     public static (bool Negative, ulong Significand, int Exponent) Split(double x)
     {
         var bits = BitConverter.DoubleToUInt64Bits(x);
-        var stored = Precision<double>() - 1;
+        var stored = BinaryFormat.Double.Precision - 1;
 
         // The exponent field of infinity has every bit set, so it is also the field's mask.
-        var field = (int)((bits >> stored) & (DoubleInfinity >> stored));
+        var field = (int)((bits >> stored) & (BinaryFormat.Double.InfinityBits >> stored));
         var fraction = bits & ((1UL << stored) - 1);
-        var smallest = Math.ILogB(double.Epsilon);
+        var smallest = BinaryFormat.Double.MinSubnormalExponent;
         return field == 0
             ? (double.IsNegative(x), fraction, smallest)
             : (double.IsNegative(x), fraction | (1UL << stored), smallest + field - 1);
     }
 
-    // The number of bits of the significand, with the leading one that isn't stored.
-    private static int Precision<T>()
-        where T : IBinaryFloatingPointIeee754<T> =>
-        T.Pi.GetSignificandBitLength();
-
-    // The bit pattern, without the sign, of the rounded magnitude in the format with the given precision.
-    private static ulong Round<T>(
-        bool negative, UInt128 significand, int exponent, bool sticky, Mode mode, T smallest, ulong infinity)
-        where T : IBinaryFloatingPointIeee754<T>
+    /// <summary>The bit pattern, without the sign, of the rounded magnitude in the given format.</summary>
+    /// <remarks><c>tiesAway</c> turns NearestEven into rounding ties away from zero.</remarks>
+    public static ulong Round(
+        in BinaryFormat format, bool negative, UInt128 significand, int exponent, bool sticky, Mode mode, bool tiesAway = false)
     {
         if (significand == 0 && !sticky)
         {
@@ -66,8 +57,9 @@ internal static class ExactRounding
         }
 
         // The exponent of the last bit the result keeps; denormals stop it at the format's smallest number.
-        var precision = Precision<T>();
-        var minimum = T.ILogB(smallest);
+        var precision = format.Precision;
+        var minimum = format.MinSubnormalExponent;
+        var infinity = format.InfinityBits;
         var length = (Unsafe.SizeOf<UInt128>() * 8) - (int)UInt128.LeadingZeroCount(significand);
         var quantum = Math.Max(exponent + length - precision, minimum);
         var shift = quantum - exponent;
@@ -93,7 +85,7 @@ internal static class ExactRounding
 
         var away = mode switch
         {
-            Mode.NearestEven => half && (rest || (kept & 1) != 0),
+            Mode.NearestEven => half && (tiesAway || rest || (kept & 1) != 0),
             Mode.Up => !negative && (half || rest),
             Mode.Down => negative && (half || rest),
             _ => false,

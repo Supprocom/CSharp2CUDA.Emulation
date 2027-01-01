@@ -629,7 +629,7 @@ public static partial class ct
                 var idxC = baseC + (i * n) + j;
                 if (isFloat)
                 {
-                    var exact = default(TileExact);
+                    var exact = default(ExactSum);
                     exact.Add(TileArithmetic.ToDouble(acc[idxC]));
                     for (var p = 0; p < k; p++)
                     {
@@ -685,7 +685,7 @@ public static partial class ct
             for (var j = 0; j < n; j++)
             {
                 var idxC = baseC + (i * n) + j;
-                var exact = default(TileExact);
+                var exact = default(ExactSum);
                 exact.Add(TileArithmetic.ToDouble(acc[idxC]));
                 for (var p = 0; p < k; p++)
                 {

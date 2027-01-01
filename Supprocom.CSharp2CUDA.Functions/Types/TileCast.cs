@@ -150,7 +150,7 @@ internal static class TileCast
 
     private static TDst ConvertToBinaryFloat<TSrc, TDst>(TSrc value, rounding_mode mode, bool saturate)
     {
-        var exact = default(TileExact);
+        var exact = default(ExactSum);
         if (typeof(TSrc) == typeof(long))
         {
             var v = As<TSrc, long>(value);
@@ -173,9 +173,9 @@ internal static class TileCast
         return As<Tf32, TDst>(exact.ToTf32(mode, saturate));
     }
 
-    private static TileExact ExactFromInt128(long value)
+    private static ExactSum ExactFromInt128(long value)
     {
-        var exact = default(TileExact);
+        var exact = default(ExactSum);
         if (value == 0)
         {
             exact.Add(0.0);
@@ -190,9 +190,9 @@ internal static class TileCast
         return exact;
     }
 
-    private static TileExact ExactFromUInt64(ulong value)
+    private static ExactSum ExactFromUInt64(ulong value)
     {
-        var exact = default(TileExact);
+        var exact = default(ExactSum);
         if (value == 0)
         {
             exact.Add(0.0);

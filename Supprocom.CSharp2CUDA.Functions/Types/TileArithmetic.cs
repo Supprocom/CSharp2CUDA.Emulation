@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 using Supprocom.CSharp2CUDA.Functions.CoreMath.Single;
 
@@ -6,6 +7,20 @@ namespace Supprocom.CSharp2CUDA.Functions;
 
 internal static class TileArithmetic
 {
+    // UGG override: UGG7001
+    // Why: these are the fixed BFloat16, binary32 and TF32 sign, magnitude and normal-threshold bit patterns.
+    private const ushort
+        BFloat16SignBits = 0x8000,
+        BFloat16MagMask = 0x7FFF,
+        BFloat16MinNormal = 0x0080;
+
+    // UGG override: UGG7001
+    // Why: these are the fixed TF32 sign, magnitude and normal-threshold bit patterns.
+    private const uint
+        FloatSignBits = 0x80000000U,
+        FloatMagMask = 0x7FFFFFFFU,
+        Tf32MinNormal = 0x00800000U;
+
     internal enum BitOpKind
     {
         And,
@@ -252,7 +267,53 @@ internal static class TileArithmetic
 
     internal static T BitOp<T>(T a, T b, BitOpKind kind) => Numbers<T>.Of.Bits(a, b, kind);
 
-    internal static T RoundExactSum<T>(TileExact exact, rounding_mode mode)
+    internal static T FlushSubnormal<T>(T value, subnormals_rounding_mode subnormals)
+    {
+        if (subnormals != subnormals_rounding_mode.round_subnormals_to_zero)
+        {
+            return value;
+        }
+
+        if (typeof(T) == typeof(double) && value is double d)
+        {
+            var r = double.IsSubnormal(d) ? (double.IsNegative(d) ? -0.0 : 0.0) : d;
+            return Unsafe.BitCast<double, T>(r);
+        }
+
+        if (typeof(T) == typeof(float) && value is float f)
+        {
+            var r = float.IsSubnormal(f) ? (float.IsNegative(f) ? -0.0f : 0.0f) : f;
+            return Unsafe.BitCast<float, T>(r);
+        }
+
+        if (typeof(T) == typeof(Half) && value is Half h)
+        {
+            var r = Half.IsSubnormal(h) ? (Half.IsNegative(h) ? Half.NegativeZero : Half.Zero) : h;
+            return Unsafe.BitCast<Half, T>(r);
+        }
+
+        if (typeof(T) == typeof(BFloat16) && value is BFloat16 bf)
+        {
+            var mag = bf.Bits & BFloat16MagMask;
+            if (mag != 0 && mag < BFloat16MinNormal)
+            {
+                return Unsafe.BitCast<BFloat16, T>(new BFloat16((ushort)(bf.Bits & BFloat16SignBits)));
+            }
+        }
+
+        if (typeof(T) == typeof(Tf32) && value is Tf32 tf)
+        {
+            var mag = tf._bits & FloatMagMask;
+            if (mag != 0 && mag < Tf32MinNormal)
+            {
+                return Unsafe.BitCast<Tf32, T>(Unsafe.BitCast<uint, Tf32>(tf._bits & FloatSignBits));
+            }
+        }
+
+        return value;
+    }
+
+    internal static T RoundExactSum<T>(ExactSum exact, rounding_mode mode)
     {
         if (typeof(T) == typeof(double)) return As<double, T>(exact.ToDouble(mode));
         if (typeof(T) == typeof(float)) return As<float, T>(exact.ToSingle(mode));

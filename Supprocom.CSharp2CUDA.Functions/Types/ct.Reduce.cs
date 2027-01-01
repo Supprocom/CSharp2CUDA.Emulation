@@ -179,7 +179,7 @@ public static partial class ct
     {
         if (isFloat)
         {
-            var exact = default(TileExact);
+            var exact = default(ExactSum);
             for (var k = 0; k < extent; k++)
             {
                 coords[axis] = k;
@@ -211,7 +211,7 @@ public static partial class ct
         subnormals_rounding_mode subnormals)
         where S : struct, IShape
     {
-        var exact = default(TileExact);
+        var exact = default(ExactSum);
         var intAcc = TileArithmetic.ZeroUnchecked<T>();
         for (var k = 0; k < extent; k++)
         {
@@ -219,10 +219,10 @@ public static partial class ct
             var idx = TileShape.LinearIndex(coords, strides);
             if (isFloat)
             {
-                var v = TileExact.FlushSubnormal(x[idx], subnormals);
+                var v = TileArithmetic.FlushSubnormal(x[idx], subnormals);
                 exact.Add(TileArithmetic.ToDouble(v));
                 var rounded = TileArithmetic.RoundExactSum<T>(exact, rounding);
-                result[idx] = TileExact.FlushSubnormal(rounded, subnormals);
+                result[idx] = TileArithmetic.FlushSubnormal(rounded, subnormals);
             }
             else
             {
@@ -251,12 +251,12 @@ public static partial class ct
             var idx = TileShape.LinearIndex(coords, strides);
             if (isFloat)
             {
-                var exact = default(TileExact);
-                var a = TileExact.FlushSubnormal(acc, subnormals);
-                var b = TileExact.FlushSubnormal(x[idx], subnormals);
+                var exact = default(ExactSum);
+                var a = TileArithmetic.FlushSubnormal(acc, subnormals);
+                var b = TileArithmetic.FlushSubnormal(x[idx], subnormals);
                 exact.AddProduct(TileArithmetic.ToDouble(a), TileArithmetic.ToDouble(b));
                 var rounded = TileArithmetic.RoundExactSum<T>(exact, rounding);
-                acc = TileExact.FlushSubnormal(rounded, subnormals);
+                acc = TileArithmetic.FlushSubnormal(rounded, subnormals);
             }
             else
             {
