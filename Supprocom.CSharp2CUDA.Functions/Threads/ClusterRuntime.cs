@@ -281,27 +281,40 @@ internal sealed class ClusterRuntime
     /// </remarks>
     public void CountMiss(CudaThread thread, string call, EndsBy endsBy)
     {
-        if (thread.MissRound != Volatile.Read(ref _missRound))
+        var mayGiveUp = endsBy == EndsBy.Outside;
+        if (thread.MissRound != Volatile.Read(ref _missRound) || (mayGiveUp && !Volatile.Read(ref _spinMayGiveUp)))
         {
             lock (Gate)
             {
-                thread.MissRound = _missRound;
-                _missed++;
-                _spinMayGiveUp |= endsBy == EndsBy.Outside;
-                if (_missed + _waiting == _live && _failure is null)
+                _spinMayGiveUp |= mayGiveUp;
+                if (thread.MissRound != _missRound)
                 {
-                    _missRound++;
-                    _missed = 0;
-                    if (++_roundsWithoutProgress == SpinLimit && !ReleaseCoalescedMeetings() && _waitingForOutside == 0
-                        && !_spinMayGiveUp)
-                    {
-                        Stop(BuildDeadlock($"every other thread spins on {call}, {SpinLimit} times without progress"));
-                    }
+                    thread.MissRound = _missRound;
+                    _missed++;
+                    EndRoundIfEveryThreadMissed(call);
                 }
             }
         }
 
         ThrowIfStopped();
+    }
+
+    private void EndRoundIfEveryThreadMissed(string call)
+    {
+        if (_missed + _waiting != _live || _failure is not null)
+        {
+            return;
+        }
+
+        _missRound++;
+        _missed = 0;
+        if (++_roundsWithoutProgress == SpinLimit
+            && !ReleaseCoalescedMeetings()
+            && _waitingForOutside == 0
+            && !_spinMayGiveUp)
+        {
+            Stop(BuildDeadlock($"every other thread spins on {call}, {SpinLimit} times without progress"));
+        }
     }
 
     public void CompleteCoalescedMeetings(ThreadBlock block, int warp)

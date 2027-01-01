@@ -429,6 +429,35 @@ public sealed class PipelineTests
         Assert.Equal(3, falseCount);
     }
 
+    [Fact]
+    public async Task AProducerGetsItsStageBackWhenTheOnlyConsumerQuits()
+    {
+        var launch = Task.Run(() => CudaCalls.launch(1, 2, () =>
+        {
+            var isProducer = CudaCalls.threadIdx.x == 0;
+            ref var state = ref CudaCalls.shared<CudaPipelineSharedState>("state");
+            if (isProducer)
+            {
+                state = new CudaPipelineSharedState(1);
+            }
+
+            CudaCalls.__syncthreads();
+            var role = isProducer ? pipeline_role.producer : pipeline_role.consumer;
+            var pipe = CudaCalls.make_pipeline(new BlockTestGroup(CudaCalls.blockDim.x), ref state, role);
+            CudaCalls.__syncthreads();
+            if (isProducer)
+            {
+                pipe.producer_acquire();
+                pipe.producer_commit();
+                pipe.producer_acquire();
+                pipe.producer_commit();
+            }
+
+            _ = pipe.quit();
+        }));
+        await launch.WaitAsync(TimeSpan.FromSeconds(60));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

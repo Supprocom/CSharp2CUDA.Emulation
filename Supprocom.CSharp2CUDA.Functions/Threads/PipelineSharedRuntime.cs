@@ -135,7 +135,7 @@ internal sealed class PipelineSharedRuntime
             {
                 for (var stage = 0; stage < Stages; stage++)
                 {
-                    if (_produced[stage].Drop(Arrivals(head, stage)))
+                    if (_produced[stage].Drop(Arrivals(head, stage), completesAlone: false))
                     {
                         _committedCount++;
                     }
@@ -146,7 +146,7 @@ internal sealed class PipelineSharedRuntime
             {
                 for (var stage = 0; stage < Stages; stage++)
                 {
-                    _ = _consumed[stage].Drop(Arrivals(tail, stage));
+                    _ = _consumed[stage].Drop(Arrivals(tail, stage), completesAlone: true);
                 }
             }
 
@@ -197,9 +197,13 @@ internal sealed class PipelineSharedRuntime
 
         /// <summary>
         /// Leaves the barrier after <paramref name="arrivals"/> arrivals and returns whether that completed the phase.
-        /// A phase that nobody has arrived at stays open, because there is nothing in its stage to read.
         /// </summary>
-        public bool Drop(long arrivals)
+        /// <param name="arrivals">How often the caller has arrived here.</param>
+        /// <param name="completesAlone">
+        /// Whether the last one to leave completes a phase that nobody has arrived at. It frees a stage for the
+        /// producers, but a stage that nobody wrote has nothing to read.
+        /// </param>
+        public bool Drop(long arrivals, bool completesAlone)
         {
             var hasArrived = arrivals > Phase;
             var someoneArrived = Pending < Expected;
@@ -210,7 +214,7 @@ internal sealed class PipelineSharedRuntime
             }
 
             Pending--;
-            if (Pending != 0 || !someoneArrived)
+            if (Pending != 0 || !(someoneArrived || completesAlone))
             {
                 return false;
             }

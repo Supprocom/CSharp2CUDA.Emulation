@@ -4,6 +4,8 @@ using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
+public static partial class CudaCalls
+{
     /// <summary>Reads a value of type <typeparamref name="T"/> from a 1D surface object at byte offset <paramref name="x"/>.</summary>
     /// <remarks>
     /// <para><paramref name="x"/> must be a multiple of <c>sizeof(T)</c> in every boundary mode, otherwise <see cref="ArgumentException"/> is thrown.</para>
