@@ -13,7 +13,8 @@ public static partial class ct
     private const int
         BroadcastBatch = 1,
         BatchedRank = 3,
-        DefaultStep = 1;
+        DefaultStep = 1,
+        BitsPerByte = 8;
 
     [ThreadStatic]
     private static TileLaunchContext? s_context;
@@ -249,20 +250,24 @@ public static partial class ct
         return new tile<T, SR>(result);
     }
 
-    /// <summary>Returns a copy of <paramref name="destination"/> with <paramref name="source"/> spliced at <paramref name="offsets"/>.</summary>
+    /// <summary>Returns a copy of <paramref name="destination"/> with one partition overwritten by <paramref name="source"/>.</summary>
     /// <remarks>
-    /// <para>Result: exact (throws <see cref="ArgumentOutOfRangeException"/> if <paramref name="source"/> extends beyond <paramref name="destination"/>).</para>
+    /// <para>
+    /// Result: exact. <paramref name="destination"/> is divided into partitions of the shape of <paramref name="source"/>, and
+    /// <c>indices[d]</c> is the zero-based partition number in dimension <c>d</c> (element <c>indices[d] * extent</c>).
+    /// Throws <see cref="ArgumentOutOfRangeException"/> for a partition outside <paramref name="destination"/> (undefined in CUDA).
+    /// </para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::insert</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::insert")]
-    public static tile<T, SDst> insert<T, SDst, SSrc>(in tile<T, SDst> destination, in tile<T, SSrc> source, params int[] offsets)
+    public static tile<T, SDst> insert<T, SDst, SSrc>(in tile<T, SDst> destination, in tile<T, SSrc> source, params int[] indices)
         where SDst : struct, IShape
         where SSrc : struct, IShape
     {
-        ArgumentNullException.ThrowIfNull(offsets);
+        ArgumentNullException.ThrowIfNull(indices);
         var dstDims = TileShape.Dims<SDst>();
         var srcDims = TileShape.Dims<SSrc>();
-        ValidateInsertOffsets(dstDims, srcDims, offsets);
+        ValidateInsertIndices(dstDims, srcDims, indices);
         var result = destination.CopyData();
         var dstStrides = TileShape.Strides(dstDims);
         var srcCoords = new int[srcDims.Length];
@@ -273,7 +278,7 @@ public static partial class ct
             TileShape.Unravel(i, srcDims, srcCoords);
             for (var k = 0; k < dstDims.Length; k++)
             {
-                dstCoords[k] = srcCoords[k] + offsets[k];
+                dstCoords[k] = (indices[k] * srcDims[k]) + srcCoords[k];
             }
 
             result[TileShape.LinearIndex(dstCoords, dstStrides)] = source[i];
@@ -284,7 +289,10 @@ public static partial class ct
 
     /// <summary>Reinterprets and repacks elements of <paramref name="source"/> along <paramref name="axis"/> in little-endian bit order.</summary>
     /// <remarks>
-    /// <para>Result: exact bit pattern repack along <paramref name="axis"/> (supports 4-, 6-, 8-, 16-, 32-, and 64-bit elements).</para>
+    /// <para>Result: exact bit pattern repack along <paramref name="axis"/> (supports 1-bit <see cref="bool"/> and 4-, 6-, 8-, 16-, 32-, and
+    /// 64-bit elements; the less significant bits come first, so one byte gives eight <see cref="bool"/> elements).
+    /// Throws <see cref="ArgumentException"/> if the bits along <paramref name="axis"/> differ, or do not fill whole bytes
+    /// while the element types differ.</para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::repack</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::repack")]
@@ -298,6 +306,11 @@ public static partial class ct
         var inBits = TileCast.BitWidth<TIn>();
         var outBits = TileCast.BitWidth<TOut>();
         ValidateRepackShapes(inDims, outDims, axis, inBits, outBits);
+        if (typeof(TIn) != typeof(TOut) && inDims[axis] * inBits % BitsPerByte != 0)
+        {
+            throw new ArgumentException("repack between element types needs whole bytes along the axis.", nameof(axis));
+        }
+
         var result = new TOut[TileShape.Count<SOut>()];
         var inStrides = TileShape.Strides(inDims);
         var outStrides = TileShape.Strides(outDims);
@@ -455,18 +468,18 @@ public static partial class ct
         return result;
     }
 
-    private static void ValidateInsertOffsets(int[] dstDims, int[] srcDims, int[] offsets)
+    private static void ValidateInsertIndices(int[] dstDims, int[] srcDims, int[] indices)
     {
-        if (dstDims.Length != srcDims.Length || offsets.Length != dstDims.Length)
+        if (dstDims.Length != srcDims.Length || indices.Length != dstDims.Length)
         {
-            throw new ArgumentException("insert requires matching tile and offset ranks.", nameof(offsets));
+            throw new ArgumentException("insert requires matching tile and index ranks.", nameof(indices));
         }
 
         for (var k = 0; k < dstDims.Length; k++)
         {
-            if (offsets[k] < 0 || (long)offsets[k] + srcDims[k] > dstDims[k])
+            if (indices[k] < 0 || indices[k] >= dstDims[k] / srcDims[k])
             {
-                throw new ArgumentOutOfRangeException(nameof(offsets), offsets[k], $"insert range on axis {k} exceeds destination extent.");
+                throw new ArgumentOutOfRangeException(nameof(indices), indices[k], $"insert partition on axis {k} is outside the destination.");
             }
         }
     }
@@ -645,8 +658,8 @@ public static partial class ct
                     var sum = acc[idxC];
                     for (var p = 0; p < k; p++)
                     {
-                        var pa = TileCast.Convert<TIn, T>(a[baseA + (i * k) + p], rounding_mode.round_toward_zero, saturation_mode.saturate_none);
-                        var pb = TileCast.Convert<TIn, T>(b[baseB + (p * n) + j], rounding_mode.round_toward_zero, saturation_mode.saturate_none);
+                        var pa = TileCast.Convert<TIn, T>(a[baseA + (i * k) + p]);
+                        var pb = TileCast.Convert<TIn, T>(b[baseB + (p * n) + j]);
                         sum = TileArithmetic.Add(sum, TileArithmetic.Mul(pa, pb));
                     }
 

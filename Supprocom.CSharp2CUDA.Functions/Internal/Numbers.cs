@@ -49,8 +49,7 @@ internal static class Numbers
             return (a > TInteger.Zero) == (b > TInteger.Zero) && Mod(a, b) != TInteger.Zero ? q + TInteger.One : q;
         }
 
-        // Only signed types negate; the others throw as the base does.
-        internal override TInteger Negate(TInteger a) => TInteger.IsNegative(TInteger.MinValue) ? TInteger.Zero - a : base.Negate(a);
+        internal override TInteger Negate(TInteger a) => TInteger.Zero - a;
 
         internal override TInteger One() => TInteger.One;
 

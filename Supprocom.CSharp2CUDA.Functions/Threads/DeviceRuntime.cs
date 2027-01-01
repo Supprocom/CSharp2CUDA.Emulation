@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -28,7 +28,7 @@ internal static unsafe class DeviceRuntime
         EventInterprocessFlag = 0x04;
 
     // UGG override: UGG7001
-    // Why: these are fixed compute capability 9.0 device limits, runtime version, and parameter buffer alignment from device-runtime.txt.
+    // Why: these are fixed compute capability 9.0 device limits, runtime version, and parameter buffer alignment from the CUDA Runtime API and the CUDA C++ Programming Guide, "Compute Capabilities".
     public const int
         MaxThreadsPerBlock = 1024,
         MaxBlockDimX = 1024,
@@ -54,13 +54,17 @@ internal static unsafe class DeviceRuntime
         WarpRoundGranularity = 32;
 
     // UGG override: UGG7001
-    // Why: CUDA's device heap aligns every allocation to at least 16 bytes, matching DeviceHeap.MinimumAlignment.
-    public const nuint HeapMinimumAlignment = 16;
+    // Why: the CUDA C++ Programming Guide says memory from the runtime API's allocation routines is always aligned to at least 256 bytes.
+    private const nuint HostAllocationAlignment = 256;
 
     private static readonly AsyncLocal<GridRuntimeState?> CurrentGrid = new();
     private static readonly ConcurrentDictionary<nuint, byte> ParameterBuffers = new();
+    private static readonly ConcurrentDictionary<nuint, byte> HostAllocations = new();
     private static readonly Lock DirectOutputGate = new();
     private static readonly Lock ErrorOutputGate = new();
+
+    // The streams and events made outside a launch. It is never a launch's state, so CurrentGrid never holds it.
+    private static readonly GridRuntimeState Host = GridRuntimeState.CreateRoot(TextWriter.Null);
 
     [ThreadStatic]
     private static int _hostLastError;
@@ -138,13 +142,41 @@ internal static unsafe class DeviceRuntime
 
     public static void* AllocateParameterBuffer(nuint size)
     {
-        var address = DeviceHeap.Allocate(size, ParameterBufferAlignment);
+        var address = DeviceHeap.Shared.Allocate(size, ParameterBufferAlignment);
         if (address != 0)
         {
             ParameterBuffers[address] = 0;
         }
 
         return (void*)address;
+    }
+
+    // cudaMalloc's memory, which is no part of the heap of the kernels' malloc.
+    public static void* AllocateHostMemory(nuint size)
+    {
+        void* pointer;
+        try
+        {
+            pointer = NativeMemory.AlignedAlloc(size, HostAllocationAlignment);
+        }
+        catch (OutOfMemoryException)
+        {
+            return null;
+        }
+
+        HostAllocations[(nuint)pointer] = 0;
+        return pointer;
+    }
+
+    public static bool TryFreeHostMemory(nuint address)
+    {
+        if (!HostAllocations.TryRemove(address, out _))
+        {
+            return false;
+        }
+
+        NativeMemory.AlignedFree((void*)address);
+        return true;
     }
 
     public static void WritePrintf(string text)
@@ -258,7 +290,7 @@ internal static unsafe class DeviceRuntime
         nuint? known = limit switch
         {
             cudaLimit.cudaLimitPrintfFifoSize => PrintfFifoSize,
-            cudaLimit.cudaLimitMallocHeapSize => (nuint)DeviceHeap.LimitBytes,
+            cudaLimit.cudaLimitMallocHeapSize => (nuint)DeviceHeap.Shared.LimitBytes,
             cudaLimit.cudaLimitDevRuntimePendingLaunchCount => PendingLaunchLimit,
             _ => null,
         };
@@ -278,8 +310,9 @@ internal static unsafe class DeviceRuntime
             return Fail(cudaError_t.cudaErrorInvalidValue);
         }
 
-        DeviceHeap.LimitBytes = (long)value;
-        return (int)cudaError_t.cudaSuccess;
+        return DeviceHeap.Shared.TrySetLimit((long)value)
+            ? (int)cudaError_t.cudaSuccess
+            : Fail(cudaError_t.cudaErrorInvalidValue);
     }
 
     public static int CreateStream(out cudaStream_t stream, uint flags)
@@ -291,13 +324,13 @@ internal static unsafe class DeviceRuntime
         }
 
         var created = new cudaStream_t(NextHandleId());
-        _ = GetOrCreateGrid().Streams.TryAdd(created.Handle, 0);
+        _ = CurrentOrHostGrid().Streams.TryAdd(created.Handle, 0);
         stream = created;
         return (int)cudaError_t.cudaSuccess;
     }
 
     public static int DestroyStream(cudaStream_t stream) =>
-        GetOrCreateGrid().Streams.TryRemove(stream.Handle, out _)
+        CurrentOrHostGrid().Streams.TryRemove(stream.Handle, out _)
             ? (int)cudaError_t.cudaSuccess
             : Fail(cudaError_t.cudaErrorInvalidResourceHandle);
 
@@ -308,7 +341,7 @@ internal static unsafe class DeviceRuntime
             return Fail(cudaError_t.cudaErrorInvalidValue);
         }
 
-        var grid = GetOrCreateGrid();
+        var grid = CurrentOrHostGrid();
         return IsValidRuntimeStream(grid, stream) && grid.Events.ContainsKey(eventHandle.Handle)
             ? (int)cudaError_t.cudaSuccess
             : Fail(cudaError_t.cudaErrorInvalidResourceHandle);
@@ -324,26 +357,26 @@ internal static unsafe class DeviceRuntime
         }
 
         var created = new cudaEvent_t(NextHandleId());
-        _ = GetOrCreateGrid().Events.TryAdd(created.Handle, 0);
+        _ = CurrentOrHostGrid().Events.TryAdd(created.Handle, 0);
         eventHandle = created;
         return (int)cudaError_t.cudaSuccess;
     }
 
     public static int RecordEvent(cudaEvent_t eventHandle, cudaStream_t stream)
     {
-        var grid = GetOrCreateGrid();
+        var grid = CurrentOrHostGrid();
         return grid.Events.ContainsKey(eventHandle.Handle) && IsValidRuntimeStream(grid, stream)
             ? (int)cudaError_t.cudaSuccess
             : Fail(cudaError_t.cudaErrorInvalidResourceHandle);
     }
 
     public static int DestroyEvent(cudaEvent_t eventHandle) =>
-        GetOrCreateGrid().Events.TryRemove(eventHandle.Handle, out _)
+        CurrentOrHostGrid().Events.TryRemove(eventHandle.Handle, out _)
             ? (int)cudaError_t.cudaSuccess
             : Fail(cudaError_t.cudaErrorInvalidResourceHandle);
 
     public static bool IsValidRuntimeStream(cudaStream_t stream) =>
-        IsValidRuntimeStream(GetOrCreateGrid(), stream);
+        IsValidRuntimeStream(CurrentOrHostGrid(), stream);
 
     public static bool IsGraphLaunchStream(cudaStream_t stream) =>
         stream.Handle is StreamGraphTailLaunchId
@@ -357,7 +390,8 @@ internal static unsafe class DeviceRuntime
             return Fail(cudaError_t.cudaErrorInvalidValue);
         }
 
-        if (!IsGraphLaunchStream(stream))
+        // The graph streams belong to a running kernel; outside one, nothing would ever run the graph.
+        if (!IsGraphLaunchStream(stream) || CurrentGrid.Value is not { } grid)
         {
             return Fail(cudaError_t.cudaErrorInvalidResourceHandle);
         }
@@ -367,8 +401,7 @@ internal static unsafe class DeviceRuntime
             return Fail(cudaError_t.cudaErrorInvalidValue);
         }
 
-        var grid = GetOrCreateGrid();
-        if (!grid.TryEnqueueTail(graphExec.Execute))
+        if (!grid.TryEnqueueTail(graphExec.Execute, graphExec.Release))
         {
             graphExec.Release();
             return Fail(cudaError_t.cudaErrorLaunchOutOfResources);
@@ -427,28 +460,33 @@ internal static unsafe class DeviceRuntime
 
     private static ulong NextHandleId() => unchecked((ulong)Interlocked.Increment(ref _nextHandleId));
 
-    private static void LaunchFromHost(dim3 grid, dim3 block, int sharedBytes, Action kernel)
+    // Runs one launch with a state of its own, which shares the output of the launch it was made in.
+    public static void RunGrid(Action run)
     {
+        // A kernel that launches keeps its block's shared memory known to the new launch.
+        CaptureCurrentBlock();
         var previous = CurrentGrid.Value;
-        var state = previous is null
-            ? GridRuntimeState.CreateRoot(Console.Out)
-            : previous.CreateChild();
-        var isRoot = previous is null;
+        var state = previous?.CreateChild() ?? GridRuntimeState.CreateRoot(Console.Out);
         CurrentGrid.Value = state;
         try
         {
-            ThreadBlock.Run(grid, block, sharedBytes, kernel);
+            run();
             state.DrainTailQueue();
         }
         finally
         {
+            // Empty unless the kernel or a queued launch threw.
+            state.DropTailQueue();
             CurrentGrid.Value = previous;
-            if (isRoot)
+            if (previous is null)
             {
                 state.Output.Flush();
             }
         }
     }
+
+    private static void LaunchFromHost(dim3 grid, dim3 block, int sharedBytes, Action kernel) =>
+        RunGrid(() => ThreadBlock.Run(grid, block, sharedBytes, kernel));
 
     private static int LaunchFromDevice(
         dim3 grid,
@@ -460,7 +498,7 @@ internal static unsafe class DeviceRuntime
         bool ownsParameterBuffer)
     {
         var thread = CudaThread.Current;
-        var parentGrid = GetOrCreateGrid();
+        var parentGrid = CurrentOrHostGrid();
         parentGrid.CaptureBlock(thread.Block);
 
         if (!IsValidRuntimeStream(parentGrid, stream))
@@ -479,10 +517,18 @@ internal static unsafe class DeviceRuntime
             return Fail(cudaError_t.cudaErrorInvalidConfiguration);
         }
 
-        Action childInvocation = () => RunChildGrid(parentGrid, grid, block, sharedBytes, kernel, parameterBuffer, ownsParameterBuffer);
+        // Runs once for every child launch, whether the launch ran or was dropped from the queue.
+        Action release = () =>
+        {
+            if (ownsParameterBuffer)
+            {
+                FreeParameterBufferIfOwned(parameterBuffer);
+            }
+        };
+        Action childInvocation = () => RunChildGrid(grid, block, sharedBytes, kernel, release);
         if (stream.Handle == StreamTailLaunchId)
         {
-            return parentGrid.TryEnqueueTail(childInvocation)
+            return parentGrid.TryEnqueueTail(childInvocation, release)
                 ? (int)cudaError_t.cudaSuccess
                 : Fail(cudaError_t.cudaErrorLaunchOutOfResources);
         }
@@ -492,30 +538,23 @@ internal static unsafe class DeviceRuntime
     }
 
     private static void RunChildGrid(
-        GridRuntimeState parentGrid,
         dim3 grid,
         dim3 block,
         int sharedBytes,
         Action kernel,
-        nuint parameterBuffer,
-        bool ownsParameterBuffer)
+        Action release)
     {
-        var previous = CurrentGrid.Value;
-        var childGrid = parentGrid.CreateChild();
-        CurrentGrid.Value = childGrid;
-        Interlocked.MemoryBarrier();
         try
         {
-            ThreadBlock.Run(grid, block, sharedBytes, kernel);
-            childGrid.DrainTailQueue();
+            RunGrid(() =>
+            {
+                Interlocked.MemoryBarrier();
+                ThreadBlock.Run(grid, block, sharedBytes, kernel);
+            });
         }
         finally
         {
-            CurrentGrid.Value = previous;
-            if (ownsParameterBuffer)
-            {
-                FreeParameterBufferIfOwned(parameterBuffer);
-            }
+            release();
         }
     }
 
@@ -523,7 +562,7 @@ internal static unsafe class DeviceRuntime
     {
         if (ParameterBuffers.TryRemove(address, out _))
         {
-            DeviceHeap.Free(address);
+            DeviceHeap.Shared.Free(address);
         }
     }
 
@@ -543,17 +582,7 @@ internal static unsafe class DeviceRuntime
         }
     }
 
-    private static GridRuntimeState GetOrCreateGrid()
-    {
-        if (CurrentGrid.Value is { } existing)
-        {
-            return existing;
-        }
-
-        var created = GridRuntimeState.CreateRoot(Console.Out);
-        CurrentGrid.Value = created;
-        return created;
-    }
+    private static GridRuntimeState CurrentOrHostGrid() => CurrentGrid.Value ?? Host;
 
     private sealed class OutputBuffer(TextWriter writer)
     {
@@ -587,7 +616,7 @@ internal static unsafe class DeviceRuntime
     private sealed class GridRuntimeState
     {
         private readonly Lock _gate = new();
-        private readonly Queue<Action> _tailQueue = [];
+        private readonly Queue<(Action Run, Action Drop)> _tailQueue = [];
         private readonly ConcurrentDictionary<(uint Bx, uint By, uint Bz, uint Tx, uint Ty, uint Tz), int> _lastErrors = new();
         private readonly GridRuntimeState _root;
         private ThreadBlock? _block;
@@ -620,7 +649,7 @@ internal static unsafe class DeviceRuntime
         public string RecordFirstAssertMessage(string message) =>
             Interlocked.CompareExchange(ref _root._firstAssertMessage, message, null) ?? message;
 
-        public bool TryEnqueueTail(Action action)
+        public bool TryEnqueueTail(Action run, Action drop)
         {
             lock (_gate)
             {
@@ -629,16 +658,24 @@ internal static unsafe class DeviceRuntime
                     return false;
                 }
 
-                _tailQueue.Enqueue(action);
+                _tailQueue.Enqueue((run, drop));
                 return true;
             }
         }
 
         public void DrainTailQueue()
         {
-            while (TryDequeueTail(out var action))
+            while (TryDequeueTail(out var launch))
             {
-                action();
+                launch.Run();
+            }
+        }
+
+        public void DropTailQueue()
+        {
+            while (TryDequeueTail(out var launch))
+            {
+                launch.Drop();
             }
         }
 
@@ -653,18 +690,11 @@ internal static unsafe class DeviceRuntime
             (thread.Block.BlockIdx.x, thread.Block.BlockIdx.y, thread.Block.BlockIdx.z,
                 thread.ThreadIdx.x, thread.ThreadIdx.y, thread.ThreadIdx.z);
 
-        private bool TryDequeueTail([NotNullWhen(true)] out Action? action)
+        private bool TryDequeueTail(out (Action Run, Action Drop) launch)
         {
             lock (_gate)
             {
-                if (_tailQueue.Count == 0)
-                {
-                    action = null;
-                    return false;
-                }
-
-                action = _tailQueue.Dequeue();
-                return true;
+                return _tailQueue.TryDequeue(out launch);
             }
         }
     }

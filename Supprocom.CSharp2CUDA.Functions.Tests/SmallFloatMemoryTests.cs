@@ -259,7 +259,7 @@ public sealed class SmallFloatMemoryTests
     }
 
     [Fact]
-    public void ReflectionFindsAll72MemoryAndShuffleOverloads()
+    public void ReflectionFindsAll32ShuffleOverloadsAndTheTenGenericLoadsAndStores()
     {
         var methods = typeof(CudaCalls).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
             .Select(m => (Attr: m.GetCustomAttribute<CudaNameAttribute>()?.Name, Return: m.ReturnType, Params: m.GetParameters().Select(p => p.ParameterType).ToArray()))
@@ -268,18 +268,6 @@ public sealed class SmallFloatMemoryTests
         var count = 0;
         foreach (var type in new[] { typeof(Half), typeof(Half2), typeof(BFloat16), typeof(BFloat16x2) })
         {
-            foreach (var name in new[] { "__ldg", "__ldcg", "__ldca", "__ldcs", "__ldlu", "__ldcv" })
-            {
-                Assert.Contains(methods, m => string.Equals(m.Attr, name, StringComparison.Ordinal) && m.Return == type && m.Params.SequenceEqual([type.MakeByRefType()]));
-                count++;
-            }
-
-            foreach (var name in new[] { "__stwb", "__stcg", "__stcs", "__stwt" })
-            {
-                Assert.Contains(methods, m => string.Equals(m.Attr, name, StringComparison.Ordinal) && m.Return == typeof(void) && m.Params.SequenceEqual([type.MakeByRefType(), type]));
-                count++;
-            }
-
             foreach (var (name, third) in new[] { ("__shfl_sync", typeof(int)), ("__shfl_up_sync", typeof(uint)), ("__shfl_down_sync", typeof(uint)), ("__shfl_xor_sync", typeof(int)) })
             {
                 Assert.Contains(methods, m => string.Equals(m.Attr, name, StringComparison.Ordinal) && m.Return == type && m.Params.SequenceEqual([typeof(uint), type, third]));
@@ -288,7 +276,11 @@ public sealed class SmallFloatMemoryTests
             }
         }
 
-        Assert.Equal(72, count);
+        Assert.Equal(32, count);
+        foreach (var name in new[] { "__ldg", "__ldcg", "__ldca", "__ldcs", "__ldlu", "__ldcv", "__stwb", "__stcg", "__stcs", "__stwt" })
+        {
+            Assert.Single(methods, m => string.Equals(m.Attr, name, StringComparison.Ordinal));
+        }
     }
 
     private static (ushort X, ushort Y) PairBits(Half2 p) => (__half_as_ushort(p.x), __half_as_ushort(p.y));

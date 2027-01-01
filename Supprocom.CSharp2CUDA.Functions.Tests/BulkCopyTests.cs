@@ -162,16 +162,16 @@ public sealed class BulkCopyTests
     }
 
     [Theory]
-    [InlineData(CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_NONE, 0, 1, 32, 32)]
-    [InlineData(CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_32B, 0, 1, 16, 0)]
-    [InlineData(CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_64B, 0, 3, 16, 32)]
-    [InlineData(CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_96B, 0, 1, 32, 48)]
-    [InlineData(CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B, 0, 5, 16, 64)]
-    [InlineData(CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_32B, 1, 3, 0, 96)]
-    [InlineData(CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_32B_FLIP_8B, 2, 1, 0, 40)]
-    [InlineData(CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B, 3, 1, 0, 64)]
+    [InlineData(0, 0, 1, 32, 32)]
+    [InlineData(1, 0, 1, 16, 0)]
+    [InlineData(2, 0, 3, 16, 32)]
+    [InlineData(4, 0, 1, 32, 48)]
+    [InlineData(3, 0, 5, 16, 64)]
+    [InlineData(3, 1, 3, 0, 96)]
+    [InlineData(3, 2, 1, 0, 40)]
+    [InlineData(3, 3, 1, 0, 64)]
     public void AllPtxSwizzleModesAndAtomicityMatchSpecification(
-        CUtensorMapSwizzle mode,
+        byte mode,
         byte atomicity,
         int row,
         int colByte,
@@ -242,7 +242,7 @@ public sealed class BulkCopyTests
                 CudaCalls.launch(1, 1, () =>
                 {
                     CudaCalls.tensormap_replace_global_address(CudaCalls.space_global, (CUtensorMap*)mapAddr, global);
-                    CudaCalls.tensormap_replace_rank(CudaCalls.space_global, (CUtensorMap*)mapAddr, 3);
+                    CudaCalls.tensormap_replace_rank(CudaCalls.space_global, (CUtensorMap*)mapAddr, 2);
                     CudaCalls.tensormap_replace_box_dim(CudaCalls.space_global, (CUtensorMap*)mapAddr, 0, 16);
                     CudaCalls.tensormap_replace_global_dim(CudaCalls.space_global, (CUtensorMap*)mapAddr, 0, 16);
                     CudaCalls.tensormap_replace_global_stride(CudaCalls.space_global, (CUtensorMap*)mapAddr, 0, 32);
@@ -255,13 +255,13 @@ public sealed class BulkCopyTests
                     CudaCalls.tensormap_replace_swizzle_atomicity(CudaCalls.space_global, (CUtensorMap*)mapAddr, 2);
 
                     CudaCalls.tensormap_cp_fenceproxy(CudaCalls.sem_release, CudaCalls.scope_sys, globalCopy, (CUtensorMap*)mapAddr, 128);
-                    CudaCalls.tensormap_copy_fenceproxy(CudaCalls.sem_release, CudaCalls.scope_sys, globalCopy, (CUtensorMap*)mapAddr, 128);
                     CudaCalls.fence_proxy_tensormap_generic(CudaCalls.sem_acquire, CudaCalls.scope_sys);
                     CudaCalls.fence_proxy_async(CudaCalls.sem_acq_rel, CudaCalls.scope_cta, CudaCalls.space_shared);
                     CudaCalls.fence_proxy_async_generic_sync_restrict(CudaCalls.sem_release, CudaCalls.space_shared, CudaCalls.scope_cluster);
                 });
             }
 
+            Assert.Equal((byte)3, globalCopy->Rank);
             Assert.Equal(2u, globalCopy->GetElementStride(1));
             Assert.Equal((byte)2, globalCopy->SwizzleAtomicity);
             Assert.Equal((byte)CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B, globalCopy->Interleave);

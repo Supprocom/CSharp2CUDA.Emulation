@@ -72,7 +72,7 @@ internal sealed class PipelineSharedRuntime
 
     /// <summary>Waits until the stage at <paramref name="head"/> is free. The first round of stages is.</summary>
     internal void WaitForProducer(long head) =>
-        _launch.WaitUntil(
+        _ = _launch.Wait(
             CudaThread.Current,
             "cuda::pipeline::producer_acquire",
             () => _consumed[head % Stages].Phase >= head / Stages);
@@ -92,10 +92,15 @@ internal sealed class PipelineSharedRuntime
 
     /// <summary>Waits until the stage at <paramref name="tail"/> and <paramref name="keepInFlight"/> more are committed.</summary>
     internal void WaitForConsumer(string call, long tail, int keepInFlight) =>
-        _launch.WaitUntil(CudaThread.Current, call, () => CanConsume(tail, keepInFlight));
+        _ = _launch.Wait(CudaThread.Current, call, () => CanConsume(tail, keepInFlight));
 
     internal bool TryWaitForConsumer(long tail, TimeSpan time) =>
-        _launch.TryWait(CudaThread.Current, ClusterRuntime.ToMilliseconds(time), () => CanConsume(tail, keepInFlight: 0));
+        _launch.Wait(
+            CudaThread.Current,
+            "cuda::pipeline::consumer_wait_for",
+            () => CanConsume(tail, keepInFlight: 0),
+            EndsBy.Outside,
+            ClusterRuntime.ToMilliseconds(time));
 
     internal void ConsumerRelease(long tail)
     {

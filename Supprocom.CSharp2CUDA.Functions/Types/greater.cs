@@ -7,6 +7,13 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
 /// </remarks>
 [CudaName("cooperative_groups::greater")]
-public readonly struct greater<T>
+public readonly struct greater<T> : ICudaGroupOperator<T>
 {
+    string ICudaGroupOperator<T>.Symbol => ">";
+
+    CooperativeRuntime.AtomicOpKind ICudaGroupOperator<T>.AtomicKind => CooperativeRuntime.AtomicOpKind.Max;
+
+    T ICudaGroupOperator<T>.Combine(T left, T right) => CooperativeRuntime.Max(left, right);
+
+    T ICudaGroupOperator<T>.Identity() => CooperativeRuntime.MinValue<T>();
 }

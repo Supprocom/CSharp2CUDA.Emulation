@@ -109,6 +109,8 @@ internal sealed class ThreadBlock
     /// <summary>The lanes of a warp whose threads haven't finished.</summary>
     public uint LiveLanes(int warp) => Volatile.Read(ref _liveLanes[warp]);
 
+    public int WarpCount => _liveLanes.Length;
+
     public uint WaitingLanes(int warp) => _waitingLanes[warp];
 
     public void SetWaitingLane(CudaThread thread) => _waitingLanes[thread.Warp] |= 1u << thread.Lane;
@@ -180,7 +182,7 @@ internal sealed class ThreadBlock
         if (_blockMeeting is { } meeting && meeting.Arrived.Count == Group.Live)
         {
             _blockMeeting = null;
-            Runtime.CompleteWaiting(meeting.Arrived);
+            Runtime.CompleteWaiting(meeting);
         }
     }
 
@@ -245,7 +247,7 @@ internal sealed class ThreadBlock
         if (meeting.Lanes == (meeting.Mask & _liveLanes[warp]))
         {
             _warpMeetings[warp].Remove(meeting);
-            Runtime.CompleteWaiting(meeting.Arrived);
+            Runtime.CompleteWaiting(meeting);
         }
     }
 

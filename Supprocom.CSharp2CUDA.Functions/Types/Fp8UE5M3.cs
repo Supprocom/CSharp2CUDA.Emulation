@@ -6,7 +6,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <summary>CUDA's __nv_fp8_ue5m3: unsigned 8-bit floating-point type (5 exponent bits, 3 fraction bits, bias 15, no sign bit), 1 byte aligned to 1.</summary>
 /// <remarks>
 /// <para>Result: exact layout (1 byte aligned to 1). Converting constructors discard sign first, round nearest-even, saturate above 114688 to <c>0xFE</c>, and encode NaN as <c>0xFF</c>. Integer conversions truncate toward zero and clamp out-of-range values; NaN yields 0 for 8/16/32-bit targets and 0x8000000000000000 for 64-bit targets.</para>
-/// <para>Source: CUDA Math API 13.5 §15.21 (<c>struct __nv_fp8_ue5m3</c>); CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c> (lines 215–237); PTX ISA 9.5 §§5.2.3, 9.7.10.24.</para>
+/// <para>Source: CUDA Math API 13.5 §15.21 (<c>struct __nv_fp8_ue5m3</c>); CUDA Tile C++ API Ref 13.5 <c>general_principles.html</c>; PTX ISA 9.5 §§5.2.3, 9.7.10.24.</para>
 /// </remarks>
 [CudaName("__nv_fp8_ue5m3")]
 [StructLayout(LayoutKind.Sequential, Size = 1)]

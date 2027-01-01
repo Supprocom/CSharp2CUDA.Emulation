@@ -4,10 +4,8 @@ using static Supprocom.CSharp2CUDA.Functions.CudaCalls;
 namespace Supprocom.CSharp2CUDA.Functions.Tests;
 
 [Collection("DeviceHeap")]
-public sealed class DynamicParallelismTests : IDisposable
+public sealed class DynamicParallelismTests
 {
-    public void Dispose() => _ = cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, (nuint)DeviceHeap.DefaultLimitBytes);
-
     [Fact]
     public void D1ParentWritesAreVisibleToChildKernel()
     {
@@ -154,9 +152,8 @@ public sealed class DynamicParallelismTests : IDisposable
     }
 
     [Fact]
-    public unsafe void D9CudaMallocAndFreeReuseSixtyFourByteHeap()
+    public unsafe void D9CudaMallocAndFreeInsideAKernel()
     {
-        Assert.Equal(0, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, 64));
         var err1 = -1;
         var freeErr = -1;
         var err2 = -1;
@@ -248,6 +245,36 @@ public sealed class DynamicParallelismTests : IDisposable
         Assert.True(aligned);
         Assert.Equal(0, launchErr);
         Assert.Equal(7, stored);
+    }
+
+    [Fact]
+    public unsafe void ParameterBufferOfADroppedTailLaunchIsFreed()
+    {
+        nint saved = 0;
+        var launchErr = -1;
+        var ran = 0;
+
+        Assert.Throws<InvalidOperationException>(() =>
+            launch(1, 1, () =>
+            {
+                var buffer = cudaGetParameterBuffer(1, sizeof(int));
+                saved = (nint)buffer;
+                launchErr = cudaLaunchDevice(
+                    _ => ran++,
+                    buffer,
+                    new dim3(1),
+                    new dim3(1),
+                    0,
+                    cudaStreamTailLaunch);
+                throw new InvalidOperationException("boom");
+            }));
+
+        Assert.Equal(0, launchErr);
+        Assert.Equal(0, ran);
+        Assert.NotEqual(0, saved);
+
+        // The heap refuses to free what is no longer allocated.
+        Assert.Throws<InvalidOperationException>(() => free((void*)saved));
     }
 
     [Fact]

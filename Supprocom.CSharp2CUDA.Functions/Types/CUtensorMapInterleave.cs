@@ -3,7 +3,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <summary>CUDA Driver API <c>CUtensorMapInterleave</c> interleave layout options for TMA tensor descriptors.</summary>
 /// <remarks>
 /// <para>Result: exact interleave mode set covering PTX ISA 9.5 §5.5.6 (<c>NDHWC</c>, <c>NC/8DHWC8</c>, <c>NC/16HWC16</c>).</para>
-/// <para>Source: CUDA Driver API, <c>CUtensorMapInterleave_enum</c>; PTX ISA 9.5 §5.5.6 (R3 #36).</para>
+/// <para>Source: CUDA Driver API, <c>CUtensorMapInterleave_enum</c>; PTX ISA 9.5 §5.5.6.</para>
 /// </remarks>
 [CudaName("CUtensorMapInterleave")]
 public enum CUtensorMapInterleave

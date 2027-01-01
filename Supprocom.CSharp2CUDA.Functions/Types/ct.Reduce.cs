@@ -4,7 +4,11 @@ public static partial class ct
 {
     /// <summary>Sums elements along <paramref name="axis"/>, keeping that axis with extent 1.</summary>
     /// <remarks>
-    /// <para>Result: exact sum rounded once for floating-point tiles; wrapping sum for integers.</para>
+    /// <para>
+    /// Result: each addition is <see cref="add{T, S}(in tile{T, S}, in tile{T, S})"/> (ties to even; integers wrap), in the
+    /// order of the elements. CUDA leaves the grouping and the order of the additions unspecified, so a floating-point result
+    /// on a device may be another valid one.
+    /// </para>
     /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::sum</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::sum")]
@@ -15,11 +19,10 @@ public static partial class ct
         var (srcDims, outDims, srcStrides, outCount) = PrepareReduction<S, SR>(axis);
         var result = new T[outCount];
         var coords = new int[srcDims.Length];
-        var isFloat = TileArithmetic.IsFloatType<T>();
         for (var o = 0; o < outCount; o++)
         {
             TileShape.Unravel(o, outDims, coords);
-            result[o] = ReduceSumLane(x, coords, srcDims[axis], axis, srcStrides, isFloat);
+            result[o] = ReduceSumLane(x, coords, srcDims[axis], axis, srcStrides);
         }
 
         return new tile<T, SR>(result);
@@ -27,7 +30,10 @@ public static partial class ct
 
     /// <summary>Computes the inclusive prefix sum along <paramref name="axis"/>.</summary>
     /// <remarks>
-    /// <para>Result: exact prefix sums rounded once for floating-point tiles; wrapping sums for integers.</para>
+    /// <para>
+    /// Result: each addition rounds ties to even (integers wrap), in the order of the elements. CUDA leaves the grouping and
+    /// the order of the additions unspecified, so a floating-point result on a device may be another valid one.
+    /// </para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::partial_sum</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::partial_sum")]
@@ -37,7 +43,10 @@ public static partial class ct
 
     /// <summary>Computes the inclusive prefix sum along <paramref name="axis"/> with explicit rounding and subnormal modes.</summary>
     /// <remarks>
-    /// <para>Result: exact prefix sums rounded once using <paramref name="rounding"/> for floating-point tiles; wrapping sums for integers.</para>
+    /// <para>
+    /// Result: each addition rounds with <paramref name="rounding"/> (integers wrap), in the order of the elements. CUDA
+    /// leaves the grouping and the order of the additions unspecified, so a floating-point result may differ on a device.
+    /// </para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::partial_sum</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::partial_sum")]
@@ -174,23 +183,12 @@ public static partial class ct
         return (srcDims, outDims, TileShape.Strides(srcDims), TileShape.Count<SR>());
     }
 
-    private static T ReduceSumLane<T, S>(in tile<T, S> x, int[] coords, int extent, int axis, int[] strides, bool isFloat)
+    private static T ReduceSumLane<T, S>(in tile<T, S> x, int[] coords, int extent, int axis, int[] strides)
         where S : struct, IShape
     {
-        if (isFloat)
-        {
-            var exact = default(ExactSum);
-            for (var k = 0; k < extent; k++)
-            {
-                coords[axis] = k;
-                exact.Add(TileArithmetic.ToDouble(x[TileShape.LinearIndex(coords, strides)]));
-            }
-
-            return TileArithmetic.RoundExactSum<T>(exact, rounding_mode.round_ties_to_even);
-        }
-
-        var sum = TileArithmetic.Zero<T>();
-        for (var k = 0; k < extent; k++)
+        coords[axis] = 0;
+        var sum = x[TileShape.LinearIndex(coords, strides)];
+        for (var k = 1; k < extent; k++)
         {
             coords[axis] = k;
             sum = TileArithmetic.Add(sum, x[TileShape.LinearIndex(coords, strides)]);
@@ -211,24 +209,30 @@ public static partial class ct
         subnormals_rounding_mode subnormals)
         where S : struct, IShape
     {
-        var exact = default(ExactSum);
-        var intAcc = TileArithmetic.ZeroUnchecked<T>();
+        var acc = TileArithmetic.ZeroUnchecked<T>();
         for (var k = 0; k < extent; k++)
         {
             coords[axis] = k;
             var idx = TileShape.LinearIndex(coords, strides);
-            if (isFloat)
+            var value = TileArithmetic.FlushSubnormal(x[idx], subnormals);
+            if (k == 0)
             {
-                var v = TileArithmetic.FlushSubnormal(x[idx], subnormals);
-                exact.Add(TileArithmetic.ToDouble(v));
-                var rounded = TileArithmetic.RoundExactSum<T>(exact, rounding);
-                result[idx] = TileArithmetic.FlushSubnormal(rounded, subnormals);
+                acc = value;
+            }
+            else if (isFloat)
+            {
+                // One addition, rounded with the requested mode.
+                var exact = default(ExactSum);
+                exact.Add(TileArithmetic.ToDouble(acc));
+                exact.Add(TileArithmetic.ToDouble(value));
+                acc = TileArithmetic.FlushSubnormal(TileArithmetic.RoundExactSum<T>(exact, rounding), subnormals);
             }
             else
             {
-                intAcc = TileArithmetic.Add(intAcc, x[idx]);
-                result[idx] = intAcc;
+                acc = TileArithmetic.Add(acc, value);
             }
+
+            result[idx] = acc;
         }
     }
 

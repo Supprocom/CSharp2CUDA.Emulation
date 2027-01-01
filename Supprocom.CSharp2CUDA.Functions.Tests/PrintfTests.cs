@@ -210,6 +210,39 @@ public sealed class PrintfTests
         Assert.True(parts[1] is "NAN" or "-NAN");
     }
 
+    [Fact]
+    public void OutputOfALaunchAfterAHostEventArrivesInOrder()
+    {
+        var (text, _) = Capture(() =>
+        {
+            Assert.Equal(0, cudaEventCreateWithFlags(out var created, cudaEventDisableTiming));
+            _ = printf("host-before\n");
+            launch(1, 1, () => _ = printf("kernel\n"));
+            _ = printf("host-after\n");
+            return cudaEventDestroy(created);
+        });
+
+        Assert.Equal("host-before\nkernel\nhost-after\n", text);
+    }
+
+    [Fact]
+    public void OutputAfterAnEventInsideAClusterLaunchArrives()
+    {
+        var (text, _) = Capture(() =>
+        {
+            launchCluster(1, 1, new dim3(1), () =>
+            {
+                _ = printf("first\n");
+                _ = cudaEventCreateWithFlags(out var created, cudaEventDisableTiming);
+                _ = printf("second\n");
+                _ = cudaEventDestroy(created);
+            });
+            return 0;
+        });
+
+        Assert.Equal("first\nsecond\n", text);
+    }
+
     private static void AssertOutput(string? format, object?[] args, string expectedText, int expectedReturn)
     {
         var (text, returned) = Capture(() => printf(format, args));

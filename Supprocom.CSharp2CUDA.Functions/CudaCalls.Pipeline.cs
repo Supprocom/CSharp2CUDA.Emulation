@@ -112,8 +112,8 @@ public static partial class CudaCalls
 
     /// <summary>Creates a thread-scope <see cref="CudaPipeline"/>.</summary>
     /// <remarks>
-    /// <para>Result: exact; <c>quit()</c> returns <see langword="true"/> and timed waits ignore timeout per R4 #35.</para>
-    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::make_pipeline</c> (R4 #35).</para>
+    /// <para>Result: exact; <c>quit()</c> returns <see langword="true"/> and timed waits ignore timeout.</para>
+    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::make_pipeline</c>.</para>
     /// </remarks>
     [CudaName("cuda::make_pipeline")]
     public static CudaPipeline make_pipeline()
@@ -124,8 +124,8 @@ public static partial class CudaCalls
 
     /// <summary>Creates a unified group-scope <see cref="CudaPipeline"/> initializing both stage barriers to <c>group.size()</c>.</summary>
     /// <remarks>
-    /// <para>Result: exact per R4 #35; synchronizes <paramref name="group"/> during creation.</para>
-    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::make_pipeline</c> (R4 #35).</para>
+    /// <para>Result: exact; synchronizes <paramref name="group"/> during creation.</para>
+    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::make_pipeline</c>.</para>
     /// </remarks>
     [CudaName("cuda::make_pipeline")]
     public static CudaPipeline make_pipeline<TGroup>(TGroup group, ref CudaPipelineSharedState state)
@@ -138,8 +138,8 @@ public static partial class CudaCalls
 
     /// <summary>Creates a partitioned group-scope <see cref="CudaPipeline"/> with the given producer or consumer <paramref name="role"/>.</summary>
     /// <remarks>
-    /// <para>Result: exact per R4 #35; synchronizes <paramref name="group"/> after role registration.</para>
-    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::make_pipeline</c> (R4 #35).</para>
+    /// <para>Result: exact; synchronizes <paramref name="group"/> after role registration.</para>
+    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::make_pipeline</c>.</para>
     /// </remarks>
     [CudaName("cuda::make_pipeline")]
     public static CudaPipeline make_pipeline<TGroup>(TGroup group, ref CudaPipelineSharedState state, pipeline_role role)

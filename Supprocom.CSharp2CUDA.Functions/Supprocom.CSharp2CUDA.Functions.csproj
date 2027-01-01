@@ -21,7 +21,7 @@
 - in a kernel: printf, assert, __trap, malloc, free, and launching other kernels and graphs;
 - mbarrier, cuda::barrier, cuda::counting_semaphore, cuda::pipeline and TMA.
 Removed: Equals, GetHashCode, ToString, == and != on vector types and dim3. Compare their fields.
-Removed: volatileLoad and volatileStore. Use Volatile.Read and Volatile.Write.
+Removed: volatileLoad and volatileStore. Use __ldcv, which also ends the wait if another thread of the launch has failed, and Volatile.Write.
 Removed: CudaNameAttribute.
 This version comes with version 4.1 of the Supprocom Commercial License.
 Dual-licensed: Commercial or AGPL-3.0. The Supprocom Commercial License 4.1 comes with a subscription (https://supprocom.mkn8rn.com/); see the COMMERCIAL-LICENSE file.

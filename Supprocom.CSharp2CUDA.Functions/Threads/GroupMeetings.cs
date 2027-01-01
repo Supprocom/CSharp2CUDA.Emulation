@@ -182,7 +182,7 @@ internal sealed class GroupMeetings(ClusterRuntime runtime, string name, GroupLe
             if (isComplete(meeting))
             {
                 meetings.RemoveAt(i);
-                runtime.CompleteWaiting(meeting.Arrived);
+                runtime.CompleteWaiting(meeting);
             }
         }
     }

@@ -10,6 +10,73 @@ public sealed class MemoryTests
 
     private delegate T Load<T>(ref T address);
 
+    private readonly record struct OwnStruct(int Value);
+
+    [Fact]
+    public void EveryAcceptedScalarRoundTripsThroughAllTen()
+    {
+        AllTen(true, false);
+        AllTen((sbyte)-11, (sbyte)22);
+        AllTen((byte)200, (byte)17);
+        AllTen((short)-300, (short)456);
+        AllTen((ushort)40000, (ushort)123);
+        AllTen(-42, 99);
+        AllTen(3000000000u, 7u);
+        AllTen(-9876543210L, 1234567890L);
+        AllTen(ulong.MaxValue, 123UL);
+        AllTen(-1.5f, float.Epsilon);
+        AllTen(-2.5, double.Epsilon);
+        AllTen(new CLong(-123456), new CLong(654321));
+        AllTen(new CULong(3000000000u), new CULong(42u));
+        AllTen(Half.One, Half.Epsilon);
+        AllTen(new Half2(Half.One, Half.Epsilon), new Half2(Half.NegativeZero, Half.MaxValue));
+        AllTen((BFloat16)1, (BFloat16)2);
+        AllTen(new BFloat16x2((BFloat16)1, (BFloat16)2), new BFloat16x2((BFloat16)3, (BFloat16)4));
+    }
+
+    [Fact]
+    public void EveryAcceptedVectorRoundTripsThroughAllTen()
+    {
+        AllTen(make_char1(-11), make_char1(22));
+        AllTen(make_char2(-11, 22), make_char2(33, -44));
+        AllTen(make_char4(-120, -1, 2, 120), make_char4(5, -6, 7, -8));
+        AllTen(make_uchar1(200), make_uchar1(17));
+        AllTen(make_uchar2(10, 200), make_uchar2(250, 3));
+        AllTen(make_uchar4(1, 127, 200, 255), make_uchar4(9, 8, 7, 6));
+        AllTen(make_short1(-300), make_short1(456));
+        AllTen(make_short2(-300, 456), make_short2(789, -101));
+        AllTen(make_short4(-30000, -1, 123, 30000), make_short4(4, -5, 6, -7));
+        AllTen(make_ushort1(40000), make_ushort1(123));
+        AllTen(make_ushort2(40000, 123), make_ushort2(5, 65000));
+        AllTen(make_ushort4(10, 200, 40000, 65000), make_ushort4(1, 2, 3, 4));
+        AllTen(make_int1(-42), make_int1(99));
+        AllTen(make_int2(-42, 99), make_int2(11, -22));
+        AllTen(make_int4(-1, 2, -3, 4), make_int4(10, -20, 30, -40));
+        AllTen(make_uint1(3000000000u), make_uint1(7u));
+        AllTen(make_uint2(3000000000u, 7u), make_uint2(8u, uint.MaxValue));
+        AllTen(make_uint4(1u, 2u, 3000000000u, uint.MaxValue), make_uint4(9u, 8u, 7u, 6u));
+        AllTen(make_longlong1(-9876543210L), make_longlong1(1234567890L));
+        AllTen(make_longlong2(-9876543210L, 1234567890L), make_longlong2(long.MinValue, 5L));
+        AllTen(make_longlong4(long.MinValue, -1L, 2L, long.MaxValue), make_longlong4(3L, -4L, 5L, -6L));
+        AllTen(make_ulonglong1(ulong.MaxValue), make_ulonglong1(123UL));
+        AllTen(make_ulonglong2(ulong.MaxValue, 123UL), make_ulonglong2(456UL, 789UL));
+        AllTen(make_ulonglong4(1UL, 2UL, 0x0123_4567_89AB_CDEFUL, ulong.MaxValue), make_ulonglong4(9UL, 8UL, 7UL, 6UL));
+        AllTen(make_float1(-1.5f), make_float1(float.Epsilon));
+        AllTen(make_float2(-1.5f, 2.25f), make_float2(3.5f, -4.75f));
+        AllTen(make_float4(-1.5f, 2.25f, float.Epsilon, -4.75f), make_float4(5.0f, -6.0f, 7.0f, -8.0f));
+        AllTen(make_double1(-2.5), make_double1(double.Epsilon));
+        AllTen(make_double2(-2.5, 3.125), make_double2(4.5, -5.75));
+        AllTen(make_double4(-2.5, 3.125, double.Epsilon, -5.75), make_double4(6.0, -7.0, 8.0, -9.0));
+    }
+
+    [Fact]
+    public void ATypeThatCudaDoesNotAcceptIsRefusedByName()
+    {
+        Refused<char>();
+        Refused<decimal>();
+        Refused<OwnStruct>();
+    }
+
     [Fact]
     public void LdgAndStwbRoundTripFundamentals()
     {
@@ -463,6 +530,56 @@ public sealed class MemoryTests
                 throw new ArithmeticException("stop");
             }
         }));
+    }
+
+    private static void AllTen<T>(T first, T second)
+        where T : unmanaged
+    {
+        Store<T>[] stores = [__stwb, __stcg, __stcs, __stwt];
+        Load<T>[] loads = [__ldg, __ldca, __ldcg, __ldcs, __ldlu, __ldcv];
+
+        foreach (var store in stores)
+        {
+            foreach (var load in loads)
+            {
+                RoundTrip(first, second, store, load);
+            }
+        }
+    }
+
+    private static void Refused<T>()
+        where T : unmanaged
+    {
+        RefusedLoad<T>(nameof(__ldg), __ldg);
+        RefusedLoad<T>(nameof(__ldca), __ldca);
+        RefusedLoad<T>(nameof(__ldcg), __ldcg);
+        RefusedLoad<T>(nameof(__ldcs), __ldcs);
+        RefusedLoad<T>(nameof(__ldlu), __ldlu);
+        RefusedLoad<T>(nameof(__ldcv), __ldcv);
+        RefusedStore<T>(nameof(__stwb), __stwb);
+        RefusedStore<T>(nameof(__stcg), __stcg);
+        RefusedStore<T>(nameof(__stcs), __stcs);
+        RefusedStore<T>(nameof(__stwt), __stwt);
+    }
+
+    private static void RefusedLoad<T>(string call, Load<T> load)
+        where T : unmanaged
+    {
+        var location = default(T);
+
+        var error = Assert.Throws<NotSupportedException>(() => _ = load(ref location));
+
+        Assert.Equal($"{call} doesn't accept {typeof(T)}.", error.Message);
+    }
+
+    private static void RefusedStore<T>(string call, Store<T> store)
+        where T : unmanaged
+    {
+        var location = default(T);
+
+        var error = Assert.Throws<NotSupportedException>(() => store(ref location, default));
+
+        Assert.Equal($"{call} doesn't accept {typeof(T)}.", error.Message);
     }
 
     private static void RoundTrip<T>(T first, T second, Store<T> store, Load<T> load)

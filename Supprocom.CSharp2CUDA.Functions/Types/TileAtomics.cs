@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
@@ -38,80 +39,141 @@ internal static class TileAtomics
         ValidateScope(scope);
     }
 
-    internal static void ApplyAdd<T>(Memory<T> memory, int offset, T value)
+    internal static void ValidateMode(memory_order order, thread_scope scope)
     {
-        var (array, index) = RequireArray(memory, offset, "atomic_add");
-        if (typeof(T) == typeof(int)) { if (array is not int[] a || value is not int v) throw Unsupported<T>("atomic_add"); CudaCalls.atomicAdd(ref a[index], v); return; }
-        if (typeof(T) == typeof(uint)) { if (array is not uint[] a || value is not uint v) throw Unsupported<T>("atomic_add"); CudaCalls.atomicAdd(ref a[index], v); return; }
-        if (typeof(T) == typeof(ulong)) { if (array is not ulong[] a || value is not ulong v) throw Unsupported<T>("atomic_add"); CudaCalls.atomicAdd(ref a[index], v); return; }
-        if (typeof(T) == typeof(float)) { if (array is not float[] a || value is not float v) throw Unsupported<T>("atomic_add"); CudaCalls.atomicAdd(ref a[index], v); return; }
-        if (typeof(T) == typeof(double)) { if (array is not double[] a || value is not double v) throw Unsupported<T>("atomic_add"); CudaCalls.atomicAdd(ref a[index], v); return; }
-        ApplyAddSmallFloat(array, index, value);
+        if (!Enum.IsDefined(order))
+        {
+            throw new ArgumentOutOfRangeException(nameof(order), order, "Unknown memory_order value.");
+        }
+
+        ValidateScope(scope);
     }
 
-    private static void ApplyAddSmallFloat<T>(Array array, int index, T value)
+    /// <summary>The one read-modify-write of the views and the free functions; returns the old value.</summary>
+    internal static T Update<T>(ref T target, T value, TileViewOps.Op op)
     {
-        if (typeof(T) == typeof(Half)) { if (array is not Half[] a || value is not Half v) throw Unsupported<T>("atomic_add"); CudaCalls.atomicAdd(ref a[index], v); return; }
-        if (typeof(T) == typeof(Half2)) { if (array is not Half2[] a || value is not Half2 v) throw Unsupported<T>("atomic_add"); CudaCalls.atomicAdd(ref a[index], v); return; }
-        if (typeof(T) == typeof(BFloat16)) { if (array is not BFloat16[] a || value is not BFloat16 v) throw Unsupported<T>("atomic_add"); CudaCalls.atomicAdd(ref a[index], v); return; }
-        if (typeof(T) == typeof(BFloat16x2)) { if (array is not BFloat16x2[] a || value is not BFloat16x2 v) throw Unsupported<T>("atomic_add"); CudaCalls.atomicAdd(ref a[index], v); return; }
-        throw Unsupported<T>("atomic_add");
+        var integer = typeof(T) == typeof(int) || typeof(T) == typeof(uint) || typeof(T) == typeof(long) || typeof(T) == typeof(ulong);
+        var floating = typeof(T) == typeof(float) || typeof(T) == typeof(double);
+        if (integer && op is TileViewOps.Op.Min or TileViewOps.Op.Max)
+        {
+            return Order(ref target, value, op == TileViewOps.Op.Max);
+        }
+
+        if (integer || (floating && op == TileViewOps.Op.Xchg))
+        {
+            return Unsafe.SizeOf<T>() == sizeof(uint)
+                ? Unsafe.BitCast<uint, T>(Update32(ref Unsafe.As<T, uint>(ref target), Unsafe.BitCast<T, uint>(value), op))
+                : Unsafe.BitCast<ulong, T>(Update64(ref Unsafe.As<T, ulong>(ref target), Unsafe.BitCast<T, ulong>(value), op));
+        }
+
+        return op is TileViewOps.Op.Add or TileViewOps.Op.Sub
+            ? AddFloating(ref target, value, op == TileViewOps.Op.Sub)
+            : throw Unsupported<T>(Name(op));
     }
 
-    internal static void ApplySub<T>(Memory<T> memory, int offset, T value)
+    internal static T CompareExchange<T>(ref T target, T compare, T value)
     {
-        var (array, index) = RequireArray(memory, offset, "atomic_sub");
-        if (typeof(T) == typeof(int)) { if (array is not int[] a || value is not int v) throw Unsupported<T>("atomic_sub"); CudaCalls.atomicSub(ref a[index], v); return; }
-        if (typeof(T) == typeof(uint)) { if (array is not uint[] a || value is not uint v) throw Unsupported<T>("atomic_sub"); CudaCalls.atomicSub(ref a[index], v); return; }
-        throw Unsupported<T>("atomic_sub");
+        if (typeof(T) == typeof(int) || typeof(T) == typeof(uint) || typeof(T) == typeof(float))
+        {
+            return Unsafe.BitCast<uint, T>(CudaCalls.atomicCAS(
+                ref Unsafe.As<T, uint>(ref target), Unsafe.BitCast<T, uint>(compare), Unsafe.BitCast<T, uint>(value)));
+        }
+
+        if (typeof(T) == typeof(long) || typeof(T) == typeof(ulong) || typeof(T) == typeof(double))
+        {
+            return Unsafe.BitCast<ulong, T>(CudaCalls.atomicCAS(
+                ref Unsafe.As<T, ulong>(ref target), Unsafe.BitCast<T, ulong>(compare), Unsafe.BitCast<T, ulong>(value)));
+        }
+
+        throw Unsupported<T>("atomic_compare_exchange");
     }
 
-    internal static void ApplyAnd<T>(Memory<T> memory, int offset, T value)
+    private static uint Update32(ref uint target, uint value, TileViewOps.Op op) => op switch
     {
-        var (array, index) = RequireArray(memory, offset, "atomic_and");
-        if (typeof(T) == typeof(int)) { if (array is not int[] a || value is not int v) throw Unsupported<T>("atomic_and"); CudaCalls.atomicAnd(ref a[index], v); return; }
-        if (typeof(T) == typeof(uint)) { if (array is not uint[] a || value is not uint v) throw Unsupported<T>("atomic_and"); CudaCalls.atomicAnd(ref a[index], v); return; }
-        if (typeof(T) == typeof(ulong)) { if (array is not ulong[] a || value is not ulong v) throw Unsupported<T>("atomic_and"); CudaCalls.atomicAnd(ref a[index], v); return; }
-        throw Unsupported<T>("atomic_and");
+        TileViewOps.Op.Add => CudaCalls.atomicAdd(ref target, value),
+        TileViewOps.Op.Sub => CudaCalls.atomicSub(ref target, value),
+        TileViewOps.Op.And => CudaCalls.atomicAnd(ref target, value),
+        TileViewOps.Op.Or => CudaCalls.atomicOr(ref target, value),
+        TileViewOps.Op.Xor => CudaCalls.atomicXor(ref target, value),
+        _ => CudaCalls.atomicExch(ref target, value),
+    };
+
+    private static ulong Update64(ref ulong target, ulong value, TileViewOps.Op op) => op switch
+    {
+        TileViewOps.Op.Add => CudaCalls.atomicAdd(ref target, value),
+        TileViewOps.Op.Sub => CudaCalls.atomicAdd(ref target, unchecked(0UL - value)),
+        TileViewOps.Op.And => CudaCalls.atomicAnd(ref target, value),
+        TileViewOps.Op.Or => CudaCalls.atomicOr(ref target, value),
+        TileViewOps.Op.Xor => CudaCalls.atomicXor(ref target, value),
+        _ => CudaCalls.atomicExch(ref target, value),
+    };
+
+    private static T Order<T>(ref T target, T value, bool max)
+    {
+        if (typeof(T) == typeof(int))
+        {
+            ref var at = ref Unsafe.As<T, int>(ref target);
+            var v = Unsafe.BitCast<T, int>(value);
+            return Unsafe.BitCast<int, T>(max ? CudaCalls.atomicMax(ref at, v) : CudaCalls.atomicMin(ref at, v));
+        }
+
+        if (typeof(T) == typeof(uint))
+        {
+            ref var at = ref Unsafe.As<T, uint>(ref target);
+            var v = Unsafe.BitCast<T, uint>(value);
+            return Unsafe.BitCast<uint, T>(max ? CudaCalls.atomicMax(ref at, v) : CudaCalls.atomicMin(ref at, v));
+        }
+
+        if (typeof(T) == typeof(long))
+        {
+            ref var at = ref Unsafe.As<T, long>(ref target);
+            var v = Unsafe.BitCast<T, long>(value);
+            return Unsafe.BitCast<long, T>(max ? CudaCalls.atomicMax(ref at, v) : CudaCalls.atomicMin(ref at, v));
+        }
+
+        ref var wide = ref Unsafe.As<T, ulong>(ref target);
+        var bits = Unsafe.BitCast<T, ulong>(value);
+        return Unsafe.BitCast<ulong, T>(max ? CudaCalls.atomicMax(ref wide, bits) : CudaCalls.atomicMin(ref wide, bits));
     }
 
-    internal static void ApplyOr<T>(Memory<T> memory, int offset, T value)
+    private static T AddFloating<T>(ref T target, T value, bool negate)
     {
-        var (array, index) = RequireArray(memory, offset, "atomic_or");
-        if (typeof(T) == typeof(int)) { if (array is not int[] a || value is not int v) throw Unsupported<T>("atomic_or"); CudaCalls.atomicOr(ref a[index], v); return; }
-        if (typeof(T) == typeof(uint)) { if (array is not uint[] a || value is not uint v) throw Unsupported<T>("atomic_or"); CudaCalls.atomicOr(ref a[index], v); return; }
-        if (typeof(T) == typeof(ulong)) { if (array is not ulong[] a || value is not ulong v) throw Unsupported<T>("atomic_or"); CudaCalls.atomicOr(ref a[index], v); return; }
-        throw Unsupported<T>("atomic_or");
+        if (typeof(T) == typeof(float))
+        {
+            var v = Unsafe.BitCast<T, float>(value);
+            return Unsafe.BitCast<float, T>(CudaCalls.atomicAdd(ref Unsafe.As<T, float>(ref target), negate ? -v : v));
+        }
+
+        if (typeof(T) == typeof(double))
+        {
+            var v = Unsafe.BitCast<T, double>(value);
+            return Unsafe.BitCast<double, T>(CudaCalls.atomicAdd(ref Unsafe.As<T, double>(ref target), negate ? -v : v));
+        }
+
+        if (typeof(T) == typeof(Half))
+        {
+            var v = Unsafe.BitCast<T, Half>(value);
+            return Unsafe.BitCast<Half, T>(CudaCalls.atomicAdd(ref Unsafe.As<T, Half>(ref target), negate ? -v : v));
+        }
+
+        if (typeof(T) == typeof(BFloat16))
+        {
+            var v = Unsafe.BitCast<T, BFloat16>(value);
+            return Unsafe.BitCast<BFloat16, T>(CudaCalls.atomicAdd(ref Unsafe.As<T, BFloat16>(ref target), negate ? -v : v));
+        }
+
+        throw Unsupported<T>(negate ? "atomic_sub" : "atomic_add");
     }
 
-    internal static void ApplyXor<T>(Memory<T> memory, int offset, T value)
+    private static string Name(TileViewOps.Op op) => op switch
     {
-        var (array, index) = RequireArray(memory, offset, "atomic_xor");
-        if (typeof(T) == typeof(int)) { if (array is not int[] a || value is not int v) throw Unsupported<T>("atomic_xor"); CudaCalls.atomicXor(ref a[index], v); return; }
-        if (typeof(T) == typeof(uint)) { if (array is not uint[] a || value is not uint v) throw Unsupported<T>("atomic_xor"); CudaCalls.atomicXor(ref a[index], v); return; }
-        if (typeof(T) == typeof(ulong)) { if (array is not ulong[] a || value is not ulong v) throw Unsupported<T>("atomic_xor"); CudaCalls.atomicXor(ref a[index], v); return; }
-        throw Unsupported<T>("atomic_xor");
-    }
-
-    internal static void ApplyMax<T>(Memory<T> memory, int offset, T value)
-    {
-        var (array, index) = RequireArray(memory, offset, "atomic_max");
-        if (typeof(T) == typeof(int)) { if (array is not int[] a || value is not int v) throw Unsupported<T>("atomic_max"); CudaCalls.atomicMax(ref a[index], v); return; }
-        if (typeof(T) == typeof(uint)) { if (array is not uint[] a || value is not uint v) throw Unsupported<T>("atomic_max"); CudaCalls.atomicMax(ref a[index], v); return; }
-        if (typeof(T) == typeof(ulong)) { if (array is not ulong[] a || value is not ulong v) throw Unsupported<T>("atomic_max"); CudaCalls.atomicMax(ref a[index], v); return; }
-        if (typeof(T) == typeof(long)) { if (array is not long[] a || value is not long v) throw Unsupported<T>("atomic_max"); CudaCalls.atomicMax(ref a[index], v); return; }
-        throw Unsupported<T>("atomic_max");
-    }
-
-    internal static void ApplyMin<T>(Memory<T> memory, int offset, T value)
-    {
-        var (array, index) = RequireArray(memory, offset, "atomic_min");
-        if (typeof(T) == typeof(int)) { if (array is not int[] a || value is not int v) throw Unsupported<T>("atomic_min"); CudaCalls.atomicMin(ref a[index], v); return; }
-        if (typeof(T) == typeof(uint)) { if (array is not uint[] a || value is not uint v) throw Unsupported<T>("atomic_min"); CudaCalls.atomicMin(ref a[index], v); return; }
-        if (typeof(T) == typeof(ulong)) { if (array is not ulong[] a || value is not ulong v) throw Unsupported<T>("atomic_min"); CudaCalls.atomicMin(ref a[index], v); return; }
-        if (typeof(T) == typeof(long)) { if (array is not long[] a || value is not long v) throw Unsupported<T>("atomic_min"); CudaCalls.atomicMin(ref a[index], v); return; }
-        throw Unsupported<T>("atomic_min");
-    }
+        TileViewOps.Op.And => "atomic_and",
+        TileViewOps.Op.Or => "atomic_or",
+        TileViewOps.Op.Xor => "atomic_xor",
+        TileViewOps.Op.Min => "atomic_min",
+        TileViewOps.Op.Max => "atomic_max",
+        _ => "atomic_xchg",
+    };
 
     internal static T AtomicRead<T>(Memory<T> memory, int offset, memory_order order)
     {
@@ -175,16 +237,6 @@ internal static class TileAtomics
 
     private static TElem[] RequireTypedArray<TElem>(Array array, string op) =>
         array is TElem[] typed ? typed : throw Unsupported<TElem>(op);
-
-    private static (Array Array, int Index) RequireArray<T>(Memory<T> memory, int offset, string op)
-    {
-        if (!MemoryMarshal.TryGetArray((ReadOnlyMemory<T>)memory, out var seg) || seg.Array is null)
-        {
-            throw new NotSupportedException($"{op} requires array-backed Memory<{typeof(T).Name}>.");
-        }
-
-        return (seg.Array, seg.Offset + offset);
-    }
 
     private static void ValidateScope(thread_scope scope)
     {

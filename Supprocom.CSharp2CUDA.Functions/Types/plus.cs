@@ -7,6 +7,13 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
 /// </remarks>
 [CudaName("cooperative_groups::plus")]
-public readonly struct plus<T>
+public readonly struct plus<T> : ICudaGroupOperator<T>
 {
+    string ICudaGroupOperator<T>.Symbol => "+";
+
+    CooperativeRuntime.AtomicOpKind ICudaGroupOperator<T>.AtomicKind => CooperativeRuntime.AtomicOpKind.Add;
+
+    T ICudaGroupOperator<T>.Combine(T left, T right) => CooperativeRuntime.Add(left, right);
+
+    T ICudaGroupOperator<T>.Identity() => CooperativeRuntime.Zero<T>();
 }
