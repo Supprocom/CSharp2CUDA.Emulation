@@ -22,6 +22,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::assume_aligned")]
     public static tile<T, S> assume_aligned<T, S>(in tile<T, S> value, int bytes)
+        where T : struct
         where S : struct, IShape
     {
         _ = bytes;
@@ -48,6 +49,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::assume_blocked")]
     public static tile<T, S> assume_blocked<T, S>(in tile<T, S> value, params int[] blockSizes)
+        where T : struct
         where S : struct, IShape
     {
         _ = blockSizes;

@@ -79,6 +79,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::zeros")]
     public static tile<T, S> zeros<T, S>()
+        where T : struct
         where S : struct, IShape
     {
         var zero = TileArithmetic.Zero<T>();
@@ -92,6 +93,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::ones")]
     public static tile<T, S> ones<T, S>()
+        where T : struct
         where S : struct, IShape =>
         full<T, S>(Numbers<T>.Of.One());
 
@@ -102,6 +104,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::full")]
     public static tile<T, S> full<T, S>(T value)
+        where T : struct
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -117,6 +120,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::iota")]
     public static tile<T, S> iota<T, S>()
+        where T : struct
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -136,6 +140,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::transpose")]
     public static tile<T, SR> transpose<T, S, SR>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape
         where SR : struct, IShape
     {
@@ -163,6 +168,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::permute")]
     public static tile<T, SR> permute<T, S, SR>(in tile<T, S> x, params int[] map)
+        where T : struct
         where S : struct, IShape
         where SR : struct, IShape
     {
@@ -201,6 +207,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::select")]
     public static tile<T, S> select<T, S>(in tile<bool, S> cond, in tile<T, S> x, in tile<T, S> y)
+        where T : struct
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -220,6 +227,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::cat")]
     public static tile<T, SR> cat<T, SA, SB, SR>(in tile<T, SA> a, in tile<T, SB> b, int axis)
+        where T : struct
         where SA : struct, IShape
         where SB : struct, IShape
         where SR : struct, IShape
@@ -261,6 +269,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::insert")]
     public static tile<T, SDst> insert<T, SDst, SSrc>(in tile<T, SDst> destination, in tile<T, SSrc> source, params int[] indices)
+        where T : struct
         where SDst : struct, IShape
         where SSrc : struct, IShape
     {
@@ -297,6 +306,8 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::repack")]
     public static tile<TOut, SOut> repack<TOut, TIn, SIn, SOut>(in tile<TIn, SIn> source, int axis)
+        where TOut : struct
+        where TIn : struct
         where SIn : struct, IShape
         where SOut : struct, IShape
     {
@@ -334,6 +345,8 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::mma")]
     public static tile<T, SMN> mma<T, TIn, SMK, SKN, SMN>(in tile<TIn, SMK> a, in tile<TIn, SKN> b, in tile<T, SMN> acc)
+        where T : struct
+        where TIn : struct
         where SMK : struct, IShape
         where SKN : struct, IShape
         where SMN : struct, IShape
@@ -364,6 +377,9 @@ public static partial class ct
         in tile<TIn, SKN> rhs,
         in tile<TScale, SScaleB> rhsScale,
         in tile<T, SMN> acc)
+        where T : struct
+        where TIn : struct
+        where TScale : struct
         where SMK : struct, IShape
         where SKN : struct, IShape
         where SMN : struct, IShape
@@ -518,6 +534,7 @@ public static partial class ct
         int[] outStrides,
         int inBits,
         int outBits)
+        where TIn : struct
         where SIn : struct, IShape
     {
         var totalBits = inLen * inBits;
@@ -631,6 +648,8 @@ public static partial class ct
         int k,
         int n,
         bool isFloat)
+        where T : struct
+        where TIn : struct
         where SMK : struct, IShape
         where SKN : struct, IShape
         where SMN : struct, IShape
@@ -687,6 +706,9 @@ public static partial class ct
         int scaleKA,
         int vecA,
         int vecB)
+        where T : struct
+        where TIn : struct
+        where TScale : struct
         where SMK : struct, IShape
         where SKN : struct, IShape
         where SMN : struct, IShape

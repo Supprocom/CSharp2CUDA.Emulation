@@ -16,6 +16,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
     "CA2225:Operator overloads have named alternates",
     Justification = "CUDA Tile exposes the named free functions in ct (add, sub, mul, div); duplicating them on tile would invent non-CUDA public members.")]
 public readonly struct tile<T, TShape> : IEquatable<tile<T, TShape>>
+    where T : struct
     where TShape : struct, IShape
 {
     private readonly T[]? _data;

@@ -215,7 +215,8 @@ public static partial class CudaCalls
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce")]
-    public static T reduce<TGroup, T>(TGroup group, T val, Func<T, T, T> op) =>
+    public static T reduce<TGroup, T>(TGroup group, T val, Func<T, T, T> op)
+        where T : unmanaged =>
         CooperativeRuntime.Reduce(group, $"reduce({typeof(T).Name})", val, op);
 
     /// <summary>Reduces <paramref name="val"/> across <paramref name="group"/> using <see cref="plus{T}"/>, <see cref="less{T}"/>, <see cref="greater{T}"/>, <see cref="bit_and{T}"/>, <see cref="bit_or{T}"/> or <see cref="bit_xor{T}"/>.</summary>
@@ -231,6 +232,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cooperative_groups::reduce")]
     public static T reduce<TGroup, T, TOp>(TGroup group, T val, TOp op)
+        where T : unmanaged
         where TOp : struct, ICudaGroupOperator<T> =>
         CooperativeRuntime.Reduce(group, $"reduce{op.Symbol}({typeof(T).Name})", val, op.Combine);
 
@@ -315,7 +317,8 @@ public static partial class CudaCalls
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce_store_async")]
-    public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, Func<T, T, T> op) =>
+    public static void reduce_store_async<TGroup, T>(TGroup group, ref T dst, T val, Func<T, T, T> op)
+        where T : unmanaged =>
         CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref({typeof(T).Name})", ref dst, val, op);
 
     /// <summary>Reduces <paramref name="val"/> using <see cref="plus{T}"/>, <see cref="less{T}"/>, <see cref="greater{T}"/>, <see cref="bit_and{T}"/>, <see cref="bit_or{T}"/> or <see cref="bit_xor{T}"/> and writes the total once to <paramref name="dst"/>.</summary>
@@ -332,6 +335,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cooperative_groups::reduce_store_async")]
     public static void reduce_store_async<TGroup, T, TOp>(TGroup group, ref T dst, T val, TOp op)
+        where T : unmanaged
         where TOp : struct, ICudaGroupOperator<T> =>
         CooperativeRuntime.ReduceStore(group, $"reduce_store_async_ref{op.Symbol}({typeof(T).Name})", ref dst, val, op.Combine);
 
@@ -345,7 +349,8 @@ public static partial class CudaCalls
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan")]
-    public static T inclusive_scan<TGroup, T>(TGroup group, T val) =>
+    public static T inclusive_scan<TGroup, T>(TGroup group, T val)
+        where T : unmanaged =>
         CooperativeRuntime.Scan(group, $"inclusive_scan+({typeof(T).Name})", val, CooperativeRuntime.Add, inclusive: true, CooperativeRuntime.Zero<T>());
 
     /// <summary>Computes an inclusive prefix scan across <paramref name="group"/> using <paramref name="op"/>.</summary>
@@ -359,7 +364,8 @@ public static partial class CudaCalls
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan")]
-    public static T inclusive_scan<TGroup, T>(TGroup group, T val, Func<T, T, T> op) =>
+    public static T inclusive_scan<TGroup, T>(TGroup group, T val, Func<T, T, T> op)
+        where T : unmanaged =>
         CooperativeRuntime.ScanLambda(group, $"inclusive_scan({typeof(T).Name})", val, op, inclusive: true);
 
     /// <summary>Computes an inclusive prefix scan across <paramref name="group"/> using <see cref="plus{T}"/>, <see cref="less{T}"/>, <see cref="greater{T}"/>, <see cref="bit_and{T}"/>, <see cref="bit_or{T}"/> or <see cref="bit_xor{T}"/>.</summary>
@@ -375,6 +381,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan")]
     public static T inclusive_scan<TGroup, T, TOp>(TGroup group, T val, TOp op)
+        where T : unmanaged
         where TOp : struct, ICudaGroupOperator<T> =>
         CooperativeRuntime.Scan(group, $"inclusive_scan{op.Symbol}({typeof(T).Name})", val, op.Combine, inclusive: true, op.Identity());
 
@@ -388,7 +395,8 @@ public static partial class CudaCalls
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan")]
-    public static T exclusive_scan<TGroup, T>(TGroup group, T val) =>
+    public static T exclusive_scan<TGroup, T>(TGroup group, T val)
+        where T : unmanaged =>
         CooperativeRuntime.Scan(group, $"exclusive_scan+({typeof(T).Name})", val, CooperativeRuntime.Add, inclusive: false, CooperativeRuntime.Zero<T>());
 
     /// <summary>Computes an exclusive prefix scan across <paramref name="group"/> using <paramref name="op"/> (rank 0 returns <c>default</c>).</summary>
@@ -402,7 +410,8 @@ public static partial class CudaCalls
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan")]
-    public static T exclusive_scan<TGroup, T>(TGroup group, T val, Func<T, T, T> op) =>
+    public static T exclusive_scan<TGroup, T>(TGroup group, T val, Func<T, T, T> op)
+        where T : unmanaged =>
         CooperativeRuntime.ScanLambda(group, $"exclusive_scan({typeof(T).Name})", val, op, inclusive: false);
 
     /// <summary>Computes an exclusive prefix scan across <paramref name="group"/> using <see cref="plus{T}"/>, <see cref="less{T}"/>, <see cref="greater{T}"/>, <see cref="bit_and{T}"/>, <see cref="bit_or{T}"/> or <see cref="bit_xor{T}"/> (rank 0 returns 0 for <see cref="plus{T}"/>, <see cref="bit_or{T}"/> and <see cref="bit_xor{T}"/>, all ones for <see cref="bit_and{T}"/>, the max value for <see cref="less{T}"/> and the min value for <see cref="greater{T}"/>).</summary>
@@ -418,6 +427,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan")]
     public static T exclusive_scan<TGroup, T, TOp>(TGroup group, T val, TOp op)
+        where T : unmanaged
         where TOp : struct, ICudaGroupOperator<T> =>
         CooperativeRuntime.Scan(group, $"exclusive_scan{op.Symbol}({typeof(T).Name})", val, op.Combine, inclusive: false, op.Identity());
 
@@ -557,6 +567,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cooperative_groups::invoke_one_broadcast")]
     public static T invoke_one_broadcast<TGroup, T>(TGroup group, Func<T> fn)
+        where T : unmanaged
     {
         ArgumentNullException.ThrowIfNull(fn);
         return CooperativeRuntime.InvokeOneBroadcast(group, fn);

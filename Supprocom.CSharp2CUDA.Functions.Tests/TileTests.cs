@@ -159,7 +159,8 @@ public sealed class TileTests
         Assert.Equal(-2L, MulHi(-1L, -1L));
         Assert.Throws<NotSupportedException>(() => MulHi(1.0f, 1.0f));
 
-        static T MulHi<T>(T x, T y) => ToArray(ct.mulhi(new tile<T, shape<_1>>([x]), new tile<T, shape<_1>>([y])))[0];
+        static T MulHi<T>(T x, T y)
+            where T : struct => ToArray(ct.mulhi(new tile<T, shape<_1>>([x]), new tile<T, shape<_1>>([y])))[0];
     }
 
     [Fact]
@@ -480,13 +481,16 @@ public sealed class TileTests
         Assert.Equal(min, ct.min_element<float, shape<_4>, shape<_1>>(x, 0)[0]);
     }
 
-    private static TDst Cast<TDst, TSrc>(TSrc value) =>
+    private static TDst Cast<TDst, TSrc>(TSrc value)
+        where TDst : struct
+        where TSrc : struct =>
         ct.element_cast<TDst, TSrc, shape<_1>>(new tile<TSrc, shape<_1>>([value]))[0];
 
     private static uint[] Bits<S>(tile<float, S> t)
         where S : struct, IShape => Array.ConvertAll(ToArray(t), BitConverter.SingleToUInt32Bits);
 
     private static T[] ToArray<T, S>(tile<T, S> t)
+        where T : struct
         where S : struct, IShape
     {
         var arr = new T[t.Length];
