@@ -23,7 +23,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// ported to C# from src/binary64/log1p/log1p.c at commit 441f0ee.
+// ported to C# from src/binary64/log1p/log1p.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
@@ -36,11 +37,9 @@ internal static partial class CoreMathLog1P
         TinyBits = 0x7940000000000000ul, // 2^-53, shifted: below it log1p x rounds like x - |x| 2^-54
         CubicBits = 0x7e60000000000000ul, // 2^-12, shifted: from here the longest series is used
         SquareBits = 0x7d43360000000000ul, // about 2^-20, shifted: below it two terms are enough
-        AccurateSeriesBits = 0x7ea0000000000000ul, // 2^-10, shifted: below it the accurate path uses a series
         OneLostBits = 0x4690000000000000ul, // 2^106: from here 1 + x is x to the last bit that counts
         ExactSumBits = 0x4340000000000000ul, // 2^53: below it 1 + x is split into sum and error
         MinusOneBits = 0xbff0000000000000ul, // -1
-        MinusHalfBits = 0xbfe0000000000000ul, // -0.5
         NotFiniteBits = 0x7ff0000000000000ul, // +infinity
         NanAboveShifted = 0xffe0000000000000ul, // infinity shifted left by one: larger values are NaN
         LargeExponent = 1022; // from this exponent on, the reciprocal would be subnormal
@@ -52,10 +51,7 @@ internal static partial class CoreMathLog1P
         CubicError = 3.7990444123892075e-16, // the error bound of the longest series, times x^3
         ReducedError = 4.404571325722362e-20, // the error bound of the reduced path
         Ln2High = 0.6931471805601177, // ln 2, high bits
-        Ln2Low = -1.7239444525614835e-13, // the next bits of ln 2
-        AccurateLn2Low = -1.7239444525615996e-13, // the same for the accurate path
-        AccurateLn2Lowest = 1.1612227229362532e-26, // the bits after those
-        InverseStep = 94548.4621996991; // 2^16/ln 2
+        Ln2Low = -1.7239444525614835e-13; // the next bits of ln 2
 
     /// <summary>The natural logarithm of 1 + x, correctly rounded.</summary>
     internal static double Log1P(double x)
@@ -89,7 +85,7 @@ internal static partial class CoreMathLog1P
             eps = x3 * CubicError;
         }
         double lb = ln1 + (ln0 - eps), ub = ln1 + (ln0 + eps);
-        return lb == ub ? lb : Refine(x, lb);
+        return lb == ub ? lb : Undecided(x);
     }
 
     // |x| >= 0.0625: log of the double-double 1 + x, reduced by a table
@@ -140,7 +136,7 @@ internal static partial class CoreMathLog1P
         double ln0 = ReducedLogarithms[2 * j1] + low;
         ln1 = DoubleDouble.FastSum(ln1, ln0, xh, xl, out ln0);
         double lb = ln1 + (ln0 - ReducedError), ub = ln1 + (ln0 + ReducedError);
-        return lb == ub ? lb : Refine(x, lb);
+        return lb == ub ? lb : Undecided(x);
     }
 
     // NaN, infinity, -1 and below
@@ -154,82 +150,8 @@ internal static partial class CoreMathLog1P
         return u == MinusOneBits ? double.NegativeInfinity : double.NaN;
     }
 
-    private static double Refine(double x, double a)
-    {
-        ulong u = B64.Bits(x);
-        ulong ax = u << 1;
-        double ln22, ln21, ln20;
-        if (ax < AccurateSeriesBits)
-        {
-            if (ax < TinyBits)
-                return ax == 0 ? x : Math.FusedMultiplyAdd(Math.Abs(x), -5.551115123125783e-17, x);
-            double x2h = x * x, x2l = Math.FusedMultiplyAdd(x, x, -x2h);
-            double x3h = DoubleDouble.MultiplyByDouble(x2h, x2l, x, out double x3l);
-            double sl = x * ((SeriesTail[0] + x * SeriesTail[1]) + x2h * (SeriesTail[2] + x * SeriesTail[3]));
-            double sh = DoubleDouble.PolynomialByDouble(x, SeriesCoefficients, ref sl);
-            sh = DoubleDouble.Multiply(sh, sl, x3h, x3l, out sl);
-            x2h *= -0.5;
-            x2l *= -0.5;
-            ln22 = x;
-            ln21 = DoubleDouble.FastSum(x2h, x2l, sh, sl, out ln20);
-        }
-        else
-        {
-            ln21 = Table(x, a, out ln22, out ln20);
-        }
-        ln22 = DoubleDouble.FastTwoSum(ln22, ln21, out ln21);
-        ln21 = DoubleDouble.FastTwoSum(ln21, ln20, out ln20);
-        ln21 = B64.NudgePowerOfTwo(ln21, ln20);
-        return ln22 + ln21;
-    }
-
-    // The accurate logarithm by four tables: the sum ln22 + (result + ln20); a is the fast path's value.
-    private static double Table(double x, double a, out double ln22, out double ln20)
-    {
-        ulong u = B64.Bits(x);
-        long i = (long)B64.RoundEven(a * InverseStep) + 34952;
-        int j1 = (int)(i >> 12) & 0xf, j2 = (int)(i >> 8) & 0xf, j3 = (int)(i >> 4) & 0xf, j4 = (int)i & 0xf;
-        long je = i >> 16;
-        int k1 = 3 * j1, k2 = 3 * (16 + j2), k3 = 3 * (32 + j3), k4 = 3 * (48 + j4);
-        double l0 = (Logarithms[k1] + Logarithms[k2]) + (Logarithms[k3] + Logarithms[k4]);
-        double l1 = (Logarithms[k1 + 1] + Logarithms[k2 + 1]) + (Logarithms[k3 + 1] + Logarithms[k4 + 1]);
-        double l2 = (Logarithms[k1 + 2] + Logarithms[k2 + 2]) + (Logarithms[k3 + 2] + Logarithms[k4 + 2]);
-        double t, dt = 0;
-        if ((long)u < (long)OneLostBits && u < MinusHalfBits)
-            t = DoubleDouble.Add(1.0, 0, x, 0, out dt);
-        else
-            t = (long)u >= (long)OneLostBits ? x : 1 + x;
-        t = B64.Value(B64.Bits(t) - ((ulong)je << 52));
-        double t12 = Reciprocals[j1] * Reciprocals[16 + j2], t34 = Reciprocals[32 + j3] * Reciprocals[48 + j4];
-        double th = t12 * t34, tl = Math.FusedMultiplyAdd(t12, t34, -th);
-        double dh = th * t, dl = Math.FusedMultiplyAdd(th, t, -dh);
-        double sh = tl * t, sl = Math.FusedMultiplyAdd(tl, t, -sh);
-        double xh = DoubleDouble.FastTwoSum(dh - 1, dl, out double xl);
-        xh = DoubleDouble.FastSum(xh, xl, sh, sl, out xl);
-        if (dt != 0.0)
-        {
-            dt = B64.Value(B64.Bits(dt) - ((ulong)je << 52));
-            double ddh = th * dt, ddl = Math.FusedMultiplyAdd(th, dt, -ddh) + tl * dt;
-            xh = DoubleDouble.FastSum(xh, xl, ddh, ddl, out xl);
-        }
-        sl = xh * ((RefineTail[0] + xh * RefineTail[1]) + (xh * xh) * (RefineTail[2] + xh * RefineTail[3]));
-        sh = DoubleDouble.PolynomialFast(xh, xl, RefineCoefficients, ref sl);
-        sh = DoubleDouble.Multiply(xh, xl, sh, sl, out sl);
-        double ln21;
-        if (je != 0)
-        {
-            ln22 = Ln2High * je;
-            ln21 = AccurateLn2Low * je;
-            ln20 = AccurateLn2Lowest * je;
-            ln22 += l2;
-            ln21 = DoubleDouble.FastSum(ln21, ln20, l1, l0, out ln20);
-        }
-        else
-        {
-            ln22 = l2;
-            ln21 = l1;
-            ln20 = l0;
-        }
-        return DoubleDouble.Add(ln21, ln20, sh, sl, out ln20);
-    }
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.Log1P(Dint64.FromDouble(x)), out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.Log1p, x);
 }
