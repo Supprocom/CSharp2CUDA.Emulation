@@ -1,6 +1,7 @@
 using System.Numerics;
 using Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 using Xunit;
+using static Supprocom.CSharp2CUDA.Functions.Tests.CoreMath.SecondPassReference;
 
 namespace Supprocom.CSharp2CUDA.Functions.Tests.CoreMath;
 
@@ -8,15 +9,8 @@ namespace Supprocom.CSharp2CUDA.Functions.Tests.CoreMath;
 // nothing with them.
 public sealed class SecondPassTests
 {
-    private const int Precision = 400, Guard = 32, ErrorBits = 104, Samples = 2000;
+    private const int ErrorBits = 104, Samples = 2000;
     private const ulong Seed = 0x5ec0_0d9a_55ba_11adUL;
-
-    private static readonly BigInteger One = BigInteger.One << Precision;
-
-    // ln 2 = 2 artanh(1/3), ln 10 = 3 ln 2 + 2 artanh(1/9).
-    private static readonly BigInteger GuardedLn2 = TwiceArtanhOfInverse(3);
-    private static readonly BigInteger Ln2 = GuardedLn2 >> Guard;
-    private static readonly BigInteger Ln10 = ((3 * GuardedLn2) + TwiceArtanhOfInverse(9)) >> Guard;
 
     [Fact]
     public void ExpStaysWithinItsBound()
@@ -153,71 +147,5 @@ public sealed class SecondPassTests
         }
 
         return result;
-    }
-
-    // SplitMix64.
-    private static ulong Next(ref ulong state)
-    {
-        state += 0x9e3779b97f4a7c15UL;
-        var z = state;
-        z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9UL;
-        z = (z ^ (z >> 27)) * 0x94d049bb133111ebUL;
-        return z ^ (z >> 31);
-    }
-
-    // x in fixed point; exact for every argument used here.
-    private static BigInteger Fixed(double x)
-    {
-        var bits = BitConverter.DoubleToInt64Bits(x);
-        var exponent = (int)((bits >> 52) & 0x7ff);
-        var mantissa = (bits & 0xfffffffffffff) | (exponent == 0 ? 0 : 1L << 52);
-        var value = new BigInteger(mantissa) << (Precision + Math.Max(exponent, 1) - 1075);
-        return bits < 0 ? -value : value;
-    }
-
-    // e^y = value * 2^exponent, with y and value in fixed point and value near 1.
-    private static (BigInteger Value, int Exponent) Exponential(BigInteger y)
-    {
-        var k = (int)Math.Round((double)y / (double)Ln2);
-        var r = y - ((k * GuardedLn2) >> Guard);
-        return (One + SeriesMinusOne(r), k);
-    }
-
-    // The sum of r^n / n! from n = 1 on; the divisions round toward zero, so the terms reach zero.
-    private static BigInteger SeriesMinusOne(BigInteger r)
-    {
-        BigInteger term = One, sum = BigInteger.Zero;
-        for (var n = 1; !term.IsZero; n++)
-        {
-            term = term * r / One / n;
-            sum += term;
-        }
-
-        return sum;
-    }
-
-    // 2 artanh(1/d) with Guard more bits than the fixed point has.
-    private static BigInteger TwiceArtanhOfInverse(int d)
-    {
-        var power = (BigInteger.One << (Precision + Guard)) / d;
-        var sum = BigInteger.Zero;
-        for (var n = 1; !power.IsZero; n += 2)
-        {
-            sum += power / n;
-            power /= d * d;
-        }
-
-        return 2 * sum;
-    }
-
-    // |result - expected * 2^scale| < 2^-bits * |expected * 2^scale|, computed exactly.
-    private static bool Close(Dint64 result, BigInteger expected, int scale, int bits)
-    {
-        var got = (BigInteger)result.Mantissa * (result.Sign == 0 ? 1 : -1);
-        var power = (int)result.Exponent - 127;
-        var common = Math.Min(power, scale);
-        var reference = expected << (scale - common);
-        var difference = BigInteger.Abs((got << (power - common)) - reference);
-        return difference << bits < BigInteger.Abs(reference);
     }
 }
