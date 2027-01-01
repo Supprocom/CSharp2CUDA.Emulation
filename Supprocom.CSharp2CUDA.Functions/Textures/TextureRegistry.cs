@@ -67,13 +67,9 @@ internal static unsafe class TextureRegistry
 
     public static cudaMipmappedArray_t AddMipmappedArray(
         byte* data,
-        cudaChannelFormatDesc desc,
-        cudaExtent extent,
-        uint flags,
-        nuint elementSize,
-        int componentCount,
+        bool isSparse,
         TextureArrayEntry[] levelEntries,
-        cudaArraySparseProperties sparseProperties = default)
+        cudaArraySparseProperties sparseProperties)
     {
         var levels = new cudaArray_t[levelEntries.Length];
         var registeredCount = 0;
@@ -85,16 +81,7 @@ internal static unsafe class TextureRegistry
                 registeredCount++;
             }
 
-            var entry = new MipmappedArrayEntry(
-                data,
-                desc,
-                extent,
-                flags,
-                elementSize,
-                componentCount,
-                levelEntries,
-                levels,
-                sparseProperties);
+            var entry = new MipmappedArrayEntry(data, isSparse, levelEntries, levels, sparseProperties);
             return new cudaMipmappedArray_t(MipmappedArrays.Add(entry));
         }
         catch

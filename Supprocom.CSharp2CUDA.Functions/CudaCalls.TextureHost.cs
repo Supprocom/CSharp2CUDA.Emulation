@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
@@ -250,15 +251,7 @@ public static partial class CudaCalls
             : default;
         var data = (byte*)NativeMemory.AllocZeroed(layout.TotalBytes);
         var levelEntries = BuildMipmapEntries(data, desc, flags, elementSize, componentCount, layout, isSparse, sparseProps);
-        mipmappedArray = TextureRegistry.AddMipmappedArray(
-            data,
-            desc,
-            extent,
-            flags,
-            elementSize,
-            componentCount,
-            levelEntries,
-            sparseProps);
+        mipmappedArray = TextureRegistry.AddMipmappedArray(data, isSparse, levelEntries, sparseProps);
     }
 
     /// <summary>Retrieves a plane sub-array from a multi-planar CUDA array without copying memory.</summary>
@@ -513,53 +506,15 @@ public static partial class CudaCalls
         ref readonly cudaTextureDesc pTexDesc,
         void* pResViewDesc = null)
     {
-        ResolveTextureResource(
-            pResDesc,
-            out var channelDesc,
-            out var arrayEntry,
-            out var mipmappedEntry,
-            out var elementSize,
-            out var componentCount);
-        var hasView = pResViewDesc is not null;
-        var viewDesc = default(cudaResourceViewDesc);
-        var isBcView = false;
-        if (hasView)
-        {
-            NativeMemory.Copy(pResViewDesc, &viewDesc, (nuint)sizeof(cudaResourceViewDesc));
-            ResourceViewValidation.ValidateAndResolve(
-                pResDesc.resType,
-                arrayEntry,
-                mipmappedEntry,
-                viewDesc,
-                nameof(pResViewDesc),
-                out channelDesc,
-                out elementSize,
-                out componentCount,
-                out isBcView);
-        }
-
+        var levels = ResolveTextureResource(pResDesc, pResViewDesc);
+        var channelDesc = levels[0].ChannelDesc;
         if (TextureValidation.IsMultiPlanar(channelDesc.f) || TextureValidation.IsPacked422(channelDesc.f))
         {
             throw new NotSupportedException($"Channel format kind '{channelDesc.f}' is not supported for direct texture object access.");
         }
 
-        var storedTexDesc = TextureValidation.ValidateAndNormalizeTextureDesc(
-            pResDesc.resType,
-            channelDesc,
-            pTexDesc,
-            nameof(pTexDesc));
-        var entry = new TextureObjectEntry(
-            pResDesc,
-            storedTexDesc,
-            channelDesc,
-            arrayEntry,
-            mipmappedEntry,
-            elementSize,
-            componentCount,
-            hasView,
-            viewDesc,
-            isBcView);
-        pTexObject = TextureRegistry.AddTextureObject(entry);
+        var storedTexDesc = TextureValidation.ValidateAndNormalizeTextureDesc(pResDesc.resType, channelDesc, pTexDesc, nameof(pTexDesc));
+        pTexObject = TextureRegistry.AddTextureObject(new TextureObjectEntry(pResDesc, storedTexDesc, levels));
     }
 
     /// <summary>Destroys a texture object handle created by <see cref="cudaCreateTextureObject"/>.</summary>
@@ -798,43 +753,41 @@ public static partial class CudaCalls
         nuint[] BlockBytes,
         nuint TotalBytes);
 
-    private static unsafe void ResolveTextureResource(
-        cudaResourceDesc pResDesc,
-        out cudaChannelFormatDesc channelDesc,
-        out TextureArrayEntry? arrayEntry,
-        out MipmappedArrayEntry? mipmappedEntry,
-        out nuint elementSize,
-        out int componentCount)
+    // What the texture object reads: the resource's mipmap levels, as the view shows them if there is one.
+    private static unsafe TexPlane[] ResolveTextureResource(cudaResourceDesc pResDesc, void* pResViewDesc)
     {
-        arrayEntry = null;
-        mipmappedEntry = null;
+        TexPlane buffer;
         switch (pResDesc.resType)
         {
             case cudaResourceType.cudaResourceTypeArray:
-                arrayEntry = TextureRegistry.GetArray(pResDesc.res.array.array.Handle);
-                channelDesc = arrayEntry.Desc;
-                elementSize = arrayEntry.ElementSize;
-                componentCount = arrayEntry.ComponentCount;
-                return;
+                return View([TextureRegistry.GetArray(pResDesc.res.array.array.Handle)]);
             case cudaResourceType.cudaResourceTypeMipmappedArray:
-                mipmappedEntry = TextureRegistry.GetMipmappedArray(pResDesc.res.mipmap.mipmap.Handle);
-                channelDesc = mipmappedEntry.Desc;
-                elementSize = mipmappedEntry.ElementSize;
-                componentCount = mipmappedEntry.ComponentCount;
-                return;
+                return View(TextureRegistry.GetMipmappedArray(pResDesc.res.mipmap.mipmap.Handle).LevelEntries);
             case cudaResourceType.cudaResourceTypeLinear:
-                TextureValidation.ThrowIf((nuint)pResDesc.res.linear.devPtr == 0, "Linear resource device pointer cannot be null.", nameof(pResDesc));
-
-                TextureValidation.ValidateChannelDesc(pResDesc.res.linear.desc, nameof(pResDesc), out elementSize, out componentCount);
-                channelDesc = pResDesc.res.linear.desc;
-                return;
+                var linear = pResDesc.res.linear;
+                TextureValidation.ThrowIf((nuint)linear.devPtr == 0, "Linear resource device pointer cannot be null.", nameof(pResDesc));
+                TextureValidation.ValidateChannelDesc(linear.desc, nameof(pResDesc), out var elementSize, out var componentCount);
+                buffer = new TexPlane(
+                    (byte*)linear.devPtr, linear.sizeInBytes / elementSize, height: 1, rowPitchBytes: 0, elementSize, componentCount, linear.desc);
+                break;
             case cudaResourceType.cudaResourceTypePitch2D:
-                ValidatePitch2DResource(pResDesc.res.pitch2D, nameof(pResDesc), out elementSize, out componentCount);
-                channelDesc = pResDesc.res.pitch2D.desc;
-                return;
+                var pitch = pResDesc.res.pitch2D;
+                ValidatePitch2DResource(pitch, nameof(pResDesc), out elementSize, out componentCount);
+                buffer = new TexPlane(
+                    (byte*)pitch.devPtr, pitch.width, pitch.height, pitch.pitchInBytes, elementSize, componentCount, pitch.desc);
+                break;
             default:
                 throw new ArgumentException("Invalid resource type.", nameof(pResDesc));
         }
+
+        TextureValidation.ThrowIf(pResViewDesc is not null,
+            "Resource view descriptors require an array or mipmapped array resource.", nameof(pResViewDesc));
+        return [buffer];
+
+        TexPlane[] View(TextureArrayEntry[] levels) =>
+            pResViewDesc is null
+                ? Array.ConvertAll(levels, level => new TexPlane(level))
+                : ResourceViewValidation.Resolve(levels, Unsafe.ReadUnaligned<cudaResourceViewDesc>(pResViewDesc), nameof(pResViewDesc));
     }
 
     private static unsafe void ValidatePitch2DResource(
