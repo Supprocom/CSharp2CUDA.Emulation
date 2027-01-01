@@ -260,7 +260,7 @@ internal static class Numbers
             {
                 TileArithmetic.BitOpKind.And => a && b,
                 TileArithmetic.BitOpKind.Or => a || b,
-                _ => a ? !b : b,
+                _ => a ^ b,
             };
 
         internal override BigInteger ToBigInteger(bool value) => value ? BigInteger.One : BigInteger.Zero;
