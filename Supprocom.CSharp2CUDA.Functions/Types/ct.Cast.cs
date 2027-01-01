@@ -17,6 +17,8 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::element_cast")]
     public static tile<TDst, S> element_cast<TDst, TSrc, S>(in tile<TSrc, S> source)
+        where TDst : struct
+        where TSrc : struct
         where S : struct, IShape =>
         CastElements<TDst, TSrc, S>(source, rounding: null);
 
@@ -30,6 +32,8 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::element_cast")]
     public static tile<TDst, S> element_cast<TDst, TSrc, S>(in tile<TSrc, S> source, rounding_mode rounding)
+        where TDst : struct
+        where TSrc : struct
         where S : struct, IShape
     {
         TileCast.ValidateRounding<TSrc, TDst>(rounding);
@@ -48,6 +52,8 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::element_cast")]
     public static tile<TDst, S> element_cast<TDst, TSrc, S>(in tile<TSrc, S> source, saturation_mode saturation)
+        where TDst : struct
+        where TSrc : struct
         where S : struct, IShape
     {
         TileCast.ValidateSaturation<TSrc, TDst>(saturation);
@@ -55,6 +61,8 @@ public static partial class ct
     }
 
     private static tile<TDst, S> CastElements<TDst, TSrc, S>(in tile<TSrc, S> source, rounding_mode? rounding)
+        where TDst : struct
+        where TSrc : struct
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -74,6 +82,8 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::element_bitcast")]
     public static tile<TDst, S> element_bitcast<TDst, TSrc, S>(in tile<TSrc, S> source)
+        where TDst : struct
+        where TSrc : struct
         where S : struct, IShape
     {
         if (Unsafe.SizeOf<TSrc>() != Unsafe.SizeOf<TDst>())

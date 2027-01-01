@@ -13,6 +13,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::sum")]
     public static tile<T, SR> sum<T, S, SR>(in tile<T, S> x, int axis)
+        where T : struct
         where S : struct, IShape
         where SR : struct, IShape
     {
@@ -38,6 +39,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::partial_sum")]
     public static tile<T, S> partial_sum<T, S>(in tile<T, S> x, int axis)
+        where T : struct
         where S : struct, IShape =>
         partial_sum(x, axis, rounding_mode.round_ties_to_even, subnormals_rounding_mode.preserve_subnormals);
 
@@ -55,6 +57,7 @@ public static partial class ct
         int axis,
         rounding_mode rounding,
         subnormals_rounding_mode subnormals)
+        where T : struct
         where S : struct, IShape
     {
         var dims = TileShape.Dims<S>();
@@ -82,6 +85,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::partial_prod")]
     public static tile<T, S> partial_prod<T, S>(in tile<T, S> x, int axis)
+        where T : struct
         where S : struct, IShape =>
         partial_prod(x, axis, rounding_mode.round_ties_to_even, subnormals_rounding_mode.preserve_subnormals);
 
@@ -96,6 +100,7 @@ public static partial class ct
         int axis,
         rounding_mode rounding,
         subnormals_rounding_mode subnormals)
+        where T : struct
         where S : struct, IShape
     {
         var dims = TileShape.Dims<S>();
@@ -123,6 +128,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::max_element")]
     public static tile<int, SR> max_element<T, S, SR>(in tile<T, S> x, int axis)
+        where T : struct
         where S : struct, IShape
         where SR : struct, IShape =>
         ArgExtreme<T, S, SR>(x, axis, findMax: true);
@@ -134,6 +140,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::min_element")]
     public static tile<int, SR> min_element<T, S, SR>(in tile<T, S> x, int axis)
+        where T : struct
         where S : struct, IShape
         where SR : struct, IShape =>
         ArgExtreme<T, S, SR>(x, axis, findMax: false);
@@ -145,6 +152,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::reduce_bitand")]
     public static tile<T, SR> reduce_bitand<T, S, SR>(in tile<T, S> x, int axis)
+        where T : struct
         where S : struct, IShape
         where SR : struct, IShape =>
         ReduceBitwise<T, S, SR>(x, axis, TileArithmetic.BitOpKind.And);
@@ -156,6 +164,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::reduce_bitor")]
     public static tile<T, SR> reduce_bitor<T, S, SR>(in tile<T, S> x, int axis)
+        where T : struct
         where S : struct, IShape
         where SR : struct, IShape =>
         ReduceBitwise<T, S, SR>(x, axis, TileArithmetic.BitOpKind.Or);
@@ -167,6 +176,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::reduce_bitxor")]
     public static tile<T, SR> reduce_bitxor<T, S, SR>(in tile<T, S> x, int axis)
+        where T : struct
         where S : struct, IShape
         where SR : struct, IShape =>
         ReduceBitwise<T, S, SR>(x, axis, TileArithmetic.BitOpKind.Xor);
@@ -184,6 +194,7 @@ public static partial class ct
     }
 
     private static T ReduceSumLane<T, S>(in tile<T, S> x, int[] coords, int extent, int axis, int[] strides)
+        where T : struct
         where S : struct, IShape
     {
         coords[axis] = 0;
@@ -207,6 +218,7 @@ public static partial class ct
         bool isFloat,
         rounding_mode rounding,
         subnormals_rounding_mode subnormals)
+        where T : struct
         where S : struct, IShape
     {
         var acc = TileArithmetic.ZeroUnchecked<T>();
@@ -246,6 +258,7 @@ public static partial class ct
         bool isFloat,
         rounding_mode rounding,
         subnormals_rounding_mode subnormals)
+        where T : struct
         where S : struct, IShape
     {
         var acc = TileArithmetic.One<T>();
@@ -272,6 +285,7 @@ public static partial class ct
     }
 
     private static tile<int, SR> ArgExtreme<T, S, SR>(in tile<T, S> x, int axis, bool findMax)
+        where T : struct
         where S : struct, IShape
         where SR : struct, IShape
     {
@@ -325,6 +339,7 @@ public static partial class ct
     }
 
     private static tile<T, SR> ReduceBitwise<T, S, SR>(in tile<T, S> x, int axis, TileArithmetic.BitOpKind kind)
+        where T : struct
         where S : struct, IShape
         where SR : struct, IShape
     {

@@ -352,6 +352,7 @@ public sealed class TileViewTests
     }
 
     private static T[] ToArray<T, S>(tile<T, S> t)
+        where T : struct
         where S : struct, IShape
     {
         var arr = new T[t.Length];

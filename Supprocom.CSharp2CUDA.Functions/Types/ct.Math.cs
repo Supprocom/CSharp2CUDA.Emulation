@@ -9,6 +9,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::add")]
     public static tile<T, S> add<T, S>(in tile<T, S> x, in tile<T, S> y)
+        where T : struct
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.Add(a, b));
 
@@ -19,6 +20,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::add")]
     public static tile<T, SR> add<T, SA, SB, SR>(in tile<T, SA> x, in tile<T, SB> y)
+        where T : struct
         where SA : struct, IShape
         where SB : struct, IShape
         where SR : struct, IShape =>
@@ -71,6 +73,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::sub")]
     public static tile<T, S> sub<T, S>(in tile<T, S> x, in tile<T, S> y)
+        where T : struct
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.Sub(a, b));
 
@@ -81,6 +84,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::sub")]
     public static tile<T, SR> sub<T, SA, SB, SR>(in tile<T, SA> x, in tile<T, SB> y)
+        where T : struct
         where SA : struct, IShape
         where SB : struct, IShape
         where SR : struct, IShape =>
@@ -93,6 +97,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::mul")]
     public static tile<T, S> mul<T, S>(in tile<T, S> x, in tile<T, S> y)
+        where T : struct
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.Mul(a, b));
 
@@ -103,6 +108,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::mul")]
     public static tile<T, SR> mul<T, SA, SB, SR>(in tile<T, SA> x, in tile<T, SB> y)
+        where T : struct
         where SA : struct, IShape
         where SB : struct, IShape
         where SR : struct, IShape =>
@@ -115,6 +121,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::div")]
     public static tile<T, S> div<T, S>(in tile<T, S> x, in tile<T, S> y)
+        where T : struct
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.Div(a, b));
 
@@ -125,6 +132,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::floordiv")]
     public static tile<T, S> floordiv<T, S>(in tile<T, S> x, in tile<T, S> y)
+        where T : struct
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.FloorDiv(a, b));
 
@@ -135,6 +143,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::ceildiv")]
     public static tile<T, S> ceildiv<T, S>(in tile<T, S> x, in tile<T, S> y)
+        where T : struct
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.CeilDiv(a, b));
 
@@ -148,6 +157,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::remainder")]
     public static tile<T, S> remainder<T, S>(in tile<T, S> x, in tile<T, S> y)
+        where T : struct
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.Mod(a, b));
 
@@ -158,6 +168,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::mulhi")]
     public static tile<T, S> mulhi<T, S>(in tile<T, S> x, in tile<T, S> y)
+        where T : struct
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.MulHi(a, b));
 
@@ -168,6 +179,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::pow")]
     public static tile<T, S> pow<T, S>(in tile<T, S> x, in tile<T, S> y)
+        where T : struct
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.ApplyBinaryMath(a, b, TileArithmetic.PowF, TileArithmetic.PowD));
 
@@ -178,6 +190,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::powi")]
     public static tile<T, S> powi<T, S>(in tile<T, S> x, in tile<int, S> exponent)
+        where T : struct
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -197,6 +210,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::atan2")]
     public static tile<T, S> atan2<T, S>(in tile<T, S> y, in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapBinary(y, x, static (a, b) => TileArithmetic.ApplyBinaryMath(a, b, TileArithmetic.Atan2F, TileArithmetic.Atan2D));
 
@@ -207,6 +221,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::min")]
     public static tile<T, S> min<T, S>(in tile<T, S> x, in tile<T, S> y)
+        where T : struct
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.MinMax(a, b, isMax: false, nan_propagation_mode.suppress_nan));
 
@@ -217,6 +232,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::min")]
     public static tile<T, S> min<T, S>(in tile<T, S> x, in tile<T, S> y, nan_propagation_mode nanMode)
+        where T : struct
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -236,6 +252,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::max")]
     public static tile<T, S> max<T, S>(in tile<T, S> x, in tile<T, S> y)
+        where T : struct
         where S : struct, IShape =>
         MapBinary(x, y, static (a, b) => TileArithmetic.MinMax(a, b, isMax: true, nan_propagation_mode.suppress_nan));
 
@@ -246,6 +263,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::max")]
     public static tile<T, S> max<T, S>(in tile<T, S> x, in tile<T, S> y, nan_propagation_mode nanMode)
+        where T : struct
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -265,6 +283,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::exp")]
     public static tile<T, S> exp<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.ExpF, TileArithmetic.ExpD));
 
@@ -275,6 +294,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::exp2")]
     public static tile<T, S> exp2<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.Exp2F, TileArithmetic.Exp2D));
 
@@ -285,6 +305,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::log")]
     public static tile<T, S> log<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.LogF, TileArithmetic.LogD));
 
@@ -295,6 +316,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::log2")]
     public static tile<T, S> log2<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.Log2F, TileArithmetic.Log2D));
 
@@ -305,6 +327,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::sqrt")]
     public static tile<T, S> sqrt<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, MathF.Sqrt, Math.Sqrt));
 
@@ -315,6 +338,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::rsqrt")]
     public static tile<T, S> rsqrt<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.RsqrtF, TileArithmetic.RsqrtD));
 
@@ -325,6 +349,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::sin")]
     public static tile<T, S> sin<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.SinF, TileArithmetic.SinD));
 
@@ -335,6 +360,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::cos")]
     public static tile<T, S> cos<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.CosF, TileArithmetic.CosD));
 
@@ -345,6 +371,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::tan")]
     public static tile<T, S> tan<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.TanF, TileArithmetic.TanD));
 
@@ -355,6 +382,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::sinh")]
     public static tile<T, S> sinh<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.SinhF, TileArithmetic.SinhD));
 
@@ -365,6 +393,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::cosh")]
     public static tile<T, S> cosh<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.CoshF, TileArithmetic.CoshD));
 
@@ -375,6 +404,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::tanh")]
     public static tile<T, S> tanh<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, TileArithmetic.TanhF, TileArithmetic.TanhD));
 
@@ -385,6 +415,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::floor")]
     public static tile<T, S> floor<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, MathF.Floor, Math.Floor));
 
@@ -395,6 +426,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::ceil")]
     public static tile<T, S> ceil<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape =>
         MapUnary(x, static a => TileArithmetic.ApplyUnaryMath(a, MathF.Ceiling, Math.Ceiling));
 
@@ -405,6 +437,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::isinf")]
     public static tile<bool, S> isinf<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -424,6 +457,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::isnan")]
     public static tile<bool, S> isnan<T, S>(in tile<T, S> x)
+        where T : struct
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -437,6 +471,7 @@ public static partial class ct
     }
 
     private static tile<T, S> MapUnary<T, S>(in tile<T, S> x, Func<T, T> op)
+        where T : struct
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -450,6 +485,7 @@ public static partial class ct
     }
 
     private static tile<T, S> MapBinary<T, S>(in tile<T, S> x, in tile<T, S> y, Func<T, T, T> op)
+        where T : struct
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
@@ -463,6 +499,7 @@ public static partial class ct
     }
 
     private static tile<T, SR> BroadcastBinary<T, SA, SB, SR>(in tile<T, SA> x, in tile<T, SB> y, Func<T, T, T> op)
+        where T : struct
         where SA : struct, IShape
         where SB : struct, IShape
         where SR : struct, IShape

@@ -409,10 +409,12 @@ public sealed class TileTests
         Assert.Throws<ArgumentException>(() => ct.element_cast<Half, float, shape<_2>>(large, saturation_mode.saturate_finite));
     }
 
-    private static TDst Cast<TDst, TSrc>(TSrc value) =>
+    private static TDst Cast<TDst, TSrc>(TSrc value)
+        where TSrc : struct =>
         ct.element_cast<TDst, TSrc, shape<_1>>(new tile<TSrc, shape<_1>>([value]))[0];
 
     private static T[] ToArray<T, S>(tile<T, S> t)
+        where T : struct
         where S : struct, IShape
     {
         var arr = new T[t.Length];
