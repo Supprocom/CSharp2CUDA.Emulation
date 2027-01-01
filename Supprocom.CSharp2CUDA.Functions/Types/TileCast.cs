@@ -132,6 +132,7 @@ internal static class TileCast
         || typeof(T) == typeof(ulong);
 
     private const int
+        BoolBits = 1,
         Fp4Bits = 4,
         Fp6Bits = 6,
         BitsPerByte = 8,
@@ -143,6 +144,11 @@ internal static class TileCast
 
     internal static int BitWidth<T>()
     {
+        if (typeof(T) == typeof(bool))
+        {
+            return BoolBits;
+        }
+
         if (typeof(T) == typeof(Fp4E2M1))
         {
             return Fp4Bits;
@@ -166,6 +172,7 @@ internal static class TileCast
             Fp8E5M2 v => v._bits,
             Fp8UE5M3 v => v._bits,
             Fp8E8M0 v => v._bits,
+            bool v => v ? 1UL : 0UL,
             byte v => v,
             sbyte v => (byte)v,
             ushort v => v,
@@ -184,6 +191,7 @@ internal static class TileCast
 
     internal static T WriteRawBits<T>(ulong bits)
     {
+        if (typeof(T) == typeof(bool)) return As<bool, T>(bits != 0UL);
         if (typeof(T) == typeof(byte)) return As<byte, T>(unchecked((byte)bits));
         if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)bits));
         if (typeof(T) == typeof(ushort)) return As<ushort, T>(unchecked((ushort)bits));

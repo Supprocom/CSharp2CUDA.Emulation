@@ -295,6 +295,13 @@ public sealed class TileTests
         byte[] unpackedBits = [unpacked[0]._bits, unpacked[1]._bits, unpacked[2]._bits, unpacked[3]._bits];
         Assert.Equal([0x1, 0x3, 0x2, 0x4], unpackedBits);
 
+        var bytes = new tile<byte, shape<_1, _2>>([0b00110011, 0b10101111]);
+        var flags = ct.repack<bool, byte, shape<_1, _2>, shape<_1, _16>>(bytes, 1);
+        Assert.Equal(
+            [true, true, false, false, true, true, false, false, true, true, true, true, false, true, false, true],
+            ToArray(flags));
+        Assert.Equal([(byte)0b00110011, (byte)0b10101111], ToArray(ct.repack<byte, bool, shape<_1, _16>, shape<_1, _2>>(flags, 1)));
+
         var floats = new tile<float, shape<_2>>([1.5f, 1000.0f]);
         Assert.Equal([1, 1000], ToArray(ct.element_cast<int, float, shape<_2>>(floats)));
         Assert.Equal(0x7E, ct.element_cast<Fp8E4M3, float, shape<_2>>(floats)[1]._bits);

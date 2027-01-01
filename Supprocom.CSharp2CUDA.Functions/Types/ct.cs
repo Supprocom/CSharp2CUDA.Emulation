@@ -13,7 +13,8 @@ public static partial class ct
     private const int
         BroadcastBatch = 1,
         BatchedRank = 3,
-        DefaultStep = 1;
+        DefaultStep = 1,
+        BitsPerByte = 8;
 
     [ThreadStatic]
     private static TileLaunchContext? s_context;
@@ -288,7 +289,10 @@ public static partial class ct
 
     /// <summary>Reinterprets and repacks elements of <paramref name="source"/> along <paramref name="axis"/> in little-endian bit order.</summary>
     /// <remarks>
-    /// <para>Result: exact bit pattern repack along <paramref name="axis"/> (supports 4-, 6-, 8-, 16-, 32-, and 64-bit elements).</para>
+    /// <para>Result: exact bit pattern repack along <paramref name="axis"/> (supports 1-bit <see cref="bool"/> and 4-, 6-, 8-, 16-, 32-, and
+    /// 64-bit elements; the less significant bits come first, so one byte gives eight <see cref="bool"/> elements).
+    /// Throws <see cref="ArgumentException"/> if the bits along <paramref name="axis"/> differ, or do not fill whole bytes
+    /// while the element types differ.</para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::repack</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::repack")]
@@ -302,6 +306,11 @@ public static partial class ct
         var inBits = TileCast.BitWidth<TIn>();
         var outBits = TileCast.BitWidth<TOut>();
         ValidateRepackShapes(inDims, outDims, axis, inBits, outBits);
+        if (typeof(TIn) != typeof(TOut) && inDims[axis] * inBits % BitsPerByte != 0)
+        {
+            throw new ArgumentException("repack between element types needs whole bytes along the axis.", nameof(axis));
+        }
+
         var result = new TOut[TileShape.Count<SOut>()];
         var inStrides = TileShape.Strides(inDims);
         var outStrides = TileShape.Strides(outDims);
