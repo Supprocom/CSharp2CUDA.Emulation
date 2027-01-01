@@ -9,87 +9,82 @@ internal static class ComplexDivision
 
     internal static float2 DivideSingle(float2 x, float2 y)
     {
-        if (!float.IsFinite(x.x) || !float.IsFinite(x.y) || !float.IsFinite(y.x) || !float.IsFinite(y.y)
-            || (y.x == 0f && y.y == 0f))
+        if (!TryDivideExact(x.x, x.y, y.x, y.y, out var real, out var imaginary))
         {
-            return FallbackSingle(x, y);
+            var (re, im) = Fallback(x.x, x.y, y.x, y.y);
+            return new float2 { x = re, y = im };
         }
 
-        var (_, denSig, denExp) = ExactSum.OfProducts(y.x, y.x, y.y, y.y);
-        var (reNeg, reSig, reExp, reSticky) = DivideComponent(ExactSum.OfProducts(x.x, y.x, x.y, y.y), denSig, denExp);
-        var (imNeg, imSig, imExp, imSticky) = DivideComponent(ExactSum.OfProducts(x.y, y.x, -x.x, y.y), denSig, denExp);
         return new float2
         {
-            x = ExactRounding.ToSingle(reNeg, reSig, reExp, reSticky, ExactRounding.Mode.NearestEven),
-            y = ExactRounding.ToSingle(imNeg, imSig, imExp, imSticky, ExactRounding.Mode.NearestEven),
+            x = real.ToSingle(ExactRounding.Mode.NearestEven),
+            y = imaginary.ToSingle(ExactRounding.Mode.NearestEven),
         };
     }
 
     internal static double2 DivideDouble(double2 x, double2 y)
     {
-        if (!double.IsFinite(x.x) || !double.IsFinite(x.y) || !double.IsFinite(y.x) || !double.IsFinite(y.y)
-            || (y.x == 0.0 && y.y == 0.0))
+        if (!TryDivideExact(x.x, x.y, y.x, y.y, out var real, out var imaginary))
         {
-            return FallbackDouble(x, y);
+            var (re, im) = Fallback(x.x, x.y, y.x, y.y);
+            return new double2 { x = re, y = im };
         }
 
-        var (_, denSig, denExp) = ExactSum.OfProducts(y.x, y.x, y.y, y.y);
-        var (reNeg, reSig, reExp, reSticky) = DivideComponent(ExactSum.OfProducts(x.x, y.x, x.y, y.y), denSig, denExp);
-        var (imNeg, imSig, imExp, imSticky) = DivideComponent(ExactSum.OfProducts(x.y, y.x, -x.x, y.y), denSig, denExp);
         return new double2
         {
-            x = ExactRounding.ToDouble(reNeg, reSig, reExp, reSticky, ExactRounding.Mode.NearestEven),
-            y = ExactRounding.ToDouble(imNeg, imSig, imExp, imSticky, ExactRounding.Mode.NearestEven),
+            x = real.ToDouble(ExactRounding.Mode.NearestEven),
+            y = imaginary.ToDouble(ExactRounding.Mode.NearestEven),
         };
     }
 
-    // Not promised: HIP's plain formula for non-finite inputs or a zero divisor.
-    private static float2 FallbackSingle(float2 x, float2 y)
+    // The quotient (a + bi) / (c + di), ready to round; false for a non-finite operand or a zero divisor.
+    private static bool TryDivideExact(double a, double b, double c, double d, out ExactValue real, out ExactValue imaginary)
     {
-        var yxSq = y.x * y.x;
-        var yySq = y.y * y.y;
-        var denom = yxSq + yySq;
-        var ac = x.x * y.x;
-        var bd = x.y * y.y;
-        var realNum = ac + bd;
-        var real = realNum / denom;
-        var bc = x.y * y.x;
-        var ad = x.x * y.y;
-        var imagNum = bc - ad;
-        var imag = imagNum / denom;
-        return new float2 { x = real, y = imag };
+        if (!double.IsFinite(a) || !double.IsFinite(b) || !double.IsFinite(c) || !double.IsFinite(d)
+            || (c == 0.0 && d == 0.0))
+        {
+            real = default;
+            imaginary = default;
+            return false;
+        }
+
+        var (_, denSig, denExp) = ExactSum.OfProducts(c, c, d, d);
+        real = DivideComponent(ExactSum.OfProducts(a, c, b, d), denSig, denExp);
+        imaginary = DivideComponent(ExactSum.OfProducts(b, c, -a, d), denSig, denExp);
+        return true;
     }
 
     // Not promised: HIP's plain formula for non-finite inputs or a zero divisor.
-    private static double2 FallbackDouble(double2 x, double2 y)
+    private static (T Real, T Imaginary) Fallback<T>(T a, T b, T c, T d)
+        where T : struct, IBinaryFloatingPointIeee754<T>
     {
-        var yxSq = y.x * y.x;
-        var yySq = y.y * y.y;
-        var denom = yxSq + yySq;
-        var ac = x.x * y.x;
-        var bd = x.y * y.y;
+        var cSq = c * c;
+        var dSq = d * d;
+        var denom = cSq + dSq;
+        var ac = a * c;
+        var bd = b * d;
         var realNum = ac + bd;
         var real = realNum / denom;
-        var bc = x.y * y.x;
-        var ad = x.x * y.y;
+        var bc = b * c;
+        var ad = a * d;
         var imagNum = bc - ad;
         var imag = imagNum / denom;
-        return new double2 { x = real, y = imag };
+        return (real, imag);
     }
 
-    private static (bool Negative, UInt128 Significand, int Exponent, bool Sticky) DivideComponent(
+    private static ExactValue DivideComponent(
         (bool Negative, BigInteger Magnitude, int Exponent) numerator, BigInteger denSig, int denExp)
     {
         var (numNeg, numAbs, numExp) = numerator;
         if (numAbs.IsZero)
         {
-            return (numNeg, UInt128.Zero, 0, false);
+            return new(numNeg, UInt128.Zero, 0, false);
         }
 
         var shift = TargetQuotientBits - ((int)numAbs.GetBitLength() - (int)denSig.GetBitLength());
         var (quotient, remainder) = shift >= 0
             ? BigInteger.DivRem(numAbs << shift, denSig)
             : BigInteger.DivRem(numAbs, denSig << -shift);
-        return (numNeg, (UInt128)quotient, numExp - denExp - shift, !remainder.IsZero);
+        return new(numNeg, (UInt128)quotient, numExp - denExp - shift, !remainder.IsZero);
     }
 }
