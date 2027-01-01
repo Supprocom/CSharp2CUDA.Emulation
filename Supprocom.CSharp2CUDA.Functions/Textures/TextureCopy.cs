@@ -183,7 +183,7 @@ internal static unsafe class TextureCopy
         Validate2DArrayBounds(arrayEntry, wOffset, hOffset, width, height, widthParamName, heightParamName);
         if (width != 0 && height != 0)
         {
-            TextureValidation.ThrowIf((nuint)buffer == 0, "Host or device buffer pointer cannot be null.", bufferParamName);
+            TextureValidation.ThrowIf(buffer is null, "Host or device buffer pointer cannot be null.", bufferParamName);
 
             TextureValidation.ThrowIf(width > pitch, "Buffer pitch is smaller than the copy width in bytes.", pitchParamName);
         }

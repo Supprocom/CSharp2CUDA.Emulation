@@ -457,7 +457,7 @@ public static partial class CudaCalls
     [CudaName("cudaFree")]
     public static unsafe int cudaFree(void* devPtr)
     {
-        if ((nuint)devPtr == 0)
+        if (devPtr is null)
         {
             return 0;
         }
@@ -765,7 +765,7 @@ public static partial class CudaCalls
                 return View(TextureRegistry.GetMipmappedArray(pResDesc.res.mipmap.mipmap.Handle).LevelEntries);
             case cudaResourceType.cudaResourceTypeLinear:
                 var linear = pResDesc.res.linear;
-                TextureValidation.ThrowIf((nuint)linear.devPtr == 0, "Linear resource device pointer cannot be null.", nameof(pResDesc));
+                TextureValidation.ThrowIf(linear.devPtr is null, "Linear resource device pointer cannot be null.", nameof(pResDesc));
                 TextureValidation.ValidateChannelDesc(linear.desc, nameof(pResDesc), out var elementSize, out var componentCount);
                 buffer = new TexPlane(
                     (byte*)linear.devPtr, linear.sizeInBytes / elementSize, height: 1, rowPitchBytes: 0, elementSize, componentCount, linear.desc);
@@ -802,7 +802,7 @@ public static partial class CudaCalls
         out nuint elementSize,
         out int componentCount)
     {
-        TextureValidation.ThrowIf((nuint)pitch2D.devPtr == 0, "Pitch2D resource device pointer cannot be null.", paramName);
+        TextureValidation.ThrowIf(pitch2D.devPtr is null, "Pitch2D resource device pointer cannot be null.", paramName);
 
         TextureValidation.ValidateChannelDesc(pitch2D.desc, paramName, out elementSize, out componentCount);
         TextureValidation.ThrowIf(pitch2D.width == 0 || pitch2D.height == 0, "Pitch2D resource dimensions must be greater than zero.", paramName);

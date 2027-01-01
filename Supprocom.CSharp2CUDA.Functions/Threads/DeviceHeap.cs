@@ -22,7 +22,6 @@ internal sealed unsafe class DeviceHeap
     private readonly List<(nuint Start, nuint Length)> _freeBlocks = [];
 
     private byte* _base;
-    private nuint _capacity;
     private long _limit = DefaultLimitBytes;
 
     public static DeviceHeap Shared { get; } = new();
@@ -132,9 +131,9 @@ internal sealed unsafe class DeviceHeap
             return;
         }
 
-        _capacity = checked((nuint)_limit);
-        _base = (byte*)NativeMemory.AlignedAlloc(_capacity, BaseAlignment);
-        _freeBlocks.Add((0, _capacity));
+        var capacity = checked((nuint)_limit);
+        _base = (byte*)NativeMemory.AlignedAlloc(capacity, BaseAlignment);
+        _freeBlocks.Add((0, capacity));
     }
 
     private nuint TryReserveLocked(nuint roundedSize, nuint effectiveAlign)

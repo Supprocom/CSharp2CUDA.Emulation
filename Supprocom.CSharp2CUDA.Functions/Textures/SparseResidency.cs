@@ -202,7 +202,7 @@ internal sealed unsafe class SparseResidency
             return;
         }
 
-        TextureValidation.ThrowIf((nuint)mapInfoList == 0, "Map info list cannot be null when count is greater than zero.", paramName);
+        TextureValidation.ThrowIf(mapInfoList is null, "Map info list cannot be null when count is greater than zero.", paramName);
 
         var ops = new MapOp[count];
         for (var i = 0; i < count; i++)
