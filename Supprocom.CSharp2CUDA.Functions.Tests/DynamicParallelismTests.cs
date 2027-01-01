@@ -248,6 +248,36 @@ public sealed class DynamicParallelismTests
     }
 
     [Fact]
+    public unsafe void ParameterBufferOfADroppedTailLaunchIsFreed()
+    {
+        nint saved = 0;
+        var launchErr = -1;
+        var ran = 0;
+
+        Assert.Throws<InvalidOperationException>(() =>
+            launch(1, 1, () =>
+            {
+                var buffer = cudaGetParameterBuffer(1, sizeof(int));
+                saved = (nint)buffer;
+                launchErr = cudaLaunchDevice(
+                    _ => ran++,
+                    buffer,
+                    new dim3(1),
+                    new dim3(1),
+                    0,
+                    cudaStreamTailLaunch);
+                throw new InvalidOperationException("boom");
+            }));
+
+        Assert.Equal(0, launchErr);
+        Assert.Equal(0, ran);
+        Assert.NotEqual(0, saved);
+
+        // The heap refuses to free what is no longer allocated.
+        Assert.Throws<InvalidOperationException>(() => free((void*)saved));
+    }
+
+    [Fact]
     public void D13OccupancyMaxPotentialBlockSizeOrder()
     {
         var err = -1;

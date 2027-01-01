@@ -127,4 +127,46 @@ public sealed class DeviceGraphTests
 
         Assert.Equal(1, runs);
     }
+
+    [Fact]
+    public void GraphQueuedByAKernelThatThrowsCanBeQueuedAgain()
+    {
+        var runs = 0;
+        var graph = new cudaGraphExec_t(() => runs++);
+        var first = -1;
+        var second = -1;
+
+        Assert.Throws<InvalidOperationException>(() =>
+            launch(1, 1, () =>
+            {
+                first = cudaGraphLaunch(graph, cudaStreamGraphTailLaunch);
+                throw new InvalidOperationException("boom");
+            }));
+        launch(1, 1, () => second = cudaGraphLaunch(graph, cudaStreamGraphTailLaunch));
+
+        Assert.Equal(0, first);
+        Assert.Equal(0, second);
+        Assert.Equal(1, runs);
+    }
+
+    [Fact]
+    public void GraphQueuedBehindATailLaunchThatThrowsCanBeQueuedAgain()
+    {
+        var runs = 0;
+        var graph = new cudaGraphExec_t(() => runs++);
+        var first = -1;
+        var second = -1;
+
+        Assert.Throws<InvalidOperationException>(() =>
+            launch(1, 1, () =>
+            {
+                launch(1, 1, 0, cudaStreamTailLaunch, () => throw new InvalidOperationException("boom"));
+                first = cudaGraphLaunch(graph, cudaStreamGraphTailLaunch);
+            }));
+        launch(1, 1, () => second = cudaGraphLaunch(graph, cudaStreamGraphTailLaunch));
+
+        Assert.Equal(0, first);
+        Assert.Equal(0, second);
+        Assert.Equal(1, runs);
+    }
 }

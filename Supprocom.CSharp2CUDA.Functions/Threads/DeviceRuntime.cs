@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
@@ -449,7 +448,7 @@ internal static unsafe class DeviceRuntime
             return RecordError((int)cudaError_t.cudaErrorInvalidValue);
         }
 
-        if (!grid.TryEnqueueTail(graphExec.Execute))
+        if (!grid.TryEnqueueTail(graphExec.Execute, graphExec.Release))
         {
             graphExec.Release();
             return RecordError((int)cudaError_t.cudaErrorLaunchOutOfResources);
@@ -521,6 +520,8 @@ internal static unsafe class DeviceRuntime
         }
         finally
         {
+            // Empty unless the kernel or a queued launch threw.
+            state.DropTailQueue();
             CurrentGrid.Value = previous;
             if (previous is null)
             {
@@ -561,10 +562,18 @@ internal static unsafe class DeviceRuntime
             return RecordError((int)cudaError_t.cudaErrorInvalidConfiguration);
         }
 
-        Action childInvocation = () => RunChildGrid(grid, block, sharedBytes, kernel, parameterBuffer, ownsParameterBuffer);
+        // Runs once for every child launch, whether the launch ran or was dropped from the queue.
+        Action release = () =>
+        {
+            if (ownsParameterBuffer)
+            {
+                FreeParameterBufferIfOwned(parameterBuffer);
+            }
+        };
+        Action childInvocation = () => RunChildGrid(grid, block, sharedBytes, kernel, release);
         if (stream.Handle == StreamTailLaunchId)
         {
-            return parentGrid.TryEnqueueTail(childInvocation)
+            return parentGrid.TryEnqueueTail(childInvocation, release)
                 ? (int)cudaError_t.cudaSuccess
                 : RecordError((int)cudaError_t.cudaErrorLaunchOutOfResources);
         }
@@ -578,8 +587,7 @@ internal static unsafe class DeviceRuntime
         dim3 block,
         int sharedBytes,
         Action kernel,
-        nuint parameterBuffer,
-        bool ownsParameterBuffer)
+        Action release)
     {
         try
         {
@@ -591,10 +599,7 @@ internal static unsafe class DeviceRuntime
         }
         finally
         {
-            if (ownsParameterBuffer)
-            {
-                FreeParameterBufferIfOwned(parameterBuffer);
-            }
+            release();
         }
     }
 
@@ -658,7 +663,7 @@ internal static unsafe class DeviceRuntime
         private readonly Lock _gate = new();
         private readonly HashSet<ulong> _streams = [];
         private readonly HashSet<ulong> _events = [];
-        private readonly Queue<Action> _tailQueue = [];
+        private readonly Queue<(Action Run, Action Drop)> _tailQueue = [];
         private readonly ConcurrentDictionary<(uint Bx, uint By, uint Bz, uint Tx, uint Ty, uint Tz), int> _lastErrors = new();
         private readonly GridRuntimeState _root;
         private ThreadBlock? _block;
@@ -734,7 +739,7 @@ internal static unsafe class DeviceRuntime
             }
         }
 
-        public bool TryEnqueueTail(Action action)
+        public bool TryEnqueueTail(Action run, Action drop)
         {
             lock (_gate)
             {
@@ -743,16 +748,24 @@ internal static unsafe class DeviceRuntime
                     return false;
                 }
 
-                _tailQueue.Enqueue(action);
+                _tailQueue.Enqueue((run, drop));
                 return true;
             }
         }
 
         public void DrainTailQueue()
         {
-            while (TryDequeueTail(out var action))
+            while (TryDequeueTail(out var launch))
             {
-                action();
+                launch.Run();
+            }
+        }
+
+        public void DropTailQueue()
+        {
+            while (TryDequeueTail(out var launch))
+            {
+                launch.Drop();
             }
         }
 
@@ -767,18 +780,11 @@ internal static unsafe class DeviceRuntime
             (thread.Block.BlockIdx.x, thread.Block.BlockIdx.y, thread.Block.BlockIdx.z,
                 thread.ThreadIdx.x, thread.ThreadIdx.y, thread.ThreadIdx.z);
 
-        private bool TryDequeueTail([NotNullWhen(true)] out Action? action)
+        private bool TryDequeueTail(out (Action Run, Action Drop) launch)
         {
             lock (_gate)
             {
-                if (_tailQueue.Count == 0)
-                {
-                    action = null;
-                    return false;
-                }
-
-                action = _tailQueue.Dequeue();
-                return true;
+                return _tailQueue.TryDequeue(out launch);
             }
         }
     }
