@@ -57,6 +57,66 @@ internal static class SecondPassReference
         return sum;
     }
 
+    // ln(mantissa * 2^scale) in fixed point, for mantissa > 0: e ln 2 + 2 artanh((m - 1) / (m + 1)), m in [0.75, 1.5).
+    internal static BigInteger Logarithm(BigInteger mantissa, int scale)
+    {
+        var e = (int)mantissa.GetBitLength() - 1;
+        var m = e <= Precision ? mantissa << (Precision - e) : mantissa >> (e - Precision);
+        if (m > One + (One >> 1))
+        {
+            m >>= 1;
+            e++;
+        }
+
+        return (((e + scale) * GuardedLn2) >> Guard) + TwiceArtanh(((m - One) * One) / (m + One));
+    }
+
+    // ln x for a finite x > 0, subnormal ones too.
+    internal static BigInteger Logarithm(double x)
+    {
+        var (mantissa, scale) = Parts(x);
+        return Logarithm(mantissa, scale);
+    }
+
+    // ln(1 + x) for a finite x > -1; 1 + x is exact here, also where a double would round it.
+    internal static BigInteger LogarithmOfOnePlus(double x)
+    {
+        if (Math.Abs(x) < 0.25)
+        {
+            var y = Fixed(x);
+            return TwiceArtanh((y * One) / ((2 * One) + y));
+        }
+
+        var (mantissa, scale) = Parts(Math.Abs(x));
+        var signed = x < 0 ? -mantissa : mantissa;
+        return scale >= 0
+            ? Logarithm(BigInteger.One + (signed << scale), 0)
+            : Logarithm((BigInteger.One << -scale) + signed, scale);
+    }
+
+    // x = mantissa * 2^scale, for a finite x > 0.
+    private static (BigInteger Mantissa, int Scale) Parts(double x)
+    {
+        var bits = BitConverter.DoubleToInt64Bits(x);
+        var exponent = (int)(bits >> 52);
+        var mantissa = (bits & 0xfffffffffffff) | (exponent == 0 ? 0 : 1L << 52);
+        return (mantissa, Math.Max(exponent, 1) - 1075);
+    }
+
+    // 2 artanh(z) for |z| < 1 in fixed point; the divisions round toward zero, so the terms reach zero.
+    private static BigInteger TwiceArtanh(BigInteger z)
+    {
+        var square = (z * z) / One;
+        BigInteger power = z, sum = BigInteger.Zero;
+        for (var n = 1; !power.IsZero; n += 2)
+        {
+            sum += power / n;
+            power = power * square / One;
+        }
+
+        return 2 * sum;
+    }
+
     // 2 artanh(1/d) with Guard more bits than the fixed point has.
     private static BigInteger TwiceArtanhOfInverse(int d)
     {

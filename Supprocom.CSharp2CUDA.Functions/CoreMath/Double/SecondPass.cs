@@ -299,4 +299,11 @@ internal static class SecondPass
             result[k] = Divide(One, FromDouble((2 * k) + 1));
         return result;
     }
+
+    // log2, log10.
+    private static readonly Dint64 InverseLn2 = Divide(One, Ln2), InverseLn10 = Divide(One, Ln10);
+
+    internal static Dint64 Log2(in Dint64 x) => Multiply(Log(x), InverseLn2);
+
+    internal static Dint64 Log10(in Dint64 x) => Multiply(Log(x), InverseLn10);
 }

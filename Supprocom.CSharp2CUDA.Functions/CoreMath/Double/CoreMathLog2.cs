@@ -23,7 +23,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// ported to C# from src/binary64/log2/log2.c at commit 441f0ee.
+// ported to C# from src/binary64/log2/log2.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 using System.Numerics;
 using static Supprocom.CSharp2CUDA.Functions.CoreMath.Double.CoreMathTableLog;
@@ -72,7 +73,7 @@ internal static partial class CoreMathLog2
         ll += ((Logarithm1[2 * i1] + Logarithm2[2 * i2]) + dxl) + dxh * InverseLn2Low;
         ll += f;
         double lb = lh + (ll - LogError), ub = lh + (ll + LogError);
-        return lb == ub ? lb : Refine(x, ub);
+        return lb == ub ? lb : Undecided(x);
     }
 
     // -0, negative numbers, infinity and NaN
@@ -83,28 +84,8 @@ internal static partial class CoreMathLog2
         return x < 0 ? double.NaN : x + x;
     }
 
-    private static double Refine(double x, double a)
-    {
-        ulong u = B64.Bits(x);
-        int ex = (int)(u >> 52), e = ex - 0x3ff;
-        if (ex == 0)
-        {
-            int k = BitOperations.LeadingZeroCount(u);
-            e -= k - 12;
-            u <<= k - 11;
-        }
-        double mantissa = B64.Value((u & (~0UL >> 12)) | (0x3fful << 52));
-        double ed = e;
-        Parts p = Split(RefineLogarithms, a, ed, mantissa);
-        double l0 = p.L0 + ed;
-        double xh = DoubleDouble.Add(p.Xh, p.Xl, p.Sh, p.Sl, out double xl);
-        double sl = xh * (RefineTail[0] + xh * (RefineTail[1] + xh * RefineTail[2]));
-        double sh = DoubleDouble.Polynomial(xh, xl, RefineCoefficients, ref sl);
-        sh = DoubleDouble.MultiplyNormalized(xh, xl, sh, sl, out sl);
-        sh = DoubleDouble.Add(sh, sl, p.L1, p.L2, out sl);
-        double v0 = DoubleDouble.FastTwoSum(l0, sh, out double v2);
-        double v1 = DoubleDouble.FastTwoSum(v2, sl, out v2);
-        v1 = B64.NudgePowerOfTwo(v1, v2);
-        return v1 + v0;
-    }
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.Log2(Dint64.FromDouble(x)), out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.Log2, x);
 }
