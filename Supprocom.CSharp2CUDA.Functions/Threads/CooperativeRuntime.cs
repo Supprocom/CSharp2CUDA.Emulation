@@ -9,7 +9,7 @@ internal static class CooperativeRuntime
 {
     public const int MaxTiledPartitionSize = 1024;
 
-    // The Programming Guide's largest values for the shuffles, reduce and the scans.
+    // The Programming Guide's largest values for the shuffles, reduce, the scans and invoke_one_broadcast.
     private const int
         MaxValueBytes = 32,
         MaxValueBytesOverAWarp = 8;
@@ -101,8 +101,9 @@ internal static class CooperativeRuntime
         }
     }
 
-    // The Programming Guide has reduce and the scans for tiles and coalesced groups; its examples also pass the block.
-    private static GroupDescriptor DescribeForReduction<TGroup, T>(TGroup group, string call)
+    // The Programming Guide has reduce, the scans and invoke_one_broadcast for tiles and coalesced groups; its examples of
+    // reduce and the scans also pass the block.
+    private static GroupDescriptor DescribeForCollective<TGroup, T>(TGroup group, string call)
     {
         var desc = Describe(group);
         if (desc.Key.Kind is GroupKind.Cluster or GroupKind.Grid)
@@ -159,7 +160,7 @@ internal static class CooperativeRuntime
 
     public static T Reduce<TGroup, T>(TGroup group, string call, T value, Func<T, T, T> combine)
     {
-        var desc = DescribeForReduction<TGroup, T>(group, call);
+        var desc = DescribeForCollective<TGroup, T>(group, call);
         var exchange = Exchange(desc, call, value);
         return Fold(exchange, combine);
     }
@@ -173,7 +174,7 @@ internal static class CooperativeRuntime
         AtomicOpKind kind)
         where T : unmanaged
     {
-        var desc = DescribeForReduction<TGroup, T>(group, call);
+        var desc = DescribeForCollective<TGroup, T>(group, call);
         var exchange = Exchange(desc, call, value);
         if (IsLowestPresent(exchange, desc.Rank))
         {
@@ -190,7 +191,7 @@ internal static class CooperativeRuntime
         Func<T, T, T> combine)
         where T : unmanaged
     {
-        var desc = DescribeForReduction<TGroup, T>(group, call);
+        var desc = DescribeForCollective<TGroup, T>(group, call);
         var exchange = Exchange(desc, call, value);
         if (IsLowestPresent(exchange, desc.Rank))
         {
@@ -205,7 +206,7 @@ internal static class CooperativeRuntime
         T value,
         Func<T, T, T> combine)
     {
-        var desc = DescribeForReduction<TGroup, T>(group, call);
+        var desc = DescribeForCollective<TGroup, T>(group, call);
         var exchange = Exchange(desc, call, value);
         if (IsLowestPresent(exchange, desc.Rank))
         {
@@ -222,7 +223,7 @@ internal static class CooperativeRuntime
         bool inclusive,
         T identity)
     {
-        var desc = DescribeForReduction<TGroup, T>(group, call);
+        var desc = DescribeForCollective<TGroup, T>(group, call);
         var exchange = Exchange(desc, call, value);
         return ComputeScan(exchange, desc.Rank, combine, inclusive, identity);
     }
@@ -251,7 +252,7 @@ internal static class CooperativeRuntime
         AtomicOpKind kind)
         where T : unmanaged
     {
-        var desc = DescribeForReduction<TGroup, T>(group, call);
+        var desc = DescribeForCollective<TGroup, T>(group, call);
         var exchange = Exchange(desc, $"{call}:values", value);
         var baseValue = default(T);
         if (IsLowestPresent(exchange, desc.Rank))
@@ -291,16 +292,17 @@ internal static class CooperativeRuntime
 
     public static T InvokeOneBroadcast<TGroup, T>(TGroup group, Func<T> fn)
     {
-        var desc = Describe(group);
-        var enter = Exchange(desc, "cooperative_groups::invoke_one_broadcast:enter", 0);
+        const string call = "cooperative_groups::invoke_one_broadcast";
+        var desc = DescribeForCollective<TGroup, T>(group, call);
+        var enter = Exchange(desc, $"{call}:enter", 0);
         var lowest = LowestPresentRank(enter);
         if (lowest == desc.Rank)
         {
-            var sent = Exchange(desc, "cooperative_groups::invoke_one_broadcast:result", fn());
+            var sent = Exchange(desc, $"{call}:result", fn());
             return sent.Values[lowest];
         }
 
-        var received = ExchangeEmpty<T>(desc, "cooperative_groups::invoke_one_broadcast:result");
+        var received = ExchangeEmpty<T>(desc, $"{call}:result");
         return received.Values[lowest];
     }
 
