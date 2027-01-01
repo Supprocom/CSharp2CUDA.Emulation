@@ -28,5 +28,6 @@
   <ItemGroup>
     <None Include="CoreMath/Double/Data/*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Data/fp128_*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data/std_complex.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

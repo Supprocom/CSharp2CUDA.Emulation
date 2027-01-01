@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -416,54 +417,73 @@ public sealed class StdComplexTests
         Assert.Equal(new CudaComplexFloat(8.0f, 0.0f), CudaCalls.pow(new CudaComplexFloat(2.0f, 0.0f), 3.0f));
         Assert.Equal(new CudaComplexFloat(8.0f, 0.0f), CudaCalls.pow(2.0f, new CudaComplexFloat(3.0f, 0.0f)));
 
-        AssertHalfComplexTrig();
-        AssertBFloat16ComplexTrig();
-    }
-
-    private static void AssertHalfComplexTrig()
-    {
         var ch = new CudaComplexHalf((Half)3.0f, (Half)4.0f);
         Assert.Equal(new CudaComplexHalf((Half)2.0f, Half.One), CudaCalls.sqrt(ch));
         Assert.Equal(new CudaComplexHalf((Half)8.0f, Half.Zero), CudaCalls.pow(new CudaComplexHalf((Half)2.0f, Half.Zero), (Half)3.0f));
         Assert.Equal(new CudaComplexHalf((Half)8.0f, Half.Zero), CudaCalls.pow((Half)2.0f, new CudaComplexHalf((Half)3.0f, Half.Zero)));
-        AssertClose(1.0, (double)CudaCalls.exp(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
-        AssertClose(0.0, (double)CudaCalls.log(new CudaComplexHalf(Half.One, Half.Zero)).real(), 1e-3);
-        AssertClose(1.0, (double)CudaCalls.log10(new CudaComplexHalf((Half)10.0f, Half.Zero)).real(), 1e-3);
-        AssertClose(0.0, (double)CudaCalls.sin(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
-        AssertClose(1.0, (double)CudaCalls.cos(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
-        AssertClose(0.0, (double)CudaCalls.tan(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
-        AssertClose(0.0, (double)CudaCalls.sinh(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
-        AssertClose(1.0, (double)CudaCalls.cosh(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
-        AssertClose(0.0, (double)CudaCalls.tanh(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
-        AssertClose(0.0, (double)CudaCalls.asin(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
-        AssertClose(Math.PI / 2.0, (double)CudaCalls.acos(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
-        AssertClose(0.0, (double)CudaCalls.atan(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
-        AssertClose(0.0, (double)CudaCalls.asinh(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
-        AssertClose(0.0, (double)CudaCalls.acosh(new CudaComplexHalf(Half.One, Half.Zero)).real(), 1e-3);
-        AssertClose(0.0, (double)CudaCalls.atanh(new CudaComplexHalf(Half.Zero, Half.Zero)).real(), 1e-3);
-    }
 
-    private static void AssertBFloat16ComplexTrig()
-    {
         var cb = new CudaComplexBFloat16((BFloat16)3.0f, (BFloat16)4.0f);
         Assert.Equal(new CudaComplexBFloat16((BFloat16)2.0f, (BFloat16)1.0f), CudaCalls.sqrt(cb));
         Assert.Equal(new CudaComplexBFloat16((BFloat16)8.0f, default), CudaCalls.pow(new CudaComplexBFloat16((BFloat16)2.0f, default), (BFloat16)3.0f));
         Assert.Equal(new CudaComplexBFloat16((BFloat16)8.0f, default), CudaCalls.pow((BFloat16)2.0f, new CudaComplexBFloat16((BFloat16)3.0f, default)));
-        AssertClose(1.0, CudaCalls.exp(new CudaComplexBFloat16(default, default)).real().ToSingle(), 1e-2);
-        AssertClose(0.0, CudaCalls.log(new CudaComplexBFloat16((BFloat16)1.0f, default)).real().ToSingle(), 1e-2);
-        AssertClose(1.0, CudaCalls.log10(new CudaComplexBFloat16((BFloat16)10.0f, default)).real().ToSingle(), 1e-2);
-        AssertClose(0.0, CudaCalls.sin(new CudaComplexBFloat16(default, default)).real().ToSingle(), 1e-2);
-        AssertClose(1.0, CudaCalls.cos(new CudaComplexBFloat16(default, default)).real().ToSingle(), 1e-2);
-        AssertClose(0.0, CudaCalls.tan(new CudaComplexBFloat16(default, default)).real().ToSingle(), 1e-2);
-        AssertClose(0.0, CudaCalls.sinh(new CudaComplexBFloat16(default, default)).real().ToSingle(), 1e-2);
-        AssertClose(1.0, CudaCalls.cosh(new CudaComplexBFloat16(default, default)).real().ToSingle(), 1e-2);
-        AssertClose(0.0, CudaCalls.tanh(new CudaComplexBFloat16(default, default)).real().ToSingle(), 1e-2);
-        AssertClose(0.0, CudaCalls.asin(new CudaComplexBFloat16(default, default)).real().ToSingle(), 1e-2);
-        AssertClose(Math.PI / 2.0, CudaCalls.acos(new CudaComplexBFloat16(default, default)).real().ToSingle(), 1e-2);
-        AssertClose(0.0, CudaCalls.atan(new CudaComplexBFloat16(default, default)).real().ToSingle(), 1e-2);
-        AssertClose(0.0, CudaCalls.asinh(new CudaComplexBFloat16(default, default)).real().ToSingle(), 1e-2);
-        AssertClose(0.0, CudaCalls.acosh(new CudaComplexBFloat16((BFloat16)1.0f, default)).real().ToSingle(), 1e-2);
-        AssertClose(0.0, CudaCalls.atanh(new CudaComplexBFloat16(default, default)).real().ToSingle(), 1e-2);
+    }
+
+    // Data/std_complex.txt: a function, the argument and the result, both as real and imaginary part. The results come from
+    // MPFR at 2,400 bits, rounded to double: 16 functions at eight points in all four quadrants, and at 0, 1 or 10. The
+    // points are exact in all four types.
+    //
+    // double and float: the library rounds after each of a few correctly rounded steps, so each part may be off by up to
+    // eight units in the last place. Half and bfloat16: rounded once from float, and no result here lies that close to the
+    // middle of two values, so the result is the nearest one.
+    [Fact]
+    public void ElementaryFunctionsOfDoubleMatchMpfr() =>
+        AssertMatchesMpfr(
+            (x, y) => new CudaComplexDouble(x, y),
+            z => (z.real(), z.imag()),
+            (expected, actual) => Math.Abs(expected - actual) <= 8.0 * (Math.BitIncrement(Math.Abs(expected)) - Math.Abs(expected)));
+
+    [Fact]
+    public void ElementaryFunctionsOfFloatMatchMpfr() =>
+        AssertMatchesMpfr(
+            (x, y) => new CudaComplexFloat((float)x, (float)y),
+            z => (z.real(), z.imag()),
+            (expected, actual) => Math.Abs(expected - actual) <= 8.0 * (MathF.BitIncrement(MathF.Abs((float)expected)) - MathF.Abs((float)expected)));
+
+    [Fact]
+    public void ElementaryFunctionsOfHalfMatchMpfr() =>
+        AssertMatchesMpfr(
+            (x, y) => new CudaComplexHalf((Half)x, (Half)y),
+            z => ((double)z.real(), (double)z.imag()),
+            (expected, actual) => (double)(Half)expected == actual);
+
+    [Fact]
+    public void ElementaryFunctionsOfBFloat16MatchMpfr() =>
+        AssertMatchesMpfr(
+            (x, y) => new CudaComplexBFloat16((BFloat16)x, (BFloat16)y),
+            z => (z.real().ToSingle(), z.imag().ToSingle()),
+            (expected, actual) => ((BFloat16)expected).ToSingle() == actual);
+
+    private static void AssertMatchesMpfr<TComplex>(
+        Func<double, double, TComplex> create,
+        Func<TComplex, (double Real, double Imag)> parts,
+        Func<double, double, bool> matches)
+    {
+        var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Data", "std_complex.txt"));
+        Assert.Equal(147, lines.Length);
+        List<string> wrong = [];
+        foreach (var line in lines)
+        {
+            var fields = line.Split(' ');
+            var numbers = fields.Skip(1).Select(text => double.Parse(text, CultureInfo.InvariantCulture)).ToArray();
+            var function = typeof(CudaCalls).GetMethod(fields[0], [typeof(TComplex)])!.CreateDelegate<Func<TComplex, TComplex>>();
+            var (real, imag) = parts(function(create(numbers[0], numbers[1])));
+            if (!matches(numbers[2], real) || !matches(numbers[3], imag))
+            {
+                wrong.Add($"{line}, got {real:R} {imag:R}");
+            }
+        }
+
+        Assert.True(wrong.Count == 0, $"{wrong.Count} wrong:{Environment.NewLine}{string.Join(Environment.NewLine, wrong)}");
     }
 
     private static (int Size, int Offset, int ProbeSize) Measure<T>()
