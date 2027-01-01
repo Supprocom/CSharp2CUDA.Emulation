@@ -1,5 +1,4 @@
-using System.Buffers.Binary;
-using System.Security.Cryptography;
+using System.Globalization;
 using Xunit;
 
 namespace Supprocom.CSharp2CUDA.Functions.Tests;
@@ -12,66 +11,61 @@ public sealed class SmallFloatMathTests
     private const ushort BFloat16Infinity = 0x7F80;
     private const ushort MagnitudeMask = 0x7FFF;
 
+    // A double result this many double ulps or less from a rounding border of the format is not trusted.
+    // It covers the error of the System.Math functions used below (glibc's largest, tanh, stays under 3 ulps).
+    private const int UncertainUlps = 4;
+
+    private static readonly SmallFormat HalfFormat = new(10, -14, 0x7C00, HalfCanonicalNan);
+    private static readonly SmallFormat BFloat16Format = new(7, -126, BFloat16Infinity, BFloat16CanonicalNan);
+
     [Theory]
-    [InlineData("ceil", "906e11b0b437ee2ba3994a652faafbb251a56e823be6049211a02cbb51b723de")]
-    [InlineData("floor", "c56721e9d04497e32d2e0228d3669fae9ee19137b8edaa8bf468d175e11869f0")]
-    [InlineData("rint", "2649e804de4be8052d36171a3888f283e530a5201b78c86e1a2b4c2c2c2407d0")]
-    [InlineData("trunc", "65143b05e04cdc28f56012c5440b1d82a30f81a495c0eca29ce955d5fdc3f888")]
-    [InlineData("exp", "608c213c696b69ed1068ffad77c072bb7b6077f54f58ae277d4e54278020f342")]
-    [InlineData("exp2", "6c319b8ad56f1601204b80c99bb4d7bba57cc9ea183fedb7a1382099bb2c5acb")]
-    [InlineData("exp10", "c08745752eb728e26321fb749b25eff6cbd92521f553fc0621c53e62e3fb6626")]
-    [InlineData("log", "322c994520bd9cc2f82db2af6dd2a93063983c1b8f6603b19b207ad75f17f99a")]
-    [InlineData("log2", "25c28eb051f4f6fb8f47410c123002e43303cbd6306f24f19c6cf7b6612d3b00")]
-    [InlineData("log10", "7403d4624166cc74789c28bc95718a712652bb33a3412fa5e0cb405b6cdd57f2")]
-    [InlineData("sqrt", "72fc6043a8d21ea91d728e1627b582f14dcba8d0ffbbe50889e02898d9947836")]
-    [InlineData("rsqrt", "87d0a874cbf78a0e82326401468f258c0f7e28d56f2f65182ca1f9a4499187fb")]
-    [InlineData("rcp", "5fd7378a5f83896053b9073ac4f22597d153cfc2dc1e0ac03b77b310830b80a1")]
-    [InlineData("sin", "64be3022e5c203f44ed9e22270da52971b3022d0efb0f2a86e77a9a90756c2e3")]
-    [InlineData("cos", "04631c5d39cd6ac2e07922ac9783f7bb135613652daaddbb9a95c73519e75c1f")]
-    [InlineData("tanh", "fe29dbdff0de41fbffd617d5648cdcab89d76b8291b9e2e9ac08a6fc97f0089c")]
-    public void HalfFunctionsMatchReferenceSha256OverAllInputs(string name, string expectedHash)
+    [InlineData("ceil")]
+    [InlineData("floor")]
+    [InlineData("rint")]
+    [InlineData("trunc")]
+    [InlineData("exp")]
+    [InlineData("exp2")]
+    [InlineData("exp10")]
+    [InlineData("log")]
+    [InlineData("log2")]
+    [InlineData("log10")]
+    [InlineData("sqrt")]
+    [InlineData("rsqrt")]
+    [InlineData("rcp")]
+    [InlineData("sin")]
+    [InlineData("cos")]
+    [InlineData("tanh")]
+    public void HalfFunctionsMatchIndependentResultsOverAllInputs(string name)
     {
         var function = GetHalfFunction(name);
-        var bytes = new byte[InputCount * sizeof(ushort)];
-        for (var i = 0; i < InputCount; i++)
-        {
-            var result = function(BitConverter.UInt16BitsToHalf((ushort)i));
-            var bits = Half.IsNaN(result) ? HalfCanonicalNan : BitConverter.HalfToUInt16Bits(result);
-            BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(i * sizeof(ushort), sizeof(ushort)), bits);
-        }
-
-        Assert.Equal(expectedHash, Convert.ToHexStringLower(SHA256.HashData(bytes)));
+        AssertAllInputs(name, HalfFormat, bits => (double)HalfFrom(bits), bits => HalfBits(function(HalfFrom(bits))));
     }
 
     [Theory]
-    [InlineData("ceil", "c8b3f810c1e37d116eef03cd4984ad1eed6652474d242da45bad0310d5b4f029")]
-    [InlineData("floor", "dbf4cf6d55df333a69b405b286656a5c5ee0c1d54001082b18b8100a75eecb24")]
-    [InlineData("rint", "f30877895fef61f516ea2a9889db61b6f8f3c5a74410af9fe92bf9f84d44bed6")]
-    [InlineData("trunc", "0083c90d872772d40a5696b97883d73c92a6d2fb8b0848451a71ae099710b5ef")]
-    [InlineData("exp", "3c4c43fcea32e4bed52a347938952d81fae5472b0496385521199e722c96a360")]
-    [InlineData("exp2", "581a0dbd19c1dc9d6e2d72c67c09c6b2850be5efd47fda33b65831fcbfe85f8c")]
-    [InlineData("exp10", "49db539bf2d5b26af99b439226af10cfe5b46d9872b2bfb6b23d25ffe524da02")]
-    [InlineData("log", "f64b723b63f38ea2e92206a702166b5f7da8dc1b5fe9846af85ae11b0e3daff8")]
-    [InlineData("log2", "e736c5e84c7ba3490fb235a9cf66ecb2c89e1ed13e68491e0edee95d5f910e64")]
-    [InlineData("log10", "79fdc8d6ce6112a89be0cdae590f2f114409f5eba5040809c9179564ffda3247")]
-    [InlineData("sqrt", "45789768387e17b1d63072fd259d740e2b576becbda8688162b0be2483d18337")]
-    [InlineData("rsqrt", "5b33d67ca2d5fd385a60584d8740a2bb1e715ea29b8c6af870d788f4ad0e2be0")]
-    [InlineData("rcp", "44526930d22be502dfb530eb6cfe2520b6489e6cbf005c1ccb13bd5023e61c30")]
-    [InlineData("sin", "134bbae0262fa4323d5739a2bb22f3f33b10be772ea7ff6cb0b74d49eef67b04")]
-    [InlineData("cos", "282240e14f9791311017fa9b219a821e4b2f336eba955573991f8fc692e192e3")]
-    [InlineData("tanh", "93b86a43386e016707432e45f56fda72e4312b1c5cd68ccbb588ed7c9cacf0c4")]
-    public void BFloat16FunctionsMatchReferenceSha256OverAllInputs(string name, string expectedHash)
+    [InlineData("ceil")]
+    [InlineData("floor")]
+    [InlineData("rint")]
+    [InlineData("trunc")]
+    [InlineData("exp")]
+    [InlineData("exp2")]
+    [InlineData("exp10")]
+    [InlineData("log")]
+    [InlineData("log2")]
+    [InlineData("log10")]
+    [InlineData("sqrt")]
+    [InlineData("rsqrt")]
+    [InlineData("rcp")]
+    [InlineData("sin")]
+    [InlineData("cos")]
+    [InlineData("tanh")]
+    public void BFloat16FunctionsMatchIndependentResultsOverAllInputs(string name)
     {
         var function = GetBFloat16Function(name);
-        var bytes = new byte[InputCount * sizeof(ushort)];
-        for (var i = 0; i < InputCount; i++)
-        {
-            var result = function(new BFloat16((ushort)i));
-            var bits = (result.Bits & MagnitudeMask) > BFloat16Infinity ? BFloat16CanonicalNan : result.Bits;
-            BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(i * sizeof(ushort), sizeof(ushort)), bits);
-        }
-
-        Assert.Equal(expectedHash, Convert.ToHexStringLower(SHA256.HashData(bytes)));
+        AssertAllInputs(
+            name,
+            BFloat16Format,
+            bits => BitConverter.Int32BitsToSingle(bits << 16),
+            bits => function(new BFloat16(bits)).Bits);
     }
 
     [Fact]
@@ -143,6 +137,109 @@ public sealed class SmallFloatMathTests
         }
     }
 
+    private static void AssertAllInputs(string name, SmallFormat format, Func<ushort, double> valueOf, Func<ushort, ushort> resultOf)
+    {
+        var oracle = GetOracle(name);
+        var wrong = 0;
+        var fromBinary128 = 0;
+        var first = string.Empty;
+        for (var i = 0; i < InputCount; i++)
+        {
+            var input = (ushort)i;
+            var expected = Expected(oracle, format, valueOf(input), ref fromBinary128);
+            var actual = format.Canonical(resultOf(input));
+            if (actual == expected)
+            {
+                continue;
+            }
+
+            if (wrong == 0)
+            {
+                first = string.Create(CultureInfo.InvariantCulture, $"input 0x{input:X4}, expected 0x{expected:X4}, actual 0x{actual:X4}");
+            }
+
+            wrong++;
+        }
+
+        if (wrong != 0)
+        {
+            Assert.Fail(string.Create(
+                CultureInfo.InvariantCulture,
+                $"{name}: {wrong} wrong results, the first at {first} ({fromBinary128} expected values taken from binary128)."));
+        }
+    }
+
+    // Every function here is exact or correctly rounded, so one expected bit pattern exists for each input.
+    private static ushort Expected(Oracle oracle, SmallFormat format, double x, ref int fromBinary128)
+    {
+        if (oracle.Approximate is { } approximate)
+        {
+            var result = approximate(x);
+            if (!IsNearBorder(format, result))
+            {
+                return format.Round(result);
+            }
+        }
+
+        fromBinary128++;
+        return format.Round(ToDoubleRoundedToOdd(oracle.Exact(x)));
+    }
+
+    // A zero is taken as it is: its neighbours have both signs, and System.Math gives it only where it is the result.
+    private static bool IsNearBorder(SmallFormat format, double result)
+    {
+        if (result == 0.0)
+        {
+            return false;
+        }
+
+        var below = result;
+        var above = result;
+        for (var step = 0; step < UncertainUlps; step++)
+        {
+            below = Math.BitDecrement(below);
+            above = Math.BitIncrement(above);
+        }
+
+        return format.Round(below) != format.Round(above);
+    }
+
+    // Rounding to odd here keeps the following rounding to 11 or 8 significand bits a single rounding of the binary128 value.
+    private static double ToDoubleRoundedToOdd(__float128 value)
+    {
+        var nearest = (double)value;
+        __float128 back = nearest;
+        if (double.IsNaN(nearest) || back == value || (BitConverter.DoubleToInt64Bits(nearest) & 1) != 0)
+        {
+            return nearest;
+        }
+
+        return back < value ? Math.BitIncrement(nearest) : Math.BitDecrement(nearest);
+    }
+
+    // Approximate is a double computation within UncertainUlps of the true result; without one, binary128 gives every value.
+    // The integral functions, sqrt, rsqrt and rcp take binary128 throughout: those under test use System.Math or double division.
+    private static Oracle GetOracle(string name) => name switch
+    {
+        "ceil" => new(null, CudaCalls.__nv_fp128_ceil),
+        "floor" => new(null, CudaCalls.__nv_fp128_floor),
+        "rint" => new(null, CudaCalls.__nv_fp128_rint),
+        "trunc" => new(null, CudaCalls.__nv_fp128_trunc),
+        "exp" => new(Math.Exp, CudaCalls.__nv_fp128_exp),
+        "exp2" => new(x => Math.Pow(2.0, x), CudaCalls.__nv_fp128_exp2),
+        "exp10" => new(x => Math.Pow(10.0, x), CudaCalls.__nv_fp128_exp10),
+        "log" => new(Math.Log, CudaCalls.__nv_fp128_log),
+        "log2" => new(double.Log2, CudaCalls.__nv_fp128_log2),
+        "log10" => new(Math.Log10, CudaCalls.__nv_fp128_log10),
+        "sqrt" => new(null, CudaCalls.__nv_fp128_sqrt),
+        "rsqrt" => new(null, x => CudaCalls.__nv_fp128_div(1.0, CudaCalls.__nv_fp128_sqrt(x))),
+        "rcp" => new(null, x => CudaCalls.__nv_fp128_div(1.0, x)),
+        "sin" => new(Math.Sin, CudaCalls.__nv_fp128_sin),
+        "cos" => new(Math.Cos, CudaCalls.__nv_fp128_cos),
+        "tanh" => new(Math.Tanh, CudaCalls.__nv_fp128_tanh),
+        _ => throw new ArgumentOutOfRangeException(nameof(name), name, "Unknown math function."),
+    };
+
     private static Func<Half, Half> GetHalfFunction(string name) => name switch
     {
         "ceil" => CudaCalls.hceil,
@@ -213,5 +310,36 @@ public sealed class SmallFloatMathTests
     {
         AssertBFloat16Equal(expectedX, actual.x);
         AssertBFloat16Equal(expectedY, actual.y);
+    }
+
+    private sealed record Oracle(Func<double, double>? Approximate, Func<__float128, __float128> Exact);
+
+    // A 16-bit binary format with one sign bit. NaN compares as CanonicalNan, as the functions promise no NaN bits.
+    private sealed record SmallFormat(int FractionBits, int MinExponent, ushort Infinity, ushort CanonicalNan)
+    {
+        public ushort Canonical(ushort bits) => (bits & MagnitudeMask) > Infinity ? CanonicalNan : bits;
+
+        // Rounds once to nearest, ties to even.
+        public ushort Round(double value)
+        {
+            if (double.IsNaN(value))
+            {
+                return CanonicalNan;
+            }
+
+            var sign = double.IsNegative(value) ? MagnitudeMask + 1 : 0;
+            var magnitude = Math.Abs(value);
+            if (double.IsPositiveInfinity(magnitude))
+            {
+                return (ushort)(sign | Infinity);
+            }
+
+            var exponent = Math.Max(Math.ILogB(magnitude), MinExponent);
+            var units = (long)Math.Round(Math.ScaleB(magnitude, FractionBits - exponent), MidpointRounding.ToEven);
+
+            // The implicit bit of a normal value, and a carry out of the significand, add into the exponent field.
+            var bits = ((long)(exponent - MinExponent) << FractionBits) + units;
+            return (ushort)(sign | (int)Math.Min(bits, Infinity));
+        }
     }
 }
