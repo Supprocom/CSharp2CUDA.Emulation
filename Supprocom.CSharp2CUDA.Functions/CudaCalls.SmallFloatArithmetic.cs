@@ -35,7 +35,7 @@ public static partial class CudaCalls
         BFloat16MaxField = 254;
 
     private static readonly BFloat16 BFloat16Zero = new(0);
-    private static readonly BFloat16 BFloat16One = new(SmallFloatRounding.BFloat16OneBits);
+    private static readonly BFloat16 BFloat16One = new(SmallFloatConversion.BFloat16OneBits);
 
     /// <summary>Absolute value of a half value, clearing only the sign bit.</summary>
     /// <remarks>
@@ -559,7 +559,7 @@ public static partial class CudaCalls
         !(value > BFloat16Zero) ? BFloat16Zero : value > BFloat16One ? BFloat16One : value;
 
     private static BFloat16 ReluBFloat16(BFloat16 value) =>
-        IsBFloat16Nan(value) ? new BFloat16(SmallFloatRounding.BFloat16CanonicalNan) : !(value > BFloat16Zero) ? BFloat16Zero : value;
+        IsBFloat16Nan(value) ? new BFloat16(SmallFloatConversion.BFloat16CanonicalNan) : !(value > BFloat16Zero) ? BFloat16Zero : value;
 
     private static Half FmaHalf(Half a, Half b, Half c)
     {
@@ -586,8 +586,8 @@ public static partial class CudaCalls
         {
             var special = (ad * bd) + cd;
             return double.IsNaN(special)
-                ? new BFloat16(SmallFloatRounding.BFloat16CanonicalNan)
-                : SmallFloatRounding.DoubleToBFloat16(special);
+                ? new BFloat16(SmallFloatConversion.BFloat16CanonicalNan)
+                : SmallFloatConversion.DoubleToBFloat16(special);
         }
 
         var sum = ExactValue.Sum(ExactValue.Product(ad, bd), ExactValue.Of(cd), ExactRounding.Mode.NearestEven);

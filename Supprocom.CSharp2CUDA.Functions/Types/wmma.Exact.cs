@@ -31,12 +31,12 @@ public static partial class wmma
 
             // Unlike a tile sum, NaN is positive here, and satf turns NaN into 0 and infinity into the largest number.
             var magnitude = bits & ~format.SignBit;
-            if (magnitude > format.InfinityBits)
+            if (magnitude > format.OverflowBits)
             {
                 return satf ? 0UL : magnitude;
             }
 
-            return satf && magnitude == format.InfinityBits ? bits - 1UL : bits;
+            return satf && magnitude == format.OverflowBits ? bits - 1UL : bits;
         }
     }
 }

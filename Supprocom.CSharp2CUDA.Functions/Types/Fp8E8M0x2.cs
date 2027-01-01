@@ -70,8 +70,8 @@ public readonly struct Fp8E8M0x2
     /// </remarks>
     [CudaName("operator __nv_bfloat162")]
     public static explicit operator BFloat16x2(Fp8E8M0x2 v) => new(
-        SmallFloatRounding.DoubleToBFloat16(SmallFloatEncoding.DecodeE8M0ToDouble(SmallFloatEncoding.UnpackByte(v._bits, 0))),
-        SmallFloatRounding.DoubleToBFloat16(SmallFloatEncoding.DecodeE8M0ToDouble(SmallFloatEncoding.UnpackByte(v._bits, 1))));
+        SmallFloatConversion.DoubleToBFloat16(SmallFloatEncoding.DecodeE8M0ToDouble(SmallFloatEncoding.UnpackByte(v._bits, 0))),
+        SmallFloatConversion.DoubleToBFloat16(SmallFloatEncoding.DecodeE8M0ToDouble(SmallFloatEncoding.UnpackByte(v._bits, 1))));
 
     /// <summary>Converts two packed E8M0 elements to <see cref="float2"/>.</summary>
     /// <remarks>

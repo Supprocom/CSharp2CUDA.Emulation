@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -35,22 +34,9 @@ namespace Supprocom.CSharp2CUDA.Functions;
     Justification = "CUDA defines only the constructors and operators; adding alternate names would invent non-CUDA public members.")]
 public readonly struct Tf32
 {
-    // UGG override: UGG7001
-    // Why: these are the fixed exponent and fraction bit bounds of the TF32 format (1 sign, 8 exponent, 10 fraction bits); .NET has no TF32 type to read them from.
-    private const int
-        Tf32FractionBits = 10,
-        Tf32PrecisionBits = Tf32FractionBits + 1,
-        Tf32ExponentBias = 127,
-        Tf32MinNormalExp = -126,
-        Tf32MaxNormalExp = 127;
-
     private const int DiscardedBits = 13;
-    private const int Tf32MinSubnormalExp = Tf32MinNormalExp - Tf32FractionBits;
-    private const int FloatExponentShift = 23;
     private const uint SignMask = 1U << 31;
     private const uint MagnitudeMask = SignMask - 1U;
-    private const uint InfinityBits = ((1U << 8) - 1U) << FloatExponentShift;
-    private const uint QuietNanBits = InfinityBits | (1U << (FloatExponentShift - 1));
 
     internal readonly uint _bits;
 
@@ -80,7 +66,7 @@ public readonly struct Tf32
     /// <para>Result: within 1 ulp of TF32 (10 fraction bits, single RNE rounding); internal 32-bit layout is implementation-defined in CUDA.</para>
     /// <para>Source: CUDA Math API 13.5 §15.30 (<c>__nv_tf32(double)</c>); PTX ISA 9.5 §§5.2.3, 9.7.10.24.</para>
     /// </remarks>
-    public Tf32(double value) => _bits = RoundDoubleToTf32Bits(value);
+    public Tf32(double value) => _bits = FromCode(BinaryFormat.Tf32.Encode(value, ExactRounding.Mode.NearestEven));
 
     /// <summary>Converts a <see cref="float"/> value to TF32 using round-to-nearest-even.</summary>
     /// <remarks>
@@ -94,56 +80,56 @@ public readonly struct Tf32
     /// <para>Result: single RNE rounding to 10 TF32 fraction bits.</para>
     /// <para>Source: CUDA Math API 13.5 §15.30 (<c>__nv_tf32(short int)</c>).</para>
     /// </remarks>
-    public Tf32(short value) => _bits = RoundInt64ToTf32Bits(value);
+    public Tf32(short value) => _bits = FromCode(BinaryFormat.Tf32.Encode(value, ExactRounding.Mode.NearestEven));
 
     /// <summary>Converts a <see cref="ushort"/> value to TF32 using round-to-nearest-even.</summary>
     /// <remarks>
     /// <para>Result: single RNE rounding to 10 TF32 fraction bits.</para>
     /// <para>Source: CUDA Math API 13.5 §15.30 (<c>__nv_tf32(unsigned short int)</c>).</para>
     /// </remarks>
-    public Tf32(ushort value) => _bits = RoundUInt64ToTf32Bits(0U, value);
+    public Tf32(ushort value) => _bits = FromCode(BinaryFormat.Tf32.Encode(value, ExactRounding.Mode.NearestEven));
 
     /// <summary>Converts an <see cref="int"/> value to TF32 with a single round-to-nearest-even rounding.</summary>
     /// <remarks>
     /// <para>Result: single RNE rounding to 10 TF32 fraction bits (no double rounding through <c>float</c>).</para>
     /// <para>Source: CUDA Math API 13.5 §15.30 (<c>__nv_tf32(int)</c>).</para>
     /// </remarks>
-    public Tf32(int value) => _bits = RoundInt64ToTf32Bits(value);
+    public Tf32(int value) => _bits = FromCode(BinaryFormat.Tf32.Encode(value, ExactRounding.Mode.NearestEven));
 
     /// <summary>Converts a <see cref="uint"/> value to TF32 with a single round-to-nearest-even rounding.</summary>
     /// <remarks>
     /// <para>Result: single RNE rounding to 10 TF32 fraction bits (no double rounding through <c>float</c>).</para>
     /// <para>Source: CUDA Math API 13.5 §15.30 (<c>__nv_tf32(unsigned int)</c>).</para>
     /// </remarks>
-    public Tf32(uint value) => _bits = RoundUInt64ToTf32Bits(0U, value);
+    public Tf32(uint value) => _bits = FromCode(BinaryFormat.Tf32.Encode(value, ExactRounding.Mode.NearestEven));
 
     /// <summary>Converts a C <c>long</c> (<see cref="CLong"/>) value to TF32 with a single round-to-nearest-even rounding.</summary>
     /// <remarks>
     /// <para>Result: single RNE rounding to 10 TF32 fraction bits (no double rounding through <c>float</c>).</para>
     /// <para>Source: CUDA Math API 13.5 §15.30 (<c>__nv_tf32(long int)</c>).</para>
     /// </remarks>
-    public Tf32(CLong value) => _bits = RoundInt64ToTf32Bits(value.Value);
+    public Tf32(CLong value) => _bits = FromCode(BinaryFormat.Tf32.Encode(value.Value, ExactRounding.Mode.NearestEven));
 
     /// <summary>Converts a C <c>unsigned long</c> (<see cref="CULong"/>) value to TF32 with a single round-to-nearest-even rounding.</summary>
     /// <remarks>
     /// <para>Result: single RNE rounding to 10 TF32 fraction bits (no double rounding through <c>float</c>).</para>
     /// <para>Source: CUDA Math API 13.5 §15.30 (<c>__nv_tf32(unsigned long int)</c>).</para>
     /// </remarks>
-    public Tf32(CULong value) => _bits = RoundUInt64ToTf32Bits(0U, value.Value);
+    public Tf32(CULong value) => _bits = FromCode(BinaryFormat.Tf32.Encode(value.Value, ExactRounding.Mode.NearestEven));
 
     /// <summary>Converts a <see cref="long"/> value to TF32 with a single round-to-nearest-even rounding.</summary>
     /// <remarks>
     /// <para>Result: single RNE rounding to 10 TF32 fraction bits (no double rounding through <c>float</c>).</para>
     /// <para>Source: CUDA Math API 13.5 §15.30 (<c>__nv_tf32(long long int)</c>).</para>
     /// </remarks>
-    public Tf32(long value) => _bits = RoundInt64ToTf32Bits(value);
+    public Tf32(long value) => _bits = FromCode(BinaryFormat.Tf32.Encode(value, ExactRounding.Mode.NearestEven));
 
     /// <summary>Converts a <see cref="ulong"/> value to TF32 with a single round-to-nearest-even rounding.</summary>
     /// <remarks>
     /// <para>Result: single RNE rounding to 10 TF32 fraction bits (no double rounding through <c>float</c>).</para>
     /// <para>Source: CUDA Math API 13.5 §15.30 (<c>__nv_tf32(unsigned long long int)</c>).</para>
     /// </remarks>
-    public Tf32(ulong value) => _bits = RoundUInt64ToTf32Bits(0U, value);
+    public Tf32(ulong value) => _bits = FromCode(BinaryFormat.Tf32.Encode(value, ExactRounding.Mode.NearestEven));
 
     /// <summary>Converts a TF32 value to <see cref="Half"/> using round-to-nearest-even.</summary>
     /// <remarks>
@@ -271,100 +257,8 @@ public readonly struct Tf32
     [CudaName("operator unsigned long long")]
     public static explicit operator ulong(Tf32 value) => CudaCalls.__double2ull_rz((double)value);
 
-    private static uint RoundDoubleToTf32Bits(double value)
-    {
-        if (!double.IsFinite(value))
-        {
-            return double.IsNaN(value) ? QuietNanBits : (double.IsNegative(value) ? SignMask : 0U) | InfinityBits;
-        }
-
-        var (negative, sig, exp) = ExactRounding.Split(value);
-        var sign = negative ? SignMask : 0U;
-        if (sig == 0UL)
-        {
-            return sign;
-        }
-
-        var bitLength = 64 - BitOperations.LeadingZeroCount(sig);
-        var msbExp = exp + bitLength - 1;
-        if (msbExp > Tf32MaxNormalExp)
-        {
-            return sign | InfinityBits;
-        }
-
-        var quantum = Math.Max(msbExp - Tf32FractionBits, Tf32MinSubnormalExp);
-        var shift = quantum - exp;
-        if (shift > bitLength)
-        {
-            // Strictly below half the smallest TF32 subnormal (2^-137).
-            return sign;
-        }
-
-        var kept = sig >> shift;
-        var half = ((sig >> (shift - 1)) & 1UL) != 0UL;
-        var rest = (sig & ((1UL << (shift - 1)) - 1UL)) != 0UL;
-        return PackRounded(sign, msbExp, kept, half, rest);
-    }
-
-    private static uint RoundInt64ToTf32Bits(long value)
-    {
-        if (value < 0)
-        {
-            return RoundUInt64ToTf32Bits(SignMask, unchecked((ulong)-value));
-        }
-
-        return RoundUInt64ToTf32Bits(0U, (ulong)value);
-    }
-
-    private static uint RoundUInt64ToTf32Bits(uint sign, ulong magnitude)
-    {
-        if (magnitude == 0UL)
-        {
-            return sign;
-        }
-
-        var bitLength = 64 - BitOperations.LeadingZeroCount(magnitude);
-        var exp = bitLength - 1;
-        if (bitLength <= Tf32PrecisionBits)
-        {
-            return PackRounded(sign, exp, magnitude << (Tf32PrecisionBits - bitLength), half: false, rest: false);
-        }
-
-        var shift = bitLength - Tf32PrecisionBits;
-        var kept = magnitude >> shift;
-        var half = ((magnitude >> (shift - 1)) & 1UL) != 0UL;
-        var rest = (magnitude & ((1UL << (shift - 1)) - 1UL)) != 0UL;
-        return PackRounded(sign, exp, kept, half, rest);
-    }
-
-    private static uint PackRounded(uint sign, int exp, ulong kept, bool half, bool rest)
-    {
-        if (half && (rest || (kept & 1UL) != 0UL))
-        {
-            kept++;
-        }
-
-        if (exp < Tf32MinNormalExp)
-        {
-            // A carry from the largest subnormal produces (1 << 10) << 13, which is the smallest normal encoding.
-            return sign | ((uint)kept << DiscardedBits);
-        }
-
-        var normalCarry = 1UL << Tf32PrecisionBits;
-        var hiddenBit = 1UL << Tf32FractionBits;
-        if (kept == normalCarry)
-        {
-            exp++;
-            kept = hiddenBit;
-        }
-
-        if (exp > Tf32MaxNormalExp)
-        {
-            return sign | InfinityBits;
-        }
-
-        return sign | ((uint)(exp + Tf32ExponentBias) << FloatExponentShift) | ((uint)(kept - hiddenBit) << DiscardedBits);
-    }
+    // The 19 bits of the TF32 code sit at the top of a binary32 word.
+    private static uint FromCode(ulong code) => (uint)code << DiscardedBits;
 
     private static int ConvertToInt32(Tf32 value, int min, int max) =>
         Math.Clamp(CudaFloat.__float2int_rz((float)value), min, max);

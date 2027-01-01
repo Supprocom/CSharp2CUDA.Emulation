@@ -38,7 +38,7 @@ internal static class ExactRounding
         var stored = BinaryFormat.Double.Precision - 1;
 
         // The exponent field of infinity has every bit set, so it is also the field's mask.
-        var field = (int)((bits >> stored) & (BinaryFormat.Double.InfinityBits >> stored));
+        var field = (int)((bits >> stored) & (BinaryFormat.Double.OverflowBits >> stored));
         var fraction = bits & ((1UL << stored) - 1);
         var smallest = BinaryFormat.Double.MinSubnormalExponent;
         return field == 0
@@ -47,9 +47,13 @@ internal static class ExactRounding
     }
 
     /// <summary>The bit pattern, without the sign, of the rounded magnitude in the given format.</summary>
-    /// <remarks><c>tiesAway</c> turns NearestEven into rounding ties away from zero.</remarks>
+    /// <remarks>
+    /// <c>tiesAway</c> turns NearestEven into rounding ties away from zero. <c>saturate</c> gives the largest number
+    /// instead of an overflow.
+    /// </remarks>
     public static ulong Round(
-        in BinaryFormat format, bool negative, UInt128 significand, int exponent, bool sticky, Mode mode, bool tiesAway = false)
+        in BinaryFormat format, bool negative, UInt128 significand, int exponent, bool sticky, Mode mode,
+        bool tiesAway = false, bool saturate = false)
     {
         if (significand == 0 && !sticky)
         {
@@ -59,7 +63,7 @@ internal static class ExactRounding
         // The exponent of the last bit the result keeps; denormals stop it at the format's smallest number.
         var precision = format.Precision;
         var minimum = format.MinSubnormalExponent;
-        var infinity = format.InfinityBits;
+        var largest = format.LargestBits;
         var length = (Unsafe.SizeOf<UInt128>() * 8) - (int)UInt128.LeadingZeroCount(significand);
         var quantum = Math.Max(exponent + length - precision, minimum);
         var shift = quantum - exponent;
@@ -97,16 +101,16 @@ internal static class ExactRounding
 
         // The leading bit of a normal result adds one to the exponent field, and so does a carry out of rounding.
         var field = (ulong)(quantum - minimum);
-        if (field < infinity >> (precision - 1))
+        if (field <= largest >> (precision - 1))
         {
             var bits = (field << (precision - 1)) + kept;
-            if (bits < infinity)
+            if (bits <= largest)
             {
                 return bits;
             }
         }
 
         var toInfinity = mode == Mode.NearestEven || mode == (negative ? Mode.Down : Mode.Up);
-        return toInfinity ? infinity : infinity - 1;
+        return saturate || (format.IsIeee && !toInfinity) ? largest : format.OverflowBits;
     }
 }

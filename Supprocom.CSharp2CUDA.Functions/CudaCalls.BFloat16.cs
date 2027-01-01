@@ -9,7 +9,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__double2bfloat16")]
     public static BFloat16 __double2bfloat16(double a) =>
-        SmallFloatRounding.DoubleToBFloat16(a);
+        SmallFloatConversion.DoubleToBFloat16(a);
 
     /// <summary>Converts a float to bfloat16 with one rounding to nearest, ties to even.</summary>
     /// <remarks>
@@ -27,7 +27,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__float2bfloat16_rz")]
     public static BFloat16 __float2bfloat16_rz(float a) =>
-        SmallFloatConversion.FloatToBFloat16(a, ExactRounding.Mode.TowardZero);
+        SmallFloatConversion.DoubleToBFloat16(a, ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a float to bfloat16 with one rounding toward negative infinity.</summary>
     /// <remarks>
@@ -36,7 +36,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__float2bfloat16_rd")]
     public static BFloat16 __float2bfloat16_rd(float a) =>
-        SmallFloatConversion.FloatToBFloat16(a, ExactRounding.Mode.Down);
+        SmallFloatConversion.DoubleToBFloat16(a, ExactRounding.Mode.Down);
 
     /// <summary>Converts a float to bfloat16 with one rounding toward positive infinity.</summary>
     /// <remarks>
@@ -45,7 +45,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__float2bfloat16_ru")]
     public static BFloat16 __float2bfloat16_ru(float a) =>
-        SmallFloatConversion.FloatToBFloat16(a, ExactRounding.Mode.Up);
+        SmallFloatConversion.DoubleToBFloat16(a, ExactRounding.Mode.Up);
 
     /// <summary>Converts a float to bfloat16 using round-to-nearest-even and replicates it into both lanes of a BFloat16x2.</summary>
     /// <remarks>
@@ -220,7 +220,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__bfloat162char_rz")]
-    public static sbyte __bfloat162char_rz(BFloat16 h) => SmallFloatRounding.ToSByteRz(h.ToSingle());
+    public static sbyte __bfloat162char_rz(BFloat16 h) => SmallFloatConversion.ToSByte(h.ToSingle(), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a bfloat16 to unsigned 8-bit integer, rounding toward zero and saturating.</summary>
     /// <remarks>
@@ -228,7 +228,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__bfloat162uchar_rz")]
-    public static byte __bfloat162uchar_rz(BFloat16 h) => SmallFloatRounding.ToByteRz(h.ToSingle());
+    public static byte __bfloat162uchar_rz(BFloat16 h) => SmallFloatConversion.ToByte(h.ToSingle(), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a bfloat16 to short, rounding to nearest even and saturating.</summary>
     /// <remarks>
@@ -244,7 +244,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__bfloat162short_rz")]
-    public static short __bfloat162short_rz(BFloat16 h) => SmallFloatRounding.ToInt16Rz(h.ToSingle());
+    public static short __bfloat162short_rz(BFloat16 h) => SmallFloatConversion.ToInt16(h.ToSingle(), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a bfloat16 to short, rounding toward negative infinity and saturating.</summary>
     /// <remarks>
@@ -276,7 +276,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__bfloat162ushort_rz")]
-    public static ushort __bfloat162ushort_rz(BFloat16 h) => SmallFloatRounding.ToUInt16Rz(h.ToSingle());
+    public static ushort __bfloat162ushort_rz(BFloat16 h) => SmallFloatConversion.ToUInt16(h.ToSingle(), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a bfloat16 to unsigned short, rounding toward negative infinity and saturating.</summary>
     /// <remarks>
@@ -308,7 +308,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__bfloat162int_rz")]
-    public static int __bfloat162int_rz(BFloat16 h) => SmallFloatRounding.ToInt32Rz(h.ToSingle());
+    public static int __bfloat162int_rz(BFloat16 h) => SmallFloatConversion.ToInt32(h.ToSingle(), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a bfloat16 to int, rounding toward negative infinity and saturating.</summary>
     /// <remarks>
@@ -340,7 +340,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__bfloat162uint_rz")]
-    public static uint __bfloat162uint_rz(BFloat16 h) => SmallFloatRounding.ToUInt32Rz(h.ToSingle());
+    public static uint __bfloat162uint_rz(BFloat16 h) => SmallFloatConversion.ToUInt32(h.ToSingle(), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a bfloat16 to unsigned int, rounding toward negative infinity and saturating.</summary>
     /// <remarks>
@@ -428,7 +428,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__short2bfloat16_rn")]
-    public static BFloat16 __short2bfloat16_rn(short i) => SmallFloatRounding.Int64ToBFloat16(i);
+    public static BFloat16 __short2bfloat16_rn(short i) => SmallFloatConversion.Int64ToBFloat16(i);
 
     /// <summary>Converts a short to bfloat16 with one rounding toward zero.</summary>
     /// <remarks>
@@ -460,7 +460,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__ushort2bfloat16_rn")]
-    public static BFloat16 __ushort2bfloat16_rn(ushort i) => SmallFloatRounding.UInt64ToBFloat16(i);
+    public static BFloat16 __ushort2bfloat16_rn(ushort i) => SmallFloatConversion.UInt64ToBFloat16(i);
 
     /// <summary>Converts an unsigned short to bfloat16 with one rounding toward zero.</summary>
     /// <remarks>
@@ -492,7 +492,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__int2bfloat16_rn")]
-    public static BFloat16 __int2bfloat16_rn(int i) => SmallFloatRounding.Int64ToBFloat16(i);
+    public static BFloat16 __int2bfloat16_rn(int i) => SmallFloatConversion.Int64ToBFloat16(i);
 
     /// <summary>Converts an int to bfloat16 with one rounding toward zero.</summary>
     /// <remarks>
@@ -524,7 +524,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__uint2bfloat16_rn")]
-    public static BFloat16 __uint2bfloat16_rn(uint i) => SmallFloatRounding.UInt64ToBFloat16(i);
+    public static BFloat16 __uint2bfloat16_rn(uint i) => SmallFloatConversion.UInt64ToBFloat16(i);
 
     /// <summary>Converts an unsigned int to bfloat16 with one rounding toward zero.</summary>
     /// <remarks>
@@ -556,7 +556,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__ll2bfloat16_rn")]
-    public static BFloat16 __ll2bfloat16_rn(long i) => SmallFloatRounding.Int64ToBFloat16(i);
+    public static BFloat16 __ll2bfloat16_rn(long i) => SmallFloatConversion.Int64ToBFloat16(i);
 
     /// <summary>Converts a long long to bfloat16 with one rounding toward zero.</summary>
     /// <remarks>
@@ -588,7 +588,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__ull2bfloat16_rn")]
-    public static BFloat16 __ull2bfloat16_rn(ulong i) => SmallFloatRounding.UInt64ToBFloat16(i);
+    public static BFloat16 __ull2bfloat16_rn(ulong i) => SmallFloatConversion.UInt64ToBFloat16(i);
 
     /// <summary>Converts an unsigned long long to bfloat16 with one rounding toward zero.</summary>
     /// <remarks>

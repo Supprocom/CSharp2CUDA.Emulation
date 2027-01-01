@@ -25,82 +25,82 @@ public readonly struct Fp6E2M3
     /// <para>Result: exact single rounding from the input value.</para>
     /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP6__MISC.html</c>.</para>
     /// </remarks>
-    public Fp6E2M3(BFloat16 f) => _bits = SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E2M3, f.ToSingle(), true, cudaRoundMode.cudaRoundNearest);
+    public Fp6E2M3(BFloat16 f) => _bits = SmallFloatEncoding.EncodeDouble(BinaryFormat.E2M3, f.ToSingle(), true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="Half"/> value to E2M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the input value.</para>
     /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP6__MISC.html</c>.</para>
     /// </remarks>
-    public Fp6E2M3(Half f) => _bits = SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E2M3, (double)f, true, cudaRoundMode.cudaRoundNearest);
+    public Fp6E2M3(Half f) => _bits = SmallFloatEncoding.EncodeDouble(BinaryFormat.E2M3, (double)f, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="float"/> value to E2M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the input value.</para>
     /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP6__MISC.html</c>.</para>
     /// </remarks>
-    public Fp6E2M3(float f) => _bits = SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E2M3, f, true, cudaRoundMode.cudaRoundNearest);
+    public Fp6E2M3(float f) => _bits = SmallFloatEncoding.EncodeDouble(BinaryFormat.E2M3, f, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="double"/> value to E2M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the input value (no intermediate float rounding).</para>
     /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP6__MISC.html</c>.</para>
     /// </remarks>
-    public Fp6E2M3(double f) => _bits = SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E2M3, f, true, cudaRoundMode.cudaRoundNearest);
+    public Fp6E2M3(double f) => _bits = SmallFloatEncoding.EncodeDouble(BinaryFormat.E2M3, f, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="short"/> value to E2M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP6__MISC.html</c>.</para>
     /// </remarks>
-    public Fp6E2M3(short val) => _bits = SmallFloatEncoding.EncodeInt64(SmallFloatEncoding.E2M3, val, true, cudaRoundMode.cudaRoundNearest);
+    public Fp6E2M3(short val) => _bits = SmallFloatEncoding.EncodeInt64(BinaryFormat.E2M3, val, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="ushort"/> value to E2M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP6__MISC.html</c>.</para>
     /// </remarks>
-    public Fp6E2M3(ushort val) => _bits = SmallFloatEncoding.EncodeUInt64(SmallFloatEncoding.E2M3, val, true, cudaRoundMode.cudaRoundNearest);
+    public Fp6E2M3(ushort val) => _bits = SmallFloatEncoding.EncodeUInt64(BinaryFormat.E2M3, val, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts an <see cref="int"/> value to E2M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP6__MISC.html</c>.</para>
     /// </remarks>
-    public Fp6E2M3(int val) => _bits = SmallFloatEncoding.EncodeInt64(SmallFloatEncoding.E2M3, val, true, cudaRoundMode.cudaRoundNearest);
+    public Fp6E2M3(int val) => _bits = SmallFloatEncoding.EncodeInt64(BinaryFormat.E2M3, val, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="uint"/> value to E2M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP6__MISC.html</c>.</para>
     /// </remarks>
-    public Fp6E2M3(uint val) => _bits = SmallFloatEncoding.EncodeUInt64(SmallFloatEncoding.E2M3, val, true, cudaRoundMode.cudaRoundNearest);
+    public Fp6E2M3(uint val) => _bits = SmallFloatEncoding.EncodeUInt64(BinaryFormat.E2M3, val, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a C <c>long</c> (<see cref="CLong"/>) value to E2M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP6__MISC.html</c>.</para>
     /// </remarks>
-    public Fp6E2M3(CLong val) => _bits = SmallFloatEncoding.EncodeInt64(SmallFloatEncoding.E2M3, val.Value, true, cudaRoundMode.cudaRoundNearest);
+    public Fp6E2M3(CLong val) => _bits = SmallFloatEncoding.EncodeInt64(BinaryFormat.E2M3, val.Value, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a C <c>unsigned long</c> (<see cref="CULong"/>) value to E2M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP6__MISC.html</c>.</para>
     /// </remarks>
-    public Fp6E2M3(CULong val) => _bits = SmallFloatEncoding.EncodeUInt64(SmallFloatEncoding.E2M3, val.Value, true, cudaRoundMode.cudaRoundNearest);
+    public Fp6E2M3(CULong val) => _bits = SmallFloatEncoding.EncodeUInt64(BinaryFormat.E2M3, val.Value, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="long"/> value to E2M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP6__MISC.html</c>.</para>
     /// </remarks>
-    public Fp6E2M3(long val) => _bits = SmallFloatEncoding.EncodeInt64(SmallFloatEncoding.E2M3, val, true, cudaRoundMode.cudaRoundNearest);
+    public Fp6E2M3(long val) => _bits = SmallFloatEncoding.EncodeInt64(BinaryFormat.E2M3, val, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="ulong"/> value to E2M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5, <c>group__CUDA__MATH__FP6__MISC.html</c>.</para>
     /// </remarks>
-    public Fp6E2M3(ulong val) => _bits = SmallFloatEncoding.EncodeUInt64(SmallFloatEncoding.E2M3, val, true, cudaRoundMode.cudaRoundNearest);
+    public Fp6E2M3(ulong val) => _bits = SmallFloatEncoding.EncodeUInt64(BinaryFormat.E2M3, val, true, cudaRoundMode.cudaRoundNearest);
 }

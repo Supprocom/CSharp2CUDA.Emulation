@@ -32,84 +32,84 @@ public readonly struct Fp8E4M3
     /// <para>Result: exact single rounding from the input value.</para>
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>__nv_fp8_e4m3(__nv_bfloat16)</c>).</para>
     /// </remarks>
-    public Fp8E4M3(BFloat16 f) => _bits = SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E4M3, f.ToSingle(), true, cudaRoundMode.cudaRoundNearest);
+    public Fp8E4M3(BFloat16 f) => _bits = SmallFloatEncoding.EncodeDouble(BinaryFormat.E4M3, f.ToSingle(), true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="Half"/> value to E4M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the input value.</para>
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>__nv_fp8_e4m3(__half)</c>).</para>
     /// </remarks>
-    public Fp8E4M3(Half f) => _bits = SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E4M3, (double)f, true, cudaRoundMode.cudaRoundNearest);
+    public Fp8E4M3(Half f) => _bits = SmallFloatEncoding.EncodeDouble(BinaryFormat.E4M3, (double)f, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="float"/> value to E4M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the input value.</para>
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>__nv_fp8_e4m3(float)</c>).</para>
     /// </remarks>
-    public Fp8E4M3(float f) => _bits = SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E4M3, f, true, cudaRoundMode.cudaRoundNearest);
+    public Fp8E4M3(float f) => _bits = SmallFloatEncoding.EncodeDouble(BinaryFormat.E4M3, f, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="double"/> value to E4M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the input value (no intermediate float rounding).</para>
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>__nv_fp8_e4m3(double)</c>).</para>
     /// </remarks>
-    public Fp8E4M3(double f) => _bits = SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E4M3, f, true, cudaRoundMode.cudaRoundNearest);
+    public Fp8E4M3(double f) => _bits = SmallFloatEncoding.EncodeDouble(BinaryFormat.E4M3, f, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="short"/> value to E4M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>__nv_fp8_e4m3(short int)</c>).</para>
     /// </remarks>
-    public Fp8E4M3(short val) => _bits = SmallFloatEncoding.EncodeInt64(SmallFloatEncoding.E4M3, val, true, cudaRoundMode.cudaRoundNearest);
+    public Fp8E4M3(short val) => _bits = SmallFloatEncoding.EncodeInt64(BinaryFormat.E4M3, val, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="ushort"/> value to E4M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>__nv_fp8_e4m3(unsigned short int)</c>).</para>
     /// </remarks>
-    public Fp8E4M3(ushort val) => _bits = SmallFloatEncoding.EncodeUInt64(SmallFloatEncoding.E4M3, val, true, cudaRoundMode.cudaRoundNearest);
+    public Fp8E4M3(ushort val) => _bits = SmallFloatEncoding.EncodeUInt64(BinaryFormat.E4M3, val, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts an <see cref="int"/> value to E4M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>__nv_fp8_e4m3(int)</c>).</para>
     /// </remarks>
-    public Fp8E4M3(int val) => _bits = SmallFloatEncoding.EncodeInt64(SmallFloatEncoding.E4M3, val, true, cudaRoundMode.cudaRoundNearest);
+    public Fp8E4M3(int val) => _bits = SmallFloatEncoding.EncodeInt64(BinaryFormat.E4M3, val, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="uint"/> value to E4M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>__nv_fp8_e4m3(unsigned int)</c>).</para>
     /// </remarks>
-    public Fp8E4M3(uint val) => _bits = SmallFloatEncoding.EncodeUInt64(SmallFloatEncoding.E4M3, val, true, cudaRoundMode.cudaRoundNearest);
+    public Fp8E4M3(uint val) => _bits = SmallFloatEncoding.EncodeUInt64(BinaryFormat.E4M3, val, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a C <c>long</c> (<see cref="CLong"/>) value to E4M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>__nv_fp8_e4m3(long int)</c>).</para>
     /// </remarks>
-    public Fp8E4M3(CLong val) => _bits = SmallFloatEncoding.EncodeInt64(SmallFloatEncoding.E4M3, val.Value, true, cudaRoundMode.cudaRoundNearest);
+    public Fp8E4M3(CLong val) => _bits = SmallFloatEncoding.EncodeInt64(BinaryFormat.E4M3, val.Value, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a C <c>unsigned long</c> (<see cref="CULong"/>) value to E4M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>__nv_fp8_e4m3(unsigned long int)</c>).</para>
     /// </remarks>
-    public Fp8E4M3(CULong val) => _bits = SmallFloatEncoding.EncodeUInt64(SmallFloatEncoding.E4M3, val.Value, true, cudaRoundMode.cudaRoundNearest);
+    public Fp8E4M3(CULong val) => _bits = SmallFloatEncoding.EncodeUInt64(BinaryFormat.E4M3, val.Value, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="long"/> value to E4M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>__nv_fp8_e4m3(long long int)</c>).</para>
     /// </remarks>
-    public Fp8E4M3(long val) => _bits = SmallFloatEncoding.EncodeInt64(SmallFloatEncoding.E4M3, val, true, cudaRoundMode.cudaRoundNearest);
+    public Fp8E4M3(long val) => _bits = SmallFloatEncoding.EncodeInt64(BinaryFormat.E4M3, val, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts a <see cref="ulong"/> value to E4M3 using nearest-even and saturation.</summary>
     /// <remarks>
     /// <para>Result: exact single rounding from the integer value.</para>
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>__nv_fp8_e4m3(unsigned long long int)</c>).</para>
     /// </remarks>
-    public Fp8E4M3(ulong val) => _bits = SmallFloatEncoding.EncodeUInt64(SmallFloatEncoding.E4M3, val, true, cudaRoundMode.cudaRoundNearest);
+    public Fp8E4M3(ulong val) => _bits = SmallFloatEncoding.EncodeUInt64(BinaryFormat.E4M3, val, true, cudaRoundMode.cudaRoundNearest);
 
     /// <summary>Converts an E4M3 value to <see cref="Half"/> exactly.</summary>
     /// <remarks>
@@ -117,7 +117,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator __half()</c>).</para>
     /// </remarks>
     [CudaName("operator __half")]
-    public static explicit operator Half(Fp8E4M3 v) => (Half)SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits);
+    public static explicit operator Half(Fp8E4M3 v) => (Half)BinaryFormat.E4M3.Decode(v._bits);
 
     /// <summary>Converts an E4M3 value to <see cref="BFloat16"/> exactly.</summary>
     /// <remarks>
@@ -125,7 +125,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator __nv_bfloat16()</c>).</para>
     /// </remarks>
     [CudaName("operator __nv_bfloat16")]
-    public static explicit operator BFloat16(Fp8E4M3 v) => SmallFloatRounding.DoubleToBFloat16(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits));
+    public static explicit operator BFloat16(Fp8E4M3 v) => SmallFloatConversion.DoubleToBFloat16(BinaryFormat.E4M3.Decode(v._bits));
 
     /// <summary>Converts an E4M3 value to <see cref="bool"/> (<c>false</c> only for <c>±0</c>; NaN yields <c>true</c>).</summary>
     /// <remarks>
@@ -141,7 +141,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator char()</c>, <c>operator signed char()</c>).</para>
     /// </remarks>
     [CudaName("operator signed char")]
-    public static explicit operator sbyte(Fp8E4M3 v) => SmallFloatRounding.ToSByteRz(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits));
+    public static explicit operator sbyte(Fp8E4M3 v) => SmallFloatConversion.ToSByte(BinaryFormat.E4M3.Decode(v._bits), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts an E4M3 value to <see cref="byte"/>.</summary>
     /// <remarks>
@@ -149,7 +149,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator unsigned char()</c>).</para>
     /// </remarks>
     [CudaName("operator unsigned char")]
-    public static explicit operator byte(Fp8E4M3 v) => SmallFloatRounding.ToByteRz(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits));
+    public static explicit operator byte(Fp8E4M3 v) => SmallFloatConversion.ToByte(BinaryFormat.E4M3.Decode(v._bits), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts an E4M3 value to <see cref="short"/>.</summary>
     /// <remarks>
@@ -157,7 +157,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator short int()</c>).</para>
     /// </remarks>
     [CudaName("operator short")]
-    public static explicit operator short(Fp8E4M3 v) => SmallFloatRounding.ToInt16Rz(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits));
+    public static explicit operator short(Fp8E4M3 v) => SmallFloatConversion.ToInt16(BinaryFormat.E4M3.Decode(v._bits), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts an E4M3 value to <see cref="ushort"/>.</summary>
     /// <remarks>
@@ -165,7 +165,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator unsigned short int()</c>).</para>
     /// </remarks>
     [CudaName("operator unsigned short")]
-    public static explicit operator ushort(Fp8E4M3 v) => SmallFloatRounding.ToUInt16Rz(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits));
+    public static explicit operator ushort(Fp8E4M3 v) => SmallFloatConversion.ToUInt16(BinaryFormat.E4M3.Decode(v._bits), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts an E4M3 value to <see cref="int"/>.</summary>
     /// <remarks>
@@ -173,7 +173,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator int()</c>).</para>
     /// </remarks>
     [CudaName("operator int")]
-    public static explicit operator int(Fp8E4M3 v) => SmallFloatRounding.ToInt32Rz(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits));
+    public static explicit operator int(Fp8E4M3 v) => SmallFloatConversion.ToInt32(BinaryFormat.E4M3.Decode(v._bits), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts an E4M3 value to <see cref="uint"/>.</summary>
     /// <remarks>
@@ -181,7 +181,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator unsigned int()</c>).</para>
     /// </remarks>
     [CudaName("operator unsigned int")]
-    public static explicit operator uint(Fp8E4M3 v) => SmallFloatRounding.ToUInt32Rz(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits));
+    public static explicit operator uint(Fp8E4M3 v) => SmallFloatConversion.ToUInt32(BinaryFormat.E4M3.Decode(v._bits), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts an E4M3 value to C <c>long</c> (<see cref="CLong"/>).</summary>
     /// <remarks>
@@ -189,7 +189,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator long int()</c>).</para>
     /// </remarks>
     [CudaName("operator long")]
-    public static explicit operator CLong(Fp8E4M3 v) => SmallFloatRounding.ToCLongRz(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits));
+    public static explicit operator CLong(Fp8E4M3 v) => SmallFloatConversion.ToCLongRz(BinaryFormat.E4M3.Decode(v._bits));
 
     /// <summary>Converts an E4M3 value to C <c>unsigned long</c> (<see cref="CULong"/>).</summary>
     /// <remarks>
@@ -197,7 +197,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator unsigned long int()</c>).</para>
     /// </remarks>
     [CudaName("operator unsigned long")]
-    public static explicit operator CULong(Fp8E4M3 v) => SmallFloatRounding.ToCULongRz(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits));
+    public static explicit operator CULong(Fp8E4M3 v) => SmallFloatConversion.ToCULongRz(BinaryFormat.E4M3.Decode(v._bits));
 
     /// <summary>Converts an E4M3 value to <see cref="long"/>.</summary>
     /// <remarks>
@@ -205,7 +205,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator long long int()</c>).</para>
     /// </remarks>
     [CudaName("operator long long")]
-    public static explicit operator long(Fp8E4M3 v) => SmallFloatRounding.ToInt64Rz(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits));
+    public static explicit operator long(Fp8E4M3 v) => CudaCalls.__double2ll_rz(BinaryFormat.E4M3.Decode(v._bits));
 
     /// <summary>Converts an E4M3 value to <see cref="ulong"/>.</summary>
     /// <remarks>
@@ -213,7 +213,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator unsigned long long int()</c>).</para>
     /// </remarks>
     [CudaName("operator unsigned long long")]
-    public static explicit operator ulong(Fp8E4M3 v) => SmallFloatRounding.ToUInt64Rz(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits));
+    public static explicit operator ulong(Fp8E4M3 v) => CudaCalls.__double2ull_rz(BinaryFormat.E4M3.Decode(v._bits));
 
     /// <summary>Converts an E4M3 value to <see cref="float"/> exactly.</summary>
     /// <remarks>
@@ -221,7 +221,7 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator float()</c>).</para>
     /// </remarks>
     [CudaName("operator float")]
-    public static explicit operator float(Fp8E4M3 v) => (float)SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits);
+    public static explicit operator float(Fp8E4M3 v) => (float)BinaryFormat.E4M3.Decode(v._bits);
 
     /// <summary>Converts an E4M3 value to <see cref="double"/> exactly.</summary>
     /// <remarks>
@@ -229,5 +229,5 @@ public readonly struct Fp8E4M3
     /// <para>Source: CUDA Math API 13.5 §15.14 (<c>operator double()</c>).</para>
     /// </remarks>
     [CudaName("operator double")]
-    public static explicit operator double(Fp8E4M3 v) => SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, v._bits);
+    public static explicit operator double(Fp8E4M3 v) => BinaryFormat.E4M3.Decode(v._bits);
 }

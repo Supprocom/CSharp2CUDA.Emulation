@@ -60,8 +60,8 @@ public readonly struct Fp8UE5M3x2
     /// </remarks>
     [CudaName("operator __half2")]
     public static explicit operator Half2(Fp8UE5M3x2 v) => new(
-        (Half)SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.UE5M3, SmallFloatEncoding.UnpackByte(v._bits, 0)),
-        (Half)SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.UE5M3, SmallFloatEncoding.UnpackByte(v._bits, 1)));
+        (Half)BinaryFormat.UE5M3.Decode(SmallFloatEncoding.UnpackByte(v._bits, 0)),
+        (Half)BinaryFormat.UE5M3.Decode(SmallFloatEncoding.UnpackByte(v._bits, 1)));
 
     /// <summary>Converts two packed UE5M3 elements to <see cref="BFloat16x2"/>.</summary>
     /// <remarks>
@@ -70,8 +70,8 @@ public readonly struct Fp8UE5M3x2
     /// </remarks>
     [CudaName("operator __nv_bfloat162")]
     public static explicit operator BFloat16x2(Fp8UE5M3x2 v) => new(
-        SmallFloatRounding.DoubleToBFloat16(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.UE5M3, SmallFloatEncoding.UnpackByte(v._bits, 0))),
-        SmallFloatRounding.DoubleToBFloat16(SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.UE5M3, SmallFloatEncoding.UnpackByte(v._bits, 1))));
+        SmallFloatConversion.DoubleToBFloat16(BinaryFormat.UE5M3.Decode(SmallFloatEncoding.UnpackByte(v._bits, 0))),
+        SmallFloatConversion.DoubleToBFloat16(BinaryFormat.UE5M3.Decode(SmallFloatEncoding.UnpackByte(v._bits, 1))));
 
     /// <summary>Converts two packed UE5M3 elements to <see cref="float2"/>.</summary>
     /// <remarks>
@@ -81,7 +81,7 @@ public readonly struct Fp8UE5M3x2
     [CudaName("operator float2")]
     public static explicit operator float2(Fp8UE5M3x2 v) => new()
     {
-        x = (float)SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.UE5M3, SmallFloatEncoding.UnpackByte(v._bits, 0)),
-        y = (float)SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.UE5M3, SmallFloatEncoding.UnpackByte(v._bits, 1)),
+        x = (float)BinaryFormat.UE5M3.Decode(SmallFloatEncoding.UnpackByte(v._bits, 0)),
+        y = (float)BinaryFormat.UE5M3.Decode(SmallFloatEncoding.UnpackByte(v._bits, 1)),
     };
 }

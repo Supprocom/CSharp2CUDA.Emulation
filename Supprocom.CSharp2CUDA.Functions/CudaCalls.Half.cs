@@ -18,7 +18,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__float2half")]
     public static Half __float2half(float a) =>
-        SmallFloatConversion.FloatToHalf(a, ExactRounding.Mode.NearestEven);
+        SmallFloatConversion.DoubleToHalf(a, ExactRounding.Mode.NearestEven);
 
     /// <summary>Converts a float to half with one rounding to nearest, ties to even.</summary>
     /// <remarks>
@@ -27,7 +27,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__float2half_rn")]
     public static Half __float2half_rn(float a) =>
-        SmallFloatConversion.FloatToHalf(a, ExactRounding.Mode.NearestEven);
+        SmallFloatConversion.DoubleToHalf(a, ExactRounding.Mode.NearestEven);
 
     /// <summary>Converts a float to half with one rounding toward zero.</summary>
     /// <remarks>
@@ -36,7 +36,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__float2half_rz")]
     public static Half __float2half_rz(float a) =>
-        SmallFloatConversion.FloatToHalf(a, ExactRounding.Mode.TowardZero);
+        SmallFloatConversion.DoubleToHalf(a, ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a float to half with one rounding toward negative infinity.</summary>
     /// <remarks>
@@ -45,7 +45,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__float2half_rd")]
     public static Half __float2half_rd(float a) =>
-        SmallFloatConversion.FloatToHalf(a, ExactRounding.Mode.Down);
+        SmallFloatConversion.DoubleToHalf(a, ExactRounding.Mode.Down);
 
     /// <summary>Converts a float to half with one rounding toward positive infinity.</summary>
     /// <remarks>
@@ -54,7 +54,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__float2half_ru")]
     public static Half __float2half_ru(float a) =>
-        SmallFloatConversion.FloatToHalf(a, ExactRounding.Mode.Up);
+        SmallFloatConversion.DoubleToHalf(a, ExactRounding.Mode.Up);
 
     /// <summary>Converts a float to half using round-to-nearest-even and replicates it into both lanes of a Half2.</summary>
     /// <remarks>
@@ -237,7 +237,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____HALF__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__half2char_rz")]
-    public static sbyte __half2char_rz(Half h) => SmallFloatRounding.ToSByteRz((double)h);
+    public static sbyte __half2char_rz(Half h) => SmallFloatConversion.ToSByte((double)h, ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a half to unsigned 8-bit integer, rounding toward zero and saturating.</summary>
     /// <remarks>
@@ -245,7 +245,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____HALF__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__half2uchar_rz")]
-    public static byte __half2uchar_rz(Half h) => SmallFloatRounding.ToByteRz((double)h);
+    public static byte __half2uchar_rz(Half h) => SmallFloatConversion.ToByte((double)h, ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a half to short, rounding to nearest even and saturating.</summary>
     /// <remarks>
@@ -261,7 +261,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____HALF__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__half2short_rz")]
-    public static short __half2short_rz(Half h) => SmallFloatRounding.ToInt16Rz((double)h);
+    public static short __half2short_rz(Half h) => SmallFloatConversion.ToInt16((double)h, ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a half to short, rounding toward negative infinity and saturating.</summary>
     /// <remarks>
@@ -293,7 +293,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____HALF__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__half2ushort_rz")]
-    public static ushort __half2ushort_rz(Half h) => SmallFloatRounding.ToUInt16Rz((double)h);
+    public static ushort __half2ushort_rz(Half h) => SmallFloatConversion.ToUInt16((double)h, ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a half to unsigned short, rounding toward negative infinity and saturating.</summary>
     /// <remarks>
@@ -325,7 +325,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____HALF__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__half2int_rz")]
-    public static int __half2int_rz(Half h) => SmallFloatRounding.ToInt32Rz((double)h);
+    public static int __half2int_rz(Half h) => SmallFloatConversion.ToInt32((double)h, ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a half to int, rounding toward negative infinity and saturating.</summary>
     /// <remarks>
@@ -357,7 +357,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____HALF__MISC.html; PTX ISA 9.5, cvt.</para>
     /// </remarks>
     [CudaName("__half2uint_rz")]
-    public static uint __half2uint_rz(Half h) => SmallFloatRounding.ToUInt32Rz((double)h);
+    public static uint __half2uint_rz(Half h) => SmallFloatConversion.ToUInt32((double)h, ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts a half to unsigned int, rounding toward negative infinity and saturating.</summary>
     /// <remarks>

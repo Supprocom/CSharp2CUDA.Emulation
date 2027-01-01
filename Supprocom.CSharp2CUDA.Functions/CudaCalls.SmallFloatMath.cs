@@ -282,7 +282,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56.</para>
     /// </remarks>
     [CudaName("hceil")]
-    public static BFloat16 hceil(BFloat16 h) => SmallFloatRounding.DoubleToBFloat16(Math.Ceiling((double)(float)h));
+    public static BFloat16 hceil(BFloat16 h) => SmallFloatConversion.DoubleToBFloat16(Math.Ceiling((double)(float)h));
 
     /// <summary>Cosine of a (in radians), rounded once to bfloat16.</summary>
     /// <remarks>
@@ -290,7 +290,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56; CORE-MATH src/binary64/cos.</para>
     /// </remarks>
     [CudaName("hcos")]
-    public static BFloat16 hcos(BFloat16 a) => SmallFloatRounding.DoubleToBFloat16(CoreMathCos.Cos((double)(float)a));
+    public static BFloat16 hcos(BFloat16 a) => SmallFloatConversion.DoubleToBFloat16(CoreMathCos.Cos((double)(float)a));
 
     /// <summary>Natural exponential e^a, rounded once to bfloat16.</summary>
     /// <remarks>
@@ -298,7 +298,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56; CORE-MATH src/binary64/exp.</para>
     /// </remarks>
     [CudaName("hexp")]
-    public static BFloat16 hexp(BFloat16 a) => SmallFloatRounding.DoubleToBFloat16(CoreMathExp.Exp((double)(float)a));
+    public static BFloat16 hexp(BFloat16 a) => SmallFloatConversion.DoubleToBFloat16(CoreMathExp.Exp((double)(float)a));
 
     /// <summary>Base-10 exponential 10^a, rounded once to bfloat16.</summary>
     /// <remarks>
@@ -306,7 +306,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56; CORE-MATH src/binary64/exp10.</para>
     /// </remarks>
     [CudaName("hexp10")]
-    public static BFloat16 hexp10(BFloat16 a) => SmallFloatRounding.DoubleToBFloat16(CoreMathExp10.Exp10((double)(float)a));
+    public static BFloat16 hexp10(BFloat16 a) => SmallFloatConversion.DoubleToBFloat16(CoreMathExp10.Exp10((double)(float)a));
 
     /// <summary>Base-2 exponential 2^a, rounded once to bfloat16.</summary>
     /// <remarks>
@@ -314,7 +314,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56; CORE-MATH src/binary64/exp2.</para>
     /// </remarks>
     [CudaName("hexp2")]
-    public static BFloat16 hexp2(BFloat16 a) => SmallFloatRounding.DoubleToBFloat16(CoreMathExp2.Exp2((double)(float)a));
+    public static BFloat16 hexp2(BFloat16 a) => SmallFloatConversion.DoubleToBFloat16(CoreMathExp2.Exp2((double)(float)a));
 
     /// <summary>Largest integral value not greater than h, in bfloat16, keeping the sign of zero.</summary>
     /// <remarks>
@@ -322,7 +322,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56.</para>
     /// </remarks>
     [CudaName("hfloor")]
-    public static BFloat16 hfloor(BFloat16 h) => SmallFloatRounding.DoubleToBFloat16(Math.Floor((double)(float)h));
+    public static BFloat16 hfloor(BFloat16 h) => SmallFloatConversion.DoubleToBFloat16(Math.Floor((double)(float)h));
 
     /// <summary>Natural logarithm ln(a), rounded once to bfloat16.</summary>
     /// <remarks>
@@ -330,7 +330,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56; CORE-MATH src/binary64/log.</para>
     /// </remarks>
     [CudaName("hlog")]
-    public static BFloat16 hlog(BFloat16 a) => SmallFloatRounding.DoubleToBFloat16(CoreMathLog.Log((double)(float)a));
+    public static BFloat16 hlog(BFloat16 a) => SmallFloatConversion.DoubleToBFloat16(CoreMathLog.Log((double)(float)a));
 
     /// <summary>Base-10 logarithm log10(a), rounded once to bfloat16.</summary>
     /// <remarks>
@@ -338,7 +338,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56; CORE-MATH src/binary64/log10.</para>
     /// </remarks>
     [CudaName("hlog10")]
-    public static BFloat16 hlog10(BFloat16 a) => SmallFloatRounding.DoubleToBFloat16(CoreMathLog10.Log10((double)(float)a));
+    public static BFloat16 hlog10(BFloat16 a) => SmallFloatConversion.DoubleToBFloat16(CoreMathLog10.Log10((double)(float)a));
 
     /// <summary>Base-2 logarithm log2(a), rounded once to bfloat16.</summary>
     /// <remarks>
@@ -346,7 +346,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56; CORE-MATH src/binary64/log2.</para>
     /// </remarks>
     [CudaName("hlog2")]
-    public static BFloat16 hlog2(BFloat16 a) => SmallFloatRounding.DoubleToBFloat16(CoreMathLog2.Log2((double)(float)a));
+    public static BFloat16 hlog2(BFloat16 a) => SmallFloatConversion.DoubleToBFloat16(CoreMathLog2.Log2((double)(float)a));
 
     /// <summary>Reciprocal 1 / a, rounded once to bfloat16.</summary>
     /// <remarks>
@@ -354,7 +354,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56; IEEE 754-2019.</para>
     /// </remarks>
     [CudaName("hrcp")]
-    public static BFloat16 hrcp(BFloat16 a) => SmallFloatRounding.DoubleToBFloat16(1.0 / (double)(float)a);
+    public static BFloat16 hrcp(BFloat16 a) => SmallFloatConversion.DoubleToBFloat16(1.0 / (double)(float)a);
 
     /// <summary>Nearest integral value to h with ties to even, in bfloat16, keeping the sign of zero.</summary>
     /// <remarks>
@@ -362,7 +362,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56.</para>
     /// </remarks>
     [CudaName("hrint")]
-    public static BFloat16 hrint(BFloat16 h) => SmallFloatRounding.DoubleToBFloat16(Math.Round((double)(float)h, MidpointRounding.ToEven));
+    public static BFloat16 hrint(BFloat16 h) => SmallFloatConversion.DoubleToBFloat16(Math.Round((double)(float)h, MidpointRounding.ToEven));
 
     /// <summary>Reciprocal square root 1 / sqrt(a), rounded once to bfloat16.</summary>
     /// <remarks>
@@ -370,7 +370,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56; CORE-MATH src/binary64/rsqrt.</para>
     /// </remarks>
     [CudaName("hrsqrt")]
-    public static BFloat16 hrsqrt(BFloat16 a) => SmallFloatRounding.DoubleToBFloat16(CoreMathRsqrt.Rsqrt((double)(float)a));
+    public static BFloat16 hrsqrt(BFloat16 a) => SmallFloatConversion.DoubleToBFloat16(CoreMathRsqrt.Rsqrt((double)(float)a));
 
     /// <summary>Sine of a (in radians), rounded once to bfloat16.</summary>
     /// <remarks>
@@ -378,7 +378,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56; CORE-MATH src/binary64/sin.</para>
     /// </remarks>
     [CudaName("hsin")]
-    public static BFloat16 hsin(BFloat16 a) => SmallFloatRounding.DoubleToBFloat16(CoreMathSin.Sin((double)(float)a));
+    public static BFloat16 hsin(BFloat16 a) => SmallFloatConversion.DoubleToBFloat16(CoreMathSin.Sin((double)(float)a));
 
     /// <summary>Square root of a, rounded once to bfloat16.</summary>
     /// <remarks>
@@ -386,7 +386,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56; IEEE 754-2019.</para>
     /// </remarks>
     [CudaName("hsqrt")]
-    public static BFloat16 hsqrt(BFloat16 a) => SmallFloatRounding.DoubleToBFloat16(Math.Sqrt((double)(float)a));
+    public static BFloat16 hsqrt(BFloat16 a) => SmallFloatConversion.DoubleToBFloat16(Math.Sqrt((double)(float)a));
 
     /// <summary>Hyperbolic tangent of a, rounded once to bfloat16.</summary>
     /// <remarks>
@@ -394,7 +394,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56; CORE-MATH src/binary64/tanh.</para>
     /// </remarks>
     [CudaName("htanh")]
-    public static BFloat16 htanh(BFloat16 a) => SmallFloatRounding.DoubleToBFloat16(CoreMathTanh.Tanh((double)(float)a));
+    public static BFloat16 htanh(BFloat16 a) => SmallFloatConversion.DoubleToBFloat16(CoreMathTanh.Tanh((double)(float)a));
 
     /// <summary>Approximate hyperbolic tangent of a in bfloat16; returns the correctly rounded value of <see cref="htanh(BFloat16)"/>.</summary>
     /// <remarks>
@@ -410,7 +410,7 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Math API 13.5, group__CUDA__MATH____BFLOAT16__FUNCTIONS.html; CUDA Programming Guide 13.5, Table 56.</para>
     /// </remarks>
     [CudaName("htrunc")]
-    public static BFloat16 htrunc(BFloat16 h) => SmallFloatRounding.DoubleToBFloat16(Math.Truncate((double)(float)h));
+    public static BFloat16 htrunc(BFloat16 h) => SmallFloatConversion.DoubleToBFloat16(Math.Truncate((double)(float)h));
 
     /// <summary>Componentwise <see cref="hceil(BFloat16)"/> on a packed pair of bfloat16 values.</summary>
     /// <remarks>

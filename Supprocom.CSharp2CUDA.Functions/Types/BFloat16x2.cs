@@ -72,11 +72,11 @@ public struct BFloat16x2 : IEquatable<BFloat16x2>
 
     /// <summary>Adds 1.0 to each component, rounded to nearest even.</summary>
     public static BFloat16x2 operator ++(BFloat16x2 value) =>
-        new(value.x + new BFloat16(SmallFloatRounding.BFloat16OneBits), value.y + new BFloat16(SmallFloatRounding.BFloat16OneBits));
+        new(value.x + new BFloat16(SmallFloatConversion.BFloat16OneBits), value.y + new BFloat16(SmallFloatConversion.BFloat16OneBits));
 
     /// <summary>Subtracts 1.0 from each component, rounded to nearest even.</summary>
     public static BFloat16x2 operator --(BFloat16x2 value) =>
-        new(value.x - new BFloat16(SmallFloatRounding.BFloat16OneBits), value.y - new BFloat16(SmallFloatRounding.BFloat16OneBits));
+        new(value.x - new BFloat16(SmallFloatConversion.BFloat16OneBits), value.y - new BFloat16(SmallFloatConversion.BFloat16OneBits));
 
     /// <summary>Adds each component pair, rounded to nearest even.</summary>
     public static BFloat16x2 operator +(BFloat16x2 left, BFloat16x2 right) => new(left.x + right.x, left.y + right.y);

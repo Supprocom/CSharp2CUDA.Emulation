@@ -24,13 +24,13 @@ internal static class Numbers
         : type == typeof(BFloat16) ? new BFloat16Numbers()
         : type == typeof(Tf32) ? new Tf32Numbers()
         : type == typeof(bool) ? new BoolNumbers()
-        : type == typeof(Fp8E4M3) ? new SmallFloatNumbers<Fp8E4M3>(SmallFloatEncoding.E4M3)
-        : type == typeof(Fp8E5M2) ? new SmallFloatNumbers<Fp8E5M2>(SmallFloatEncoding.E5M2)
-        : type == typeof(Fp8UE5M3) ? new SmallFloatNumbers<Fp8UE5M3>(SmallFloatEncoding.UE5M3)
+        : type == typeof(Fp8E4M3) ? new SmallFloatNumbers<Fp8E4M3>(BinaryFormat.E4M3)
+        : type == typeof(Fp8E5M2) ? new SmallFloatNumbers<Fp8E5M2>(BinaryFormat.E5M2)
+        : type == typeof(Fp8UE5M3) ? new SmallFloatNumbers<Fp8UE5M3>(BinaryFormat.UE5M3)
         : type == typeof(Fp8E8M0) ? new E8M0Numbers()
-        : type == typeof(Fp6E2M3) ? new SmallFloatNumbers<Fp6E2M3>(SmallFloatEncoding.E2M3)
-        : type == typeof(Fp6E3M2) ? new SmallFloatNumbers<Fp6E3M2>(SmallFloatEncoding.E3M2)
-        : type == typeof(Fp4E2M1) ? new SmallFloatNumbers<Fp4E2M1>(SmallFloatEncoding.E2M1)
+        : type == typeof(Fp6E2M3) ? new SmallFloatNumbers<Fp6E2M3>(BinaryFormat.E2M3)
+        : type == typeof(Fp6E3M2) ? new SmallFloatNumbers<Fp6E3M2>(BinaryFormat.E3M2)
+        : type == typeof(Fp4E2M1) ? new SmallFloatNumbers<Fp4E2M1>(BinaryFormat.E2M1)
         : null;
 
     internal sealed class IntegerNumbers<TInteger> : Numbers<TInteger>
@@ -211,16 +211,16 @@ internal static class Numbers
     }
 
     // The formats of 8 bits and fewer; they keep their subnormals.
-    internal sealed class SmallFloatNumbers<T>(SmallFloatEncoding.Format format) : FloatingNumbers<T>
+    internal sealed class SmallFloatNumbers<T>(BinaryFormat format) : FloatingNumbers<T>
     {
-        private readonly SmallFloatEncoding.Format _format = format;
+        private readonly BinaryFormat _format = format;
 
         internal override bool IsSmallFloat => true;
 
-        internal override int BitWidth => BitOperations.PopCount(_format.ReadMask);
+        internal override int BitWidth => _format.BitWidth;
 
         internal override double ToDouble(T value) =>
-            SmallFloatEncoding.DecodeToDouble(_format, Unsafe.BitCast<T, byte>(value));
+            _format.Decode(Unsafe.BitCast<T, byte>(value));
 
         internal override T FromDouble(double value) => Encode(value, cudaRoundMode.cudaRoundNearest);
 

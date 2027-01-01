@@ -44,7 +44,7 @@ public readonly struct BFloat16 : IEquatable<BFloat16>
     public static explicit operator BFloat16(float value) => FromSingle(value);
 
     /// <summary>Converts a double-precision float to bfloat16 with one nearest-even rounding.</summary>
-    public static explicit operator BFloat16(double value) => SmallFloatRounding.DoubleToBFloat16(value);
+    public static explicit operator BFloat16(double value) => SmallFloatConversion.DoubleToBFloat16(value);
 
     /// <summary>Converts an IEEE 754 binary16 value to bfloat16 with one nearest-even rounding.</summary>
     public static explicit operator BFloat16(Half value) => FromSingle((float)value);
@@ -53,79 +53,79 @@ public readonly struct BFloat16 : IEquatable<BFloat16>
     public static explicit operator Half(BFloat16 value) => (Half)value.ToSingle();
 
     /// <summary>Converts a signed 8-bit integer to bfloat16 with one nearest-even rounding.</summary>
-    public static explicit operator BFloat16(sbyte value) => SmallFloatRounding.Int64ToBFloat16(value);
+    public static explicit operator BFloat16(sbyte value) => SmallFloatConversion.Int64ToBFloat16(value);
 
     /// <summary>Converts an unsigned 8-bit integer to bfloat16 with one nearest-even rounding.</summary>
-    public static explicit operator BFloat16(byte value) => SmallFloatRounding.UInt64ToBFloat16(value);
+    public static explicit operator BFloat16(byte value) => SmallFloatConversion.UInt64ToBFloat16(value);
 
     /// <summary>Converts a signed 16-bit integer to bfloat16 with one nearest-even rounding.</summary>
-    public static explicit operator BFloat16(short value) => SmallFloatRounding.Int64ToBFloat16(value);
+    public static explicit operator BFloat16(short value) => SmallFloatConversion.Int64ToBFloat16(value);
 
     /// <summary>Converts an unsigned 16-bit integer to bfloat16 with one nearest-even rounding.</summary>
-    public static explicit operator BFloat16(ushort value) => SmallFloatRounding.UInt64ToBFloat16(value);
+    public static explicit operator BFloat16(ushort value) => SmallFloatConversion.UInt64ToBFloat16(value);
 
     /// <summary>Converts a signed 32-bit integer to bfloat16 with one nearest-even rounding.</summary>
-    public static explicit operator BFloat16(int value) => SmallFloatRounding.Int64ToBFloat16(value);
+    public static explicit operator BFloat16(int value) => SmallFloatConversion.Int64ToBFloat16(value);
 
     /// <summary>Converts an unsigned 32-bit integer to bfloat16 with one nearest-even rounding.</summary>
-    public static explicit operator BFloat16(uint value) => SmallFloatRounding.UInt64ToBFloat16(value);
+    public static explicit operator BFloat16(uint value) => SmallFloatConversion.UInt64ToBFloat16(value);
 
     /// <summary>Converts a signed 64-bit integer to bfloat16 with one nearest-even rounding.</summary>
-    public static explicit operator BFloat16(long value) => SmallFloatRounding.Int64ToBFloat16(value);
+    public static explicit operator BFloat16(long value) => SmallFloatConversion.Int64ToBFloat16(value);
 
     /// <summary>Converts an unsigned 64-bit integer to bfloat16 with one nearest-even rounding.</summary>
-    public static explicit operator BFloat16(ulong value) => SmallFloatRounding.UInt64ToBFloat16(value);
+    public static explicit operator BFloat16(ulong value) => SmallFloatConversion.UInt64ToBFloat16(value);
 
     /// <summary>Converts C's signed long to bfloat16 with one nearest-even rounding.</summary>
-    public static explicit operator BFloat16(CLong value) => SmallFloatRounding.Int64ToBFloat16(value.Value);
+    public static explicit operator BFloat16(CLong value) => SmallFloatConversion.Int64ToBFloat16(value.Value);
 
     /// <summary>Converts C's unsigned long to bfloat16 with one nearest-even rounding.</summary>
-    public static explicit operator BFloat16(CULong value) => SmallFloatRounding.UInt64ToBFloat16(value.Value);
+    public static explicit operator BFloat16(CULong value) => SmallFloatConversion.UInt64ToBFloat16(value.Value);
 
     /// <summary>Returns false for positive or negative zero, and true for all other values including NaN.</summary>
-    public static explicit operator bool(BFloat16 value) => (value.Bits & ~SmallFloatRounding.BFloat16SignMask) != 0;
+    public static explicit operator bool(BFloat16 value) => (value.Bits & ~SmallFloatConversion.BFloat16SignMask) != 0;
 
     /// <summary>Truncates and saturates to sbyte (NaN yields 0).</summary>
-    public static explicit operator sbyte(BFloat16 value) => SmallFloatRounding.ToSByteRz(value.ToSingle());
+    public static explicit operator sbyte(BFloat16 value) => SmallFloatConversion.ToSByte(value.ToSingle(), ExactRounding.Mode.TowardZero);
 
     /// <summary>Truncates and saturates to byte (NaN yields 0).</summary>
-    public static explicit operator byte(BFloat16 value) => SmallFloatRounding.ToByteRz(value.ToSingle());
+    public static explicit operator byte(BFloat16 value) => SmallFloatConversion.ToByte(value.ToSingle(), ExactRounding.Mode.TowardZero);
 
     /// <summary>Truncates and saturates to short (NaN yields 0).</summary>
-    public static explicit operator short(BFloat16 value) => SmallFloatRounding.ToInt16Rz(value.ToSingle());
+    public static explicit operator short(BFloat16 value) => SmallFloatConversion.ToInt16(value.ToSingle(), ExactRounding.Mode.TowardZero);
 
     /// <summary>Truncates and saturates to ushort (NaN yields 0).</summary>
-    public static explicit operator ushort(BFloat16 value) => SmallFloatRounding.ToUInt16Rz(value.ToSingle());
+    public static explicit operator ushort(BFloat16 value) => SmallFloatConversion.ToUInt16(value.ToSingle(), ExactRounding.Mode.TowardZero);
 
     /// <summary>Truncates and saturates to int (NaN yields 0).</summary>
-    public static explicit operator int(BFloat16 value) => SmallFloatRounding.ToInt32Rz(value.ToSingle());
+    public static explicit operator int(BFloat16 value) => SmallFloatConversion.ToInt32(value.ToSingle(), ExactRounding.Mode.TowardZero);
 
     /// <summary>Truncates and saturates to uint (NaN yields 0).</summary>
-    public static explicit operator uint(BFloat16 value) => SmallFloatRounding.ToUInt32Rz(value.ToSingle());
+    public static explicit operator uint(BFloat16 value) => SmallFloatConversion.ToUInt32(value.ToSingle(), ExactRounding.Mode.TowardZero);
 
     /// <summary>Truncates and saturates to long (NaN yields <see cref="long.MinValue"/>).</summary>
-    public static explicit operator long(BFloat16 value) => SmallFloatRounding.ToInt64Rz(value.ToSingle());
+    public static explicit operator long(BFloat16 value) => CudaCalls.__double2ll_rz(value.ToSingle());
 
     /// <summary>Truncates and saturates to ulong (NaN yields 0x8000000000000000).</summary>
-    public static explicit operator ulong(BFloat16 value) => SmallFloatRounding.ToUInt64Rz(value.ToSingle());
+    public static explicit operator ulong(BFloat16 value) => CudaCalls.__double2ull_rz(value.ToSingle());
 
     /// <summary>Truncates and saturates to C's signed long, matching int on 4-byte platforms and long on 8-byte platforms.</summary>
-    public static explicit operator CLong(BFloat16 value) => SmallFloatRounding.ToCLongRz(value.ToSingle());
+    public static explicit operator CLong(BFloat16 value) => SmallFloatConversion.ToCLongRz(value.ToSingle());
 
     /// <summary>Truncates and saturates to C's unsigned long, matching uint on 4-byte platforms and ulong on 8-byte platforms.</summary>
-    public static explicit operator CULong(BFloat16 value) => SmallFloatRounding.ToCULongRz(value.ToSingle());
+    public static explicit operator CULong(BFloat16 value) => SmallFloatConversion.ToCULongRz(value.ToSingle());
 
     /// <summary>Returns the value unchanged.</summary>
     public static BFloat16 operator +(BFloat16 value) => value;
 
     /// <summary>Flips the sign bit without altering the remaining bits.</summary>
-    public static BFloat16 operator -(BFloat16 value) => new((ushort)(value.Bits ^ SmallFloatRounding.BFloat16SignMask));
+    public static BFloat16 operator -(BFloat16 value) => new((ushort)(value.Bits ^ SmallFloatConversion.BFloat16SignMask));
 
     /// <summary>Adds 1.0 rounded to nearest even.</summary>
-    public static BFloat16 operator ++(BFloat16 value) => value + new BFloat16(SmallFloatRounding.BFloat16OneBits);
+    public static BFloat16 operator ++(BFloat16 value) => value + new BFloat16(SmallFloatConversion.BFloat16OneBits);
 
     /// <summary>Subtracts 1.0 rounded to nearest even.</summary>
-    public static BFloat16 operator --(BFloat16 value) => value - new BFloat16(SmallFloatRounding.BFloat16OneBits);
+    public static BFloat16 operator --(BFloat16 value) => value - new BFloat16(SmallFloatConversion.BFloat16OneBits);
 
     /// <summary>Adds two bfloat16 values rounded to nearest even.</summary>
     public static BFloat16 operator +(BFloat16 left, BFloat16 right) => FromSingle(left.ToSingle() + right.ToSingle());
@@ -173,7 +173,7 @@ public readonly struct BFloat16 : IEquatable<BFloat16>
     {
         if (float.IsNaN(value))
         {
-            return new BFloat16(SmallFloatRounding.BFloat16CanonicalNan);
+            return new BFloat16(SmallFloatConversion.BFloat16CanonicalNan);
         }
 
         var bits = BitConverter.SingleToUInt32Bits(value);
