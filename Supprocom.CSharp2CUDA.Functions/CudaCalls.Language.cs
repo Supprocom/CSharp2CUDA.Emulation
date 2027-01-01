@@ -58,115 +58,36 @@ public static partial class CudaCalls
         where T : unmanaged
         where TOther : unmanaged => IsLayoutCompatibleCore(typeof(T), typeof(TOther));
 
-    private static (int Size, int Alignment) ComputeLayout(Type type)
+    // What a struct without a Pack of its own reports, whatever its fields need.
+    private static readonly int NoPack = typeof(Alignment<byte>).StructLayoutAttribute!.Pack;
+
+    private static readonly Type[] AlignedToTheirSize =
+        [typeof(Int128), typeof(UInt128), typeof(Vector128<>), typeof(Vector256<>), typeof(Vector512<>)];
+
+    // The alignment from __align__ and the fields, each field's limited by the struct's Pack. .NET's own doesn't know __align__.
+    private static int AlignmentOf(Type type)
     {
-        var explicitAlign = type.GetCustomAttribute<CudaAlignAttribute>(inherit: false)?.Bytes ?? 0;
-        if (TryMeasureLeafLayout(type, out var leaf))
+        if (type.IsEnum)
         {
-            var align = Math.Max(leaf.Alignment, explicitAlign);
-            return (AlignUp(leaf.Size, align), align);
+            return AlignmentOf(Enum.GetUnderlyingType(type));
         }
 
-        var inlineArray = type.GetCustomAttribute<InlineArrayAttribute>(inherit: false);
-        var fields = type.GetFields(InstanceFields);
-        if (inlineArray is not null)
+        if (type.IsPointer)
         {
-            var (elementSize, elementAlign) = ComputeLayout(fields[0].FieldType);
-            var align = Math.Max(elementAlign, explicitAlign);
-            return (AlignUp(elementSize * inlineArray.Length, align), align);
+            return nint.Size;
         }
 
-        if (fields.Length == 0)
+        if (type.IsPrimitive || AlignedToTheirSize.Contains(type.IsGenericType ? type.GetGenericTypeDefinition() : type))
         {
-            var byteSize = Unsafe.SizeOf<byte>();
-            var align = explicitAlign > 0 ? explicitAlign : byteSize;
-            return (AlignUp(byteSize, align), align);
+            return RuntimeHelpers.SizeOf(type.TypeHandle);
         }
 
-        return type.IsExplicitLayout
-            ? ComputeExplicitLayout(fields, explicitAlign)
-            : ComputeSequentialLayout(type, fields, explicitAlign);
+        int pack = type.StructLayoutAttribute!.Pack;
+        int fields = type.GetFields(InstanceFields).Aggregate(sizeof(byte), (largest, field) => Math.Max(largest, AlignmentOf(field.FieldType)));
+        return Math.Max(
+            pack == NoPack ? fields : Math.Min(fields, pack),
+            type.GetCustomAttribute<CudaAlignAttribute>(inherit: false)?.Bytes ?? sizeof(byte));
     }
-
-    private static (int Size, int Alignment) ComputeSequentialLayout(Type type, FieldInfo[] fields, int explicitAlign)
-    {
-        var byteSize = Unsafe.SizeOf<byte>();
-        var pack = type.StructLayoutAttribute?.Pack ?? 0;
-        var offset = 0;
-        var minEmptySize = 0;
-        var maxAlign = explicitAlign > 0 ? explicitAlign : byteSize;
-        var emptyOffsets = new Dictionary<Type, HashSet<int>>();
-        foreach (var field in fields)
-        {
-            var (fieldSize, fieldAlign) = ComputeLayout(field.FieldType);
-            if (pack > 0)
-            {
-                fieldAlign = Math.Min(fieldAlign, pack);
-            }
-
-            maxAlign = Math.Max(maxAlign, fieldAlign);
-            if (IsNoUniqueEmpty(field))
-            {
-                var place = ReserveEmptyOffset(field.FieldType, fieldAlign, emptyOffsets);
-                minEmptySize = Math.Max(minEmptySize, place + byteSize);
-                continue;
-            }
-
-            offset = AlignUp(offset, fieldAlign) + fieldSize;
-        }
-
-        var rawSize = Math.Max(offset, minEmptySize);
-        if (rawSize == 0)
-        {
-            rawSize = byteSize;
-        }
-
-        return (AlignUp(rawSize, maxAlign), maxAlign);
-    }
-
-    private static (int Size, int Alignment) ComputeExplicitLayout(FieldInfo[] fields, int explicitAlign)
-    {
-        var byteSize = Unsafe.SizeOf<byte>();
-        var maxEnd = 0;
-        var maxAlign = explicitAlign > 0 ? explicitAlign : byteSize;
-        foreach (var field in fields)
-        {
-            var (fieldSize, fieldAlign) = ComputeLayout(field.FieldType);
-            maxAlign = Math.Max(maxAlign, fieldAlign);
-            var fieldOffset = field.GetCustomAttribute<FieldOffsetAttribute>(inherit: false)?.Value ?? 0;
-            if (!IsNoUniqueEmpty(field))
-            {
-                maxEnd = Math.Max(maxEnd, fieldOffset + fieldSize);
-            }
-        }
-
-        var rawSize = maxEnd == 0 ? byteSize : maxEnd;
-        return (AlignUp(rawSize, maxAlign), maxAlign);
-    }
-
-    private static int ReserveEmptyOffset(Type fieldType, int fieldAlign, Dictionary<Type, HashSet<int>> emptyOffsets)
-    {
-        if (!emptyOffsets.TryGetValue(fieldType, out var used))
-        {
-            used = [];
-            emptyOffsets.Add(fieldType, used);
-        }
-
-        var place = 0;
-        while (!used.Add(place))
-        {
-            place += fieldAlign;
-        }
-
-        return place;
-    }
-
-    private static bool IsNoUniqueEmpty(FieldInfo field) =>
-        field.IsDefined(typeof(CudaNoUniqueAddressAttribute), inherit: false) && IsEmptyStruct(field.FieldType);
-
-    private static bool IsEmptyStruct(Type type) =>
-        type is { IsValueType: true, IsPrimitive: false, IsEnum: false, IsPointer: false }
-        && type.GetFields(InstanceFields).All(field => IsEmptyStruct(field.FieldType));
 
     private static bool IsAlignmentHelper(FieldInfo field) =>
         field.FieldType.IsGenericType && field.FieldType.GetGenericTypeDefinition() == typeof(Alignment<>);
@@ -213,7 +134,10 @@ public static partial class CudaCalls
             return first.IsEnum && second.IsEnum && Enum.GetUnderlyingType(first) == Enum.GetUnderlyingType(second);
         }
 
-        if (!IsStandardLayoutCore(first) || !IsStandardLayoutCore(second) || ComputeLayout(first) != ComputeLayout(second))
+        // .NET's sizes differ where Pack, Size or the length of an inline array moves anything.
+        if (!IsStandardLayoutCore(first) || !IsStandardLayoutCore(second)
+            || AlignmentOf(first) != AlignmentOf(second)
+            || RuntimeHelpers.SizeOf(first.TypeHandle) != RuntimeHelpers.SizeOf(second.TypeHandle))
         {
             return false;
         }
@@ -227,7 +151,8 @@ public static partial class CudaCalls
 
         for (var i = 0; i < firstFields.Length; i++)
         {
-            if (!IsLayoutCompatibleCore(firstFields[i].FieldType, secondFields[i].FieldType))
+            if (!IsLayoutCompatibleCore(firstFields[i].FieldType, secondFields[i].FieldType)
+                || firstFields[i].IsDefined(typeof(CudaNoUniqueAddressAttribute)) != secondFields[i].IsDefined(typeof(CudaNoUniqueAddressAttribute)))
             {
                 return false;
             }
@@ -241,168 +166,5 @@ public static partial class CudaCalls
         }
 
         return true;
-    }
-
-    private static bool TryMeasureLeafLayout(Type type, out (int Size, int Alignment) layout)
-    {
-        if (type.IsEnum)
-        {
-            return TryMeasureLeafLayout(Enum.GetUnderlyingType(type), out layout);
-        }
-
-        if (type.IsPointer)
-        {
-            layout = MeasureRuntimeLayoutCore<nint>();
-            return true;
-        }
-
-        if (type.IsGenericType)
-        {
-            var definition = type.GetGenericTypeDefinition();
-            if (definition == typeof(Vector64<>))
-            {
-                layout = MeasureRuntimeLayoutCore<Vector64<byte>>();
-                return true;
-            }
-
-            if (definition == typeof(Vector128<>))
-            {
-                layout = MeasureRuntimeLayoutCore<Vector128<byte>>();
-                return true;
-            }
-
-            if (definition == typeof(Vector256<>))
-            {
-                layout = MeasureRuntimeLayoutCore<Vector256<byte>>();
-                return true;
-            }
-
-            if (definition == typeof(Vector512<>))
-            {
-                layout = MeasureRuntimeLayoutCore<Vector512<byte>>();
-                return true;
-            }
-        }
-
-        return TryMeasureScalarLayout(type, out layout);
-    }
-
-    private static bool TryMeasureScalarLayout(Type type, out (int Size, int Alignment) layout)
-    {
-        if (type == typeof(bool))
-        {
-            layout = MeasureRuntimeLayoutCore<bool>();
-        }
-        else if (type == typeof(byte))
-        {
-            layout = MeasureRuntimeLayoutCore<byte>();
-        }
-        else if (type == typeof(sbyte))
-        {
-            layout = MeasureRuntimeLayoutCore<sbyte>();
-        }
-        else if (type == typeof(char))
-        {
-            layout = MeasureRuntimeLayoutCore<char>();
-        }
-        else if (type == typeof(short))
-        {
-            layout = MeasureRuntimeLayoutCore<short>();
-        }
-        else if (type == typeof(ushort))
-        {
-            layout = MeasureRuntimeLayoutCore<ushort>();
-        }
-        else if (type == typeof(int))
-        {
-            layout = MeasureRuntimeLayoutCore<int>();
-        }
-        else if (type == typeof(uint))
-        {
-            layout = MeasureRuntimeLayoutCore<uint>();
-        }
-        else if (type == typeof(float))
-        {
-            layout = MeasureRuntimeLayoutCore<float>();
-        }
-        else if (type == typeof(long))
-        {
-            layout = MeasureRuntimeLayoutCore<long>();
-        }
-        else if (type == typeof(ulong))
-        {
-            layout = MeasureRuntimeLayoutCore<ulong>();
-        }
-        else if (type == typeof(double))
-        {
-            layout = MeasureRuntimeLayoutCore<double>();
-        }
-        else
-        {
-            return TryMeasureExtendedScalarLayout(type, out layout);
-        }
-
-        return true;
-    }
-
-    private static bool TryMeasureExtendedScalarLayout(Type type, out (int Size, int Alignment) layout)
-    {
-        if (type == typeof(nint))
-        {
-            layout = MeasureRuntimeLayoutCore<nint>();
-        }
-        else if (type == typeof(nuint))
-        {
-            layout = MeasureRuntimeLayoutCore<nuint>();
-        }
-        else if (type == typeof(Half))
-        {
-            layout = MeasureRuntimeLayoutCore<Half>();
-        }
-        else if (type == typeof(Int128))
-        {
-            layout = MeasureRuntimeLayoutCore<Int128>();
-        }
-        else if (type == typeof(UInt128))
-        {
-            layout = MeasureRuntimeLayoutCore<UInt128>();
-        }
-        else if (type == typeof(decimal))
-        {
-            layout = MeasureRuntimeLayoutCore<decimal>();
-        }
-        else if (type == typeof(CLong))
-        {
-            layout = MeasureRuntimeLayoutCore<CLong>();
-        }
-        else if (type == typeof(CULong))
-        {
-            layout = MeasureRuntimeLayoutCore<CULong>();
-        }
-        else
-        {
-            layout = default;
-            return false;
-        }
-
-        return true;
-    }
-
-    private static (int Size, int Alignment) MeasureRuntimeLayoutCore<T>()
-        where T : unmanaged
-    {
-        var size = Unsafe.SizeOf<T>();
-        return (size, Unsafe.SizeOf<AfterByte<T>>() - size);
-    }
-
-    private static int AlignUp(int value, int alignment) =>
-        alignment <= Unsafe.SizeOf<byte>() ? value : (value + alignment - 1) / alignment * alignment;
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct AfterByte<T>
-        where T : unmanaged
-    {
-        public byte First;
-        public T Value;
     }
 }

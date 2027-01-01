@@ -55,6 +55,29 @@ public sealed class LanguageSupportTests
     }
 
     [Fact]
+    public void LayoutCompatibleComparesAlignmentPackingAndLength()
+    {
+        // alignas(4) is an int's alignment anyway, and alignas(16) a double2's.
+        Assert.True(CudaCalls.is_layout_compatible<AlignedTo4, UnalignedInt>());
+        Assert.True(CudaCalls.is_layout_compatible<Aligned<double2>, Plain<double2>>());
+        Assert.True(CudaCalls.is_layout_compatible<Aligned<Int128>, Plain<Int128>>());
+        Assert.False(CudaCalls.is_layout_compatible<Aligned<long>, Plain<long>>());
+        Assert.False(CudaCalls.is_layout_compatible<Aligned<decimal>, Plain<decimal>>());
+
+        Assert.False(CudaCalls.is_layout_compatible<double2, TwoDoubles>());
+        Assert.False(CudaCalls.is_layout_compatible<UInt128, TwoLongs>());
+        Assert.False(CudaCalls.is_layout_compatible<ThreeInts, FourInts>());
+        Assert.True(CudaCalls.is_layout_compatible<ThreeInts, AlsoThreeInts>());
+        Assert.False(CudaCalls.is_layout_compatible<PackedByteInt, ByteInt>());
+        Assert.False(CudaCalls.is_layout_compatible<PackedInt, UnalignedInt>());
+        Assert.False(CudaCalls.is_layout_compatible<FixedThree, FixedFour>());
+
+        // no_unique_address has to be on both or on neither.
+        Assert.False(CudaCalls.is_layout_compatible<NoUniqueEmptyThenInt, EmptyThenInt>());
+        Assert.True(CudaCalls.is_layout_compatible<NoUniqueEmptyThenInt, AlsoNoUniqueEmptyThenInt>());
+    }
+
+    [Fact]
     public void LanguageAttributesCarryExpectedTargetsAndValues()
     {
         var defaultCluster = new ClusterDimsAttribute();
@@ -86,6 +109,117 @@ public sealed class LanguageSupportTests
 
         Assert.Equal("wchar_t", typeof(CudaWChar).GetCustomAttribute<CudaNameAttribute>()!.Name);
         Assert.Equal(65, new CudaWChar(65).Value);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Plain<T>
+        where T : unmanaged
+    {
+        public T Value;
+    }
+
+    [CudaAlign(16)]
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Aligned<T>
+        where T : unmanaged
+    {
+        public T Value;
+    }
+
+    [CudaAlign(4)]
+    [StructLayout(LayoutKind.Sequential)]
+    private struct AlignedTo4
+    {
+        public int X;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct TwoDoubles
+    {
+        public double X;
+        public double Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct TwoLongs
+    {
+        public ulong Low;
+        public ulong High;
+    }
+
+    [InlineArray(3)]
+    private struct ThreeInts
+    {
+        private int _first;
+    }
+
+    [InlineArray(3)]
+    private struct AlsoThreeInts
+    {
+        private int _first;
+    }
+
+    [InlineArray(4)]
+    private struct FourInts
+    {
+        private int _first;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    private struct PackedByteInt
+    {
+        public byte A;
+        public int B;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ByteInt
+    {
+        public byte A;
+        public int B;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    private struct PackedInt
+    {
+        public int X;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private unsafe struct FixedThree
+    {
+        public fixed int Values[3];
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private unsafe struct FixedFour
+    {
+        public fixed int Values[4];
+    }
+
+    private struct Empty;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NoUniqueEmptyThenInt
+    {
+        [CudaNoUniqueAddress]
+        public Empty E;
+        public int X;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct AlsoNoUniqueEmptyThenInt
+    {
+        [CudaNoUniqueAddress]
+        public Empty E;
+        public int X;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct EmptyThenInt
+    {
+        public Empty E;
+        public int X;
     }
 
     private static byte[] Run() => CudaCalls.__func__().ToArray();
