@@ -5,28 +5,13 @@ namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class CudaCalls
 {
-    /// <summary>
-    /// Gets or sets the size limit in bytes of the process-wide device heap (default 8388608 bytes).
-    /// Setting this property discards the current heap immediately, invalidating all live heap pointers;
-    /// the next allocation reserves a new native block of the configured size.
-    /// </summary>
-    /// <remarks>
-    /// <para>Result: host configuration property matching CUDA's device heap limit setting.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Dynamic Global Memory Allocation and Operations".</para>
-    /// </remarks>
-    public static long deviceHeapBytes
-    {
-        get => DeviceHeap.LimitBytes;
-        set => DeviceHeap.LimitBytes = value;
-    }
-
     /// <summary>Allocates at least <paramref name="size"/> bytes from the process-wide device heap.</summary>
     /// <remarks>
     /// <para>
     /// Returns a 16-byte-aligned pointer into the shared native heap, or <see langword="null"/> if insufficient
     /// free space remains. Allocated memory is uninitialized and persists across threads, blocks, and launches
-    /// until freed. Each allocation counts its size rounded up to a multiple of 16 bytes against
-    /// <see cref="deviceHeapBytes"/>; a zero-byte request reserves 16 bytes and returns a unique freeable pointer.
+    /// until freed. Each allocation counts its size rounded up to a multiple of 16 bytes against the limit set by
+    /// <see cref="cudaDeviceSetLimit"/>; a zero-byte request reserves 16 bytes and returns a unique freeable pointer.
     /// </para>
     /// <para>Result: exact alignment and limit semantics; CUDA does not specify allocator bookkeeping overhead or zero-size uniqueness.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Dynamic Global Memory Allocation and Operations".</para>

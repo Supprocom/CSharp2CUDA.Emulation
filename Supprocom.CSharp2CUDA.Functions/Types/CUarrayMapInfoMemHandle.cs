@@ -8,7 +8,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA Driver API, "Data types used by CUDA Driver", <c>CUarrayMapInfo</c>.</para>
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
-public record struct CUarrayMapInfoMemHandle
+public struct CUarrayMapInfoMemHandle
 {
     /// <summary>Generic allocation handle (ignored).</summary>
     public ulong memHandle;

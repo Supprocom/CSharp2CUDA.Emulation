@@ -204,8 +204,6 @@ public sealed class TextureFormatTests
             cudaCreateTextureObject(out var texBc, in resU2, in texDesc, &bcView);
             try
             {
-                cudaGetTextureObjectResourceViewDesc(out var storedView, texBc);
-                Assert.Equal(bcView, storedView);
                 var entry = TextureRegistry.GetTextureObject(texBc.Handle);
                 Assert.True(entry.IsBlockCompressedView);
                 Assert.Equal((nuint)4, entry.ViewWidth);

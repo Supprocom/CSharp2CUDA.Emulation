@@ -10,7 +10,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Cluster Group" and "Thread Block Clusters".</para>
 /// </remarks>
 [CudaName("cooperative_groups::cluster_group")]
-public readonly record struct cluster_group
+public readonly struct cluster_group
 {
     private readonly ThreadBlock? _block;
 
@@ -238,7 +238,7 @@ public readonly record struct cluster_group
     /// </remarks>
     [CudaName("cooperative_groups::cluster_group::arrival_token")]
     [StructLayout(LayoutKind.Sequential)]
-    public readonly record struct arrival_token
+    public readonly struct arrival_token
     {
         private readonly long _round;
         private readonly int _ownerId;

@@ -33,7 +33,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
     "Usage",
     "CA2225:Operator overloads have named alternates",
     Justification = "CUDA defines only the constructors and operators; adding alternate names would invent non-CUDA public members.")]
-public readonly record struct Tf32
+public readonly struct Tf32
 {
     // UGG override: UGG7001
     // Why: these are the fixed exponent and fraction bit bounds of the TF32 format (1 sign, 8 exponent, 10 fraction bits); .NET has no TF32 type to read them from.

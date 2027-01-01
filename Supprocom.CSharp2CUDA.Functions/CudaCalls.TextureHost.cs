@@ -4,10 +4,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class CudaCalls
 {
-    // UGG override: UGG7001
-    // Why: package row pitch alignment for cudaMallocPitch is 64 bytes (note AMD HIP uses 256 bytes; CUDA leaves pitch device-dependent).
-    private const nuint PitchAlignment = 64;
-
     /// <summary>Default array allocation flag.</summary>
     /// <remarks>
     /// <para>Result: exact value 0.</para>
@@ -315,34 +311,6 @@ public static partial class CudaCalls
         pPlaneArray = entry.Planes[planeIdx];
     }
 
-    /// <summary>Retrieves the channel format descriptor stored for <paramref name="array"/>.</summary>
-    /// <remarks>
-    /// <para>Result: exact snapshot of the descriptor supplied at array creation.</para>
-    /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaGetChannelDesc</c>.</para>
-    /// </remarks>
-    [CudaName("cudaGetChannelDesc")]
-    public static void cudaGetChannelDesc(out cudaChannelFormatDesc desc, cudaArray_t array) =>
-        desc = TextureRegistry.GetArray(array.Handle).Desc;
-
-    /// <summary>Retrieves the channel descriptor, creation extent, and flags of <paramref name="array"/>.</summary>
-    /// <remarks>
-    /// <para>Unused extent dimensions are returned as 0, matching creation.</para>
-    /// <para>Result: exact values supplied at array creation.</para>
-    /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaArrayGetInfo</c>.</para>
-    /// </remarks>
-    [CudaName("cudaArrayGetInfo")]
-    public static void cudaArrayGetInfo(
-        out cudaChannelFormatDesc desc,
-        out cudaExtent extent,
-        out uint flags,
-        cudaArray_t array)
-    {
-        var entry = TextureRegistry.GetArray(array.Handle);
-        desc = entry.Desc;
-        extent = entry.Extent;
-        flags = entry.Flags;
-    }
-
     /// <summary>Retrieves the sparse tile and mip-tail properties of a sparse CUDA array.</summary>
     /// <remarks>
     /// <para>Throws <see cref="ArgumentException"/> for non-sparse arrays or mipmap level arrays.</para>
@@ -504,81 +472,6 @@ public static partial class CudaCalls
             nameof(dst),
             nameof(kind));
 
-    /// <summary>Copies a 2D byte region between two CUDA arrays, handling overlapping regions as if through a buffer.</summary>
-    /// <remarks>
-    /// <para>Both regions are validated before copying. Offsets and widths are in bytes; heights are in storage rows.</para>
-    /// <para>Result: exact byte-for-byte copy; unmapped sparse source bytes read zero and unmapped destination writes are dropped.</para>
-    /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaMemcpy2DArrayToArray</c>.</para>
-    /// </remarks>
-    [CudaName("cudaMemcpy2DArrayToArray")]
-    public static void cudaMemcpy2DArrayToArray(
-        cudaArray_t dst,
-        nuint wOffsetDst,
-        nuint hOffsetDst,
-        cudaArray_t src,
-        nuint wOffsetSrc,
-        nuint hOffsetSrc,
-        nuint width,
-        nuint height,
-        cudaMemcpyKind kind = cudaMemcpyKind.cudaMemcpyDeviceToDevice) =>
-        TextureCopy.Copy2DArrayToArray(
-            dst,
-            wOffsetDst,
-            hOffsetDst,
-            src,
-            wOffsetSrc,
-            hOffsetSrc,
-            width,
-            height,
-            kind,
-            nameof(dst),
-            nameof(src),
-            nameof(width),
-            nameof(height),
-            nameof(kind));
-
-    /// <summary>Copies a 2D byte region from pitched memory into a CUDA array synchronously in call order.</summary>
-    /// <remarks>
-    /// <para>Result: exact byte-for-byte copy identical to <see cref="cudaMemcpy2DToArray"/>.</para>
-    /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaMemcpy2DToArrayAsync</c>.</para>
-    /// </remarks>
-    [CudaName("cudaMemcpy2DToArrayAsync")]
-    public static unsafe void cudaMemcpy2DToArrayAsync(
-        cudaArray_t dst,
-        nuint wOffset,
-        nuint hOffset,
-        void* src,
-        nuint spitch,
-        nuint width,
-        nuint height,
-        cudaMemcpyKind kind,
-        cudaStream_t stream = default)
-    {
-        _ = stream;
-        cudaMemcpy2DToArray(dst, wOffset, hOffset, src, spitch, width, height, kind);
-    }
-
-    /// <summary>Copies a 2D byte region from a CUDA array into pitched memory synchronously in call order.</summary>
-    /// <remarks>
-    /// <para>Result: exact byte-for-byte copy identical to <see cref="cudaMemcpy2DFromArray"/>.</para>
-    /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaMemcpy2DFromArrayAsync</c>.</para>
-    /// </remarks>
-    [CudaName("cudaMemcpy2DFromArrayAsync")]
-    public static unsafe void cudaMemcpy2DFromArrayAsync(
-        void* dst,
-        nuint dpitch,
-        cudaArray_t src,
-        nuint wOffset,
-        nuint hOffset,
-        nuint width,
-        nuint height,
-        cudaMemcpyKind kind,
-        cudaStream_t stream = default)
-    {
-        _ = stream;
-        cudaMemcpy2DFromArray(dst, dpitch, src, wOffset, hOffset, width, height, kind);
-    }
-
     /// <summary>Copies a 3D region between CUDA arrays and/or pitched memory buffers.</summary>
     /// <remarks>
     /// <para>When an array participates, <c>extent.width</c> and array <c>pos.x</c> are in elements; pitched-pointer <c>pos.x</c> is in bytes. Invalid regions throw <see cref="ArgumentException"/> without copying any bytes.</para>
@@ -603,43 +496,7 @@ public static partial class CudaCalls
         return 0;
     }
 
-    /// <summary>Allocates pitched memory from the device heap with row pitch rounded up to 64 bytes.</summary>
-    /// <remarks>
-    /// <para>CUDA leaves pitch alignment to the device; this library rounds <paramref name="width"/> up to a multiple of 64 bytes (AMD HIP uses 256 bytes). Free the returned pointer with <see cref="cudaFree"/>.</para>
-    /// <para>Result: exact 64-byte-aligned pitch; zero width or height sets <paramref name="devPtr"/> to null and <paramref name="pitch"/> to 0.</para>
-    /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaMallocPitch</c>.</para>
-    /// </remarks>
-    [CudaName("cudaMallocPitch")]
-    public static unsafe void cudaMallocPitch(out void* devPtr, out nuint pitch, nuint width, nuint height)
-    {
-        if (width == 0 || height == 0)
-        {
-            devPtr = null;
-            pitch = 0;
-            return;
-        }
-
-        if (width > nuint.MaxValue - (PitchAlignment - 1))
-        {
-            throw new ArgumentException("Pitched allocation width overflows addressable memory.", nameof(width));
-        }
-
-        pitch = (width + (PitchAlignment - 1)) & ~(PitchAlignment - 1);
-        if (height > nuint.MaxValue / pitch)
-        {
-            throw new ArgumentException("Pitched allocation size overflows addressable memory.", nameof(height));
-        }
-
-        var address = DeviceHeap.Allocate(pitch * height, PitchAlignment);
-        if (address == 0)
-        {
-            throw new InvalidOperationException("The device heap does not have enough free bytes.");
-        }
-
-        devPtr = (void*)address;
-    }
-
-    /// <summary>Frees a pointer allocated from the device heap (such as by <see cref="cudaMallocPitch"/>).</summary>
+    /// <summary>Frees a pointer allocated from the device heap.</summary>
     /// <remarks>
     /// <para>Passing <see langword="null"/> returns 0 without effect; invalid or duplicate frees return 1 (<c>cudaErrorInvalidValue</c>).</para>
     /// <para>Result: exact return codes 0 (<c>cudaSuccess</c>) or 1 (<c>cudaErrorInvalidValue</c>).</para>
@@ -753,44 +610,6 @@ public static partial class CudaCalls
         pTexObject = TextureRegistry.AddTextureObject(entry);
     }
 
-    /// <summary>Retrieves the snapshot of <see cref="cudaResourceDesc"/> captured when <paramref name="texObject"/> was created.</summary>
-    /// <remarks>
-    /// <para>Result: exact descriptor snapshot saved at creation.</para>
-    /// <para>Source: CUDA Runtime API, "Texture Object Management", <c>cudaGetTextureObjectResourceDesc</c>.</para>
-    /// </remarks>
-    [CudaName("cudaGetTextureObjectResourceDesc")]
-    public static void cudaGetTextureObjectResourceDesc(out cudaResourceDesc pResDesc, cudaTextureObject_t texObject) =>
-        pResDesc = TextureRegistry.GetTextureObject(texObject.Handle).ResourceDesc;
-
-    /// <summary>Retrieves the snapshot of <see cref="cudaTextureDesc"/> captured when <paramref name="texObject"/> was created.</summary>
-    /// <remarks>
-    /// <para>Result: exact normalized descriptor snapshot saved at creation.</para>
-    /// <para>Source: CUDA Runtime API, "Texture Object Management", <c>cudaGetTextureObjectTextureDesc</c>.</para>
-    /// </remarks>
-    [CudaName("cudaGetTextureObjectTextureDesc")]
-    public static void cudaGetTextureObjectTextureDesc(out cudaTextureDesc pTexDesc, cudaTextureObject_t texObject) =>
-        pTexDesc = TextureRegistry.GetTextureObject(texObject.Handle).TextureDesc;
-
-    /// <summary>Retrieves the snapshot of <see cref="cudaResourceViewDesc"/> captured when <paramref name="texObject"/> was created.</summary>
-    /// <remarks>
-    /// <para>Throws <see cref="ArgumentException"/> naming <paramref name="texObject"/> if no resource view descriptor was provided at creation.</para>
-    /// <para>Result: exact descriptor snapshot saved at creation.</para>
-    /// <para>Source: CUDA Runtime API, "Texture Object Management", <c>cudaGetTextureObjectResourceViewDesc</c>.</para>
-    /// </remarks>
-    [CudaName("cudaGetTextureObjectResourceViewDesc")]
-    public static void cudaGetTextureObjectResourceViewDesc(
-        out cudaResourceViewDesc pResViewDesc,
-        cudaTextureObject_t texObject)
-    {
-        var entry = TextureRegistry.GetTextureObject(texObject.Handle);
-        if (!entry.HasResourceViewDesc)
-        {
-            throw new ArgumentException("Texture object was not created with a resource view descriptor.", nameof(texObject));
-        }
-
-        pResViewDesc = entry.ResourceViewDesc;
-    }
-
     /// <summary>Destroys a texture object handle created by <see cref="cudaCreateTextureObject"/>.</summary>
     /// <remarks>
     /// <para>Destroying <see langword="default"/> does nothing; destroying twice throws <see cref="ObjectDisposedException"/>.</para>
@@ -833,15 +652,6 @@ public static partial class CudaCalls
 
         pSurfObject = TextureRegistry.AddSurfaceObject(new SurfaceObjectEntry(pResDesc, arrayEntry));
     }
-
-    /// <summary>Retrieves the snapshot of <see cref="cudaResourceDesc"/> captured when <paramref name="surfObject"/> was created.</summary>
-    /// <remarks>
-    /// <para>Result: exact descriptor snapshot saved at creation.</para>
-    /// <para>Source: CUDA Runtime API, "Surface Object Management", <c>cudaGetSurfaceObjectResourceDesc</c>.</para>
-    /// </remarks>
-    [CudaName("cudaGetSurfaceObjectResourceDesc")]
-    public static void cudaGetSurfaceObjectResourceDesc(out cudaResourceDesc pResDesc, cudaSurfaceObject_t surfObject) =>
-        pResDesc = TextureRegistry.GetSurfaceObject(surfObject.Handle).ResourceDesc;
 
     /// <summary>Destroys a surface object handle created by <see cref="cudaCreateSurfaceObject"/>.</summary>
     /// <remarks>

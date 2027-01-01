@@ -234,7 +234,12 @@ internal static unsafe class TextureSampler
         var plane = GetLinearOrBasePlane(entry, nameof(texObj));
         if (plane.Width == 0 || x < 0 || (ulong)x >= plane.Width)
         {
-            if (plane.Width == 0 || entry.TextureDesc.addressMode[0] == cudaTextureAddressMode.cudaAddressModeBorder)
+            // Per CUDA Runtime API 13.5 §6.35 and AMD HIP (ROCm/clr@0ac913e, hip_texture.cpp:189-190, MIT),
+            // addressMode is ignored for cudaResourceTypeLinear (out-of-range fetches return zero),
+            // whereas 1D array resources honor cudaAddressModeBorder vs clamp.
+            if (plane.Width == 0
+                || entry.ResourceDesc.resType == cudaResourceType.cudaResourceTypeLinear
+                || entry.TextureDesc.addressMode[0] == cudaTextureAddressMode.cudaAddressModeBorder)
             {
                 return default;
             }

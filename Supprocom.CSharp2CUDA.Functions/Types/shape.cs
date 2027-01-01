@@ -7,7 +7,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5.</para>
 /// </remarks>
 [CudaName("cuda::tiles::shape")]
-public readonly record struct shape<D0> : IShape
+public readonly struct shape<D0> : IShape
     where D0 : struct, IDim
 {
     int IShape.Rank => 1;
@@ -29,7 +29,7 @@ public readonly record struct shape<D0> : IShape
 /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5.</para>
 /// </remarks>
 [CudaName("cuda::tiles::shape")]
-public readonly record struct shape<D0, D1> : IShape
+public readonly struct shape<D0, D1> : IShape
     where D0 : struct, IDim
     where D1 : struct, IDim
 {
@@ -53,7 +53,7 @@ public readonly record struct shape<D0, D1> : IShape
 /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5.</para>
 /// </remarks>
 [CudaName("cuda::tiles::shape")]
-public readonly record struct shape<D0, D1, D2> : IShape
+public readonly struct shape<D0, D1, D2> : IShape
     where D0 : struct, IDim
     where D1 : struct, IDim
     where D2 : struct, IDim
@@ -79,7 +79,7 @@ public readonly record struct shape<D0, D1, D2> : IShape
 /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5.</para>
 /// </remarks>
 [CudaName("cuda::tiles::shape")]
-public readonly record struct shape<D0, D1, D2, D3> : IShape
+public readonly struct shape<D0, D1, D2, D3> : IShape
     where D0 : struct, IDim
     where D1 : struct, IDim
     where D2 : struct, IDim

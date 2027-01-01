@@ -14,7 +14,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Grid Group" and "Thread Block Clusters".</para>
 /// </remarks>
 [CudaName("cooperative_groups::grid_group")]
-public readonly record struct grid_group
+public readonly struct grid_group
 {
     private readonly ThreadBlock? _block;
 
@@ -205,7 +205,7 @@ public readonly record struct grid_group
     /// </remarks>
     [CudaName("cooperative_groups::grid_group::arrival_token")]
     [StructLayout(LayoutKind.Sequential)]
-    public readonly record struct arrival_token
+    public readonly struct arrival_token
     {
         private readonly long _round;
         private readonly int _ownerId;

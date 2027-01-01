@@ -8,7 +8,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA Runtime API, "Data types used by CUDA Runtime", <c>cudaTextureDesc::borderColor</c>.</para>
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
-public struct cudaTextureBorderColor4 : IEquatable<cudaTextureBorderColor4>
+public struct cudaTextureBorderColor4
 {
     private const int
         IndexR = 0,
@@ -54,20 +54,4 @@ public struct cudaTextureBorderColor4 : IEquatable<cudaTextureBorderColor4>
             }
         }
     }
-
-    /// <summary>Returns <see langword="true"/> when all four components are equal.</summary>
-    public static bool operator ==(cudaTextureBorderColor4 left, cudaTextureBorderColor4 right) => left.Equals(right);
-
-    /// <summary>Returns <see langword="true"/> when any component differs.</summary>
-    public static bool operator !=(cudaTextureBorderColor4 left, cudaTextureBorderColor4 right) => !left.Equals(right);
-
-    /// <inheritdoc/>
-    public readonly bool Equals(cudaTextureBorderColor4 other) =>
-        _e0.Equals(other._e0) && _e1.Equals(other._e1) && _e2.Equals(other._e2) && _e3.Equals(other._e3);
-
-    /// <inheritdoc/>
-    public readonly override bool Equals(object? obj) => obj is cudaTextureBorderColor4 other && Equals(other);
-
-    /// <inheritdoc/>
-    public readonly override int GetHashCode() => HashCode.Combine(_e0, _e1, _e2, _e3);
 }

@@ -36,12 +36,13 @@ public static partial class CudaCalls
 
     /// <summary>
     /// Runs <paramref name="kernel"/> with all blocks of each cluster executing concurrently, clusters running one
-    /// after another (x fastest).
+    /// after another (x fastest), and optional dynamic shared memory allocated per block.
     /// </summary>
     /// <param name="grid">The number of blocks in the grid.</param>
     /// <param name="block">The number of threads in each block.</param>
     /// <param name="cluster">The number of blocks in each cluster.</param>
     /// <param name="kernel">What each thread does.</param>
+    /// <param name="sharedBytes">The dynamic shared memory size in bytes for each block (default 0).</param>
     /// <remarks>
     /// <para>
     /// A cluster component of 0, a grid not divisible by <paramref name="cluster"/>, or a mismatch with
@@ -52,34 +53,10 @@ public static partial class CudaCalls
     /// <para>Result: exact.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Thread Block Clusters"; Hopper and Blackwell Tuning Guides §1.4.1.3.</para>
     /// </remarks>
+    // UGG override: UGG7002
+    // Why: CUDA defaults dynamic shared memory size to 0 bytes when omitted from a cluster launch.
     [CudaName("cudaLaunchAttributeClusterDimension")]
-    public static void launch(dim3 grid, dim3 block, dim3 cluster, Action kernel)
-    {
-        ArgumentNullException.ThrowIfNull(kernel);
-        ClusterRuntime.Run(grid, block, 0, kernel, cluster, isCooperative: false);
-    }
-
-    /// <summary>
-    /// Runs <paramref name="kernel"/> with all blocks of each cluster executing concurrently and dynamic shared
-    /// memory allocated per block.
-    /// </summary>
-    /// <param name="grid">The number of blocks in the grid.</param>
-    /// <param name="block">The number of threads in each block.</param>
-    /// <param name="cluster">The number of blocks in each cluster.</param>
-    /// <param name="sharedBytes">The dynamic shared memory size in bytes for each block.</param>
-    /// <param name="kernel">What each thread does.</param>
-    /// <remarks>
-    /// <para>
-    /// A cluster component of 0, a grid not divisible by <paramref name="cluster"/>, or a mismatch with
-    /// <see cref="ClusterDimsAttribute"/> on <c>kernel.Method</c> throws <see cref="ArgumentException"/>. A cluster
-    /// size above 8 blocks (or above 16 when <see cref="cudaFuncAttributeNonPortableClusterSizeAllowed"/> is set to 1)
-    /// throws <see cref="ArgumentOutOfRangeException"/>.
-    /// </para>
-    /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, "Thread Block Clusters"; Hopper and Blackwell Tuning Guides §1.4.1.3.</para>
-    /// </remarks>
-    [CudaName("cudaLaunchAttributeClusterDimension")]
-    public static void launch(dim3 grid, dim3 block, dim3 cluster, int sharedBytes, Action kernel)
+    public static void launchCluster(dim3 grid, dim3 block, dim3 cluster, Action kernel, int sharedBytes = 0)
     {
         ArgumentNullException.ThrowIfNull(kernel);
         ClusterRuntime.Run(grid, block, sharedBytes, kernel, cluster, isCooperative: false);

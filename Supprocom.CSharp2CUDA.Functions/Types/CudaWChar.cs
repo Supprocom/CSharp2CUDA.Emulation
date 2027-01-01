@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("wchar_t")]
 [StructLayout(LayoutKind.Sequential)]
-public readonly record struct CudaWChar
+public readonly struct CudaWChar
 {
     /// <summary>Creates a wide character value from a 32-bit integer.</summary>
     /// <param name="value">The 32-bit integer value.</param>

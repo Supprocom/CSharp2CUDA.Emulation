@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("short2")]
 [StructLayout(LayoutKind.Explicit)]
-public record struct short2
+public struct short2
 {
     /// <summary>The x component.</summary>
     /// <remarks>

@@ -71,7 +71,7 @@ public sealed class CudaNameTests
         "labeled_partition=cooperative_groups::labeled_partition",
         "launch=<<<grid, block, sharedBytes, stream>>>",
         "launch=<<<grid, block, sharedBytes>>>",
-        "launch=cudaLaunchAttributeClusterDimension",
+        "launchCluster=cudaLaunchAttributeClusterDimension",
         "log10=cuda::std::log10",
         "log=cuda::std::log",
         "make_pipeline=cuda::make_pipeline",
@@ -120,8 +120,6 @@ public sealed class CudaNameTests
         "this_grid=cooperative_groups::this_grid",
         "this_thread_block=cooperative_groups::this_thread_block",
         "tiled_partition=cooperative_groups::tiled_partition",
-        "volatileLoad=volatile",
-        "volatileStore=volatile",
         "wait=cooperative_groups::wait",
         "wait_prior=cooperative_groups::wait_prior",
         "warp_match_all=cuda::device::warp_match_all",
@@ -137,10 +135,7 @@ public sealed class CudaNameTests
         var unnamed = new List<string>();
         foreach (var type in typeof(CudaCalls).Assembly.GetExportedTypes())
         {
-            if (type == typeof(CudaNameAttribute)
-                || type == typeof(CudaTemplateArgumentAttribute)
-                || type == typeof(CudaConstevalAttribute)
-                || type == typeof(cudaResourceDescRes)
+            if (type == typeof(cudaResourceDescRes)
                 || type == typeof(cudaResourceArray)
                 || type == typeof(cudaResourceMipmap)
                 || type == typeof(cudaResourceLinear)
@@ -204,8 +199,7 @@ public sealed class CudaNameTests
                 or nameof(IShape.Dim3))
         || (type == typeof(CudaAlignAttribute) && string.Equals(property.Name, nameof(CudaAlignAttribute.Bytes), StringComparison.Ordinal))
         || (type == typeof(CudaWChar) && string.Equals(property.Name, nameof(CudaWChar.Value), StringComparison.Ordinal))
-        || (type == typeof(cudaGraphConditionalHandle) && string.Equals(property.Name, nameof(cudaGraphConditionalHandle.Value), StringComparison.Ordinal))
-        || (type == typeof(CudaCalls) && string.Equals(property.Name, nameof(CudaCalls.deviceHeapBytes), StringComparison.Ordinal));
+        || (type == typeof(cudaGraphConditionalHandle) && string.Equals(property.Name, nameof(cudaGraphConditionalHandle.Value), StringComparison.Ordinal));
 
     private static bool HasName(MemberInfo member) =>
         !string.IsNullOrWhiteSpace(member.GetCustomAttribute<CudaNameAttribute>(inherit: false)?.Name);

@@ -6,4 +6,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Thread Block Tiles".</para>
 /// </remarks>
 [CudaName("cooperative_groups::block_tile_memory")]
-public readonly record struct block_tile_memory;
+public readonly struct block_tile_memory
+{
+}

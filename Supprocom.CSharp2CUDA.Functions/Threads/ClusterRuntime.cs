@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// Coordinates all blocks that run concurrently under a single lock: one block for a plain launch,
 /// one cluster's blocks for a cluster launch, or every block of the grid for a cooperative launch.
 /// </summary>
-internal sealed class ClusterRuntime : IDisposable
+internal sealed class ClusterRuntime
 {
     // UGG override: UGG7001
     // Why: CUDA defines 8 blocks as the portable maximum thread block cluster size across architectures.
@@ -65,7 +65,7 @@ internal sealed class ClusterRuntime : IDisposable
         _live = totalThreads;
     }
 
-    public Lock Gate { get; } = new();
+    public object Gate { get; } = new();
 
     public dim3 GridDim { get; }
 
@@ -99,7 +99,7 @@ internal sealed class ClusterRuntime : IDisposable
         Accept(grid, nameof(grid));
         Accept(block, nameof(block));
         var resolvedCluster = ResolveCluster(grid, kernel.Method, cluster);
-        using var launch = new ClusterRuntime(grid, block, resolvedCluster, sharedBytes, kernel, isCooperative);
+        var launch = new ClusterRuntime(grid, block, resolvedCluster, sharedBytes, kernel, isCooperative);
         launch.RunThreads();
         if (launch._failure is { } failure)
         {
@@ -146,6 +146,8 @@ internal sealed class ClusterRuntime : IDisposable
         {
             Wake(thread);
         }
+
+        Monitor.PulseAll(Gate);
     }
 
     public void CompleteCoalescedMeetings(ThreadBlock block, int warp)
@@ -191,9 +193,9 @@ internal sealed class ClusterRuntime : IDisposable
             Join(thread, meeting);
             CompleteCoalescedMeetings(thread.Block, thread.Warp);
             StopIfDeadlocked();
+            thread.WaitLocked();
         }
 
-        thread.Wait();
         ThrowIfStopped();
         return meeting.ResultMask;
     }
@@ -224,7 +226,6 @@ internal sealed class ClusterRuntime : IDisposable
 
     public void WaitGrid(CudaThread thread, long round, int ownerId, int waveId, string call)
     {
-        var mustWait = false;
         lock (Gate)
         {
             ThrowIfStopped();
@@ -252,14 +253,9 @@ internal sealed class ClusterRuntime : IDisposable
                 Join(thread, meeting);
                 CompleteCoalescedMeetings(thread.Block, thread.Warp);
                 StopIfDeadlocked();
-                mustWait = true;
+                thread.WaitLocked();
+                ThrowIfStopped();
             }
-        }
-
-        if (mustWait)
-        {
-            thread.Wait();
-            ThrowIfStopped();
         }
     }
 
@@ -306,9 +302,9 @@ internal sealed class ClusterRuntime : IDisposable
             CompleteGridMeetings();
             CompleteCoalescedMeetings(thread.Block, thread.Warp);
             StopIfDeadlocked();
+            thread.WaitLocked();
         }
 
-        thread.Wait();
         ThrowIfStopped();
         return exchange;
     }
@@ -344,9 +340,9 @@ internal sealed class ClusterRuntime : IDisposable
             CompleteGridMeetings();
             CompleteCoalescedMeetings(thread.Block, thread.Warp);
             StopIfDeadlocked();
+            thread.WaitLocked();
         }
 
-        thread.Wait();
         ThrowIfStopped();
     }
 
@@ -440,6 +436,8 @@ internal sealed class ClusterRuntime : IDisposable
                     Wake(thread);
                 }
             }
+
+            Monitor.PulseAll(Gate);
         }
     }
 
@@ -474,17 +472,8 @@ internal sealed class ClusterRuntime : IDisposable
             thread.WaitsFor = _nextWave;
             _nextWave.Arrived.Add(thread);
             StopIfDeadlocked();
-        }
-
-        thread.Wait();
-        return Volatile.Read(ref _failure) is null && !Volatile.Read(ref _finished);
-    }
-
-    public void Dispose()
-    {
-        foreach (var block in Blocks)
-        {
-            block.Dispose();
+            thread.WaitLocked();
+            return _failure is null && !_finished;
         }
     }
 
@@ -688,52 +677,82 @@ internal sealed class ClusterRuntime : IDisposable
 
     private void RunThreads()
     {
-        var running = new List<Thread>(_allThreads.Length);
+        // UGG override: UGG7001
+        // Why: a single-thread launch has no peer threads to synchronize with and runs directly on the calling thread.
+        if (_allThreads is [var single])
+        {
+            RunSingleThread(single);
+            return;
+        }
+
+        CudaWorkerPool.Run(
+            _allThreads,
+            RunWaves,
+            () => Stop(new InvalidOperationException("Not every thread of the block could be started.")));
+    }
+
+    private void RunSingleThread(CudaThread thread)
+    {
+        var previous = CudaThread.Running;
+        CudaThread.Running = thread;
         try
         {
-            foreach (var thread in _allThreads)
+            while (!Volatile.Read(ref _finished))
             {
-                var runner = new Thread(() => RunWaves(thread)) { IsBackground = true };
-                runner.Start();
-                running.Add(runner);
+                var allocaMark = DeviceHeap.PushAllocaFrame();
+                try
+                {
+                    _kernel();
+                }
+                finally
+                {
+                    DeviceHeap.PopAllocaFrame(allocaMark);
+                }
+
+                if (!Exit(thread))
+                {
+                    return;
+                }
             }
         }
         finally
         {
-            // The system can refuse a thread. Those already running would wait for it for ever.
-            if (running.Count < _allThreads.Length)
-            {
-                Stop(new InvalidOperationException("Not every thread of the block could be started."));
-            }
-
-            running.ForEach(runner => runner.Join());
+            CudaThread.Running = previous;
         }
     }
 
     private void RunWaves(CudaThread thread)
     {
         CudaThread.Running = thread;
-        while (!Volatile.Read(ref _finished))
+        try
         {
-            try
+            while (!Volatile.Read(ref _finished))
             {
-                // A task run on this thread keeps what the kernel throws, for the launching thread to throw.
-                var run = new Task(_kernel);
-                run.RunSynchronously(TaskScheduler.Default);
-                if (run.Exception is { } thrown)
+                var allocaMark = DeviceHeap.PushAllocaFrame();
+                try
                 {
-                    Stop(thrown.InnerExceptions[0]);
+                    // A task run on this thread keeps what the kernel throws, for the launching thread to throw.
+                    var run = new Task(_kernel);
+                    run.RunSynchronously(TaskScheduler.Default);
+                    if (run.Exception is { } thrown)
+                    {
+                        Stop(thrown.InnerExceptions[0]);
+                    }
+                }
+                finally
+                {
+                    DeviceHeap.PopAllocaFrame(allocaMark);
+                }
+
+                if (!Exit(thread))
+                {
+                    return;
                 }
             }
-            finally
-            {
-                DeviceHeap.FreeAlloca();
-            }
-
-            if (!Exit(thread))
-            {
-                return;
-            }
+        }
+        finally
+        {
+            CudaThread.Running = null;
         }
     }
 
@@ -787,7 +806,7 @@ internal sealed class ClusterRuntime : IDisposable
         WakeAll(_nextWave);
     }
 
-    private static void WakeAll(Meeting meeting)
+    private void WakeAll(Meeting meeting)
     {
         foreach (ref var thread in CollectionsMarshal.AsSpan(meeting.Arrived))
         {
@@ -795,6 +814,7 @@ internal sealed class ClusterRuntime : IDisposable
         }
 
         meeting.Arrived.Clear();
+        Monitor.PulseAll(Gate);
     }
 
     private void CompleteGridWaiters() =>
@@ -881,7 +901,6 @@ internal sealed class ClusterRuntime : IDisposable
 
         public void Wait(CudaThread thread, long round, int ownerId, int waveId, string call)
         {
-            var mustWait = false;
             lock (runtime.Gate)
             {
                 runtime.ThrowIfStopped();
@@ -903,14 +922,9 @@ internal sealed class ClusterRuntime : IDisposable
                     runtime.Join(thread, meeting);
                     runtime.CompleteCoalescedMeetings(thread.Block, thread.Warp);
                     runtime.StopIfDeadlocked();
-                    mustWait = true;
+                    thread.WaitLocked();
+                    runtime.ThrowIfStopped();
                 }
-            }
-
-            if (mustWait)
-            {
-                thread.Wait();
-                runtime.ThrowIfStopped();
             }
         }
 
@@ -951,9 +965,9 @@ internal sealed class ClusterRuntime : IDisposable
                 CompleteMeetings();
                 runtime.CompleteCoalescedMeetings(thread.Block, thread.Warp);
                 runtime.StopIfDeadlocked();
+                thread.WaitLocked();
             }
 
-            thread.Wait();
             runtime.ThrowIfStopped();
             return exchange;
         }
@@ -983,9 +997,9 @@ internal sealed class ClusterRuntime : IDisposable
                 CompleteMeetings();
                 runtime.CompleteCoalescedMeetings(thread.Block, thread.Warp);
                 runtime.StopIfDeadlocked();
+                thread.WaitLocked();
             }
 
-            thread.Wait();
             runtime.ThrowIfStopped();
         }
 

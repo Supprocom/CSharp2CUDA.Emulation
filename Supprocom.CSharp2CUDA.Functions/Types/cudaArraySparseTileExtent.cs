@@ -8,7 +8,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA Runtime API, "Data types used by CUDA Runtime", <c>cudaArraySparseProperties</c>.</para>
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
-public record struct cudaArraySparseTileExtent
+public struct cudaArraySparseTileExtent
 {
     /// <summary>Tile width in elements.</summary>
     public uint width;

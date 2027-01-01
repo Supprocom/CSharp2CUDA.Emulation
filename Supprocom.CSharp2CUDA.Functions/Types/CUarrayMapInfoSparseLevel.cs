@@ -8,7 +8,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA Driver API, "Data types used by CUDA Driver", <c>CUarrayMapInfo</c>.</para>
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
-public record struct CUarrayMapInfoSparseLevel
+public struct CUarrayMapInfoSparseLevel
 {
     /// <summary>Mipmap level index.</summary>
     public uint level;

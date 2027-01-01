@@ -7,7 +7,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Thread Block Tiles".</para>
 /// </remarks>
 [CudaName("cooperative_groups::thread_block_tile")]
-public readonly record struct thread_block_tile : ICooperativeGroup
+public readonly struct thread_block_tile : ICooperativeGroup
 {
     private readonly ThreadBlock? _block;
     private readonly int _startThread;

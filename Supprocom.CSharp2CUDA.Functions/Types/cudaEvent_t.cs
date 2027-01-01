@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cudaEvent_t")]
 [StructLayout(LayoutKind.Sequential)]
-public readonly record struct cudaEvent_t
+public readonly struct cudaEvent_t
 {
     private readonly ulong _handle;
 

@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cudaPitchedPtr")]
 [StructLayout(LayoutKind.Sequential)]
-public unsafe struct cudaPitchedPtr : IEquatable<cudaPitchedPtr>
+public unsafe struct cudaPitchedPtr
 {
     /// <summary>Pointer to the allocated memory buffer.</summary>
     public void* ptr;
@@ -22,20 +22,4 @@ public unsafe struct cudaPitchedPtr : IEquatable<cudaPitchedPtr>
 
     /// <summary>Logical height in rows per slice.</summary>
     public nuint ysize;
-
-    /// <summary>Returns <see langword="true"/> when two pitched pointers hold the same values.</summary>
-    public static bool operator ==(cudaPitchedPtr left, cudaPitchedPtr right) => left.Equals(right);
-
-    /// <summary>Returns <see langword="true"/> when two pitched pointers differ in any field.</summary>
-    public static bool operator !=(cudaPitchedPtr left, cudaPitchedPtr right) => !left.Equals(right);
-
-    /// <inheritdoc/>
-    public readonly bool Equals(cudaPitchedPtr other) =>
-        ptr == other.ptr && pitch == other.pitch && xsize == other.xsize && ysize == other.ysize;
-
-    /// <inheritdoc/>
-    public readonly override bool Equals(object? obj) => obj is cudaPitchedPtr other && Equals(other);
-
-    /// <inheritdoc/>
-    public readonly override int GetHashCode() => HashCode.Combine((nuint)ptr, pitch, xsize, ysize);
 }

@@ -10,7 +10,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cudaTextureDesc")]
 [StructLayout(LayoutKind.Sequential)]
-public record struct cudaTextureDesc
+public struct cudaTextureDesc
 {
     /// <summary>Addressing modes for up to three dimensions.</summary>
     public cudaTextureAddressMode3 addressMode;

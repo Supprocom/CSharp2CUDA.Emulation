@@ -6,7 +6,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::strides</c>.</para>
 /// </remarks>
 [CudaName("cuda::tiles::strides")]
-public readonly struct strides : IEquatable<strides>
+public readonly struct strides
 {
     private readonly uint[]? _values;
 
@@ -28,44 +28,4 @@ public readonly struct strides : IEquatable<strides>
     internal int Rank => _values?.Length ?? 0;
 
     internal uint this[int axis] => _values is null ? 0U : _values[axis];
-
-    /// <summary>Returns <see langword="true"/> if both strides have the same rank and values.</summary>
-    public bool Equals(strides other)
-    {
-        if (Rank != other.Rank)
-        {
-            return false;
-        }
-
-        for (var i = 0; i < Rank; i++)
-        {
-            if (this[i] != other[i])
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is strides other && Equals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode()
-    {
-        var hash = new HashCode();
-        for (var i = 0; i < Rank; i++)
-        {
-            hash.Add(this[i]);
-        }
-
-        return hash.ToHashCode();
-    }
-
-    /// <summary>Tests two <see cref="strides"/> values for equality.</summary>
-    public static bool operator ==(strides left, strides right) => left.Equals(right);
-
-    /// <summary>Tests two <see cref="strides"/> values for inequality.</summary>
-    public static bool operator !=(strides left, strides right) => !left.Equals(right);
 }

@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 
@@ -17,7 +16,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("CUtensorMap")]
 [StructLayout(LayoutKind.Explicit, Size = 128)]
-public struct CUtensorMap : IEquatable<CUtensorMap>
+public struct CUtensorMap
 {
     [FieldOffset(0)]
     private TensorMapFields _fields;
@@ -214,30 +213,6 @@ public struct CUtensorMap : IEquatable<CUtensorMap>
                 throw new ArgumentOutOfRangeException(nameof(ord), ord, "Element stride ordinal must be in 0..4.");
         }
     }
-
-    /// <summary>Compares two tensor maps for bitwise equality across all 128 bytes.</summary>
-    public static bool operator ==(CUtensorMap left, CUtensorMap right) => left.Equals(right);
-
-    /// <summary>Compares two tensor maps for bitwise inequality across all 128 bytes.</summary>
-    public static bool operator !=(CUtensorMap left, CUtensorMap right) => !left.Equals(right);
-
-    /// <summary>Compares this tensor map with another across all 128 bytes.</summary>
-    public readonly bool Equals(CUtensorMap other) =>
-        AsBytes(in this).SequenceEqual(AsBytes(in other));
-
-    /// <inheritdoc/>
-    public override readonly bool Equals(object? obj) => obj is CUtensorMap other && Equals(other);
-
-    /// <inheritdoc/>
-    public override readonly int GetHashCode()
-    {
-        var hash = default(HashCode);
-        hash.AddBytes(AsBytes(in this));
-        return hash.ToHashCode();
-    }
-
-    private static ReadOnlySpan<byte> AsBytes(ref readonly CUtensorMap value) =>
-        MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1));
 
     private enum TensorAxis : uint
     {

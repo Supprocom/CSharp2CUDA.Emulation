@@ -6,7 +6,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels".</para>
 /// </remarks>
 [CudaName("512")]
-public readonly record struct _512 : IDim
+public readonly struct _512 : IDim
 {
     int IDim.Value => 512;
 }

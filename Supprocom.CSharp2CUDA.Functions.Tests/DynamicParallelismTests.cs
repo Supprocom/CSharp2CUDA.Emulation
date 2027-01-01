@@ -6,7 +6,7 @@ namespace Supprocom.CSharp2CUDA.Functions.Tests;
 [Collection("DeviceHeap")]
 public sealed class DynamicParallelismTests : IDisposable
 {
-    public void Dispose() => deviceHeapBytes = DeviceHeap.DefaultLimitBytes;
+    public void Dispose() => _ = cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, (nuint)DeviceHeap.DefaultLimitBytes);
 
     [Fact]
     public void D1ParentWritesAreVisibleToChildKernel()
@@ -78,8 +78,8 @@ public sealed class DynamicParallelismTests : IDisposable
             }
         });
 
-        Assert.Equal(beforeBlock, afterBlock);
-        Assert.Equal(beforeGrid, afterGrid);
+        Assert.Equal((beforeBlock.x, beforeBlock.y, beforeBlock.z), (afterBlock.x, afterBlock.y, afterBlock.z));
+        Assert.Equal((beforeGrid.x, beforeGrid.y, beforeGrid.z), (afterGrid.x, afterGrid.y, afterGrid.z));
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public sealed class DynamicParallelismTests : IDisposable
     [Fact]
     public unsafe void D9CudaMallocAndFreeReuseSixtyFourByteHeap()
     {
-        deviceHeapBytes = 64;
+        Assert.Equal(0, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, 64));
         var err1 = -1;
         var freeErr = -1;
         var err2 = -1;
@@ -212,7 +212,7 @@ public sealed class DynamicParallelismTests : IDisposable
         var after = -1;
         launch(1, 1, () =>
         {
-            returned = cudaDeviceGetAttribute(out _, 999, 0);
+            returned = cudaDeviceGetAttribute(out _, (cudaDeviceAttr)999, 0);
             peeked = cudaPeekAtLastError();
             cleared = cudaGetLastError();
             after = cudaGetLastError();
@@ -273,14 +273,16 @@ public sealed class DynamicParallelismTests : IDisposable
         var limitOkErr = -1;
         nuint limitOkVal = 0;
         var limitBadErr = -1;
+        var setLimitBadErr = -1;
         var version = 0;
 
         launch(1, 1, () =>
         {
-            attrOkErr = cudaDeviceGetAttribute(out attrOkVal, 10, 0);
-            attrBadErr = cudaDeviceGetAttribute(out _, 999, 0);
-            limitOkErr = cudaDeviceGetLimit(out limitOkVal, 4);
-            limitBadErr = cudaDeviceGetLimit(out _, 0);
+            attrOkErr = cudaDeviceGetAttribute(out attrOkVal, cudaDeviceAttr.cudaDevAttrWarpSize, 0);
+            attrBadErr = cudaDeviceGetAttribute(out _, (cudaDeviceAttr)999, 0);
+            limitOkErr = cudaDeviceGetLimit(out limitOkVal, cudaLimit.cudaLimitDevRuntimePendingLaunchCount);
+            limitBadErr = cudaDeviceGetLimit(out _, (cudaLimit)0);
+            setLimitBadErr = cudaDeviceSetLimit(cudaLimit.cudaLimitDevRuntimePendingLaunchCount, 1024);
             _ = cudaRuntimeGetVersion(out version);
         });
 
@@ -290,6 +292,7 @@ public sealed class DynamicParallelismTests : IDisposable
         Assert.Equal(0, limitOkErr);
         Assert.Equal((nuint)2048, limitOkVal);
         Assert.Equal(215, limitBadErr);
+        Assert.Equal(215, setLimitBadErr);
         Assert.Equal(13050, version);
     }
 
@@ -367,7 +370,7 @@ public sealed class DynamicParallelismTests : IDisposable
         Assert.Equal(0, cudaGetDevice(out var dev));
         Assert.Equal(0, dev);
         Assert.Equal(0, cudaDeviceGetCacheConfig(out var cache));
-        Assert.Equal(0, cache);
+        Assert.Equal(cudaFuncCache.cudaFuncCachePreferNone, cache);
         Assert.Equal(0, cudaFuncGetAttributes(out var attrs, () => { }));
         Assert.Equal(1024, attrs.maxThreadsPerBlock);
         Assert.Equal(0, cudaOccupancyMaxPotentialBlockSizeVariableSMem(out var minGrid, out var blockSize, () => { }, _ => 0));

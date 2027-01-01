@@ -30,7 +30,6 @@ internal static unsafe class DeviceRuntime
     // UGG override: UGG7001
     // Why: these are fixed compute capability 9.0 device limits, runtime version, and parameter buffer alignment from device-runtime.txt.
     public const int
-        FuncCachePreferNone = 0,
         MaxThreadsPerBlock = 1024,
         MaxBlockDimX = 1024,
         MaxBlockDimY = 1024,
@@ -57,25 +56,6 @@ internal static unsafe class DeviceRuntime
     // UGG override: UGG7001
     // Why: CUDA's device heap aligns every allocation to at least 16 bytes, matching DeviceHeap.MinimumAlignment.
     public const nuint HeapMinimumAlignment = 16;
-
-    private const int
-        AttrMaxThreadsPerBlock = 1,
-        AttrMaxBlockDimX = 2,
-        AttrMaxBlockDimY = 3,
-        AttrMaxBlockDimZ = 4,
-        AttrMaxGridDimX = 5,
-        AttrMaxGridDimY = 6,
-        AttrMaxGridDimZ = 7,
-        AttrMaxSharedMemoryPerBlock = 8,
-        AttrWarpSize = 10,
-        AttrMultiProcessorCount = 16,
-        AttrComputeCapabilityMajor = 75,
-        AttrComputeCapabilityMinor = 76,
-        AttrCooperativeLaunch = 95,
-        AttrMaxSharedMemoryPerBlockOptin = 97,
-        LimitPrintfFifoSize = 1,
-        LimitMallocHeapSize = 2,
-        LimitDevRuntimePendingLaunchCount = 4;
 
     private static readonly AsyncLocal<GridRuntimeState?> CurrentGrid = new();
     private static readonly ConcurrentDictionary<nuint, byte> ParameterBuffers = new();
@@ -254,42 +234,97 @@ internal static unsafe class DeviceRuntime
         return ErrorStrings.TryGetValue(error, out var text) ? text : "unrecognized error code";
     }
 
-    public static bool TryGetDeviceAttribute(int attr, out int value)
+    public static int GetDeviceAttribute(out int value, cudaDeviceAttr attr, int device)
     {
-        value = attr switch
+        if (device != 0)
         {
-            AttrMaxThreadsPerBlock => MaxThreadsPerBlock,
-            AttrMaxBlockDimX => MaxBlockDimX,
-            AttrMaxBlockDimY => MaxBlockDimY,
-            AttrMaxBlockDimZ => MaxBlockDimZ,
-            AttrMaxGridDimX => MaxGridDimX,
-            AttrMaxGridDimY => MaxGridDimY,
-            AttrMaxGridDimZ => MaxGridDimZ,
-            AttrMaxSharedMemoryPerBlock => MaxSharedMemoryPerBlock,
-            AttrWarpSize => WarpSize,
-            AttrMultiProcessorCount => MultiProcessorCount,
-            AttrComputeCapabilityMajor => ComputeCapabilityMajor,
-            AttrComputeCapabilityMinor => ComputeCapabilityMinor,
-            AttrCooperativeLaunch => CooperativeLaunch,
-            AttrMaxSharedMemoryPerBlockOptin => MaxSharedMemoryPerBlockOptin,
-            _ => 0,
-        };
-        return attr is AttrMaxThreadsPerBlock or AttrMaxBlockDimX or AttrMaxBlockDimY or AttrMaxBlockDimZ
-            or AttrMaxGridDimX or AttrMaxGridDimY or AttrMaxGridDimZ or AttrMaxSharedMemoryPerBlock
-            or AttrWarpSize or AttrMultiProcessorCount or AttrComputeCapabilityMajor or AttrComputeCapabilityMinor
-            or AttrCooperativeLaunch or AttrMaxSharedMemoryPerBlockOptin;
+            value = 0;
+            return RecordError((int)cudaError_t.cudaErrorInvalidDevice);
+        }
+
+        switch (attr)
+        {
+            case cudaDeviceAttr.cudaDevAttrMaxThreadsPerBlock:
+                value = MaxThreadsPerBlock;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrMaxBlockDimX:
+                value = MaxBlockDimX;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrMaxBlockDimY:
+                value = MaxBlockDimY;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrMaxBlockDimZ:
+                value = MaxBlockDimZ;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrMaxGridDimX:
+                value = MaxGridDimX;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrMaxGridDimY:
+                value = MaxGridDimY;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrMaxGridDimZ:
+                value = MaxGridDimZ;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrMaxSharedMemoryPerBlock:
+                value = MaxSharedMemoryPerBlock;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrWarpSize:
+                value = WarpSize;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrMultiProcessorCount:
+                value = MultiProcessorCount;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrComputeCapabilityMajor:
+                value = ComputeCapabilityMajor;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrComputeCapabilityMinor:
+                value = ComputeCapabilityMinor;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrCooperativeLaunch:
+                value = CooperativeLaunch;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaDeviceAttr.cudaDevAttrMaxSharedMemoryPerBlockOptin:
+                value = MaxSharedMemoryPerBlockOptin;
+                return (int)cudaError_t.cudaSuccess;
+            default:
+                value = 0;
+                return RecordError((int)cudaError_t.cudaErrorInvalidValue);
+        }
     }
 
-    public static bool TryGetDeviceLimit(int limit, out nuint value)
+    public static int GetDeviceLimit(out nuint value, cudaLimit limit)
     {
-        value = limit switch
+        switch (limit)
         {
-            LimitPrintfFifoSize => PrintfFifoSize,
-            LimitMallocHeapSize => (nuint)DeviceHeap.LimitBytes,
-            LimitDevRuntimePendingLaunchCount => PendingLaunchLimit,
-            _ => 0,
-        };
-        return limit is LimitPrintfFifoSize or LimitMallocHeapSize or LimitDevRuntimePendingLaunchCount;
+            case cudaLimit.cudaLimitPrintfFifoSize:
+                value = PrintfFifoSize;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaLimit.cudaLimitMallocHeapSize:
+                value = (nuint)DeviceHeap.LimitBytes;
+                return (int)cudaError_t.cudaSuccess;
+            case cudaLimit.cudaLimitDevRuntimePendingLaunchCount:
+                value = PendingLaunchLimit;
+                return (int)cudaError_t.cudaSuccess;
+            default:
+                value = 0;
+                return RecordError((int)cudaError_t.cudaErrorUnsupportedLimit);
+        }
+    }
+
+    public static int SetDeviceLimit(cudaLimit limit, nuint value)
+    {
+        if (limit != cudaLimit.cudaLimitMallocHeapSize)
+        {
+            return RecordError((int)cudaError_t.cudaErrorUnsupportedLimit);
+        }
+
+        if ((ulong)value > (ulong)long.MaxValue)
+        {
+            return RecordError((int)cudaError_t.cudaErrorInvalidValue);
+        }
+
+        DeviceHeap.LimitBytes = (long)value;
+        return (int)cudaError_t.cudaSuccess;
     }
 
     public static int CreateStream(out cudaStream_t stream, uint flags)
@@ -358,9 +393,9 @@ internal static unsafe class DeviceRuntime
         IsValidRuntimeStream(GetOrCreateGrid(), stream);
 
     public static bool IsGraphLaunchStream(cudaStream_t stream) =>
-        stream == StreamGraphTailLaunch
-        || stream == StreamGraphFireAndForget
-        || stream == StreamGraphFireAndForgetAsSibling;
+        stream.Handle is StreamGraphTailLaunchId
+            or StreamGraphFireAndForgetId
+            or StreamGraphFireAndForgetAsSiblingId;
 
     public static int LaunchGraph(cudaGraphExec_t? graphExec, cudaStream_t stream)
     {
@@ -490,7 +525,7 @@ internal static unsafe class DeviceRuntime
         }
 
         Action childInvocation = () => RunChildGrid(parentGrid, grid, block, sharedBytes, kernel, parameterBuffer, ownsParameterBuffer);
-        if (stream == StreamTailLaunch)
+        if (stream.Handle == StreamTailLaunchId)
         {
             return parentGrid.TryEnqueueTail(childInvocation)
                 ? (int)cudaError_t.cudaSuccess
@@ -538,11 +573,11 @@ internal static unsafe class DeviceRuntime
     }
 
     private static bool IsValidRuntimeStream(GridRuntimeState grid, cudaStream_t stream) =>
-        stream == default
-        || stream == StreamLegacy
-        || stream == StreamPerThread
-        || stream == StreamTailLaunch
-        || stream == StreamFireAndForget
+        stream.Handle is 0
+            or StreamLegacyId
+            or StreamPerThreadId
+            or StreamTailLaunchId
+            or StreamFireAndForgetId
         || grid.ContainsStream(stream);
 
     private static void CaptureCurrentBlock()
@@ -597,8 +632,8 @@ internal static unsafe class DeviceRuntime
     private sealed class GridRuntimeState
     {
         private readonly Lock _gate = new();
-        private readonly HashSet<cudaStream_t> _streams = [];
-        private readonly HashSet<cudaEvent_t> _events = [];
+        private readonly HashSet<ulong> _streams = [];
+        private readonly HashSet<ulong> _events = [];
         private readonly Queue<Action> _tailQueue = [];
         private readonly ConcurrentDictionary<(uint Bx, uint By, uint Bz, uint Tx, uint Ty, uint Tz), int> _lastErrors = new();
         private readonly GridRuntimeState _root;
@@ -631,7 +666,7 @@ internal static unsafe class DeviceRuntime
         {
             lock (_gate)
             {
-                _streams.Add(stream);
+                _streams.Add(stream.Handle);
             }
         }
 
@@ -639,7 +674,7 @@ internal static unsafe class DeviceRuntime
         {
             lock (_gate)
             {
-                return _streams.Contains(stream);
+                return _streams.Contains(stream.Handle);
             }
         }
 
@@ -647,7 +682,7 @@ internal static unsafe class DeviceRuntime
         {
             lock (_gate)
             {
-                return _streams.Remove(stream);
+                return _streams.Remove(stream.Handle);
             }
         }
 
@@ -655,7 +690,7 @@ internal static unsafe class DeviceRuntime
         {
             lock (_gate)
             {
-                _events.Add(eventHandle);
+                _events.Add(eventHandle.Handle);
             }
         }
 
@@ -663,7 +698,7 @@ internal static unsafe class DeviceRuntime
         {
             lock (_gate)
             {
-                return _events.Contains(eventHandle);
+                return _events.Contains(eventHandle.Handle);
             }
         }
 
@@ -671,7 +706,7 @@ internal static unsafe class DeviceRuntime
         {
             lock (_gate)
             {
-                return _events.Remove(eventHandle);
+                return _events.Remove(eventHandle.Handle);
             }
         }
 

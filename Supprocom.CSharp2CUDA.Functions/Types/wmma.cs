@@ -43,7 +43,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>nvcuda::wmma::matrix_a</c>).</para>
     /// </remarks>
     [CudaName("nvcuda::wmma::matrix_a")]
-    public readonly record struct matrix_a;
+    public readonly struct matrix_a
+    {
+    }
 
     /// <summary>Marker selecting the right operand matrix (<c>B</c>, shape <c>k x n</c>).</summary>
     /// <remarks>
@@ -51,7 +53,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>nvcuda::wmma::matrix_b</c>).</para>
     /// </remarks>
     [CudaName("nvcuda::wmma::matrix_b")]
-    public readonly record struct matrix_b;
+    public readonly struct matrix_b
+    {
+    }
 
     /// <summary>Marker selecting the accumulator or output matrix (<c>C</c> or <c>D</c>, shape <c>m x n</c>).</summary>
     /// <remarks>
@@ -59,7 +63,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>nvcuda::wmma::accumulator</c>).</para>
     /// </remarks>
     [CudaName("nvcuda::wmma::accumulator")]
-    public readonly record struct accumulator;
+    public readonly struct accumulator
+    {
+    }
 
     /// <summary>Marker indicating a row-major matrix fragment layout.</summary>
     /// <remarks>
@@ -67,7 +73,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>nvcuda::wmma::row_major</c>).</para>
     /// </remarks>
     [CudaName("nvcuda::wmma::row_major")]
-    public readonly record struct row_major;
+    public readonly struct row_major
+    {
+    }
 
     /// <summary>Marker indicating a column-major matrix fragment layout.</summary>
     /// <remarks>
@@ -75,7 +83,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>nvcuda::wmma::col_major</c>).</para>
     /// </remarks>
     [CudaName("nvcuda::wmma::col_major")]
-    public readonly record struct col_major;
+    public readonly struct col_major
+    {
+    }
 
     /// <summary>Marker indicating no fixed fragment layout (used for <see cref="accumulator"/>; maps to CUDA <c>void</c>).</summary>
     /// <remarks>
@@ -83,7 +93,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>fragment&lt;accumulator, ..., void&gt;</c>).</para>
     /// </remarks>
     [CudaName("void")]
-    public readonly record struct no_layout;
+    public readonly struct no_layout
+    {
+    }
 
     /// <summary>Shape marker for <c>m = 16, n = 16, k = 16</c>.</summary>
     /// <remarks>
@@ -91,7 +103,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions".</para>
     /// </remarks>
     [CudaName("16, 16, 16")]
-    public readonly record struct m16n16k16;
+    public readonly struct m16n16k16
+    {
+    }
 
     /// <summary>Shape marker for <c>m = 32, n = 8, k = 16</c>.</summary>
     /// <remarks>
@@ -99,7 +113,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions".</para>
     /// </remarks>
     [CudaName("32, 8, 16")]
-    public readonly record struct m32n8k16;
+    public readonly struct m32n8k16
+    {
+    }
 
     /// <summary>Shape marker for <c>m = 8, n = 32, k = 16</c>.</summary>
     /// <remarks>
@@ -107,7 +123,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions".</para>
     /// </remarks>
     [CudaName("8, 32, 16")]
-    public readonly record struct m8n32k16;
+    public readonly struct m8n32k16
+    {
+    }
 
     /// <summary>Shape marker for <c>m = 16, n = 16, k = 8</c>.</summary>
     /// <remarks>
@@ -115,7 +133,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions".</para>
     /// </remarks>
     [CudaName("16, 16, 8")]
-    public readonly record struct m16n16k8;
+    public readonly struct m16n16k8
+    {
+    }
 
     /// <summary>Shape marker for <c>m = 8, n = 8, k = 4</c>.</summary>
     /// <remarks>
@@ -123,7 +143,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions".</para>
     /// </remarks>
     [CudaName("8, 8, 4")]
-    public readonly record struct m8n8k4;
+    public readonly struct m8n8k4
+    {
+    }
 
     /// <summary>Shape marker for <c>m = 8, n = 8, k = 32</c>.</summary>
     /// <remarks>
@@ -131,7 +153,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions".</para>
     /// </remarks>
     [CudaName("8, 8, 32")]
-    public readonly record struct m8n8k32;
+    public readonly struct m8n8k32
+    {
+    }
 
     /// <summary>Shape marker for <c>m = 8, n = 8, k = 128</c>.</summary>
     /// <remarks>
@@ -139,7 +163,9 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions".</para>
     /// </remarks>
     [CudaName("8, 8, 128")]
-    public readonly record struct m8n8k128;
+    public readonly struct m8n8k128
+    {
+    }
 
     /// <summary>Element-type tag for TF32 fragments; each storage element in <c>x</c> wraps a <see cref="float"/>.</summary>
     /// <remarks>
@@ -156,7 +182,7 @@ public static partial class wmma
         "Usage",
         "CA2225:Operator overloads have named alternates",
         Justification = "CUDA defines precision::tf32 as a fragment tag whose storage element is float; adding alternate names would invent non-CUDA public members.")]
-    public readonly record struct precision_tf32
+    public readonly struct precision_tf32
     {
         internal readonly float _value;
 
@@ -180,7 +206,7 @@ public static partial class wmma
         "Usage",
         "CA2225:Operator overloads have named alternates",
         Justification = "CUDA defines experimental::precision::u4 as a fragment tag whose storage element is uint; adding alternate names would invent non-CUDA public members.")]
-    public readonly record struct precision_u4
+    public readonly struct precision_u4
     {
         internal readonly uint _value;
 
@@ -204,7 +230,7 @@ public static partial class wmma
         "Usage",
         "CA2225:Operator overloads have named alternates",
         Justification = "CUDA defines experimental::precision::s4 as a fragment tag whose storage element is int; adding alternate names would invent non-CUDA public members.")]
-    public readonly record struct precision_s4
+    public readonly struct precision_s4
     {
         internal readonly int _value;
 
@@ -228,7 +254,7 @@ public static partial class wmma
         "Usage",
         "CA2225:Operator overloads have named alternates",
         Justification = "CUDA defines experimental::precision::b1 as a fragment tag whose storage element is uint; adding alternate names would invent non-CUDA public members.")]
-    public readonly record struct precision_b1
+    public readonly struct precision_b1
     {
         internal readonly uint _value;
 
@@ -302,7 +328,7 @@ public static partial class wmma
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions"; PTX ISA 9.5, "Matrix Fragments for WMMA".</para>
     /// </remarks>
     [CudaName("nvcuda::wmma::fragment")]
-    public struct fragment<TUse, TShape, T, TLayout> : IEquatable<fragment<TUse, TShape, T, TLayout>>
+    public struct fragment<TUse, TShape, T, TLayout>
         where TUse : struct
         where TShape : struct
         where T : unmanaged
@@ -345,50 +371,6 @@ public static partial class wmma
         internal readonly Storage16<T> CopyStorage() => _data;
 
         internal void WriteStorage(Storage16<T> source) => _data = source;
-
-        /// <summary>Compares the active storage elements of two fragments for equality.</summary>
-        public readonly bool Equals(fragment<TUse, TShape, T, TLayout> other)
-        {
-            ReadOnlySpan<T> left = _data;
-            ReadOnlySpan<T> right = other._data;
-            var count = num_storage_elements;
-            var comparer = EqualityComparer<T>.Default;
-            for (var i = 0; i < count; i++)
-            {
-                if (!comparer.Equals(left[i], right[i]))
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        /// <inheritdoc/>
-        public readonly override bool Equals(object? obj) =>
-            obj is fragment<TUse, TShape, T, TLayout> other && Equals(other);
-
-        /// <inheritdoc/>
-        public readonly override int GetHashCode()
-        {
-            ReadOnlySpan<T> span = _data;
-            var count = num_storage_elements;
-            var hash = new HashCode();
-            foreach (ref readonly var item in span[..count])
-            {
-                hash.Add(item);
-            }
-
-            return hash.ToHashCode();
-        }
-
-        /// <summary>Checks whether two fragments have equal active storage elements.</summary>
-        public static bool operator ==(fragment<TUse, TShape, T, TLayout> left, fragment<TUse, TShape, T, TLayout> right) =>
-            left.Equals(right);
-
-        /// <summary>Checks whether two fragments differ in any active storage element.</summary>
-        public static bool operator !=(fragment<TUse, TShape, T, TLayout> left, fragment<TUse, TShape, T, TLayout> right) =>
-            !left.Equals(right);
     }
 
     [InlineArray(MaxStorageElements)]

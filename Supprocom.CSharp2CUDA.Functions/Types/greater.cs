@@ -7,4 +7,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
 /// </remarks>
 [CudaName("cooperative_groups::greater")]
-public readonly record struct greater<T>;
+public readonly struct greater<T>
+{
+}

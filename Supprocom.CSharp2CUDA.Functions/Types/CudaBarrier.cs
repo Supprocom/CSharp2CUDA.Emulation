@@ -14,7 +14,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cuda::barrier")]
 [StructLayout(LayoutKind.Sequential, Size = 8)]
-public struct CudaBarrier : IEquatable<CudaBarrier>
+public struct CudaBarrier
 {
     internal __mbarrier_t _native;
 
@@ -77,21 +77,6 @@ public struct CudaBarrier : IEquatable<CudaBarrier>
     public void arrive_and_drop() =>
         _ = BlockSyncState.For(CudaThread.Current.Block).Arrive(ref _native, 1, drop: true, txCount: 0, "cuda::barrier");
 
-    /// <summary>Compares two barrier values for bitwise equality.</summary>
-    public static bool operator ==(CudaBarrier left, CudaBarrier right) => left._native == right._native;
-
-    /// <summary>Compares two barrier values for bitwise inequality.</summary>
-    public static bool operator !=(CudaBarrier left, CudaBarrier right) => left._native != right._native;
-
-    /// <summary>Compares this barrier value with another for bitwise equality.</summary>
-    public bool Equals(CudaBarrier other) => _native == other._native;
-
-    /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is CudaBarrier other && Equals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode() => _native.GetHashCode();
-
     /// <summary>Opaque token returned by <see cref="arrive()"/> and <see cref="CudaCalls.barrier_arrive_tx"/>.</summary>
     /// <remarks>
     /// <para>Result: exact size (8 bytes) matching <see cref="__mbarrier_token_t"/>.</para>
@@ -99,7 +84,7 @@ public struct CudaBarrier : IEquatable<CudaBarrier>
     /// </remarks>
     [CudaName("arrival_token")]
     [StructLayout(LayoutKind.Sequential, Size = 8)]
-    public readonly struct arrival_token : IEquatable<arrival_token>
+    public readonly struct arrival_token
     {
         internal readonly __mbarrier_token_t _token;
 
@@ -107,20 +92,5 @@ public struct CudaBarrier : IEquatable<CudaBarrier>
         {
             _token = token;
         }
-
-        /// <summary>Compares two arrival tokens for bitwise equality.</summary>
-        public static bool operator ==(arrival_token left, arrival_token right) => left._token == right._token;
-
-        /// <summary>Compares two arrival tokens for bitwise inequality.</summary>
-        public static bool operator !=(arrival_token left, arrival_token right) => left._token != right._token;
-
-        /// <summary>Compares this arrival token with another for bitwise equality.</summary>
-        public bool Equals(arrival_token other) => _token == other._token;
-
-        /// <inheritdoc/>
-        public override bool Equals(object? obj) => obj is arrival_token other && Equals(other);
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => _token.GetHashCode();
     }
 }

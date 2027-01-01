@@ -13,7 +13,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cuda::pipeline_shared_state")]
 [StructLayout(LayoutKind.Sequential, Size = 8)]
-public readonly struct CudaPipelineSharedState : IEquatable<CudaPipelineSharedState>
+public readonly struct CudaPipelineSharedState
 {
     internal readonly int _stages;
     internal readonly int _runtimeId;
@@ -33,21 +33,4 @@ public readonly struct CudaPipelineSharedState : IEquatable<CudaPipelineSharedSt
         _stages = count;
         _runtimeId = BlockSyncState.For(CudaThread.Current.Block).CreatePipelineRuntime(count);
     }
-
-    /// <summary>Compares two shared-state handles for equality.</summary>
-    public static bool operator ==(CudaPipelineSharedState left, CudaPipelineSharedState right) =>
-        left._runtimeId == right._runtimeId && left._stages == right._stages;
-
-    /// <summary>Compares two shared-state handles for inequality.</summary>
-    public static bool operator !=(CudaPipelineSharedState left, CudaPipelineSharedState right) =>
-        !(left == right);
-
-    /// <summary>Compares this shared-state handle with another for equality.</summary>
-    public bool Equals(CudaPipelineSharedState other) => this == other;
-
-    /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is CudaPipelineSharedState other && Equals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(_stages, _runtimeId);
 }

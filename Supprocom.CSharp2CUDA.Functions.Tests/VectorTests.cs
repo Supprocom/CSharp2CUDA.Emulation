@@ -172,12 +172,8 @@ public sealed class VectorTests
     {
         // The field that forces the alignment overlaps the components and must not take part.
         Assert.Equal(CudaCalls.make_float2(0.0f, float.NaN), CudaCalls.make_float2(-0.0f, -float.NaN));
-        Assert.Equal(
-            CudaCalls.make_float2(0.0f, 1.0f).GetHashCode(),
-            CudaCalls.make_float2(-0.0f, 1.0f).GetHashCode());
-        Assert.True(CudaCalls.make_int4(1, 2, 3, 4) == CudaCalls.make_int4(1, 2, 3, 4));
-        Assert.True(CudaCalls.make_int4(1, 2, 3, 4) != CudaCalls.make_int4(1, 2, 3, 5));
-        Assert.Equal("float2 { x = 1, y = 2 }", CudaCalls.make_float2(1, 2).ToString());
+        Assert.Equal(CudaCalls.make_int4(1, 2, 3, 4), CudaCalls.make_int4(1, 2, 3, 4));
+        Assert.NotEqual(CudaCalls.make_int4(1, 2, 3, 4), CudaCalls.make_int4(1, 2, 3, 5));
     }
 
     [Fact]

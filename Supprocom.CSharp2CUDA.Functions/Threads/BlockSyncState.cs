@@ -26,7 +26,9 @@ internal sealed class BlockSyncState
     private const ulong CompletedPhaseLag = 1UL;
     private const long NanosecondsPerMillisecond = TimeSpan.TicksPerMillisecond * TimeSpan.NanosecondsPerTick;
     private const int DeadlockTryWaitLimit = 1000;
-    private const int WaitPollMilliseconds = 5;
+    // UGG override: UGG7001
+    // Why: bounded polling wait lets blocked threads wake periodically to observe ThreadBlock.ThrowIfStopped() while PulseAll wakes them immediately on progress.
+    private const int WaitPollMilliseconds = 25;
 
     private static readonly ConditionalWeakTable<ThreadBlock, BlockSyncState> States = new();
 
@@ -35,10 +37,11 @@ internal sealed class BlockSyncState
     private readonly Dictionary<int, PipelineSharedRuntime> _pipelines = [];
     private readonly Dictionary<int, WaitEntry> _waitingThreads = [];
     private readonly Dictionary<int, TryWaitStreak> _tryWaitStreaks = [];
+    private readonly Dictionary<int, (nint Address, ulong Phase)> _tryWaitSeen = [];
+    private readonly HashSet<int> _stuckTryWaitThreads = [];
     private readonly Dictionary<int, long> _pipelineCommitSeq = [];
 
-    private uint3 _currentBlockIdx;
-    private bool _hasBlock;
+    private int _waveId = -1;
     private long _progressVersion;
     private int _nextPipelineId;
     private Exception? _deadlock;
@@ -46,7 +49,12 @@ internal sealed class BlockSyncState
     internal static BlockSyncState For(ThreadBlock block)
     {
         var state = States.GetValue(block, static _ => new BlockSyncState());
-        state.ResetIfBlockChanged(block.BlockIdx);
+        var waveId = block.Runtime.WaveId;
+        if (Volatile.Read(ref state._waveId) != waveId)
+        {
+            state.ResetIfWaveChanged(waveId);
+        }
+
         return state;
     }
 
@@ -57,9 +65,7 @@ internal sealed class BlockSyncState
     {
         lock (_gate)
         {
-            _progressVersion++;
-            _tryWaitStreaks.Clear();
-            Monitor.PulseAll(_gate);
+            SignalProgressLocked();
         }
     }
 
@@ -163,7 +169,7 @@ internal sealed class BlockSyncState
             extra = WaitForCompletionIdleLocked(ref bar, address);
             extra.TxExpected = checked(extra.TxExpected + txCount);
             completedNow = CheckPhaseCompleteLocked(ref bar, extra, out completionToRun);
-            SignalProgressLocked();
+            RecordStreakResetLocked();
         }
 
         if (completedNow)
@@ -191,7 +197,7 @@ internal sealed class BlockSyncState
             extra = WaitForCompletionIdleLocked(ref bar, address);
             extra.TxCompleted = checked(extra.TxCompleted + txBytes);
             completedNow = CheckPhaseCompleteLocked(ref bar, extra, out completionToRun);
-            SignalProgressLocked();
+            RecordStreakResetLocked();
         }
 
         if (completedNow)
@@ -244,13 +250,13 @@ internal sealed class BlockSyncState
     {
         var address = RequireSharedAddress(ref bar);
         var tokenPhase = token._bits >> PendingShift;
-        return TryWaitCore(ref bar, address, maxSleepNanosec, extra => IsTokenPhaseComplete(extra.Phase, tokenPhase));
+        return TryWaitCore(ref bar, address, maxSleepNanosec, byParity: false, tokenPhase, phaseParity: false);
     }
 
     internal bool TryWaitParity(ref __mbarrier_t bar, bool phaseParity, uint maxSleepNanosec)
     {
         var address = RequireSharedAddress(ref bar);
-        return TryWaitCore(ref bar, address, maxSleepNanosec, extra => phaseParity != ((extra.Phase & 1UL) != 0));
+        return TryWaitCore(ref bar, address, maxSleepNanosec, byParity: true, tokenPhase: 0, phaseParity);
     }
 
     internal void WaitToken(ref __mbarrier_t bar, __mbarrier_token_t token, string callName)
@@ -279,8 +285,6 @@ internal sealed class BlockSyncState
                         callName,
                         () => _barriers.TryGetValue(address, out var cur) && cur.Phase != tokenPhase);
                     CheckDeadlockLocked(thread.Block);
-                    // UGG override: UGG7001
-                    // Why: polling interval lets waiting threads wake to observe ThreadBlock.ThrowIfStopped() and live-lane deadlock updates.
                     _ = Monitor.Wait(_gate, WaitPollMilliseconds);
                 }
             }
@@ -351,8 +355,6 @@ internal sealed class BlockSyncState
 
                     _waitingThreads[threadId] = new WaitEntry(reason, isSatisfied);
                     CheckDeadlockLocked(thread.Block);
-                    // UGG override: UGG7001
-                    // Why: polling interval lets waiting threads wake to observe ThreadBlock.ThrowIfStopped() and live-lane deadlock updates.
                     _ = Monitor.Wait(_gate, WaitPollMilliseconds);
                 }
             }
@@ -451,21 +453,22 @@ internal sealed class BlockSyncState
         return diff == CompletedPhaseLag;
     }
 
-    private void ResetIfBlockChanged(uint3 blockIdx)
+    private void ResetIfWaveChanged(int waveId)
     {
         lock (_gate)
         {
-            if (!_hasBlock || _currentBlockIdx != blockIdx)
+            if (_waveId != waveId)
             {
-                _hasBlock = true;
-                _currentBlockIdx = blockIdx;
                 _barriers.Clear();
                 _pipelines.Clear();
                 _waitingThreads.Clear();
                 _tryWaitStreaks.Clear();
+                _tryWaitSeen.Clear();
+                _stuckTryWaitThreads.Clear();
                 _pipelineCommitSeq.Clear();
                 _deadlock = null;
                 _progressVersion = 0;
+                Volatile.Write(ref _waveId, waveId);
             }
         }
     }
@@ -478,10 +481,17 @@ internal sealed class BlockSyncState
         }
     }
 
-    private void SignalProgressLocked()
+    private void RecordStreakResetLocked()
     {
         _progressVersion++;
         _tryWaitStreaks.Clear();
+        _stuckTryWaitThreads.Clear();
+    }
+
+    private void SignalProgressLocked()
+    {
+        RecordStreakResetLocked();
+        _tryWaitSeen.Clear();
         Monitor.PulseAll(_gate);
     }
 
@@ -508,8 +518,6 @@ internal sealed class BlockSyncState
                 return extra;
             }
 
-            // UGG override: UGG7001
-            // Why: polling interval lets waiting threads wake to observe ThreadBlock.ThrowIfStopped() while completion runs.
             _ = Monitor.Wait(_gate, WaitPollMilliseconds);
         }
     }
@@ -552,7 +560,7 @@ internal sealed class BlockSyncState
         extra.TxExpected = checked(extra.TxExpected + txCount);
         bar._bits = PackBarrierBits(expected, pending, extra.Phase);
         completedNow = CheckPhaseCompleteLocked(ref bar, extra, out completionToRun);
-        SignalProgressLocked();
+        RecordStreakResetLocked();
         return token;
     }
 
@@ -593,48 +601,19 @@ internal sealed class BlockSyncState
         }
     }
 
-    private bool TryWaitCore(ref __mbarrier_t bar, nint address, uint maxSleepNanosec, Func<BarrierExtra, bool> checkDone)
+    private bool TryWaitCore(
+        ref __mbarrier_t bar,
+        nint address,
+        uint maxSleepNanosec,
+        bool byParity,
+        ulong tokenPhase,
+        bool phaseParity)
     {
         var thread = CudaThread.Current;
         var threadId = ThreadIndex(thread);
-        var start = Stopwatch.GetTimestamp();
-        var done = false;
-
-        lock (_gate)
-        {
-            while (true)
-            {
-                ThrowIfFailed();
-                thread.Block.ThrowIfStopped();
-                var extra = RequireInitializedLocked(ref bar, address);
-                if (checkDone(extra))
-                {
-                    done = true;
-                    break;
-                }
-
-                var elapsedNs = ElapsedNanoseconds(start);
-                if (elapsedNs >= maxSleepNanosec)
-                {
-                    break;
-                }
-
-                if (maxSleepNanosec < NanosecondsPerMillisecond)
-                {
-                    _ = Monitor.Wait(_gate, 0);
-                    break;
-                }
-
-                // UGG override: UGG7001
-                // Why: 1 ms minimum Monitor.Wait poll lets blocked threads wake periodically to observe CudaThread.ThrowIfStopped().
-                _ = Monitor.Wait(_gate, 1);
-            }
-
-            if (!done)
-            {
-                RecordTryWaitMissLocked(thread.Block, threadId);
-            }
-        }
+        var done = maxSleepNanosec == 0
+            ? TryWaitImmediate(ref bar, address, thread, threadId, byParity, tokenPhase, phaseParity)
+            : TryWaitTimed(ref bar, address, thread, threadId, maxSleepNanosec, byParity, tokenPhase, phaseParity);
 
         if (done)
         {
@@ -643,6 +622,95 @@ internal sealed class BlockSyncState
 
         return done;
     }
+
+    private bool TryWaitImmediate(
+        ref __mbarrier_t bar,
+        nint address,
+        CudaThread thread,
+        int threadId,
+        bool byParity,
+        ulong tokenPhase,
+        bool phaseParity)
+    {
+        lock (_gate)
+        {
+            ThrowIfFailed();
+            thread.Block.ThrowIfStopped();
+            var extra = RequireInitializedLocked(ref bar, address);
+            if (IsWaitComplete(extra, byParity, tokenPhase, phaseParity))
+            {
+                return true;
+            }
+
+            var key = (address, extra.Phase);
+            var repeated = _tryWaitSeen.TryGetValue(threadId, out var seen) && seen == key;
+            _tryWaitSeen[threadId] = key;
+            RecordTryWaitMissLocked(thread.Block, threadId);
+            if (repeated && _waitingThreads.Count + _tryWaitStreaks.Count < CountLiveThreads(thread.Block))
+            {
+                _ = Monitor.Wait(_gate, WaitPollMilliseconds);
+                ThrowIfFailed();
+                thread.Block.ThrowIfStopped();
+                extra = RequireInitializedLocked(ref bar, address);
+                return IsWaitComplete(extra, byParity, tokenPhase, phaseParity);
+            }
+
+            return false;
+        }
+    }
+
+    private bool TryWaitTimed(
+        ref __mbarrier_t bar,
+        nint address,
+        CudaThread thread,
+        int threadId,
+        uint maxSleepNanosec,
+        bool byParity,
+        ulong tokenPhase,
+        bool phaseParity)
+    {
+        var start = Stopwatch.GetTimestamp();
+        lock (_gate)
+        {
+            while (true)
+            {
+                ThrowIfFailed();
+                thread.Block.ThrowIfStopped();
+                var extra = RequireInitializedLocked(ref bar, address);
+                if (IsWaitComplete(extra, byParity, tokenPhase, phaseParity))
+                {
+                    return true;
+                }
+
+                var elapsedNs = ElapsedNanoseconds(start);
+                if (elapsedNs >= maxSleepNanosec)
+                {
+                    break;
+                }
+
+                var remainingNs = maxSleepNanosec - elapsedNs;
+                if (remainingNs < NanosecondsPerMillisecond)
+                {
+                    _ = Monitor.Wait(_gate, 0);
+                    break;
+                }
+
+                _ = Monitor.Wait(
+                    _gate,
+                    remainingNs >= WaitPollMilliseconds * NanosecondsPerMillisecond
+                        ? WaitPollMilliseconds
+                        : (int)(remainingNs / NanosecondsPerMillisecond));
+            }
+
+            RecordTryWaitMissLocked(thread.Block, threadId);
+            return false;
+        }
+    }
+
+    private static bool IsWaitComplete(BarrierExtra extra, bool byParity, ulong tokenPhase, bool phaseParity) =>
+        byParity
+            ? phaseParity != ((extra.Phase & 1UL) != 0)
+            : IsTokenPhaseComplete(extra.Phase, tokenPhase);
 
     private static long ElapsedNanoseconds(long startTimestamp)
     {
@@ -654,34 +722,34 @@ internal sealed class BlockSyncState
     {
         if (_tryWaitStreaks.TryGetValue(threadId, out var streak) && streak.Version == _progressVersion)
         {
-            _tryWaitStreaks[threadId] = new TryWaitStreak(_progressVersion, streak.Count + 1);
-        }
-        else
-        {
-            _tryWaitStreaks[threadId] = new TryWaitStreak(_progressVersion, 1);
-        }
+            var nextCount = streak.Count + 1;
+            _tryWaitStreaks[threadId] = new TryWaitStreak(_progressVersion, nextCount);
+            if (nextCount >= DeadlockTryWaitLimit)
+            {
+                _ = _stuckTryWaitThreads.Add(threadId);
+                var liveCount = CountLiveThreads(block);
+                if (liveCount > 0 && _waitingThreads.Count + _stuckTryWaitThreads.Count >= liveCount)
+                {
+                    var stuckCount = _waitingThreads.Count;
+                    foreach (var id in _stuckTryWaitThreads)
+                    {
+                        if (!_waitingThreads.ContainsKey(id))
+                        {
+                            stuckCount++;
+                        }
+                    }
 
-        var liveCount = CountLiveThreads(block);
-        if (liveCount == 0)
-        {
+                    if (stuckCount == liveCount)
+                    {
+                        StopDeadlockLocked(block, "__mbarrier_try_wait made no progress across all unfinished threads");
+                    }
+                }
+            }
+
             return;
         }
 
-        var stuckCount = _waitingThreads.Count;
-        foreach (var (id, entry) in _tryWaitStreaks)
-        {
-            if (!_waitingThreads.ContainsKey(id)
-                && entry.Version == _progressVersion
-                && entry.Count >= DeadlockTryWaitLimit)
-            {
-                stuckCount++;
-            }
-        }
-
-        if (stuckCount == liveCount)
-        {
-            StopDeadlockLocked(block, "__mbarrier_try_wait made no progress across all unfinished threads");
-        }
+        _tryWaitStreaks[threadId] = new TryWaitStreak(_progressVersion, 1);
     }
 
     private void CheckDeadlockLocked(ThreadBlock block)

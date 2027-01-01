@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cudaExtent")]
 [StructLayout(LayoutKind.Sequential)]
-public record struct cudaExtent
+public struct cudaExtent
 {
     /// <summary>Width in elements (or bytes for pointer-only 3D copies).</summary>
     public nuint width;

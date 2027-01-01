@@ -343,8 +343,9 @@ public sealed class ThreadTests
         {
             if (threadIdx.x == 0)
             {
-                while (volatileLoad(ref flag) == 0)
+                while (__ldcv(ref flag) == 0)
                 {
+                    Thread.Yield();
                 }
             }
             else if (threadIdx.x == 1)
@@ -383,8 +384,9 @@ public sealed class ThreadTests
             {
                 if (threadIdx.x == 1)
                 {
-                    while (volatileLoad(ref flag) == 0)
+                    while (__ldcv(ref flag) == 0)
                     {
+                        Thread.Yield();
                     }
 
                     Interlocked.Increment(ref continued);
@@ -449,11 +451,11 @@ public sealed class ThreadTests
             {
                 data = 42;
                 __threadfence_block();
-                volatileStore(ref flag, 1);
+                Volatile.Write(ref flag, 1);
             }
             else
             {
-                while (volatileLoad(ref flag) == 0)
+                while (Volatile.Read(ref flag) == 0)
                 {
                     __nanosleep(1000);
                 }
@@ -465,22 +467,6 @@ public sealed class ThreadTests
         });
 
         Assert.Equal(4 * 63 * 42, total);
-    }
-
-    [Fact]
-    public void VolatileAccessReadsAndWritesEveryPrimitiveType()
-    {
-        RoundTrip(true, volatileStore, volatileLoad);
-        RoundTrip((sbyte)-2, volatileStore, volatileLoad);
-        RoundTrip((byte)200, volatileStore, volatileLoad);
-        RoundTrip((short)-3, volatileStore, volatileLoad);
-        RoundTrip((ushort)40000, volatileStore, volatileLoad);
-        RoundTrip(-4, volatileStore, volatileLoad);
-        RoundTrip(3000000000u, volatileStore, volatileLoad);
-        RoundTrip(-5L, volatileStore, volatileLoad);
-        RoundTrip(ulong.MaxValue, volatileStore, volatileLoad);
-        RoundTrip(1.5f, volatileStore, volatileLoad);
-        RoundTrip(-2.5, volatileStore, volatileLoad);
     }
 
     [Fact]
@@ -522,20 +508,5 @@ public sealed class ThreadTests
 
         // Every 256 bytes in a row hold each byte value once, whatever the first of them is.
         Assert.All(sums, sum => Assert.Equal(Bytes / 256 * (255 * 256 / 2), sum));
-    }
-
-    private delegate void Store<T>(ref T location, T value);
-
-    private delegate T Load<T>(ref T location);
-
-    private static void RoundTrip<T>(T value, Store<T> store, Load<T> load)
-        where T : struct
-    {
-        var location = default(T);
-
-        store(ref location, value);
-
-        Assert.Equal(value, location);
-        Assert.Equal(value, load(ref location));
     }
 }

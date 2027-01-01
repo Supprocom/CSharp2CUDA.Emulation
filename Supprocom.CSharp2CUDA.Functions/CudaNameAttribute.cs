@@ -5,7 +5,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 [AttributeUsage(
     AttributeTargets.Method | AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Struct | AttributeTargets.Class | AttributeTargets.Enum,
     Inherited = false)]
-public sealed class CudaNameAttribute(string name) : Attribute
+internal sealed class CudaNameAttribute(string name) : Attribute
 {
     /// <summary>Gets the CUDA spelling.</summary>
     public string Name { get; } = name;

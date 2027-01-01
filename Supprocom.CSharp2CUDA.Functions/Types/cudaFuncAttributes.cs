@@ -13,7 +13,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cudaFuncAttributes")]
 [StructLayout(LayoutKind.Sequential)]
-public record struct cudaFuncAttributes
+public struct cudaFuncAttributes
 {
     /// <summary>Statically allocated shared memory per block in bytes.</summary>
     public nuint sharedSizeBytes;

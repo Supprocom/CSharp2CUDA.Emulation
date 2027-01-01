@@ -14,7 +14,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cuda::aligned_size_t")]
 [StructLayout(LayoutKind.Sequential)]
-public readonly record struct aligned_size_t
+public readonly struct aligned_size_t
 {
     /// <summary>Creates a byte count guaranteed to be aligned to <paramref name="align"/> bytes.</summary>
     /// <param name="align">The required power-of-two alignment in bytes.</param>

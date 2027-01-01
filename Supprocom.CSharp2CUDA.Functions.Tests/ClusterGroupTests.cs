@@ -45,7 +45,7 @@ public sealed class ClusterGroupTests
         var observedClusterIndex = default(dim3);
         ulong observedClusterRank = 0;
 
-        launch(new dim3(4, 2, 2), 1, new dim3(2, 2, 1), () =>
+        launchCluster(new dim3(4, 2, 2), 1, new dim3(2, 2, 1), () =>
         {
             if (blockIdx.x == bx && blockIdx.y == by && blockIdx.z == bz)
             {
@@ -76,7 +76,7 @@ public sealed class ClusterGroupTests
         ulong numClusters = 0;
         var dimClusters = default(dim3);
 
-        launch(new dim3(4, 2, 2), new dim3(4, 2, 1), new dim3(2, 2, 1), () =>
+        launchCluster(new dim3(4, 2, 2), new dim3(4, 2, 1), new dim3(2, 2, 1), () =>
         {
             if (blockIdx.x == 1 && blockIdx.y == 1 && blockIdx.z == 0
                 && threadIdx.x == 3 && threadIdx.y == 1 && threadIdx.z == 0)
@@ -116,7 +116,7 @@ public sealed class ClusterGroupTests
         var isSharedFlags = new uint[8];
         var isGlobalFlags = new uint[8];
 
-        launch(2, 4, new dim3(2), () =>
+        launchCluster(2, 4, new dim3(2), () =>
         {
             var c = this_cluster();
             var d = sharedArray<int>("d", 1);
@@ -148,22 +148,22 @@ public sealed class ClusterGroupTests
     public void A2InvalidRankOrAddressThrows()
     {
         var managed = new int[4];
-        Assert.Throws<ArgumentOutOfRangeException>("rank", () => launch(2, 1, 2, () =>
+        Assert.Throws<ArgumentOutOfRangeException>("rank", () => launchCluster(2, 1, new dim3(2), () =>
         {
             var d = sharedArray<int>("d", 4);
             _ = this_cluster().map_shared_rank(d, 2);
         }));
 
-        Assert.Throws<ArgumentOutOfRangeException>("rank", () => launch(2, 1, 2, () =>
+        Assert.Throws<ArgumentOutOfRangeException>("rank", () => launchCluster(2, 1, new dim3(2), () =>
         {
             var d = sharedArray<int>("d", 4);
             _ = this_cluster().map_shared_rank(d, -1);
         }));
 
-        Assert.Throws<ArgumentException>("addr", () => launch(2, 1, 2, () =>
+        Assert.Throws<ArgumentException>("addr", () => launchCluster(2, 1, new dim3(2), () =>
             _ = this_cluster().map_shared_rank(ref managed[0], 0)));
 
-        Assert.Throws<ArgumentException>("addr", () => launch(2, 1, 2, () =>
+        Assert.Throws<ArgumentException>("addr", () => launchCluster(2, 1, new dim3(2), () =>
             _ = this_cluster().query_shared_rank(in managed[0])));
     }
 
@@ -171,7 +171,7 @@ public sealed class ClusterGroupTests
     public void A3BarrierArriveThenWaitMakesPriorWritesVisible()
     {
         var output = new int[2];
-        launch(2, 1, new dim3(2), () =>
+        launchCluster(2, 1, new dim3(2), () =>
         {
             var c = this_cluster();
             var d = sharedArray<int>("d", 1);
@@ -190,7 +190,7 @@ public sealed class ClusterGroupTests
     [Fact]
     public void A4DivergentClusterWaitAndSyncthreadsDeadlocks()
     {
-        Assert.Throws<InvalidOperationException>(() => launch(2, 2, new dim3(2), () =>
+        Assert.Throws<InvalidOperationException>(() => launchCluster(2, 2, new dim3(2), () =>
         {
             if (blockIdx.x == 0 && threadIdx.x == 0)
             {
@@ -207,7 +207,7 @@ public sealed class ClusterGroupTests
     public void A5RefOverloadMapsExactElementOffset()
     {
         var readValue = 0;
-        launch(4, 4, new dim3(2), () =>
+        launchCluster(4, 4, new dim3(2), () =>
         {
             var d = sharedArray<int>("d", 4);
             d[(int)threadIdx.x] = (int)((100 * blockIdx.x) + threadIdx.x);
@@ -235,14 +235,14 @@ public sealed class ClusterGroupTests
     [Fact]
     public void DoubleArriveAndTokenReuseThrowInvalidOperationException()
     {
-        Assert.Throws<InvalidOperationException>(() => launch(1, 1, new dim3(1), () =>
+        Assert.Throws<InvalidOperationException>(() => launchCluster(1, 1, new dim3(1), () =>
         {
             var c = this_cluster();
             _ = c.barrier_arrive();
             _ = c.barrier_arrive();
         }));
 
-        Assert.Throws<InvalidOperationException>(() => launch(1, 1, new dim3(1), () =>
+        Assert.Throws<InvalidOperationException>(() => launchCluster(1, 1, new dim3(1), () =>
         {
             var c = this_cluster();
             var token = c.barrier_arrive();
@@ -255,7 +255,7 @@ public sealed class ClusterGroupTests
     public void MapSharedRankCreatesVariableInPeerBeforePeerRequestsIt()
     {
         var observed = 0;
-        launch(2, 1, new dim3(2), () =>
+        launchCluster(2, 1, new dim3(2), () =>
         {
             var c = this_cluster();
             if (blockIdx.x == 0)
@@ -278,7 +278,7 @@ public sealed class ClusterGroupTests
     private static int[] RunNeighbourKernel(uint clusterSize, bool useDynamic)
     {
         var output = new int[16];
-        launch(4, 4, clusterSize, useDynamic ? 16 : 0, () =>
+        launchCluster(4, 4, clusterSize, () =>
         {
             var d = useDynamic ? sharedDynamic<int>() : sharedArray<int>("d", 4);
             var t = (int)threadIdx.x;
@@ -288,7 +288,7 @@ public sealed class ClusterGroupTests
             var peer = c.map_shared_rank(d, (int)((c.block_rank() + 1) % c.num_blocks()));
             output[(blockIdx.x * 4) + threadIdx.x] = peer[t];
             c.sync();
-        });
+        }, useDynamic ? 16 : 0);
 
         return output;
     }

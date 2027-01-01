@@ -8,7 +8,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA Runtime API, "Data types used by CUDA Runtime", <c>cudaTextureDesc::addressMode</c>.</para>
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
-public struct cudaTextureAddressMode3 : IEquatable<cudaTextureAddressMode3>
+public struct cudaTextureAddressMode3
 {
     private const int
         IndexX = 0,
@@ -48,20 +48,4 @@ public struct cudaTextureAddressMode3 : IEquatable<cudaTextureAddressMode3>
             }
         }
     }
-
-    /// <summary>Returns <see langword="true"/> when all three addressing modes are equal.</summary>
-    public static bool operator ==(cudaTextureAddressMode3 left, cudaTextureAddressMode3 right) => left.Equals(right);
-
-    /// <summary>Returns <see langword="true"/> when any addressing mode differs.</summary>
-    public static bool operator !=(cudaTextureAddressMode3 left, cudaTextureAddressMode3 right) => !left.Equals(right);
-
-    /// <inheritdoc/>
-    public readonly bool Equals(cudaTextureAddressMode3 other) =>
-        _e0 == other._e0 && _e1 == other._e1 && _e2 == other._e2;
-
-    /// <inheritdoc/>
-    public readonly override bool Equals(object? obj) => obj is cudaTextureAddressMode3 other && Equals(other);
-
-    /// <inheritdoc/>
-    public readonly override int GetHashCode() => HashCode.Combine(_e0, _e1, _e2);
 }

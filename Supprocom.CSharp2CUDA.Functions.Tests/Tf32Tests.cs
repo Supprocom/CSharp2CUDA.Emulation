@@ -29,19 +29,9 @@ public sealed class Tf32Tests
         var nonPublicFields = type.GetFields(BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly);
         Assert.Collection(nonPublicFields, field => Assert.True(field.IsAssembly));
 
-        var explicitOperators = type.GetMethods(DeclaredPublic)
-            .Where(m => string.Equals(m.Name, "op_Explicit", StringComparison.Ordinal))
-            .ToArray();
-        Assert.Equal(15, explicitOperators.Length);
-
-        var publicNonSynthesized = type.GetMethods(DeclaredPublic)
-            .Where(m => !m.IsSpecialName
-                && m.GetBaseDefinition().DeclaringType == type
-                && !m.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)
-                && !(string.Equals(m.Name, nameof(Equals), StringComparison.Ordinal)
-                    && m.GetParameters() is [var other]
-                    && other.ParameterType == type));
-        Assert.Empty(publicNonSynthesized);
+        var publicMethods = type.GetMethods(DeclaredPublic);
+        Assert.Equal(15, publicMethods.Length);
+        Assert.All(publicMethods, static m => Assert.Equal("op_Explicit", m.Name));
     }
 
     [Theory]

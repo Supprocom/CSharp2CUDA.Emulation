@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cudaResourceViewDesc")]
 [StructLayout(LayoutKind.Sequential)]
-public record struct cudaResourceViewDesc
+public struct cudaResourceViewDesc
 {
     /// <summary>Format used to interpret the underlying resource bytes.</summary>
     public cudaResourceViewFormat format;

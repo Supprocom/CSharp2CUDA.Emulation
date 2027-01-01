@@ -26,19 +26,6 @@ public static partial class CudaCalls
         }
     }
 
-    /// <summary>Computes CUDA's <c>sizeof(T)</c>, honoring <see cref="CudaAlignAttribute"/> and <see cref="CudaNoUniqueAddressAttribute"/>.</summary>
-    /// <typeparam name="T">The unmanaged type to measure.</typeparam>
-    /// <remarks>
-    /// <para>Result: exact for primitives, enums, <see cref="CLong"/>, <see cref="CudaWChar"/>, aligned structs, and empty <c>[[no_unique_address]]</c> fields.</para>
-    /// <para>Source: C++20 standard, [expr.sizeof] and [dcl.attr.nouniqueaddr]; CUDA Programming Guide, "__align__".</para>
-    /// </remarks>
-    [CudaName("sizeof")]
-    public static int @sizeof<T>()
-        where T : unmanaged =>
-        ContainsCudaLayoutAttribute(typeof(T))
-            ? ComputeLayout(typeof(T)).Size
-            : MeasureRuntimeLayoutCore<T>().Size;
-
     /// <summary>Returns the UTF-8 bytes of the calling function's name (CUDA/C++ <c>__func__</c>).</summary>
     /// <param name="member">Supplied automatically by the compiler via <see cref="CallerMemberNameAttribute"/>.</param>
     /// <remarks>
@@ -172,30 +159,6 @@ public static partial class CudaCalls
         }
 
         return place;
-    }
-
-    private static bool ContainsCudaLayoutAttribute(Type type)
-    {
-        if (type.IsPrimitive || type.IsEnum || type.IsPointer)
-        {
-            return false;
-        }
-
-        if (type.IsDefined(typeof(CudaAlignAttribute), inherit: false))
-        {
-            return true;
-        }
-
-        foreach (var field in type.GetFields(InstanceFields))
-        {
-            if (field.IsDefined(typeof(CudaNoUniqueAddressAttribute), inherit: false)
-                || ContainsCudaLayoutAttribute(field.FieldType))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static bool IsNoUniqueEmpty(FieldInfo field) =>

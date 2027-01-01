@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("CUarrayMapInfo")]
 [StructLayout(LayoutKind.Sequential)]
-public record struct CUarrayMapInfo
+public struct CUarrayMapInfo
 {
     /// <summary>Resource kind stored in <see cref="resource"/>.</summary>
     public CUresourcetype resourceType;

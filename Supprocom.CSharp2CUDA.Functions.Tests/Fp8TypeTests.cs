@@ -351,10 +351,7 @@ public sealed class Fp8TypeTests
         Assert.DoesNotContain(methods, m =>
             !m.IsSpecialName
             && m.GetBaseDefinition().DeclaringType == type
-            && !m.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)
-            && !(string.Equals(m.Name, nameof(Equals), StringComparison.Ordinal)
-                && m.GetParameters() is [var other]
-                && other.ParameterType == type));
+            && !m.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false));
     }
 
     private static void AssertFp8Conversions(

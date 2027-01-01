@@ -18,16 +18,9 @@ public sealed class LanguageSupportTests
     [Fact]
     public void SizeofMatchesCudaLayoutRules()
     {
-        Assert.Equal(24, CudaCalls.@sizeof<ByteDoubleByte>());
-        Assert.Equal(16, CudaCalls.@sizeof<AlignedInt>());
-        Assert.Equal(4, CudaCalls.@sizeof<NoUniqueEmptyThenInt>());
-        Assert.Equal(4, CudaCalls.@sizeof<IntThenNoUniqueEmpty>());
-        Assert.Equal(2, CudaCalls.@sizeof<TwoSameEmpty>());
-        Assert.Equal(1, CudaCalls.@sizeof<TwoDistinctEmpty>());
-        Assert.Equal(Unsafe.SizeOf<CLong>(), CudaCalls.@sizeof<CLong>());
-        Assert.Equal(4, CudaCalls.@sizeof<CudaWChar>());
-        Assert.Equal(32, CudaCalls.@sizeof<double4_32a>());
-        Assert.Equal(16, CudaCalls.@sizeof<AlignedNested>());
+        Assert.Equal(24, Unsafe.SizeOf<ByteDoubleByte>());
+        Assert.Equal(4, Unsafe.SizeOf<CudaWChar>());
+        Assert.Equal(32, Unsafe.SizeOf<double4_32a>());
     }
 
     [Fact]
@@ -112,10 +105,6 @@ public sealed class LanguageSupportTests
         Zero = 0,
     }
 
-    private struct EmptyA;
-
-    private struct EmptyB;
-
     [StructLayout(LayoutKind.Sequential)]
     private struct ByteDoubleByte
     {
@@ -135,46 +124,6 @@ public sealed class LanguageSupportTests
     private struct UnalignedInt
     {
         public int X;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct AlignedNested
-    {
-        public AlignedInt Inner;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NoUniqueEmptyThenInt
-    {
-        [CudaNoUniqueAddress]
-        public EmptyA Empty;
-        public int Value;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct IntThenNoUniqueEmpty
-    {
-        public int Value;
-        [CudaNoUniqueAddress]
-        public EmptyA Empty;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct TwoSameEmpty
-    {
-        [CudaNoUniqueAddress]
-        public EmptyA First;
-        [CudaNoUniqueAddress]
-        public EmptyA Second;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct TwoDistinctEmpty
-    {
-        [CudaNoUniqueAddress]
-        public EmptyA First;
-        [CudaNoUniqueAddress]
-        public EmptyB Second;
     }
 
     [StructLayout(LayoutKind.Sequential)]

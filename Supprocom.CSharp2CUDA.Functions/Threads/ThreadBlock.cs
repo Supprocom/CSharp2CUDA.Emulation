@@ -6,7 +6,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// Holds the state of one thread block inside a <see cref="ClusterRuntime"/>: its threads, shared memory,
 /// block barrier, warp meetings, and sub-group meetings.
 /// </summary>
-internal sealed class ThreadBlock : IDisposable
+internal sealed class ThreadBlock
 {
     // A warp has a thread for every bit of a mask.
     public const int WarpSize = sizeof(uint) * 8;
@@ -136,9 +136,9 @@ internal sealed class ThreadBlock : IDisposable
             CompleteBlockMeeting();
             Runtime.CompleteCoalescedMeetings(this, thread.Warp);
             Runtime.StopIfDeadlocked();
+            thread.WaitLocked();
         }
 
-        thread.Wait();
         ThrowIfStopped();
         return meeting;
     }
@@ -177,9 +177,9 @@ internal sealed class ThreadBlock : IDisposable
             CompleteWarpMeeting(thread.Warp, exchange);
             Runtime.CompleteCoalescedMeetings(this, thread.Warp);
             Runtime.StopIfDeadlocked();
+            thread.WaitLocked();
         }
 
-        thread.Wait();
         ThrowIfStopped();
         return exchange;
     }
@@ -204,7 +204,6 @@ internal sealed class ThreadBlock : IDisposable
 
     public void WaitBlock(CudaThread thread, long round, int ownerId, int waveId, string call)
     {
-        var mustWait = false;
         lock (Runtime.Gate)
         {
             ThrowIfStopped();
@@ -226,14 +225,9 @@ internal sealed class ThreadBlock : IDisposable
                 Runtime.Join(thread, meeting);
                 Runtime.CompleteCoalescedMeetings(this, thread.Warp);
                 Runtime.StopIfDeadlocked();
-                mustWait = true;
+                thread.WaitLocked();
+                ThrowIfStopped();
             }
-        }
-
-        if (mustWait)
-        {
-            thread.Wait();
-            ThrowIfStopped();
         }
     }
 
@@ -265,9 +259,9 @@ internal sealed class ThreadBlock : IDisposable
             CompleteSubGroupMeetings();
             Runtime.CompleteCoalescedMeetings(this, thread.Warp);
             Runtime.StopIfDeadlocked();
+            thread.WaitLocked();
         }
 
-        thread.Wait();
         ThrowIfStopped();
         return exchange;
     }
@@ -303,9 +297,9 @@ internal sealed class ThreadBlock : IDisposable
             CompleteSubGroupMeetings();
             Runtime.CompleteCoalescedMeetings(this, thread.Warp);
             Runtime.StopIfDeadlocked();
+            thread.WaitLocked();
         }
 
-        thread.Wait();
         ThrowIfStopped();
     }
 
@@ -424,14 +418,6 @@ internal sealed class ThreadBlock : IDisposable
         waits.AddRange(_subGroupMeetings.Select(meeting =>
             $"{meeting.Arrived.Count} thread(s) in {meeting.Call}"));
         return waits;
-    }
-
-    public void Dispose()
-    {
-        foreach (var thread in _threads)
-        {
-            thread.Dispose();
-        }
     }
 
     private void CompleteWarpMeeting(int warp, WarpMeeting meeting)

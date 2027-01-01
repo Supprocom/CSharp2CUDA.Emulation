@@ -4,14 +4,25 @@
     <RootNamespace>Supprocom.CSharp2CUDA.Functions</RootNamespace>
     <IsPackable>true</IsPackable>
     <PackageId>Supprocom.CSharp2CUDA.Functions</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>Supprocom</Authors>
     <Company>Supprocom</Company>
     <Copyright>Copyright (C) 2026 mkn8rn</Copyright>
     <Title>CSharp2CUDA.Functions</Title>
     <Description>Commercial or AGPL-3.0. CUDA's device functions, types and threads in C#: write and debug kernel code on the processor, without a graphics card.</Description>
     <PackageTags>cuda;gpu;kernel;math;atomics;correctly-rounded;deterministic;debugging</PackageTags>
-    <PackageReleaseNotes>First version: integer and bit functions, conversions, atomics, arithmetic with a rounding direction, the single- and double-precision math functions, vector types, and launches with barriers, shared memory and warp functions.
+    <PackageReleaseNotes>New:
+- loads, stores and atomics with cache hints, scopes and memory orders, up to 128 bits: __ldg, __ldcg, __stcg, __nv_atomic_*, CudaAtomicRef;
+- half, bfloat16, TF32, FP8, FP6, FP4 and __float128;
+- cuComplex and cuda::std::complex;
+- textures and surfaces, with block-compressed and sparse arrays;
+- thread block clusters, cooperative groups, CUDA Tile C++ and nvcuda::wmma;
+- packed SIMD functions (__v*), CLong and CULong;
+- in a kernel: printf, assert, __trap, malloc, free, and launching other kernels and graphs;
+- mbarrier, cuda::barrier, cuda::counting_semaphore, cuda::pipeline and TMA.
+Removed: Equals, GetHashCode, ToString, == and != on vector types and dim3. Compare their fields.
+Removed: volatileLoad and volatileStore. Use Volatile.Read and Volatile.Write.
+Removed: CudaNameAttribute.
 This version comes with version 4.1 of the Supprocom Commercial License.
 Dual-licensed: Commercial or AGPL-3.0. The Supprocom Commercial License 4.1 comes with a subscription (https://supprocom.mkn8rn.com/); see the COMMERCIAL-LICENSE file.
 Security support until December 2031</PackageReleaseNotes>

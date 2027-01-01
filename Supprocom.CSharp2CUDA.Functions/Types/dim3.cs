@@ -18,7 +18,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
     "Usage",
     "CA2225:Operator overloads have named alternates",
     Justification = "The constructors and the operators do the same, and nobody looks for these names.")]
-public record struct dim3
+public struct dim3
 {
     /// <summary>The x component.</summary>
     /// <remarks>

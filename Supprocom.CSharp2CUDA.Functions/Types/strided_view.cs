@@ -14,7 +14,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::strided_view</c>.</para>
 /// </remarks>
 [CudaName("cuda::tiles::strided_view")]
-public readonly struct strided_view<T, TTile> : IEquatable<strided_view<T, TTile>>
+public readonly struct strided_view<T, TTile>
     where TTile : struct, IShape
 {
     private readonly tensor_span<T> _span;
@@ -249,38 +249,4 @@ public readonly struct strided_view<T, TTile> : IEquatable<strided_view<T, TTile
     [CudaName("atomic_max_masked")]
     public void atomic_max_masked(in tile<T, TTile> value, memory_order order, thread_scope scope, params uint[] idx) =>
         TileViewOps.AtomicReduceChunk(_span, _chunkStrides, value, idx, true, order, scope, TileViewOps.Op.Max);
-
-    /// <summary>Returns <see langword="true"/> if both views reference the same span, strides, and padding.</summary>
-    public bool Equals(strided_view<T, TTile> other) =>
-        _span.Equals(other._span)
-        && _hasPad == other._hasPad
-        && EqualityComparer<T>.Default.Equals(_pad, other._pad)
-        && _chunkStrides.AsSpan().SequenceEqual(other._chunkStrides);
-
-    /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is strided_view<T, TTile> other && Equals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode()
-    {
-        var hash = new HashCode();
-        hash.Add(_span);
-        hash.Add(_hasPad);
-        hash.Add(_pad);
-        if (_chunkStrides is not null)
-        {
-            foreach (var stride in _chunkStrides)
-            {
-                hash.Add(stride);
-            }
-        }
-
-        return hash.ToHashCode();
-    }
-
-    /// <summary>Tests two <see cref="strided_view{T, TTile}"/> values for equality.</summary>
-    public static bool operator ==(strided_view<T, TTile> left, strided_view<T, TTile> right) => left.Equals(right);
-
-    /// <summary>Tests two <see cref="strided_view{T, TTile}"/> values for inequality.</summary>
-    public static bool operator !=(strided_view<T, TTile> left, strided_view<T, TTile> right) => !left.Equals(right);
 }

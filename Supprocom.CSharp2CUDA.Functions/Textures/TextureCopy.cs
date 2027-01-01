@@ -98,60 +98,6 @@ internal static unsafe class TextureCopy
         }
     }
 
-    public static void Copy2DArrayToArray(
-        cudaArray_t dst,
-        nuint wOffsetDst,
-        nuint hOffsetDst,
-        cudaArray_t src,
-        nuint wOffsetSrc,
-        nuint hOffsetSrc,
-        nuint width,
-        nuint height,
-        cudaMemcpyKind kind,
-        string dstParamName,
-        string srcParamName,
-        string widthParamName,
-        string heightParamName,
-        string kindParamName)
-    {
-        TextureValidation.ValidateMemcpyKind(kind, kindParamName);
-        var dstEntry = TextureRegistry.GetArray(dst.Handle);
-        var srcEntry = TextureRegistry.GetArray(src.Handle);
-        if (!dstEntry.IsParentCopyAllowed)
-        {
-            throw new ArgumentException("Copy to this multi-planar parent array must be performed through cudaArrayGetPlane.", dstParamName);
-        }
-
-        if (!srcEntry.IsParentCopyAllowed)
-        {
-            throw new ArgumentException("Copy from this multi-planar parent array must be performed through cudaArrayGetPlane.", srcParamName);
-        }
-
-        Validate2DArrayBounds(dstEntry, wOffsetDst, hOffsetDst, width, height, widthParamName, heightParamName);
-        Validate2DArrayBounds(srcEntry, wOffsetSrc, hOffsetSrc, width, height, widthParamName, heightParamName);
-        if (width != 0 && height != 0)
-        {
-            var bufferBytes = MultiplyChecked(width, height, widthParamName);
-            var temp = (byte*)NativeMemory.Alloc(bufferBytes);
-            try
-            {
-                for (nuint row = 0; row < height; row++)
-                {
-                    ReadArrayRow(srcEntry, wOffsetSrc, hOffsetSrc + row, 0, temp + (row * width), width);
-                }
-
-                for (nuint row = 0; row < height; row++)
-                {
-                    WriteArrayRow(dstEntry, wOffsetDst, hOffsetDst + row, 0, temp + (row * width), width);
-                }
-            }
-            finally
-            {
-                NativeMemory.Free(temp);
-            }
-        }
-    }
-
     public static void Copy3D(cudaMemcpy3DParms p, string paramName)
     {
         TextureValidation.ValidateMemcpyKind(p.kind, paramName);

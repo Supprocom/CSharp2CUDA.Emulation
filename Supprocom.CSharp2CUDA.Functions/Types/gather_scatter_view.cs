@@ -15,7 +15,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>.</para>
 /// </remarks>
 [CudaName("cuda::tiles::gather_scatter_view")]
-public readonly struct gather_scatter_view<T, TTile> : IEquatable<gather_scatter_view<T, TTile>>
+public readonly struct gather_scatter_view<T, TTile>
     where TTile : struct, IShape
 {
     private readonly tensor_span<T> _span;
@@ -118,25 +118,6 @@ public readonly struct gather_scatter_view<T, TTile> : IEquatable<gather_scatter
     public void atomic_store_masked<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>
         StoreCore(value, gatherIndices, scalarIndices, masked: true, atomic: true, order, scope);
-
-    /// <summary>Returns <see langword="true"/> if both views share span, gather axis, and padding.</summary>
-    public bool Equals(gather_scatter_view<T, TTile> other) =>
-        _span.Equals(other._span)
-        && _dim == other._dim
-        && _hasPad == other._hasPad
-        && EqualityComparer<T>.Default.Equals(_pad, other._pad);
-
-    /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is gather_scatter_view<T, TTile> other && Equals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(_span, _dim, _hasPad, _pad);
-
-    /// <summary>Tests two <see cref="gather_scatter_view{T, TTile}"/> values for equality.</summary>
-    public static bool operator ==(gather_scatter_view<T, TTile> left, gather_scatter_view<T, TTile> right) => left.Equals(right);
-
-    /// <summary>Tests two <see cref="gather_scatter_view{T, TTile}"/> values for inequality.</summary>
-    public static bool operator !=(gather_scatter_view<T, TTile> left, gather_scatter_view<T, TTile> right) => !left.Equals(right);
 
     private tile<T, TTile> LoadCore<TG>(
         in tile<int, TG> gatherIndices,

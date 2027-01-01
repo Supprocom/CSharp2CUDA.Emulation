@@ -45,9 +45,9 @@ public sealed class BlockAtomicTests
             for (var round = 0; round < 10; round++)
             {
                 MutexLock(ref mutex);
-                var read = volatileLoad(ref unguarded);
+                var read = Volatile.Read(ref unguarded);
                 Thread.Yield();
-                volatileStore(ref unguarded, read + 1);
+                Volatile.Write(ref unguarded, read + 1);
                 MutexUnlock(ref mutex);
             }
         });
@@ -93,12 +93,13 @@ public sealed class BlockAtomicTests
                 taken = 1;
                 single = 1;
                 wide = 1;
-                volatileStore(ref held, 1);
+                Volatile.Write(ref held, 1);
                 throw new ArithmeticException();
             }
 
             while (Volatile.Read(ref held) == 0)
             {
+                Thread.Yield();
             }
 
             while (isTaken())

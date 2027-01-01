@@ -41,7 +41,7 @@ public sealed class SparseTextureTests
             var host = Enumerable.Repeat(5f, 256 * 128).ToArray();
             fixed (float* p = host)
             {
-                cudaMemcpy2DToArrayAsync(array, 0, 0, p, 256 * 4, 256 * 4, 128, cudaMemcpyKind.cudaMemcpyHostToDevice);
+                cudaMemcpy2DToArray(array, 0, 0, p, 256 * 4, 256 * 4, 128, cudaMemcpyKind.cudaMemcpyHostToDevice);
             }
 
             var entry = TextureRegistry.GetArray(array.Handle);
@@ -137,14 +137,14 @@ public sealed class SparseTextureTests
     }
 
     [Fact]
-    public unsafe void HostQueriesPitchAndOverlapCopy()
+    public unsafe void NonSparsePropertiesAndOverlapCopy3D()
     {
         var desc = cudaCreateChannelDesc<float>();
         cudaMallocArray(out var arr1d, in desc, 4, 0, cudaArraySurfaceLoadStore);
         try
         {
-            AssertHostObjectQueries(arr1d, desc);
-            AssertPitchAndOverlapCopy(arr1d);
+            Assert.Throws<ArgumentException>("array", () => cudaArrayGetSparseProperties(out _, arr1d));
+            AssertOverlapCopy3DAndAsyncCopy(arr1d);
         }
         finally
         {
@@ -152,36 +152,7 @@ public sealed class SparseTextureTests
         }
     }
 
-    private static unsafe void AssertHostObjectQueries(cudaArray_t arr1d, cudaChannelFormatDesc desc)
-    {
-        cudaArrayGetInfo(out var gotDesc, out var gotExtent, out var gotFlags, arr1d);
-        Assert.Equal(desc, gotDesc);
-        Assert.Equal(make_cudaExtent(4, 0, 0), gotExtent);
-        Assert.Equal(cudaArraySurfaceLoadStore, gotFlags);
-        cudaGetChannelDesc(out var chDesc, arr1d);
-        Assert.Equal(desc, chDesc);
-        Assert.Throws<ArgumentException>("array", () => cudaArrayGetSparseProperties(out _, arr1d));
-
-        var res = new cudaResourceDesc { resType = cudaResourceType.cudaResourceTypeArray };
-        res.res.array.array = arr1d;
-        var texDesc = new cudaTextureDesc { maxAnisotropy = 8, sRGB = 1 };
-        cudaCreateTextureObject(out var tex, in res, in texDesc);
-        cudaCreateSurfaceObject(out var surf, in res);
-        try
-        {
-            texDesc.sRGB = 0;
-            cudaGetTextureObjectTextureDesc(out var storedTex, tex);
-            Assert.Equal(1, storedTex.sRGB); Assert.Equal(8u, storedTex.maxAnisotropy);
-            cudaGetTextureObjectResourceDesc(out var storedRes, tex);
-            Assert.Equal(arr1d, storedRes.res.array.array);
-            cudaGetSurfaceObjectResourceDesc(out var storedSurfRes, surf);
-            Assert.Equal(arr1d, storedSurfRes.res.array.array);
-            Assert.Throws<ArgumentException>("texObject", () => cudaGetTextureObjectResourceViewDesc(out _, tex));
-        }
-        finally { cudaDestroySurfaceObject(surf); cudaDestroyTextureObject(tex); }
-    }
-
-    private static unsafe void AssertPitchAndOverlapCopy(cudaArray_t arr1d)
+    private static unsafe void AssertOverlapCopy3DAndAsyncCopy(cudaArray_t arr1d)
     {
         float[] init = [1f, 2f, 4f, 8f];
         fixed (float* p = init)
@@ -189,11 +160,20 @@ public sealed class SparseTextureTests
             cudaMemcpy2DToArray(arr1d, 0, 0, p, 16, 16, 1, cudaMemcpyKind.cudaMemcpyHostToDevice);
         }
 
-        cudaMemcpy2DArrayToArray(arr1d, 0, 0, arr1d, 4, 0, 8, 1);
+        var overlap = new cudaMemcpy3DParms
+        {
+            srcArray = arr1d,
+            srcPos = make_cudaPos(1, 0, 0),
+            dstArray = arr1d,
+            dstPos = make_cudaPos(0, 0, 0),
+            extent = make_cudaExtent(2, 1, 1),
+            kind = cudaMemcpyKind.cudaMemcpyDeviceToDevice,
+        };
+        cudaMemcpy3D(in overlap);
         var readBack = new float[4];
         fixed (float* p = readBack)
         {
-            cudaMemcpy2DFromArrayAsync(p, 16, arr1d, 0, 0, 16, 1, cudaMemcpyKind.cudaMemcpyDeviceToHost);
+            cudaMemcpy2DFromArray(p, 16, arr1d, 0, 0, 16, 1, cudaMemcpyKind.cudaMemcpyDeviceToHost);
         }
 
         float[] expected = [2f, 4f, 4f, 8f];
@@ -213,15 +193,5 @@ public sealed class SparseTextureTests
         }
 
         Assert.Equal(expected, out3D);
-
-        cudaMallocPitch(out var devPtr, out var pitch, 100, 2);
-        Assert.Equal((nuint)128, pitch);
-        Assert.True(devPtr is not null);
-        Assert.Equal(0, cudaFree(devPtr));
-        Assert.Equal(1, cudaFree(devPtr));
-        Assert.Equal(0, cudaFree(null));
-        cudaMallocPitch(out var zeroPtr, out var zeroPitch, 0, 2);
-        Assert.True(zeroPtr is null);
-        Assert.Equal((nuint)0, zeroPitch);
     }
 }

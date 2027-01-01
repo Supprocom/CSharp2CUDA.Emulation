@@ -13,7 +13,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline</c> (NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>, R4 #35).</para>
 /// </remarks>
 [CudaName("cuda::pipeline")]
-public struct CudaPipeline : IEquatable<CudaPipeline>
+public struct CudaPipeline
 {
     private readonly int _runtimeId;
     private readonly pipeline_role _role;
@@ -111,46 +111,13 @@ public struct CudaPipeline : IEquatable<CudaPipeline>
         _waitedCount++;
     }
 
-    /// <summary>Attempts to wait for the oldest unconsumed stage without blocking.</summary>
-    /// <remarks>
-    /// <para>Result: exact; returns <see langword="true"/> if ready, <see langword="false"/> otherwise.</para>
-    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::consumer_try_wait</c> (R4 #35).</para>
-    /// </remarks>
-    [CudaName("consumer_try_wait")]
-    public bool consumer_try_wait()
-    {
-        EnsureActiveConsumer();
-        if (IsThreadScope)
-        {
-            if (_committed <= _tail)
-            {
-                return false;
-            }
-
-            _waitedCount++;
-            return true;
-        }
-
-        var sync = BlockSyncState.For(CudaThread.Current.Block);
-        var runtime = sync.GetPipelineRuntime(_runtimeId);
-        var tail = _tail;
-        if (!sync.ExecuteUnderGate(() => runtime.CanConsumerWait(tail)))
-        {
-            return false;
-        }
-
-        Interlocked.MemoryBarrier();
-        _waitedCount++;
-        return true;
-    }
-
     /// <summary>Waits for the oldest unconsumed stage up to <paramref name="rel_time"/>; ignores timeout at thread scope.</summary>
     /// <remarks>
     /// <para>Result: exact up to timer granularity; at <c>thread_scope_thread</c>, timeout is ignored per R4 #35.</para>
-    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::consumer_try_wait_for</c> (R4 #35).</para>
+    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::consumer_wait_for</c> (R4 #35).</para>
     /// </remarks>
-    [CudaName("consumer_try_wait_for")]
-    public bool consumer_try_wait_for(TimeSpan rel_time)
+    [CudaName("consumer_wait_for")]
+    public bool consumer_wait_for(TimeSpan rel_time)
     {
         if (IsThreadScope)
         {
@@ -160,20 +127,20 @@ public struct CudaPipeline : IEquatable<CudaPipeline>
 
         if (rel_time <= TimeSpan.Zero)
         {
-            return consumer_try_wait();
+            return TryConsumeOnce();
         }
 
         var deadline = DateTimeOffset.UtcNow + rel_time;
-        return consumer_try_wait_until(deadline);
+        return consumer_wait_until(deadline);
     }
 
     /// <summary>Waits for the oldest unconsumed stage until <paramref name="abs_time"/>; ignores timeout at thread scope.</summary>
     /// <remarks>
     /// <para>Result: exact up to timer granularity; at <c>thread_scope_thread</c>, timeout is ignored per R4 #35.</para>
-    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::consumer_try_wait_until</c> (R4 #35).</para>
+    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::consumer_wait_until</c> (R4 #35).</para>
     /// </remarks>
-    [CudaName("consumer_try_wait_until")]
-    public bool consumer_try_wait_until(DateTimeOffset abs_time)
+    [CudaName("consumer_wait_until")]
+    public bool consumer_wait_until(DateTimeOffset abs_time)
     {
         if (IsThreadScope)
         {
@@ -183,7 +150,7 @@ public struct CudaPipeline : IEquatable<CudaPipeline>
 
         while (true)
         {
-            if (consumer_try_wait())
+            if (TryConsumeOnce())
             {
                 return true;
             }
@@ -284,41 +251,31 @@ public struct CudaPipeline : IEquatable<CudaPipeline>
         _waitedCount++;
     }
 
-    /// <summary>Compares two pipeline handles for state equality.</summary>
-    public static bool operator ==(CudaPipeline left, CudaPipeline right) => left.Equals(right);
-
-    /// <summary>Compares two pipeline handles for state inequality.</summary>
-    public static bool operator !=(CudaPipeline left, CudaPipeline right) => !left.Equals(right);
-
-    /// <summary>Compares this pipeline handle with another for state equality.</summary>
-    public bool Equals(CudaPipeline other) =>
-        _runtimeId == other._runtimeId
-        && _role == other._role
-        && _isUnified == other._isUnified
-        && _head == other._head
-        && _tail == other._tail
-        && _committed == other._committed
-        && _acquiredCount == other._acquiredCount
-        && _waitedCount == other._waitedCount
-        && _hasQuit == other._hasQuit;
-
-    /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is CudaPipeline other && Equals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode()
+    private bool TryConsumeOnce()
     {
-        var hash = default(HashCode);
-        hash.Add(_runtimeId);
-        hash.Add(_role);
-        hash.Add(_isUnified);
-        hash.Add(_head);
-        hash.Add(_tail);
-        hash.Add(_committed);
-        hash.Add(_acquiredCount);
-        hash.Add(_waitedCount);
-        hash.Add(_hasQuit);
-        return hash.ToHashCode();
+        EnsureActiveConsumer();
+        if (IsThreadScope)
+        {
+            if (_committed <= _tail)
+            {
+                return false;
+            }
+
+            _waitedCount++;
+            return true;
+        }
+
+        var sync = BlockSyncState.For(CudaThread.Current.Block);
+        var runtime = sync.GetPipelineRuntime(_runtimeId);
+        var tail = _tail;
+        if (!sync.ExecuteUnderGate(() => runtime.CanConsumerWait(tail)))
+        {
+            return false;
+        }
+
+        Interlocked.MemoryBarrier();
+        _waitedCount++;
+        return true;
     }
 
     private readonly void EnsureActiveProducer()

@@ -7,4 +7,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
 /// </remarks>
 [CudaName("cooperative_groups::bit_and")]
-public readonly record struct bit_and<T>;
+public readonly struct bit_and<T>
+{
+}

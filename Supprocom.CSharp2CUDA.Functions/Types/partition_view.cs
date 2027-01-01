@@ -14,7 +14,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::partition_view</c>.</para>
 /// </remarks>
 [CudaName("cuda::tiles::partition_view")]
-public readonly struct partition_view<T, TTile> : IEquatable<partition_view<T, TTile>>
+public readonly struct partition_view<T, TTile>
     where TTile : struct, IShape
 {
     private readonly tensor_span<T> _span;
@@ -204,22 +204,4 @@ public readonly struct partition_view<T, TTile> : IEquatable<partition_view<T, T
     [CudaName("atomic_max_masked")]
     public void atomic_max_masked(in tile<T, TTile> value, memory_order order, thread_scope scope, params uint[] idx) =>
         TileViewOps.AtomicReduceChunk(_span, _chunkStrides, value, idx, true, order, scope, TileViewOps.Op.Max);
-
-    /// <summary>Returns <see langword="true"/> if both views reference the same span and padding.</summary>
-    public bool Equals(partition_view<T, TTile> other) =>
-        _span.Equals(other._span)
-        && _hasPad == other._hasPad
-        && EqualityComparer<T>.Default.Equals(_pad, other._pad);
-
-    /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is partition_view<T, TTile> other && Equals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(_span, _hasPad, _pad);
-
-    /// <summary>Tests two <see cref="partition_view{T, TTile}"/> values for equality.</summary>
-    public static bool operator ==(partition_view<T, TTile> left, partition_view<T, TTile> right) => left.Equals(right);
-
-    /// <summary>Tests two <see cref="partition_view{T, TTile}"/> values for inequality.</summary>
-    public static bool operator !=(partition_view<T, TTile> left, partition_view<T, TTile> right) => !left.Equals(right);
 }

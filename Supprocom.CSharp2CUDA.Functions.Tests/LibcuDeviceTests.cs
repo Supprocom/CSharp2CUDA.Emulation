@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Xunit;
@@ -320,7 +321,7 @@ public sealed class LibcuDeviceTests
     }
 
     [Fact]
-    public void ArchTraitsReportsAllTwentyOneSm90Fields()
+    public void ArchTraitsReportsAllNineteenSm90Fields()
     {
         var traits = current_arch_traits();
 
@@ -341,11 +342,13 @@ public sealed class LibcuDeviceTests
         Assert.Equal(9, traits.compute_capability_major);
         Assert.Equal(0, traits.compute_capability_minor);
         Assert.True(traits.cluster_supported);
-        Assert.Equal(8, traits.max_cluster_size);
-        Assert.Equal(16, traits.max_non_portable_cluster_size);
         Assert.True(traits.redux_intrinsic);
         Assert.True(traits.cp_async_supported);
         Assert.True(traits.tma_supported);
+
+        var reduxField = typeof(arch_traits).GetField(nameof(arch_traits.redux_intrinsic));
+        Assert.NotNull(reduxField);
+        Assert.Equal("redux_intrinisic", reduxField.GetCustomAttribute<CudaNameAttribute>(inherit: false)?.Name);
     }
 
     [StructLayout(LayoutKind.Sequential)]

@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cudaArray_t")]
 [StructLayout(LayoutKind.Sequential)]
-public readonly record struct cudaArray_t
+public readonly struct cudaArray_t
 {
     private readonly ulong _handle;
 

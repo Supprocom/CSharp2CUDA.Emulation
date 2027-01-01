@@ -8,7 +8,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA Driver API, "Data types used by CUDA Driver", <c>CUarrayMapInfo</c>.</para>
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
-public record struct CUarrayMapInfoMiptail
+public struct CUarrayMapInfoMiptail
 {
     /// <summary>Layer index (0 for a single combined mip tail).</summary>
     public uint layer;

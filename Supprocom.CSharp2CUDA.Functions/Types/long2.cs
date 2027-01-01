@@ -15,7 +15,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("long2")]
 [StructLayout(LayoutKind.Explicit)]
-public record struct long2
+public struct long2
 {
     [FieldOffset(0)]
     private Components _c;

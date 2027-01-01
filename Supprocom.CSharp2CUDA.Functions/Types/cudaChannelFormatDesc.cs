@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cudaChannelFormatDesc")]
 [StructLayout(LayoutKind.Sequential)]
-public record struct cudaChannelFormatDesc
+public struct cudaChannelFormatDesc
 {
     /// <summary>Bit width of the x component.</summary>
     public int x;

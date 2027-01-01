@@ -73,11 +73,11 @@ public sealed class WarpTests
             else
             {
                 __syncwarp(0xFFFF0000);
-                output[threadIdx.x] = data[31 - (int)threadIdx.x];
+                output[threadIdx.x] = data[47 - (int)threadIdx.x];
             }
         });
 
-        Assert.Equal(Enumerable.Range(0, 32).Select(i => input[i < 16 ? 15 - i : 31 - i]), output);
+        Assert.Equal(Enumerable.Range(0, 32).Select(i => input[i < 16 ? 15 - i : 47 - i]), output);
     }
 
     [Fact]

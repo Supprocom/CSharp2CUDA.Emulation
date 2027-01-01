@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cudaPos")]
 [StructLayout(LayoutKind.Sequential)]
-public record struct cudaPos
+public struct cudaPos
 {
     /// <summary>Horizontal offset in elements for arrays or bytes for pitched pointers.</summary>
     public nuint x;

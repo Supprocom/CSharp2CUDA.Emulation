@@ -52,14 +52,6 @@ public static partial class CudaCalls
     [CudaName("cuda::ptx::scope_cluster")]
     public static scope_cluster_t scope_cluster => default;
 
-    /// <summary>PTX tag value for GPU device scope.</summary>
-    /// <remarks>
-    /// <para>Result: exact.</para>
-    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::ptx::scope_gpu</c>.</para>
-    /// </remarks>
-    [CudaName("cuda::ptx::scope_gpu")]
-    public static scope_gpu_t scope_gpu => default;
-
     /// <summary>PTX tag value for system scope.</summary>
     /// <remarks>
     /// <para>Result: exact.</para>

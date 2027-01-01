@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("int3")]
 [StructLayout(LayoutKind.Sequential)]
-public record struct int3
+public struct int3
 {
     /// <summary>The x component.</summary>
     /// <remarks>

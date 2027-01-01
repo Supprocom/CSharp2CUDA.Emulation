@@ -51,13 +51,14 @@ public sealed class CooperativeGroupTests
             if (threadIdx.x == 0)
             {
                 var token = block.barrier_arrive();
-                volatileStore(ref flag, 1);
+                Volatile.Write(ref flag, 1);
                 block.barrier_wait(token);
             }
             else
             {
-                while (volatileLoad(ref flag) == 0)
+                while (Volatile.Read(ref flag) == 0)
                 {
+                    Thread.Yield();
                 }
 
                 block.sync();

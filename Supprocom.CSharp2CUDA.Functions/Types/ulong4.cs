@@ -12,7 +12,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("ulong4")]
 [StructLayout(LayoutKind.Explicit)]
-public record struct ulong4
+public struct ulong4
 {
     [FieldOffset(0)]
     private Components _c;

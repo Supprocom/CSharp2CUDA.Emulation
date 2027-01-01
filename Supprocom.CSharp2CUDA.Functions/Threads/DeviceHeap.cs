@@ -10,7 +10,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 internal static unsafe class DeviceHeap
 {
     // UGG override: UGG7001
-    // Why: 8 MiB (8388608 bytes) is CUDA's default device malloc heap size, and callers can override it via CudaCalls.deviceHeapBytes.
+    // Why: 8 MiB (8388608 bytes) is CUDA's default device malloc heap size, and callers can override it via CudaCalls.cudaDeviceSetLimit.
     public const long DefaultLimitBytes = 8 * 1024 * 1024;
 
     // UGG override: UGG7001
@@ -153,6 +153,19 @@ internal static unsafe class DeviceHeap
 
         list.Clear();
         Interlocked.Add(ref _liveAllocaBytes, -freed);
+    }
+
+    internal static List<(nint Pointer, nuint Bytes)>? PushAllocaFrame()
+    {
+        var previous = _threadAlloca;
+        _threadAlloca = null;
+        return previous;
+    }
+
+    internal static void PopAllocaFrame(List<(nint Pointer, nuint Bytes)>? previous)
+    {
+        FreeAlloca();
+        _threadAlloca = previous;
     }
 
     private static bool TryRoundUp16(nuint size, out nuint rounded)

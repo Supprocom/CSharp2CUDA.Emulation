@@ -378,7 +378,12 @@ public sealed class MemoryTests
                     __nanosleep(1000);
                 }
 
-                if (__ldcv(ref longData).Equals(expectedLong) && __ldcv(ref vecData) == expectedVec)
+                var actualVec = __ldcv(ref vecData);
+                if (__ldcv(ref longData).Equals(expectedLong)
+                    && actualVec.x == expectedVec.x
+                    && actualVec.y == expectedVec.y
+                    && actualVec.z == expectedVec.z
+                    && actualVec.w == expectedVec.w)
                 {
                     Interlocked.Increment(ref matched);
                 }
@@ -436,18 +441,21 @@ public sealed class MemoryTests
             {
                 while (__ldcv(ref intFlag) == 0)
                 {
+                    Thread.Yield();
                 }
             }
             else if (threadIdx.x == 1)
             {
                 while (__ldg(ref intFlag) == 0)
                 {
+                    Thread.Yield();
                 }
             }
             else if (threadIdx.x == 2)
             {
                 while (__ldcv(ref longFlag).Value == 0)
                 {
+                    Thread.Yield();
                 }
             }
             else

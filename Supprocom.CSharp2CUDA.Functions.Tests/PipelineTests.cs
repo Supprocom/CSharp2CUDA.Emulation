@@ -284,7 +284,8 @@ public sealed class PipelineTests
         var global = (byte*)NativeMemory.AlignedAlloc(16, 16);
         var copied = new byte[16];
         var quitReturnsTrue = false;
-        var timedWaitReturnedTrue = false;
+        var waitForReturnedTrue = false;
+        var waitUntilReturnedTrue = false;
         try
         {
             SourceBytes.CopyTo(new Span<byte>(global, 16));
@@ -304,20 +305,80 @@ public sealed class PipelineTests
                     pipe.producer_acquire();
                     pipe.producer_commit();
                     // R4 #35: thread_scope_thread timed waits ignore timeout and quit() returns true.
-                    timedWaitReturnedTrue = pipe.consumer_try_wait_for(TimeSpan.Zero);
+                    waitForReturnedTrue = pipe.consumer_wait_for(TimeSpan.Zero);
+                    pipe.consumer_release();
+
+                    pipe.producer_acquire();
+                    pipe.producer_commit();
+                    waitUntilReturnedTrue = pipe.consumer_wait_until(DateTimeOffset.UtcNow);
                     pipe.consumer_release();
                     quitReturnsTrue = pipe.quit();
                 }
             });
 
             Assert.Equal(SourceBytes, copied);
-            Assert.True(timedWaitReturnedTrue);
+            Assert.True(waitForReturnedTrue);
+            Assert.True(waitUntilReturnedTrue);
             Assert.True(quitReturnsTrue);
         }
         finally
         {
             NativeMemory.AlignedFree(global);
         }
+    }
+
+    [Fact]
+    public void GroupPipelineConsumerWaitForAndWaitUntilReflectCommitState()
+    {
+        var emptyWaitFor = true;
+        var emptyWaitUntil = true;
+        var readyWaitFor = false;
+        var readyWaitUntil = false;
+
+        CudaCalls.launch(1, 2, () =>
+        {
+            var isProducer = CudaCalls.threadIdx.x == 0;
+            ref var state = ref CudaCalls.shared<CudaPipelineSharedState>("state");
+            if (isProducer)
+            {
+                state = new CudaPipelineSharedState(2);
+            }
+
+            CudaCalls.__syncthreads();
+            var role = isProducer ? pipeline_role.producer : pipeline_role.consumer;
+            var pipe = CudaCalls.make_pipeline(new BlockTestGroup(CudaCalls.blockDim.x), ref state, role);
+
+            if (!isProducer)
+            {
+                emptyWaitFor = pipe.consumer_wait_for(TimeSpan.Zero);
+                emptyWaitUntil = pipe.consumer_wait_until(DateTimeOffset.UtcNow);
+            }
+
+            CudaCalls.__syncthreads();
+            if (isProducer)
+            {
+                pipe.producer_acquire();
+                pipe.producer_commit();
+                pipe.producer_acquire();
+                pipe.producer_commit();
+            }
+
+            CudaCalls.__syncthreads();
+            if (!isProducer)
+            {
+                readyWaitFor = pipe.consumer_wait_for(TimeSpan.FromMilliseconds(50));
+                pipe.consumer_release();
+                readyWaitUntil = pipe.consumer_wait_until(DateTimeOffset.UtcNow.AddMilliseconds(50));
+                pipe.consumer_release();
+            }
+
+            _ = pipe.quit();
+        });
+
+        Assert.False(emptyWaitFor);
+        Assert.False(emptyWaitUntil);
+        Assert.True(readyWaitFor);
+        Assert.True(readyWaitUntil);
     }
 
     [Fact]

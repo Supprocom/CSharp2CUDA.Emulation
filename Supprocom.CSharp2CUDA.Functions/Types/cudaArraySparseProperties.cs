@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cudaArraySparseProperties")]
 [StructLayout(LayoutKind.Sequential)]
-public record struct cudaArraySparseProperties
+public struct cudaArraySparseProperties
 {
     /// <summary>Tile dimensions in elements.</summary>
     public cudaArraySparseTileExtent tileExtent;

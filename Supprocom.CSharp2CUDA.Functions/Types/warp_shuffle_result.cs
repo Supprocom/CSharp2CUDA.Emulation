@@ -14,7 +14,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
     "Usage",
     "CA2225:Operator overloads have named alternates",
     Justification = "CUDA defines only the implicit conversion operator to T; adding an alternate name would invent a non-CUDA public member.")]
-public record struct warp_shuffle_result<T>
+public struct warp_shuffle_result<T>
     where T : unmanaged
 {
     /// <summary>The value received from the source lane, or the caller's own value when <see cref="pred"/> is <see langword="false"/>.</summary>

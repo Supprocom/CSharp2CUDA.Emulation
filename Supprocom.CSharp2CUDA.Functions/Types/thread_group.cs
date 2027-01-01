@@ -12,7 +12,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
     "Usage",
     "CA2225:Operator overloads have named alternates",
     Justification = "The implicit conversion mirrors CUDA's conversion from thread_block to thread_group.")]
-public readonly record struct thread_group : ICooperativeGroup
+public readonly struct thread_group : ICooperativeGroup
 {
     private readonly ThreadBlock? _block;
     private readonly int _startThread;

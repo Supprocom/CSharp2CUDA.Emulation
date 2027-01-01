@@ -149,7 +149,7 @@ public sealed class MBarrierTests
             {
                 var rank = (int)CudaCalls.threadIdx.x;
                 ref var bar = ref CudaCalls.shared<__mbarrier_t>("bar");
-                var values = CudaCalls.sharedArray<int>("values", threads);
+                var values = CudaCalls.sharedArray<int>("values", threads * 2);
                 if (rank == 0)
                 {
                     CudaCalls.__mbarrier_init(ref bar, threads);
@@ -158,23 +158,22 @@ public sealed class MBarrierTests
                 CudaCalls.__syncthreads();
                 for (var phase = 1; phase <= phases; phase++)
                 {
-                    values[rank] = (phase * 1000) + rank;
+                    var offset = (phase & 1) * threads;
+                    values[offset + rank] = (phase * 1000) + rank;
                     var token = CudaCalls.__mbarrier_arrive(ref bar);
-                    while (!CudaCalls.__mbarrier_try_wait(ref bar, token, 0))
+                    while (!CudaCalls.__mbarrier_try_wait(ref bar, token, 25_000_000))
                     {
-                        Thread.Yield();
+                        Thread.SpinWait(1);
                     }
 
                     var expectedBase = phase * 1000;
                     for (var i = 0; i < threads; i++)
                     {
-                        if (values[i] != expectedBase + i)
+                        if (values[offset + i] != expectedBase + i)
                         {
                             mismatch = true;
                         }
                     }
-
-                    CudaCalls.__syncthreads();
                 }
             });
 
@@ -193,7 +192,7 @@ public sealed class MBarrierTests
                 var token = CudaCalls.__mbarrier_arrive(ref bar);
                 while (!CudaCalls.__mbarrier_try_wait(ref bar, token, 1000))
                 {
-                    Thread.Yield();
+                    Thread.SpinWait(1);
                 }
             }));
 

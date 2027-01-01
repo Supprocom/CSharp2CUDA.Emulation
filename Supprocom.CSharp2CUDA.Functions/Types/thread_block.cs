@@ -8,7 +8,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Thread Block Group".</para>
 /// </remarks>
 [CudaName("cooperative_groups::thread_block")]
-public readonly record struct thread_block : ICooperativeGroup
+public readonly struct thread_block : ICooperativeGroup
 {
     private readonly ThreadBlock? _block;
 
@@ -136,7 +136,7 @@ public readonly record struct thread_block : ICooperativeGroup
     /// </remarks>
     [CudaName("cooperative_groups::thread_block::arrival_token")]
     [StructLayout(LayoutKind.Sequential)]
-    public readonly record struct arrival_token
+    public readonly struct arrival_token
     {
         private readonly long _round;
         private readonly int _ownerId;

@@ -12,7 +12,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Coalesced Groups".</para>
 /// </remarks>
 [CudaName("cooperative_groups::coalesced_group")]
-public readonly record struct coalesced_group : ICooperativeGroup
+public readonly struct coalesced_group : ICooperativeGroup
 {
     private readonly ThreadBlock? _block;
     private readonly int _warp;

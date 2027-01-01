@@ -1,12 +1,12 @@
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>What one CUDA thread of a running launch knows about itself.</summary>
-internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, int globalId) : IDisposable
+internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, int globalId)
 {
     [ThreadStatic]
     private static CudaThread? _current;
 
-    private readonly SemaphoreSlim _signal = new(0);
+    private int _signals;
 
     /// <summary>Gets or sets the CUDA thread that the calling thread runs, if it runs one.</summary>
     public static CudaThread? Running
@@ -85,10 +85,17 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, 
         HasPendingGridArrive = false;
     }
 
-    /// <summary>Blocks until <see cref="Signal"/> has been called.</summary>
-    public void Wait() => _signal.Wait();
+    /// <summary>Blocks while holding the runtime lock until <see cref="Signal"/> has been called.</summary>
+    public void WaitLocked()
+    {
+        var gate = Block.Runtime.Gate;
+        while (_signals == 0)
+        {
+            _ = Monitor.Wait(gate);
+        }
 
-    public void Signal() => _signal.Release();
+        _signals--;
+    }
 
-    public void Dispose() => _signal.Dispose();
+    public void Signal() => _signals++;
 }

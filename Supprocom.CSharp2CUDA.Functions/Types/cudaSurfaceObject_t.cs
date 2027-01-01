@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cudaSurfaceObject_t")]
 [StructLayout(LayoutKind.Sequential)]
-public readonly record struct cudaSurfaceObject_t
+public readonly struct cudaSurfaceObject_t
 {
     private readonly ulong _handle;
 

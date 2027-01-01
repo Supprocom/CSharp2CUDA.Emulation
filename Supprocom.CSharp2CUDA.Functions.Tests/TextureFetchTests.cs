@@ -283,8 +283,9 @@ public sealed unsafe class TextureFetchTests
             cudaCreateTextureObject(out var clampTex, in resDesc, in clampDesc);
             try
             {
-                Assert.Equal(1.0f, tex1Dfetch<float>(clampTex, -5));
-                Assert.Equal(8.0f, tex1Dfetch<float>(clampTex, 9));
+                Assert.Equal(2.0f, tex1Dfetch<float>(clampTex, 1));
+                Assert.Equal(0.0f, tex1Dfetch<float>(clampTex, -5));
+                Assert.Equal(0.0f, tex1Dfetch<float>(clampTex, 9));
             }
             finally
             {
@@ -298,6 +299,14 @@ public sealed unsafe class TextureFetchTests
         {
             Assert.Equal(0.0f, tex1Dfetch<float>(tex, -1));
             Assert.Equal(0.0f, tex1Dfetch<float>(tex, 4));
+        });
+
+        var arrayClampDesc = new cudaTextureDesc();
+        arrayClampDesc.addressMode[0] = cudaTextureAddressMode.cudaAddressModeClamp;
+        WithArray1D(data, arrayClampDesc, tex =>
+        {
+            Assert.Equal(1.0f, tex1Dfetch<float>(tex, -5));
+            Assert.Equal(8.0f, tex1Dfetch<float>(tex, 9));
         });
     }
 

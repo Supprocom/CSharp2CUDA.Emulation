@@ -14,7 +14,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
     "Usage",
     "CA2225:Operator overloads have named alternates",
     Justification = "CUDA defines only the constructors and operators; adding alternate names would invent non-CUDA public members.")]
-public readonly record struct Fp8E8M0x2
+public readonly struct Fp8E8M0x2
 {
     internal readonly ushort _bits;
 

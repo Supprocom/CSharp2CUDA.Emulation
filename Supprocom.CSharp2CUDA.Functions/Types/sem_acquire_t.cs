@@ -6,4 +6,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::ptx::sem_acquire_t</c>; PTX ISA 9.5.</para>
 /// </remarks>
 [CudaName("cuda::ptx::sem_acquire_t")]
-public readonly record struct sem_acquire_t;
+public readonly struct sem_acquire_t
+{
+}

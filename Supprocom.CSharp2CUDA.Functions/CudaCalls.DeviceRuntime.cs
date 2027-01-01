@@ -52,14 +52,6 @@ public static partial class CudaCalls
     [CudaName("cudaEventInterprocess")]
     public const uint cudaEventInterprocess = DeviceRuntime.EventInterprocessFlag;
 
-    /// <summary>Cache preference constant indicating no shared memory/L1 preference.</summary>
-    /// <remarks>
-    /// <para>Result: exact CUDA constant value <c>0</c>.</para>
-    /// <para>Source: CUDA Runtime API 13.5, "Data types used by CUDA Runtime".</para>
-    /// </remarks>
-    [CudaName("cudaFuncCachePreferNone")]
-    public const int cudaFuncCachePreferNone = DeviceRuntime.FuncCachePreferNone;
-
     /// <summary>Handle representing the legacy default stream.</summary>
     /// <remarks>
     /// <para>Result: exact opaque stream handle.</para>
@@ -155,7 +147,7 @@ public static partial class CudaCalls
 
     /// <summary>Queries a device attribute value for device ordinal 0.</summary>
     /// <param name="value">Receives the attribute value, or 0 on error.</param>
-    /// <param name="attr">Numeric <c>cudaDeviceAttr</c> identifier.</param>
+    /// <param name="attr">The <see cref="cudaDeviceAttr"/> identifier to query.</param>
     /// <param name="device">Device ordinal; only 0 is valid.</param>
     /// <returns>0 on success, 101 for invalid device, or 1 for unsupported attribute.</returns>
     /// <remarks>
@@ -163,49 +155,51 @@ public static partial class CudaCalls
     /// <para>Source: CUDA Runtime API 13.5, "Device Management", <c>cudaDeviceGetAttribute</c>.</para>
     /// </remarks>
     [CudaName("cudaDeviceGetAttribute")]
-    public static int cudaDeviceGetAttribute(out int value, int attr, int device)
-    {
-        if (device != 0)
-        {
-            value = 0;
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidDevice);
-        }
+    public static int cudaDeviceGetAttribute(out int value, cudaDeviceAttr attr, int device) =>
+        DeviceRuntime.GetDeviceAttribute(out value, attr, device);
 
-        if (!DeviceRuntime.TryGetDeviceAttribute(attr, out value))
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidValue);
-        }
-
-        return (int)cudaError_t.cudaSuccess;
-    }
-
-    /// <summary>Returns the device cache configuration (<c>cudaFuncCachePreferNone</c>).</summary>
-    /// <param name="pCacheConfig">Receives 0.</param>
+    /// <summary>Returns the device cache configuration (<see cref="cudaFuncCache.cudaFuncCachePreferNone"/>).</summary>
+    /// <param name="pCacheConfig">Receives <see cref="cudaFuncCache.cudaFuncCachePreferNone"/>.</param>
     /// <returns>Always 0 (<c>cudaSuccess</c>).</returns>
     /// <remarks>
-    /// <para>Result: always writes 0.</para>
+    /// <para>Result: always writes <see cref="cudaFuncCache.cudaFuncCachePreferNone"/>.</para>
     /// <para>Source: CUDA Runtime API 13.5, "Device Management", <c>cudaDeviceGetCacheConfig</c>.</para>
     /// </remarks>
     [CudaName("cudaDeviceGetCacheConfig")]
-    public static int cudaDeviceGetCacheConfig(out int pCacheConfig)
+    public static int cudaDeviceGetCacheConfig(out cudaFuncCache pCacheConfig)
     {
-        pCacheConfig = DeviceRuntime.FuncCachePreferNone;
+        pCacheConfig = cudaFuncCache.cudaFuncCachePreferNone;
         return (int)cudaError_t.cudaSuccess;
     }
 
     /// <summary>Queries a device runtime limit value.</summary>
     /// <param name="pValue">Receives the limit value, or 0 on error.</param>
-    /// <param name="limit">Numeric <c>cudaLimit</c> identifier.</param>
+    /// <param name="limit">The <see cref="cudaLimit"/> identifier to query.</param>
     /// <returns>0 on success, or 215 (<c>cudaErrorUnsupportedLimit</c>) for other limits.</returns>
     /// <remarks>
-    /// <para>Result: reports PrintfFifoSize (1048576), MallocHeapSize (<see cref="deviceHeapBytes"/>), and DevRuntimePendingLaunchCount (2048).</para>
+    /// <para>Result: reports PrintfFifoSize (1048576), MallocHeapSize (default 8388608, configurable via <see cref="cudaDeviceSetLimit"/>), and DevRuntimePendingLaunchCount (2048).</para>
     /// <para>Source: CUDA Runtime API 13.5, "Device Management", <c>cudaDeviceGetLimit</c>.</para>
     /// </remarks>
     [CudaName("cudaDeviceGetLimit")]
-    public static int cudaDeviceGetLimit(out nuint pValue, int limit) =>
-        DeviceRuntime.TryGetDeviceLimit(limit, out pValue)
-            ? (int)cudaError_t.cudaSuccess
-            : DeviceRuntime.RecordError((int)cudaError_t.cudaErrorUnsupportedLimit);
+    public static int cudaDeviceGetLimit(out nuint pValue, cudaLimit limit) =>
+        DeviceRuntime.GetDeviceLimit(out pValue, limit);
+
+    /// <summary>Sets a device runtime resource limit.</summary>
+    /// <param name="limit">The <see cref="cudaLimit"/> identifier to configure.</param>
+    /// <param name="value">The requested limit value in bytes.</param>
+    /// <returns>0 on success, 1 (<c>cudaErrorInvalidValue</c>) if <paramref name="value"/> exceeds <see cref="long.MaxValue"/>, or 215 (<c>cudaErrorUnsupportedLimit</c>) for unsupported limits.</returns>
+    /// <remarks>
+    /// <para>
+    /// Supports <see cref="cudaLimit.cudaLimitMallocHeapSize"/> (default 8388608 bytes). Changing the device heap
+    /// limit discards the current heap immediately, invalidating all live heap pointers; the next allocation
+    /// reserves a new native block of the configured size.
+    /// </para>
+    /// <para>Result: exact limit update for <see cref="cudaLimit.cudaLimitMallocHeapSize"/>; returns <see cref="cudaError_t.cudaErrorUnsupportedLimit"/> for other limits.</para>
+    /// <para>Source: CUDA Runtime API 13.5, "Device Management", <c>cudaDeviceSetLimit</c>.</para>
+    /// </remarks>
+    [CudaName("cudaDeviceSetLimit")]
+    public static int cudaDeviceSetLimit(cudaLimit limit, nuint value) =>
+        DeviceRuntime.SetDeviceLimit(limit, value);
 
     /// <summary>Returns the calling thread's last error and resets it to 0.</summary>
     /// <returns>The calling thread's last <see cref="cudaError_t"/> code as <see cref="int"/>.</returns>

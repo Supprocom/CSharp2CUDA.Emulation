@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("__nv_fp6x4_e3m2")]
 [StructLayout(LayoutKind.Sequential, Size = 4)]
-public readonly record struct Fp6E3M2x4
+public readonly struct Fp6E3M2x4
 {
     internal readonly uint _bits;
 

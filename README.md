@@ -56,8 +56,31 @@ If every thread of a block waits and none can go on, the launch ends with an exc
 | Math, `double` and `float` | `sqrt`, `fma`, `exp`, `pow`, `sin`, `erfinv`, `tgamma`, `normcdf`, `cyl_bessel_i0`, `rsqrtf` |
 | Types | `float4`, `make_int2`, `dim3`, with CUDA's size and alignment |
 | Threads | `threadIdx`, `__syncthreads`, shared memory, `__shfl_sync`, `__ballot_sync`, `__match_all_sync`, `__reduce_add_sync` |
+| Loads, stores and atomics with a cache hint or scope | `__ldg`, `__ldcg`, `__stcg`, `__nv_atomic_add` |
+| Small and large number formats | `__half2float`, `__hadd`, `__float2bfloat16`, `Fp8E4M3`, `__float128` |
+| Complex numbers | `cuCadd`, `cuCaddf`, `CudaComplexFloat`, `conj`, `polar` |
+| Textures and surfaces | `tex2D`, `tex2DLod`, `surf2Dwrite` |
+| Clusters, groups and matrix tiles | `this_cluster`, `this_grid`, `tiled_partition`, `wmma.mma_sync` |
+| Calls from inside a kernel | `printf`, `assert`, `__trap`, `malloc`, `cudaLaunchDevice` |
+| Barriers, pipelines and tensor copies | `CudaBarrier`, `CudaPipeline`, `__mbarrier_try_wait`, `cuTensorMapEncodeTiled` |
 
 Every function's comment says what it returns and which document or source it follows.
+
+## CUDA's type names
+
+C# can't export type aliases from a library. To use CUDA's names, add the lines you need:
+
+```csharp
+global using cuComplex = Supprocom.CSharp2CUDA.Functions.float2;
+global using cuFloatComplex = Supprocom.CSharp2CUDA.Functions.float2;
+global using cuDoubleComplex = Supprocom.CSharp2CUDA.Functions.double2;
+global using __half = System.Half;
+global using __half2 = Supprocom.CSharp2CUDA.Functions.Half2;
+global using __nv_bfloat16 = Supprocom.CSharp2CUDA.Functions.BFloat16;
+global using __nv_bfloat162 = Supprocom.CSharp2CUDA.Functions.BFloat16x2;
+```
+
+Casts to and from `Half` follow .NET's rules. For CUDA's conversions, use functions such as `__half2int_rz` and `__float2half_rn`.
 
 ## Exact, or within CUDA's documented error
 

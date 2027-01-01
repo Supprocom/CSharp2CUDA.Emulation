@@ -6,4 +6,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::ptx::scope_cluster_t</c>; PTX ISA 9.5.</para>
 /// </remarks>
 [CudaName("cuda::ptx::scope_cluster_t")]
-public readonly record struct scope_cluster_t;
+public readonly struct scope_cluster_t
+{
+}

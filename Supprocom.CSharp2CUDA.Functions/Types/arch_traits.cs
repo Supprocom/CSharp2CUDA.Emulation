@@ -6,11 +6,11 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <remarks>
 /// <para>Use <c>new arch_traits()</c> or <see cref="CudaCalls.current_arch_traits"/> to obtain the compute capability 9.0 values; <c>default(arch_traits)</c> leaves all fields zero or <see langword="false"/>.</para>
 /// <para>Result: exact for compute capability 9.0 (<c>sm_90</c>).</para>
-/// <para>Source: CUDA C++ Programming Guide, Compute Capabilities (<c>sm_90</c>), Hopper Tuning Guide, Cooperative Groups, and libcu++ <c>cuda::arch_traits</c>.</para>
+/// <para>Source: CUDA C++ Programming Guide, Compute Capabilities (<c>sm_90</c>), Cooperative Groups, and libcu++ <c>cuda::arch_traits</c>.</para>
 /// </remarks>
 [CudaName("cuda::arch_traits")]
 [StructLayout(LayoutKind.Sequential)]
-public readonly record struct arch_traits
+public readonly struct arch_traits
 {
     private const int
         Sm90MaxThreadsPerBlock = 1024,
@@ -27,9 +27,7 @@ public readonly record struct arch_traits
         Sm90TotalConstantMemory = 65536,
         Sm90WarpSize = 32,
         Sm90ComputeCapabilityMajor = 9,
-        Sm90ComputeCapabilityMinor = 0,
-        Sm90MaxClusterSize = 8,
-        Sm90MaxNonPortableClusterSize = 16;
+        Sm90ComputeCapabilityMinor = 0;
 
     /// <summary>Maximum number of threads allowed in a thread block (1024).</summary>
     /// <remarks>
@@ -159,28 +157,13 @@ public readonly record struct arch_traits
     [CudaName("cluster_supported")]
     public readonly bool cluster_supported;
 
-    /// <summary>Maximum portable thread block cluster size (8).</summary>
-    /// <remarks>
-    /// <para>Result: exact for <c>sm_90</c>.</para>
-    /// <para>Source: Hopper Tuning Guide; CUDA C++ Programming Guide, Thread Block Clusters.</para>
-    /// </remarks>
-    [CudaName("max_cluster_size")]
-    public readonly int max_cluster_size;
-
-    /// <summary>Maximum opt-in non-portable thread block cluster size (16).</summary>
-    /// <remarks>
-    /// <para>Result: exact for <c>sm_90</c>.</para>
-    /// <para>Source: Hopper Tuning Guide; CUDA C++ Programming Guide, Thread Block Clusters.</para>
-    /// </remarks>
-    [CudaName("max_non_portable_cluster_size")]
-    public readonly int max_non_portable_cluster_size;
-
     /// <summary>Whether hardware warp reduction instructions (<c>redux.sync</c>) are supported (<see langword="true"/> on <c>sm_90</c>).</summary>
     /// <remarks>
+    /// <para>Carries <c>[CudaName("redux_intrinisic")]</c> to match libcu++'s documented field spelling (<c>redux_intrinisic</c>).</para>
     /// <para>Result: exact for <c>sm_90</c>.</para>
-    /// <para>Source: CUDA C++ Programming Guide, Cooperative Groups; libcu++ <c>cuda::arch_traits</c>.</para>
+    /// <para>Source: CUDA C++ Programming Guide, Cooperative Groups; libcu++ <c>cuda::arch_traits</c> (<c>redux_intrinisic</c>).</para>
     /// </remarks>
-    [CudaName("redux_intrinsic")]
+    [CudaName("redux_intrinisic")]
     public readonly bool redux_intrinsic;
 
     /// <summary>Whether hardware asynchronous copy instructions (<c>cp.async</c>) are supported (<see langword="true"/> on <c>sm_90</c>).</summary>
@@ -202,7 +185,7 @@ public readonly record struct arch_traits
     /// <summary>Initializes an instance with compute capability 9.0 (<c>sm_90</c>) trait values.</summary>
     /// <remarks>
     /// <para>Result: exact for <c>sm_90</c>.</para>
-    /// <para>Source: CUDA C++ Programming Guide, Compute Capabilities (<c>sm_90</c>); Hopper Tuning Guide.</para>
+    /// <para>Source: CUDA C++ Programming Guide, Compute Capabilities (<c>sm_90</c>).</para>
     /// </remarks>
     public arch_traits()
     {
@@ -222,8 +205,6 @@ public readonly record struct arch_traits
         compute_capability_major = Sm90ComputeCapabilityMajor;
         compute_capability_minor = Sm90ComputeCapabilityMinor;
         cluster_supported = true;
-        max_cluster_size = Sm90MaxClusterSize;
-        max_non_portable_cluster_size = Sm90MaxNonPortableClusterSize;
         redux_intrinsic = true;
         cp_async_supported = true;
         tma_supported = true;
