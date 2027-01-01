@@ -85,6 +85,7 @@ public static partial class CudaCalls
     /// <summary>Returns the principal complex natural logarithm of a <c>cuda::std::complex&lt;float&gt;</c> value.</summary>
     /// <remarks>
     /// <para>Result: branch cuts and special values per C23 Annex G.6.4.2 using CORE-MATH <c>hypotf</c>/<c>logf</c>/<c>atan2f</c> (denormals kept).</para>
+    /// <para>Where <c>|value|</c> is close to 1, the real part has an absolute error of about 2<sup>-24</sup>, not a relative one.</para>
     /// <para>Source: ISO C++20 [complex.transcendentals]; C23 Annex G.6.4.2; CORE-MATH <c>441f0ee</c>.</para>
     /// </remarks>
     [CudaName("cuda::std::log")]
@@ -93,6 +94,7 @@ public static partial class CudaCalls
     /// <summary>Returns the principal complex base-10 logarithm of a <c>cuda::std::complex&lt;float&gt;</c> value.</summary>
     /// <remarks>
     /// <para>Result: computed as <c>log(value) / log(10)</c> using CORE-MATH (denormals kept).</para>
+    /// <para>Where <c>|value|</c> is close to 1, the real part has an absolute error of about 2<sup>-24</sup>, not a relative one.</para>
     /// <para>Source: ISO C++20 [complex.transcendentals]; LLVM <c>libc++</c> <c>6890ab8</c> (Apache-2.0 WITH LLVM-exception); CORE-MATH <c>441f0ee</c>.</para>
     /// </remarks>
     [CudaName("cuda::std::log10")]
@@ -312,6 +314,7 @@ public static partial class CudaCalls
     /// <summary>Returns the principal complex natural logarithm of a <c>cuda::std::complex&lt;double&gt;</c> value.</summary>
     /// <remarks>
     /// <para>Result: branch cuts and special values per C23 Annex G.6.4.2 using CORE-MATH <c>hypot</c>/<c>log</c>/<c>atan2</c>.</para>
+    /// <para>Where <c>|value|</c> is close to 1, the real part has an absolute error of about 2<sup>-53</sup>, not a relative one.</para>
     /// <para>Source: ISO C++20 [complex.transcendentals]; C23 Annex G.6.4.2; CORE-MATH <c>441f0ee</c>.</para>
     /// </remarks>
     [CudaName("cuda::std::log")]
@@ -320,6 +323,7 @@ public static partial class CudaCalls
     /// <summary>Returns the principal complex base-10 logarithm of a <c>cuda::std::complex&lt;double&gt;</c> value.</summary>
     /// <remarks>
     /// <para>Result: computed as <c>log(value) / log(10)</c> using CORE-MATH.</para>
+    /// <para>Where <c>|value|</c> is close to 1, the real part has an absolute error of about 2<sup>-53</sup>, not a relative one.</para>
     /// <para>Source: ISO C++20 [complex.transcendentals]; LLVM <c>libc++</c> <c>6890ab8</c> (Apache-2.0 WITH LLVM-exception); CORE-MATH <c>441f0ee</c>.</para>
     /// </remarks>
     [CudaName("cuda::std::log10")]
