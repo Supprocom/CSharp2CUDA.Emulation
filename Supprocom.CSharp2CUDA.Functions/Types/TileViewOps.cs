@@ -68,13 +68,32 @@ internal static class TileViewOps
         return result;
     }
 
-    internal static bool TryLinearInBounds(
+    // The place in memory of every element of the tile; -1 where it lies outside the extents.
+    internal static int[] Places<T, TTile>(in tensor_span<T> span, ulong[] chunkStrides, uint[] idx, bool masked)
+        where T : unmanaged
+        where TTile : struct, IShape
+    {
+        var dims = TileShape.Dims<TTile>();
+        var bases = ValidateChunkBases(span.Extents, dims, chunkStrides, idx, masked);
+        var extStrides = ExtentStrides(span.Extents);
+        var places = new int[TileShape.Count<TTile>()];
+        var local = new int[dims.Length];
+        var dataLength = span.Data.Length;
+        for (var i = 0; i < places.Length; i++)
+        {
+            TileShape.Unravel(i, dims, local);
+            places[i] = LinearInBounds(span.Extents, extStrides, bases, local, dataLength);
+        }
+
+        return places;
+    }
+
+    private static int LinearInBounds(
         in extents extents,
         ulong[] extStrides,
         int[] bases,
         int[] local,
-        int dataLength,
-        out int linear)
+        int dataLength)
     {
         var acc = 0UL;
         for (var k = 0; k < bases.Length; k++)
@@ -82,8 +101,7 @@ internal static class TileViewOps
             var coord = (ulong)bases[k] + (ulong)local[k];
             if (coord >= extents[k])
             {
-                linear = 0;
-                return false;
+                return -1;
             }
 
             acc += coord * extStrides[k];
@@ -94,8 +112,54 @@ internal static class TileViewOps
             throw new ArgumentOutOfRangeException(nameof(bases), acc, "Computed element offset exceeds backing memory.");
         }
 
-        linear = (int)acc;
-        return true;
+        return (int)acc;
+    }
+
+    // A null order is a plain read or write.
+    internal static tile<T, TTile> Load<T, TTile>(in tensor_span<T> span, int[] places, T padValue, memory_order? order)
+        where T : unmanaged
+        where TTile : struct, IShape
+    {
+        var result = new T[places.Length];
+        var memory = span.Data.Span;
+        for (var i = 0; i < places.Length; i++)
+        {
+            var place = places[i];
+            if (place < 0)
+            {
+                result[i] = padValue;
+            }
+            else
+            {
+                result[i] = order is { } mode ? TileAtomics.AtomicRead(ref memory[place], mode) : memory[place];
+            }
+        }
+
+        return new tile<T, TTile>(result);
+    }
+
+    internal static void Store<T, TTile>(in tensor_span<T> span, int[] places, in tile<T, TTile> value, memory_order? order)
+        where T : unmanaged
+        where TTile : struct, IShape
+    {
+        var memory = span.Data.Span;
+        for (var i = 0; i < places.Length; i++)
+        {
+            var place = places[i];
+            if (place < 0)
+            {
+                continue;
+            }
+
+            if (order is { } mode)
+            {
+                TileAtomics.AtomicWrite(ref memory[place], value[i], mode);
+            }
+            else
+            {
+                memory[place] = value[i];
+            }
+        }
     }
 
     internal static tile<T, TTile> LoadChunk<T, TTile>(
@@ -106,31 +170,8 @@ internal static class TileViewOps
         bool hasPad,
         T pad)
         where T : unmanaged
-        where TTile : struct, IShape
-    {
-        var dims = TileShape.Dims<TTile>();
-        var bases = ValidateChunkBases(span.Extents, dims, chunkStrides, idx, masked);
-        var extStrides = ExtentStrides(span.Extents);
-        var count = TileShape.Count<TTile>();
-        var result = new T[count];
-        var local = new int[dims.Length];
-        var memory = span.Data.Span;
-        var padValue = masked ? ResolvePad(hasPad, pad) : TileArithmetic.ZeroUnchecked<T>();
-        for (var i = 0; i < count; i++)
-        {
-            TileShape.Unravel(i, dims, local);
-            if (TryLinearInBounds(span.Extents, extStrides, bases, local, memory.Length, out var linear))
-            {
-                result[i] = memory[linear];
-            }
-            else
-            {
-                result[i] = padValue;
-            }
-        }
-
-        return new tile<T, TTile>(result);
-    }
+        where TTile : struct, IShape =>
+        Load<T, TTile>(span, Places<T, TTile>(span, chunkStrides, idx, masked), PadValue(masked, hasPad, pad), null);
 
     internal static void StoreChunk<T, TTile>(
         in tensor_span<T> span,
@@ -139,23 +180,8 @@ internal static class TileViewOps
         uint[] idx,
         bool masked)
         where T : unmanaged
-        where TTile : struct, IShape
-    {
-        var dims = TileShape.Dims<TTile>();
-        var bases = ValidateChunkBases(span.Extents, dims, chunkStrides, idx, masked);
-        var extStrides = ExtentStrides(span.Extents);
-        var count = TileShape.Count<TTile>();
-        var local = new int[dims.Length];
-        var memory = span.Data.Span;
-        for (var i = 0; i < count; i++)
-        {
-            TileShape.Unravel(i, dims, local);
-            if (TryLinearInBounds(span.Extents, extStrides, bases, local, memory.Length, out var linear))
-            {
-                memory[linear] = value[i];
-            }
-        }
-    }
+        where TTile : struct, IShape =>
+        Store(span, Places<T, TTile>(span, chunkStrides, idx, masked), value, null);
 
     internal static tile<T, TTile> AtomicLoadChunk<T, TTile>(
         in tensor_span<T> span,
@@ -170,28 +196,7 @@ internal static class TileViewOps
         where TTile : struct, IShape
     {
         TileAtomics.ValidateLoadMode(order, scope);
-        var dims = TileShape.Dims<TTile>();
-        var bases = ValidateChunkBases(span.Extents, dims, chunkStrides, idx, masked);
-        var extStrides = ExtentStrides(span.Extents);
-        var count = TileShape.Count<TTile>();
-        var result = new T[count];
-        var local = new int[dims.Length];
-        var memory = span.Data.Span;
-        var padValue = masked ? ResolvePad(hasPad, pad) : TileArithmetic.ZeroUnchecked<T>();
-        for (var i = 0; i < count; i++)
-        {
-            TileShape.Unravel(i, dims, local);
-            if (TryLinearInBounds(span.Extents, extStrides, bases, local, memory.Length, out var linear))
-            {
-                result[i] = TileAtomics.AtomicRead(ref memory[linear], order);
-            }
-            else
-            {
-                result[i] = padValue;
-            }
-        }
-
-        return new tile<T, TTile>(result);
+        return Load<T, TTile>(span, Places<T, TTile>(span, chunkStrides, idx, masked), PadValue(masked, hasPad, pad), order);
     }
 
     internal static void AtomicStoreChunk<T, TTile>(
@@ -206,20 +211,7 @@ internal static class TileViewOps
         where TTile : struct, IShape
     {
         TileAtomics.ValidateStoreMode(order, scope);
-        var dims = TileShape.Dims<TTile>();
-        var bases = ValidateChunkBases(span.Extents, dims, chunkStrides, idx, masked);
-        var extStrides = ExtentStrides(span.Extents);
-        var count = TileShape.Count<TTile>();
-        var local = new int[dims.Length];
-        var memory = span.Data.Span;
-        for (var i = 0; i < count; i++)
-        {
-            TileShape.Unravel(i, dims, local);
-            if (TryLinearInBounds(span.Extents, extStrides, bases, local, memory.Length, out var linear))
-            {
-                TileAtomics.AtomicWrite(ref memory[linear], value[i], order);
-            }
-        }
+        Store(span, Places<T, TTile>(span, chunkStrides, idx, masked), value, order);
     }
 
     internal static void AtomicReduceChunk<T, TTile>(
@@ -235,22 +227,24 @@ internal static class TileViewOps
         where TTile : struct, IShape
     {
         TileAtomics.ValidateReductionMode(order, scope);
-        var dims = TileShape.Dims<TTile>();
-        var bases = ValidateChunkBases(span.Extents, dims, chunkStrides, idx, masked);
-        var extStrides = ExtentStrides(span.Extents);
-        var count = TileShape.Count<TTile>();
-        var local = new int[dims.Length];
+        var places = Places<T, TTile>(span, chunkStrides, idx, masked);
         var memory = span.Data.Span;
-        for (var i = 0; i < count; i++)
+        for (var i = 0; i < places.Length; i++)
         {
-            TileShape.Unravel(i, dims, local);
-            if (TryLinearInBounds(span.Extents, extStrides, bases, local, memory.Length, out var linear))
+            if (places[i] >= 0)
             {
-                TileAtomics.Update(ref memory[linear], value[i], opKind);
+                TileAtomics.Update(ref memory[places[i]], value[i], opKind);
             }
         }
     }
 
-    internal static T ResolvePad<T>(bool hasPad, T pad) =>
-        hasPad ? pad : TileArithmetic.Zero<T>();
+    internal static T PadValue<T>(bool masked, bool hasPad, T pad)
+    {
+        if (!masked)
+        {
+            return TileArithmetic.ZeroUnchecked<T>();
+        }
+
+        return hasPad ? pad : TileArithmetic.Zero<T>();
+    }
 }

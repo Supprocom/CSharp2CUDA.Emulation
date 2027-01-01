@@ -52,118 +52,98 @@ public readonly struct gather_scatter_view<T, TTile>
     [CudaName("load")]
     public tile<T, TTile> load<TG>(in tile<int, TG> gatherIndices, params int[] scalarIndices)
         where TG : struct, IShape =>
-        LoadCore(gatherIndices, scalarIndices, masked: false, atomic: false, memory_order.relaxed, thread_scope.device);
+        LoadCore(gatherIndices, scalarIndices, masked: false, order: null, thread_scope.device);
 
     /// <summary>Loads elements with masking: <c>g(j) &gt;= e_dim</c> yields the padding value.</summary>
     [CudaName("load_masked")]
     public tile<T, TTile> load_masked<TG>(in tile<int, TG> gatherIndices, params int[] scalarIndices)
         where TG : struct, IShape =>
-        LoadCore(gatherIndices, scalarIndices, masked: true, atomic: false, memory_order.relaxed, thread_scope.device);
+        LoadCore(gatherIndices, scalarIndices, masked: true, order: null, thread_scope.device);
 
     /// <summary>Stores elements using scatter indices along the view axis and scalar starts along all other axes.</summary>
     [CudaName("store")]
     public void store<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, params int[] scalarIndices)
         where TG : struct, IShape =>
-        StoreCore(value, gatherIndices, scalarIndices, masked: false, atomic: false, memory_order.relaxed, thread_scope.device);
+        StoreCore(value, gatherIndices, scalarIndices, masked: false, order: null, thread_scope.device);
 
     /// <summary>Stores elements with masking: <c>g(j) &gt;= e_dim</c> is skipped.</summary>
     [CudaName("store_masked")]
     public void store_masked<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, params int[] scalarIndices)
         where TG : struct, IShape =>
-        StoreCore(value, gatherIndices, scalarIndices, masked: true, atomic: false, memory_order.relaxed, thread_scope.device);
+        StoreCore(value, gatherIndices, scalarIndices, masked: true, order: null, thread_scope.device);
 
     /// <summary>Atomically loads elements. The thread scope is the default one, system.</summary>
     /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load</c>.</para></remarks>
     [CudaName("atomic_load")]
     public tile<T, TTile> atomic_load<TG>(in tile<int, TG> gatherIndices, memory_order order, params int[] scalarIndices)
         where TG : struct, IShape =>
-        LoadCore(gatherIndices, scalarIndices, masked: false, atomic: true, order, thread_scope.system);
+        LoadCore(gatherIndices, scalarIndices, masked: false, order, thread_scope.system);
 
     /// <summary>Atomically loads elements.</summary>
     /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load</c>.</para></remarks>
     [CudaName("atomic_load")]
     public tile<T, TTile> atomic_load<TG>(in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>
-        LoadCore(gatherIndices, scalarIndices, masked: false, atomic: true, order, scope);
+        LoadCore(gatherIndices, scalarIndices, masked: false, order, scope);
 
     /// <summary>Atomically loads elements with masking. The thread scope is the default one, system.</summary>
     /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load_masked</c>.</para></remarks>
     [CudaName("atomic_load_masked")]
     public tile<T, TTile> atomic_load_masked<TG>(in tile<int, TG> gatherIndices, memory_order order, params int[] scalarIndices)
         where TG : struct, IShape =>
-        LoadCore(gatherIndices, scalarIndices, masked: true, atomic: true, order, thread_scope.system);
+        LoadCore(gatherIndices, scalarIndices, masked: true, order, thread_scope.system);
 
     /// <summary>Atomically loads elements with masking.</summary>
     /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load_masked</c>.</para></remarks>
     [CudaName("atomic_load_masked")]
     public tile<T, TTile> atomic_load_masked<TG>(in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>
-        LoadCore(gatherIndices, scalarIndices, masked: true, atomic: true, order, scope);
+        LoadCore(gatherIndices, scalarIndices, masked: true, order, scope);
 
     /// <summary>Atomically stores elements. The thread scope is the default one, system.</summary>
     /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store</c>.</para></remarks>
     [CudaName("atomic_store")]
     public void atomic_store<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, params int[] scalarIndices)
         where TG : struct, IShape =>
-        StoreCore(value, gatherIndices, scalarIndices, masked: false, atomic: true, order, thread_scope.system);
+        StoreCore(value, gatherIndices, scalarIndices, masked: false, order, thread_scope.system);
 
     /// <summary>Atomically stores elements.</summary>
     /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store</c>.</para></remarks>
     [CudaName("atomic_store")]
     public void atomic_store<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>
-        StoreCore(value, gatherIndices, scalarIndices, masked: false, atomic: true, order, scope);
+        StoreCore(value, gatherIndices, scalarIndices, masked: false, order, scope);
 
     /// <summary>Atomically stores elements with masking. The thread scope is the default one, system.</summary>
     /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store_masked</c>.</para></remarks>
     [CudaName("atomic_store_masked")]
     public void atomic_store_masked<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, params int[] scalarIndices)
         where TG : struct, IShape =>
-        StoreCore(value, gatherIndices, scalarIndices, masked: true, atomic: true, order, thread_scope.system);
+        StoreCore(value, gatherIndices, scalarIndices, masked: true, order, thread_scope.system);
 
     /// <summary>Atomically stores elements with masking.</summary>
     /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store_masked</c>.</para></remarks>
     [CudaName("atomic_store_masked")]
     public void atomic_store_masked<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>
-        StoreCore(value, gatherIndices, scalarIndices, masked: true, atomic: true, order, scope);
+        StoreCore(value, gatherIndices, scalarIndices, masked: true, order, scope);
 
     private tile<T, TTile> LoadCore<TG>(
         in tile<int, TG> gatherIndices,
         int[] scalarIndices,
         bool masked,
-        bool atomic,
-        memory_order order,
+        memory_order? order,
         thread_scope scope)
         where TG : struct, IShape
     {
-        if (atomic)
+        if (order is { } mode)
         {
-            TileAtomics.ValidateLoadMode(order, scope);
+            TileAtomics.ValidateLoadMode(mode, scope);
         }
 
-        var dims = TileShape.Dims<TTile>();
-        var bases = ValidateIndices<TG>(dims, gatherIndices, scalarIndices);
-        var extStrides = TileViewOps.ExtentStrides(_span.Extents);
-        var count = TileShape.Count<TTile>();
-        var result = new T[count];
-        var local = new int[dims.Length];
-        var memory = _span.Data.Span;
-        var padValue = masked ? TileViewOps.ResolvePad(_hasPad, _pad) : TileArithmetic.ZeroUnchecked<T>();
-        for (var i = 0; i < count; i++)
-        {
-            TileShape.Unravel(i, dims, local);
-            if (TryResolveLinear(gatherIndices, bases, local, extStrides, memory.Length, masked, out var linear))
-            {
-                result[i] = atomic ? TileAtomics.AtomicRead(ref memory[linear], order) : memory[linear];
-            }
-            else
-            {
-                result[i] = padValue;
-            }
-        }
-
-        return new tile<T, TTile>(result);
+        var bases = ValidateIndices<TG>(TileShape.Dims<TTile>(), gatherIndices, scalarIndices);
+        var padValue = TileViewOps.PadValue(masked, _hasPad, _pad);
+        return TileViewOps.Load<T, TTile>(_span, Places(gatherIndices, bases, masked), padValue, order);
     }
 
     private void StoreCore<TG>(
@@ -171,37 +151,35 @@ public readonly struct gather_scatter_view<T, TTile>
         in tile<int, TG> gatherIndices,
         int[] scalarIndices,
         bool masked,
-        bool atomic,
-        memory_order order,
+        memory_order? order,
         thread_scope scope)
         where TG : struct, IShape
     {
-        if (atomic)
+        if (order is { } mode)
         {
-            TileAtomics.ValidateStoreMode(order, scope);
+            TileAtomics.ValidateStoreMode(mode, scope);
         }
 
+        var bases = ValidateIndices<TG>(TileShape.Dims<TTile>(), gatherIndices, scalarIndices);
+        TileViewOps.Store(_span, Places(gatherIndices, bases, masked), value, order);
+    }
+
+    // The place in memory of every element of the tile; -1 where a masked coordinate lies outside the extents.
+    private int[] Places<TG>(in tile<int, TG> gatherIndices, int[] bases, bool masked)
+        where TG : struct, IShape
+    {
         var dims = TileShape.Dims<TTile>();
-        var bases = ValidateIndices<TG>(dims, gatherIndices, scalarIndices);
         var extStrides = TileViewOps.ExtentStrides(_span.Extents);
-        var count = TileShape.Count<TTile>();
+        var places = new int[TileShape.Count<TTile>()];
         var local = new int[dims.Length];
-        var memory = _span.Data.Span;
-        for (var i = 0; i < count; i++)
+        var dataLength = _span.Data.Length;
+        for (var i = 0; i < places.Length; i++)
         {
             TileShape.Unravel(i, dims, local);
-            if (TryResolveLinear(gatherIndices, bases, local, extStrides, memory.Length, masked, out var linear))
-            {
-                if (atomic)
-                {
-                    TileAtomics.AtomicWrite(ref memory[linear], value[i], order);
-                }
-                else
-                {
-                    memory[linear] = value[i];
-                }
-            }
+            places[i] = ResolveLinear(gatherIndices, bases, local, extStrides, dataLength, masked);
         }
+
+        return places;
     }
 
     private int[] ValidateIndices<TG>(int[] dims, in tile<int, TG> gatherIndices, int[] scalarIndices)
@@ -239,14 +217,13 @@ public readonly struct gather_scatter_view<T, TTile>
         return bases;
     }
 
-    private bool TryResolveLinear<TG>(
+    private int ResolveLinear<TG>(
         in tile<int, TG> gatherIndices,
         int[] bases,
         int[] local,
         ulong[] extStrides,
         int dataLength,
-        bool masked,
-        out int linear)
+        bool masked)
         where TG : struct, IShape
     {
         var acc = 0UL;
@@ -273,8 +250,7 @@ public readonly struct gather_scatter_view<T, TTile>
                     throw new ArgumentOutOfRangeException(nameof(gatherIndices), coord, $"Coordinate on axis {k} is outside extent {_span.Extents[k]}.");
                 }
 
-                linear = 0;
-                return false;
+                return -1;
             }
 
             acc += (ulong)coord * extStrides[k];
@@ -285,7 +261,6 @@ public readonly struct gather_scatter_view<T, TTile>
             throw new ArgumentOutOfRangeException(nameof(gatherIndices), acc, "Computed element offset exceeds backing memory.");
         }
 
-        linear = (int)acc;
-        return true;
+        return (int)acc;
     }
 }
