@@ -39,14 +39,12 @@ internal static class PrintfFormatter
     private const ulong DoubleSignMask = 1UL << DoubleSignShift;
 
     // UGG override: UGG7001
-    // Why: C printf length modifiers j, z, t, and L are fixed by ISO C / CUDA C++.
-    private static readonly Dictionary<char, LengthKind> SingleCharLengths = new()
-    {
-        ['j'] = LengthKind.IntMax,
-        ['z'] = LengthKind.Size,
-        ['t'] = LengthKind.PtrDiff,
-        ['L'] = LengthKind.LongDouble,
-    };
+    // Why: C printf length modifiers are fixed by ISO C / CUDA C++. A two-letter one comes before its first letter.
+    private static readonly (string Text, LengthKind Kind)[] Lengths =
+    [
+        ("hh", LengthKind.Char), ("h", LengthKind.Short), ("ll", LengthKind.LongLong), ("l", LengthKind.Long),
+        ("j", LengthKind.IntMax), ("z", LengthKind.Size), ("t", LengthKind.PtrDiff), ("L", LengthKind.LongDouble),
+    ];
 
     public static string Format(string format, ReadOnlySpan<object?> args)
     {
@@ -160,19 +158,7 @@ internal static class PrintfFormatter
             return;
         }
 
-        var width = 0L;
-        while (i < format.Length && format[i] >= '0' && format[i] <= '9')
-        {
-            width = (width * DecimalBase) + (format[i] - '0');
-            if (width > int.MaxValue)
-            {
-                width = int.MaxValue;
-            }
-
-            i++;
-        }
-
-        spec.Width = (int)width;
+        spec.Width = ParseNumber(format, ref i);
     }
 
     private static void ParsePrecision(string format, ref int i, ref FormatSpec spec)
@@ -191,66 +177,33 @@ internal static class PrintfFormatter
             return;
         }
 
-        var precision = 0L;
+        spec.Precision = ParseNumber(format, ref i);
+    }
+
+    // Decimal digits, clamped to int.MaxValue.
+    private static int ParseNumber(string format, ref int i)
+    {
+        var number = 0L;
         while (i < format.Length && format[i] >= '0' && format[i] <= '9')
         {
-            precision = (precision * DecimalBase) + (format[i] - '0');
-            if (precision > int.MaxValue)
-            {
-                precision = int.MaxValue;
-            }
-
+            number = Math.Min((number * DecimalBase) + (format[i] - '0'), int.MaxValue);
             i++;
         }
 
-        spec.Precision = (int)precision;
+        return (int)number;
     }
 
     private static void ParseLength(string format, ref int i, ref FormatSpec spec)
     {
-        if (i >= format.Length)
+        foreach (var (text, kind) in Lengths)
         {
-            spec.Length = LengthKind.None;
-            return;
+            if (format.AsSpan(i).StartsWith(text, StringComparison.Ordinal))
+            {
+                spec.Length = kind;
+                i += text.Length;
+                return;
+            }
         }
-
-        var remaining = format.AsSpan(i);
-        if (remaining.StartsWith("hh", StringComparison.Ordinal))
-        {
-            spec.Length = LengthKind.Char;
-            i += "hh".Length;
-            return;
-        }
-
-        if (format[i] == 'h')
-        {
-            spec.Length = LengthKind.Short;
-            i++;
-            return;
-        }
-
-        if (remaining.StartsWith("ll", StringComparison.Ordinal))
-        {
-            spec.Length = LengthKind.LongLong;
-            i += "ll".Length;
-            return;
-        }
-
-        if (format[i] == 'l')
-        {
-            spec.Length = LengthKind.Long;
-            i++;
-            return;
-        }
-
-        if (SingleCharLengths.TryGetValue(format[i], out var length))
-        {
-            spec.Length = length;
-            i++;
-            return;
-        }
-
-        spec.Length = LengthKind.None;
     }
 
     private static bool IsConversion(char ch) =>
@@ -262,36 +215,21 @@ internal static class PrintfFormatter
         {
             var width = unchecked((int)ArgumentBits(args[argIndex], ArgumentSizes.Int, "width *"));
             argIndex++;
-            if (width < 0)
+            if (width == int.MinValue)
             {
-                if (width == int.MinValue)
-                {
-                    throw new OverflowException("Dynamic printf width int.MinValue cannot be negated.");
-                }
+                throw new OverflowException("Dynamic printf width int.MinValue cannot be negated.");
+            }
 
-                spec.LeftAlign = true;
-                spec.Width = -width;
-            }
-            else
-            {
-                spec.Width = width;
-            }
+            spec.LeftAlign |= width < 0;
+            spec.Width = Math.Abs(width);
         }
 
         if (spec.DynamicPrecision)
         {
             var precision = unchecked((int)ArgumentBits(args[argIndex], ArgumentSizes.Int, "precision .*"));
             argIndex++;
-            if (precision < 0)
-            {
-                spec.HasPrecision = false;
-                spec.Precision = 0;
-            }
-            else
-            {
-                spec.HasPrecision = true;
-                spec.Precision = precision;
-            }
+            spec.HasPrecision = precision >= 0;
+            spec.Precision = Math.Max(precision, 0);
         }
 
         return spec;
@@ -378,21 +316,19 @@ internal static class PrintfFormatter
             throw InvalidArgument("Invalid length modifier for %s.");
         }
 
-        if (value is string s)
-        {
-            var text = spec.HasPrecision && spec.Precision < s.Length ? s[..spec.Precision] : s;
-            AppendPadded(dst, string.Empty, text, spec, zeroPadAllowed: false);
-            return;
-        }
-
-        if (value is not null)
+        if (value is not (string or null))
         {
             throw InvalidArgument("Expected string or null for %s.");
         }
 
-        const string nullText = "(null)";
-        var nullOutput = spec.HasPrecision && spec.Precision < nullText.Length ? string.Empty : nullText;
-        AppendPadded(dst, string.Empty, nullOutput, spec, zeroPadAllowed: false);
+        // As glibc: a null prints "(null)", or nothing if the precision would cut it.
+        var text = value as string ?? "(null)";
+        if (spec.HasPrecision && spec.Precision < text.Length)
+        {
+            text = value is null ? string.Empty : text[..spec.Precision];
+        }
+
+        AppendPadded(dst, string.Empty, text, spec, zeroPadAllowed: false);
     }
 
     [UnnecessaryGuardGuard.GuardBoundary]
@@ -422,19 +358,12 @@ internal static class PrintfFormatter
             throw InvalidArgument($"Invalid length modifier for %{spec.Conversion}.");
         }
 
-        double number;
-        if (value is double d)
+        var number = value switch
         {
-            number = d;
-        }
-        else if (value is float f)
-        {
-            number = f;
-        }
-        else
-        {
-            throw InvalidArgument($"Expected double or float for %{spec.Conversion}.");
-        }
+            double v => v,
+            float v => v,
+            _ => throw InvalidArgument($"Expected double or float for %{spec.Conversion}."),
+        };
 
         var bits = BitConverter.DoubleToUInt64Bits(number);
         var negative = (bits & DoubleSignMask) != 0;
