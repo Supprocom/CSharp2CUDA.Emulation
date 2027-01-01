@@ -297,6 +297,191 @@ public sealed class TensorCopyTests
         }
     }
 
+    // The Programming Guide's pattern: the map in shared memory gets the rank, which PTX counts from zero.
+    [Theory]
+    [InlineData(1, new[] { 2, 3, 4, 5 })]
+    [InlineData(2, new[] { 102, 103, 104, 105, 202, 203, 204, 205 })]
+    public unsafe void ASharedMapWithItsRankReplacedCopies(int rank, int[] expected)
+    {
+        var global = AllocateGrid();
+        try
+        {
+            var map = rank == 1
+                ? Encode(global, CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_INT32, [8], [], [4], [1])
+                : Encode(global, CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_INT32, [8, 12], [32], [4, 2], [1, 1]);
+            int[] coordinates = rank == 1 ? [2] : [2, 1];
+            var mapAddr = (nint)(&map);
+            var result = new int[expected.Length];
+            var completed = false;
+            CudaCalls.launch(1, 1, () =>
+            {
+                var destination = AlignToPattern(CudaCalls.sharedArray<byte>("smem", SharedBytes));
+                ref var shared = ref CudaCalls.shared<CUtensorMap>("map");
+                shared = *(CUtensorMap*)mapAddr;
+                var sharedMap = (CUtensorMap*)Unsafe.AsPointer(ref shared);
+                CudaCalls.tensormap_replace_rank(CudaCalls.space_shared, sharedMap, (uint)(rank - 1));
+                ref var bar = ref CudaCalls.shared<ulong>("bar");
+                CudaCalls.mbarrier_init(ref bar, 1);
+                var bytes = (uint)(result.Length * sizeof(int));
+                var token = CudaCalls.mbarrier_arrive_expect_tx(CudaCalls.sem_release, CudaCalls.scope_cta, CudaCalls.space_shared, ref bar, bytes);
+                CudaCalls.cp_async_bulk_tensor(CudaCalls.space_shared, CudaCalls.space_global, destination, sharedMap, coordinates, ref bar);
+                completed = CudaCalls.mbarrier_try_wait(ref bar, token);
+                new ReadOnlySpan<int>(destination, result.Length).CopyTo(result);
+            });
+
+            Assert.True(completed);
+            Assert.Equal(expected, result);
+        }
+        finally
+        {
+            NativeMemory.AlignedFree(global);
+        }
+    }
+
+    // PTX's 8, 9 and 10 are f32.ftz, f64 and bf16.
+    [Theory]
+    [InlineData(8, 64)]
+    [InlineData(9, 128)]
+    [InlineData(10, 32)]
+    public unsafe void ReplacedElementTypeSetsTheElementSize(uint elemtype, int bytes)
+    {
+        var global = AllocateGlobal(0);
+        try
+        {
+            for (var i = 0; i < 256; i++)
+            {
+                global[i] = (byte)i;
+            }
+
+            var map = Encode(global, CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT8, [64], [], [16], [1]);
+            CudaCalls.tensormap_replace_elemtype(CudaCalls.space_global, &map, elemtype);
+            var shared = Load(map, [0], 0, (uint)bytes, bytes + 16);
+
+            Assert.Equal(new ReadOnlySpan<byte>(global, bytes).ToArray(), shared[..bytes]);
+            Assert.All(shared[bytes..], value => Assert.Equal(Untouched, value));
+        }
+        finally
+        {
+            NativeMemory.AlignedFree(global);
+        }
+    }
+
+    [Fact]
+    public unsafe void ReplacedSwizzleMode4IsThe96BPattern()
+    {
+        var global = AllocateRamp();
+        try
+        {
+            var map = Encode(global, CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT64, [8, 4], [64], [8, 4], [1, 1]);
+            CudaCalls.tensormap_replace_swizzle_mode(CudaCalls.space_global, &map, 4);
+            var shared = Load(map, [0, 0], 0, 256, 256);
+
+            ulong[] expected =
+            [
+                0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+                18, 19, 16, 17, 22, 23, 20, 21, 26, 27, 24, 25, 30, 31, 28, 29,
+            ];
+            Assert.Equal(expected, MemoryMarshal.Cast<byte, ulong>(shared).ToArray());
+        }
+        finally
+        {
+            NativeMemory.AlignedFree(global);
+        }
+    }
+
+    [Fact]
+    public unsafe void ReplacedSwizzleAtomicityChangesTheSecondLine()
+    {
+        var global = AllocateRamp();
+        try
+        {
+            var map = Encode(
+                global,
+                CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT64,
+                [8, 4],
+                [64],
+                [8, 4],
+                [1, 1],
+                swizzle: CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_32B);
+            CudaCalls.tensormap_replace_swizzle_atomicity(CudaCalls.space_global, &map, 3);
+            var shared = Load(map, [0, 0], 0, 256, 256);
+
+            ulong[] expected =
+            [
+                0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+                24, 25, 26, 27, 28, 29, 30, 31, 16, 17, 18, 19, 20, 21, 22, 23,
+            ];
+            Assert.Equal(expected, MemoryMarshal.Cast<byte, ulong>(shared).ToArray());
+        }
+        finally
+        {
+            NativeMemory.AlignedFree(global);
+        }
+    }
+
+    [Fact]
+    public unsafe void ReplacedValuesOutsideThePtxTableThrow()
+    {
+        var map = default(CUtensorMap);
+        var mapAddr = (nint)(&map);
+
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => CudaCalls.tensormap_replace_rank(CudaCalls.space_global, (CUtensorMap*)mapAddr, 5));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => CudaCalls.tensormap_replace_elemtype(CudaCalls.space_global, (CUtensorMap*)mapAddr, 16));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => CudaCalls.tensormap_replace_swizzle_mode(CudaCalls.space_global, (CUtensorMap*)mapAddr, 5));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => CudaCalls.tensormap_replace_swizzle_atomicity(CudaCalls.space_global, (CUtensorMap*)mapAddr, 4));
+    }
+
+    [Fact]
+    public unsafe void AnAtomicityThatTheSwizzleModeDoesNotHaveThrows()
+    {
+        var global = AllocateRamp();
+        try
+        {
+            var map = Encode(global, CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT64, [8, 4], [64], [8, 4], [1, 1]);
+            CudaCalls.tensormap_replace_swizzle_mode(CudaCalls.space_global, &map, 1);
+            CudaCalls.tensormap_replace_swizzle_atomicity(CudaCalls.space_global, &map, 1);
+
+            var changed = map;
+            var error = Assert.Throws<ArgumentException>(() => Load(changed, [0, 0], 0, 256, 256));
+
+            Assert.Equal("atomicity", error.ParamName);
+        }
+        finally
+        {
+            NativeMemory.AlignedFree(global);
+        }
+    }
+
+    [Fact]
+    public unsafe void AStoreWithANegativeSecondCoordinateThrows()
+    {
+        var global = AllocateGrid();
+        try
+        {
+            var map = Encode(global, CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_INT32, [8, 12], [32], [4, 2], [1, 1]);
+
+            var error = Assert.Throws<ArgumentException>(() => Store(map, [0, -1], new byte[32]));
+
+            Assert.Equal("coordinates", error.ParamName);
+        }
+        finally
+        {
+            NativeMemory.AlignedFree(global);
+        }
+    }
+
+    // 32 UINT64 that hold their own index.
+    private static unsafe ulong* AllocateRamp()
+    {
+        var global = (ulong*)AllocateGlobal(0);
+        for (var i = 0; i < 32; i++)
+        {
+            global[i] = (ulong)i;
+        }
+
+        return global;
+    }
+
     [Fact]
     public void RankAndAddressLimitsThrow()
     {
