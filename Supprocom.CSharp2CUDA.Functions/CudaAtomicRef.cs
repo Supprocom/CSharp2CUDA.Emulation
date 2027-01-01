@@ -69,7 +69,7 @@ public readonly ref struct CudaAtomicRef<T>
     /// </remarks>
     [CudaName("load")]
     public T load(int order) =>
-        CudaCalls.AtomicLoad(ref _target, order, _scope);
+        CudaCalls.__nv_atomic_load_n(ref _target, order, _scope);
 
     /// <summary>Atomically stores desired into the referenced value.</summary>
     /// <remarks>
@@ -87,7 +87,7 @@ public readonly ref struct CudaAtomicRef<T>
     /// </remarks>
     [CudaName("store")]
     public void store(T desired, int order) =>
-        CudaCalls.AtomicStore(ref _target, desired, order, _scope);
+        CudaCalls.__nv_atomic_store_n(ref _target, desired, order, _scope);
 
     /// <summary>Atomically replaces the referenced value with desired and returns the old value.</summary>
     /// <remarks>
@@ -107,7 +107,7 @@ public readonly ref struct CudaAtomicRef<T>
     /// </remarks>
     [CudaName("exchange")]
     public T exchange(T desired, int order) =>
-        CudaCalls.AtomicExchange(ref _target, desired, order, _scope);
+        CudaCalls.__nv_atomic_exchange_n(ref _target, desired, order, _scope);
 
     /// <summary>Atomically compares the referenced value with expected and stores desired on match.</summary>
     /// <remarks>
@@ -127,7 +127,7 @@ public readonly ref struct CudaAtomicRef<T>
     /// </remarks>
     [CudaName("compare_exchange_weak")]
     public bool compare_exchange_weak(ref T expected, T desired, int order) =>
-        CudaCalls.AtomicCompareExchange(ref _target, ref expected, desired, order, FailureOrder(order), _scope);
+        CudaCalls.__nv_atomic_compare_exchange_n(ref _target, ref expected, desired, true, order, FailureOrder(order), _scope);
 
     /// <summary>Atomically compares the referenced value with expected and stores desired on match.</summary>
     /// <remarks>
@@ -137,7 +137,7 @@ public readonly ref struct CudaAtomicRef<T>
     /// </remarks>
     [CudaName("compare_exchange_weak")]
     public bool compare_exchange_weak(ref T expected, T desired, int success, int failure) =>
-        CudaCalls.AtomicCompareExchange(ref _target, ref expected, desired, success, failure, _scope);
+        CudaCalls.__nv_atomic_compare_exchange_n(ref _target, ref expected, desired, true, success, failure, _scope);
 
     /// <summary>Atomically compares the referenced value with expected and stores desired on match.</summary>
     /// <remarks>
@@ -157,7 +157,7 @@ public readonly ref struct CudaAtomicRef<T>
     /// </remarks>
     [CudaName("compare_exchange_strong")]
     public bool compare_exchange_strong(ref T expected, T desired, int order) =>
-        CudaCalls.AtomicCompareExchange(ref _target, ref expected, desired, order, FailureOrder(order), _scope);
+        CudaCalls.__nv_atomic_compare_exchange_n(ref _target, ref expected, desired, false, order, FailureOrder(order), _scope);
 
     /// <summary>Atomically compares the referenced value with expected and stores desired on match.</summary>
     /// <remarks>
@@ -167,7 +167,7 @@ public readonly ref struct CudaAtomicRef<T>
     /// </remarks>
     [CudaName("compare_exchange_strong")]
     public bool compare_exchange_strong(ref T expected, T desired, int success, int failure) =>
-        CudaCalls.AtomicCompareExchange(ref _target, ref expected, desired, success, failure, _scope);
+        CudaCalls.__nv_atomic_compare_exchange_n(ref _target, ref expected, desired, false, success, failure, _scope);
 
     /// <summary>Atomically adds val to the referenced value and returns the old value.</summary>
     /// <remarks>

@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -767,17 +766,11 @@ public static partial class CudaCalls
     /// <remarks>
     /// Result: exact.
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
-    /// Throws <see cref="NotSupportedException"/> for types that aren't integral, which <c>__nv_atomic_exchange</c> accepts, and for sizes other than 4, 8, or 16 bytes.
+    /// Throws <see cref="NotSupportedException"/> for sizes other than 4, 8, or 16 bytes.
+    /// The printed guide for CUDA 13.4 allows integral types only; <c>__nv_atomic_exchange</c> takes the others in both guides.
     /// </remarks>
     [CudaName("__nv_atomic_exchange_n")]
     public static T __nv_atomic_exchange_n<T>(ref T address, T val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-        where T : unmanaged
-    {
-        RequireIntegral<T>("__nv_atomic_exchange");
-        return AtomicExchange(ref address, val, order, scope);
-    }
-
-    internal static T AtomicExchange<T>(ref T address, T val, int order, int scope)
         where T : unmanaged
     {
         ValidateOrder(order);
@@ -815,7 +808,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         ref readonly var desired = ref CudaThread.Live(ref val);
-        ret = AtomicExchange(ref address, desired, order, scope);
+        ret = __nv_atomic_exchange_n(ref address, desired, order, scope);
     }
 
     /// <summary>Atomically compares address with expected and stores desired on match, else updates expected.</summary>
@@ -835,9 +828,8 @@ public static partial class CudaCalls
         int failure_order, int scope = __NV_THREAD_SCOPE_SYSTEM)
         where T : unmanaged
     {
-        _ = weak;
         ref readonly var target = ref CudaThread.Live(ref desired);
-        return AtomicCompareExchange(ref address, ref expected, target, success_order, failure_order, scope);
+        return __nv_atomic_compare_exchange_n(ref address, ref expected, target, weak, success_order, failure_order, scope);
     }
 
     /// <summary>Atomically compares address with expected and stores desired on match, else updates expected.</summary>
@@ -845,7 +837,8 @@ public static partial class CudaCalls
     /// Result: exact.
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// Comparison is bitwise. The weak parameter is ignored, matching CUDA.
-    /// Throws <see cref="NotSupportedException"/> for types that aren't integral, which <c>__nv_atomic_compare_exchange</c> accepts, and for sizes other than 2, 4, 8, or 16 bytes.
+    /// Throws <see cref="NotSupportedException"/> for sizes other than 2, 4, 8, or 16 bytes.
+    /// The printed guide for CUDA 13.4 allows integral types only; <c>__nv_atomic_compare_exchange</c> takes the others in both guides.
     /// </remarks>
     [CudaName("__nv_atomic_compare_exchange_n")]
     public static bool __nv_atomic_compare_exchange_n<T>(
@@ -857,23 +850,10 @@ public static partial class CudaCalls
         int failure_order, int scope = __NV_THREAD_SCOPE_SYSTEM)
         where T : unmanaged
     {
-        RequireIntegral<T>("__nv_atomic_compare_exchange");
-        _ = weak;
-        return AtomicCompareExchange(ref address, ref expected, desired, success_order, failure_order, scope);
-    }
-
-    internal static bool AtomicCompareExchange<T>(
-        ref T address,
-        ref T expected,
-        T desired,
-        int success_order,
-        int failure_order,
-        int scope)
-        where T : unmanaged
-    {
         ValidateOrder(success_order);
         ValidateOrder(failure_order);
         ValidateScope(scope);
+        _ = weak;
         CudaThread.ThrowIfStopped();
 
         var size = Unsafe.SizeOf<T>();
@@ -911,24 +891,18 @@ public static partial class CudaCalls
     [CudaName("__nv_atomic_load")]
     public static void __nv_atomic_load<T>(ref T address, out T ret, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
         where T : unmanaged =>
-        ret = AtomicLoad(ref address, order, scope);
+        ret = __nv_atomic_load_n(ref address, order, scope);
 
     /// <summary>Atomically reads and returns a 1-, 2-, 4-, 8-, or 16-byte value from address.</summary>
     /// <remarks>
     /// Result: exact.
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// Rejects <c>__NV_ATOMIC_RELEASE</c> and <c>__NV_ATOMIC_ACQ_REL</c> with <see cref="ArgumentOutOfRangeException"/>.
-    /// Throws <see cref="NotSupportedException"/> for types that aren't integral, which <c>__nv_atomic_load</c> accepts, and for sizes other than 1, 2, 4, 8, or 16 bytes.
+    /// Throws <see cref="NotSupportedException"/> for sizes other than 1, 2, 4, 8, or 16 bytes.
+    /// The printed guide for CUDA 13.4 allows integral types only; <c>__nv_atomic_load</c> takes the others in both guides.
     /// </remarks>
     [CudaName("__nv_atomic_load_n")]
     public static T __nv_atomic_load_n<T>(ref T address, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-        where T : unmanaged
-    {
-        RequireIntegral<T>("__nv_atomic_load");
-        return AtomicLoad(ref address, order, scope);
-    }
-
-    internal static T AtomicLoad<T>(ref T address, int order, int scope)
         where T : unmanaged
     {
         ValidateLoadOrder(order);
@@ -967,7 +941,7 @@ public static partial class CudaCalls
         where T : unmanaged
     {
         ref readonly var desired = ref CudaThread.Live(ref val);
-        AtomicStore(ref address, desired, order, scope);
+        __nv_atomic_store_n(ref address, desired, order, scope);
     }
 
     /// <summary>Atomically writes a 1-, 2-, 4-, 8-, or 16-byte value to address.</summary>
@@ -975,17 +949,11 @@ public static partial class CudaCalls
     /// Result: exact.
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// Rejects <c>__NV_ATOMIC_CONSUME</c>, <c>__NV_ATOMIC_ACQUIRE</c>, and <c>__NV_ATOMIC_ACQ_REL</c> with <see cref="ArgumentOutOfRangeException"/>.
-    /// Throws <see cref="NotSupportedException"/> for types that aren't integral, which <c>__nv_atomic_store</c> accepts, and for sizes other than 1, 2, 4, 8, or 16 bytes.
+    /// Throws <see cref="NotSupportedException"/> for sizes other than 1, 2, 4, 8, or 16 bytes.
+    /// The printed guide for CUDA 13.4 allows integral types only; <c>__nv_atomic_store</c> takes the others in both guides.
     /// </remarks>
     [CudaName("__nv_atomic_store_n")]
     public static void __nv_atomic_store_n<T>(ref T address, T val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-        where T : unmanaged
-    {
-        RequireIntegral<T>("__nv_atomic_store");
-        AtomicStore(ref address, val, order, scope);
-    }
-
-    internal static void AtomicStore<T>(ref T address, T val, int order, int scope)
         where T : unmanaged
     {
         ValidateStoreOrder(order);
@@ -1042,20 +1010,6 @@ public static partial class CudaCalls
         if (order != __NV_ATOMIC_RELAXED)
         {
             Interlocked.MemoryBarrier();
-        }
-    }
-
-    private static void RequireIntegral<T>(string anyType)
-        where T : unmanaged
-    {
-        // Every other primitive type is integral; an enum isn't primitive.
-        if ((!typeof(T).IsPrimitive || typeof(T) == typeof(float) || typeof(T) == typeof(double))
-            && typeof(T) != typeof(CLong)
-            && typeof(T) != typeof(CULong)
-            && typeof(T) != typeof(Int128)
-            && typeof(T) != typeof(UInt128))
-        {
-            throw new NotSupportedException($"{anyType}_n accepts integral types only, not {typeof(T)}. Use {anyType}.");
         }
     }
 
