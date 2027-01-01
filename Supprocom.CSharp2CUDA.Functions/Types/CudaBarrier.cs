@@ -24,7 +24,7 @@ public struct CudaBarrier
     /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::barrier::max</c>; PTX ISA 9.5, <c>mbarrier</c> <c>.layout::v0</c>.</para>
     /// </remarks>
     [CudaName("max")]
-    public static long max() => BlockSyncState.MaximumExpectedCount;
+    public static long max() => BlockBarriers.MaximumExpectedCount;
 
     /// <summary>Decrements the pending count of the current phase by 1 and returns its token.</summary>
     /// <remarks>
@@ -47,7 +47,7 @@ public struct CudaBarrier
             throw new InvalidOperationException($"cuda::barrier::arrive count must be at least 1, got {n}.");
         }
 
-        var token = BlockSyncState.For(CudaThread.Current.Block).Arrive(ref _native, n, drop: false, txCount: 0, "cuda::barrier");
+        var token = BlockBarriers.Current.Arrive(ref _native, n, drop: false, txCount: 0, "cuda::barrier");
         return new arrival_token(token);
     }
 
@@ -58,7 +58,7 @@ public struct CudaBarrier
     /// </remarks>
     [CudaName("wait")]
     public void wait(arrival_token token) =>
-        BlockSyncState.For(CudaThread.Current.Block).WaitToken(ref _native, token._token, "cuda::barrier");
+        BlockBarriers.Current.Wait(ref _native, token._token, "cuda::barrier");
 
     /// <summary>Arrives once on the barrier and waits for the current phase to complete.</summary>
     /// <remarks>
@@ -75,7 +75,7 @@ public struct CudaBarrier
     /// </remarks>
     [CudaName("arrive_and_drop")]
     public void arrive_and_drop() =>
-        _ = BlockSyncState.For(CudaThread.Current.Block).Arrive(ref _native, 1, drop: true, txCount: 0, "cuda::barrier");
+        _ = BlockBarriers.Current.Arrive(ref _native, 1, drop: true, txCount: 0, "cuda::barrier");
 
     /// <summary>Opaque token returned by <see cref="arrive()"/> and <see cref="CudaCalls.barrier_arrive_tx"/>.</summary>
     /// <remarks>

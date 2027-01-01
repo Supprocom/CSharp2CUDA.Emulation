@@ -92,7 +92,7 @@ public static partial class CudaCalls
     [CudaName("cuda::device::barrier_arrive_tx")]
     public static CudaBarrier.arrival_token barrier_arrive_tx(ref CudaBarrier bar, long arrive_count, long tx_count)
     {
-        var token = BlockSyncState.For(CudaThread.Current.Block)
+        var token = BlockBarriers.Current
             .Arrive(ref bar._native, arrive_count, drop: false, tx_count, "cuda::device::barrier_arrive_tx");
         return new CudaBarrier.arrival_token(token);
     }
@@ -104,7 +104,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("cuda::device::barrier_expect_tx")]
     public static void barrier_expect_tx(ref CudaBarrier bar, long tx_count) =>
-        BlockSyncState.For(CudaThread.Current.Block).ExpectTx(ref bar._native, tx_count);
+        BlockBarriers.Current.ExpectTx(ref bar._native, tx_count);
 
     /// <summary>Copies <paramref name="bytes"/> bytes asynchronously and records completion on <paramref name="bar"/>.</summary>
     /// <remarks>
@@ -114,7 +114,7 @@ public static partial class CudaCalls
     [CudaName("cuda::memcpy_async")]
     public static unsafe void memcpy_async(void* destination, void* source, nuint bytes, ref CudaBarrier bar)
     {
-        var sync = BlockSyncState.For(CudaThread.Current.Block);
+        var sync = BlockBarriers.Current;
         sync.ExpectTx(ref bar._native, (long)bytes);
         if (bytes > 0)
         {
@@ -340,7 +340,7 @@ public static partial class CudaCalls
         _ = sem;
         _ = scope;
         _ = space;
-        return BlockSyncState.For(CudaThread.Current.Block)
+        return BlockBarriers.Current
             .Arrive(ref AtomicBits.As<ulong, __mbarrier_t>(ref bar), arrive_count, drop: false, tx_count, "cuda::ptx::mbarrier_arrive_expect_tx")
             ._bits;
     }
@@ -509,7 +509,7 @@ public static partial class CudaCalls
             Buffer.MemoryCopy(source, destination, (ulong)bytes, (ulong)bytes);
         }
 
-        BlockSyncState.For(CudaThread.Current.Block).CompleteTx(ref AtomicBits.As<ulong, __mbarrier_t>(ref bar), bytes);
+        BlockBarriers.Current.CompleteTx(ref AtomicBits.As<ulong, __mbarrier_t>(ref bar), bytes);
     }
 
     /// <summary>Copies a tensor tile from global to shared memory via <c>cuda::ptx::cp_async_bulk_tensor</c> and reports bytes on <paramref name="bar"/>.</summary>
@@ -797,7 +797,7 @@ public static partial class CudaCalls
     private static unsafe void BulkLoad(void* destination, CUtensorMap* tensorMap, ReadOnlySpan<int> coordinates, ref __mbarrier_t bar)
     {
         var bytes = TensorMapOps.CopyGlobalToShared(destination, tensorMap, coordinates);
-        BlockSyncState.For(CudaThread.Current.Block).CompleteTx(ref bar, bytes);
+        BlockBarriers.Current.CompleteTx(ref bar, bytes);
     }
 
     private static unsafe void ValidateLinearBulk(void* destination, void* source, uint bytes)

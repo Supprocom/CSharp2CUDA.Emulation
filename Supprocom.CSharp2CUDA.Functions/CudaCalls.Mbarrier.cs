@@ -8,7 +8,7 @@ public static partial class CudaCalls
     /// <para>Source: PTX ISA 9.5, <c>mbarrier</c> <c>.layout::v0</c>; CUDA C++ Programming Guide, <c>&lt;cuda_awbarrier_primitives.h&gt;</c>.</para>
     /// </remarks>
     [CudaName("__mbarrier_maximum_count")]
-    public static uint __mbarrier_maximum_count() => BlockSyncState.MaximumExpectedCount;
+    public static uint __mbarrier_maximum_count() => BlockBarriers.MaximumExpectedCount;
 
     /// <summary>Initializes an <see cref="__mbarrier_t"/> object in shared memory with expected arrival count and phase 0.</summary>
     /// <remarks>
@@ -20,7 +20,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__mbarrier_init")]
     public static void __mbarrier_init(ref __mbarrier_t bar, uint expected_count) =>
-        BlockSyncState.For(CudaThread.Current.Block).InitBarrier(ref bar, expected_count, completion: null);
+        BlockBarriers.Current.Init(ref bar, expected_count, completion: null);
 
     /// <summary>Invalidates an initialized <see cref="__mbarrier_t"/> object in shared memory.</summary>
     /// <remarks>
@@ -29,7 +29,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__mbarrier_inval")]
     public static void __mbarrier_inval(ref __mbarrier_t bar) =>
-        BlockSyncState.For(CudaThread.Current.Block).InvalidateBarrier(ref bar);
+        BlockBarriers.Current.Invalidate(ref bar);
 
     /// <summary>Arrives once on the barrier and returns a token identifying the phase before the call.</summary>
     /// <remarks>
@@ -38,7 +38,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__mbarrier_arrive")]
     public static __mbarrier_token_t __mbarrier_arrive(ref __mbarrier_t bar) =>
-        BlockSyncState.For(CudaThread.Current.Block).Arrive(ref bar, 1, drop: false, txCount: 0, "__mbarrier_arrive");
+        BlockBarriers.Current.Arrive(ref bar, 1, drop: false, txCount: 0, "__mbarrier_arrive");
 
     /// <summary>Arrives once on the barrier and decrements the expected count for subsequent phases.</summary>
     /// <remarks>
@@ -47,7 +47,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__mbarrier_arrive_and_drop")]
     public static __mbarrier_token_t __mbarrier_arrive_and_drop(ref __mbarrier_t bar) =>
-        BlockSyncState.For(CudaThread.Current.Block).Arrive(ref bar, 1, drop: true, txCount: 0, "__mbarrier_arrive_and_drop");
+        BlockBarriers.Current.Arrive(ref bar, 1, drop: true, txCount: 0, "__mbarrier_arrive_and_drop");
 
     /// <summary>Returns the pending arrival count recorded in <paramref name="token"/> prior to the arrive-on that produced it.</summary>
     /// <remarks>
@@ -57,7 +57,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__mbarrier_pending_count")]
     public static uint __mbarrier_pending_count(__mbarrier_token_t token) =>
-        BlockSyncState.GetTokenPendingCount(token);
+        BlockBarriers.PendingCount(token);
 
     /// <summary>Tests without blocking whether the phase named by <paramref name="token"/> has completed.</summary>
     /// <remarks>
@@ -66,7 +66,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__mbarrier_test_wait")]
     public static bool __mbarrier_test_wait(ref __mbarrier_t bar, __mbarrier_token_t token) =>
-        BlockSyncState.For(CudaThread.Current.Block).TestWait(ref bar, token);
+        BlockBarriers.Current.TestWait(ref bar, token);
 
     /// <summary>Tests without blocking whether the preceding phase had parity <paramref name="phase_parity"/>.</summary>
     /// <remarks>
@@ -75,7 +75,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__mbarrier_test_wait_parity")]
     public static bool __mbarrier_test_wait_parity(ref __mbarrier_t bar, bool phase_parity) =>
-        BlockSyncState.For(CudaThread.Current.Block).TestWaitParity(ref bar, phase_parity);
+        BlockBarriers.Current.TestWaitParity(ref bar, phase_parity);
 
     /// <summary>Waits up to <paramref name="max_sleep_nanosec"/> for the phase named by <paramref name="token"/> to complete.</summary>
     /// <remarks>
@@ -88,7 +88,7 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__mbarrier_try_wait")]
     public static bool __mbarrier_try_wait(ref __mbarrier_t bar, __mbarrier_token_t token, uint max_sleep_nanosec) =>
-        BlockSyncState.For(CudaThread.Current.Block).TryWait(ref bar, token, max_sleep_nanosec);
+        BlockBarriers.Current.TryWait(ref bar, token, max_sleep_nanosec);
 
     /// <summary>Waits up to <paramref name="max_sleep_nanosec"/> for the phase with parity <paramref name="phase_parity"/> to complete.</summary>
     /// <remarks>
@@ -101,5 +101,5 @@ public static partial class CudaCalls
     /// </remarks>
     [CudaName("__mbarrier_try_wait_parity")]
     public static bool __mbarrier_try_wait_parity(ref __mbarrier_t bar, bool phase_parity, uint max_sleep_nanosec) =>
-        BlockSyncState.For(CudaThread.Current.Block).TryWaitParity(ref bar, phase_parity, max_sleep_nanosec);
+        BlockBarriers.Current.TryWaitParity(ref bar, phase_parity, max_sleep_nanosec);
 }

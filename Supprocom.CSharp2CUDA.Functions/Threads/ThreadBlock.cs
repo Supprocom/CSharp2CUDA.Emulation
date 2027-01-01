@@ -41,6 +41,7 @@ internal sealed class ThreadBlock
         ClusterOffset = clusterOffset;
         BlockIdx = blockIdx;
         Shared = new SharedArea(sharedBytes);
+        Barriers = new BlockBarriers(runtime);
         ThreadCount = threadCount;
 
         var block = runtime.BlockDim;
@@ -87,6 +88,12 @@ internal sealed class ThreadBlock
 
     public SharedArea Shared { get; }
 
+    /// <summary>Gets the <see cref="__mbarrier_t"/> objects in the block's shared memory.</summary>
+    public BlockBarriers Barriers { get; }
+
+    /// <summary>Gets the pipelines of the block. A pipeline's number is its place in the list, from 1.</summary>
+    public List<PipelineSharedRuntime> Pipelines { get; } = [];
+
     public int ThreadCount { get; }
 
     public int LiveCount => _live;
@@ -118,71 +125,54 @@ internal sealed class ThreadBlock
     public List<ClusterRuntime.CoalescedMeeting> CoalescedMeetings(int warp) => _coalescedMeetings[warp];
 
     /// <summary>Waits until every thread of the block that hasn't finished is in the same call.</summary>
-    public BlockMeeting MeetBlock(CudaThread thread, string call, bool predicate)
-    {
-        BlockMeeting meeting;
-        lock (Runtime.Gate)
-        {
-            ThrowIfStopped();
-            meeting = _blockMeeting ??= new BlockMeeting(call);
-            if (!string.Equals(meeting.Call, call, StringComparison.Ordinal))
+    public BlockMeeting MeetBlock(CudaThread thread, string call, bool predicate) =>
+        Runtime.Meet(
+            thread,
+            () =>
             {
-                throw new InvalidOperationException(
-                    $"{call} meets {meeting.Call}: all threads of a block have to reach the same call.");
-            }
+                var meeting = _blockMeeting ??= new BlockMeeting(call);
+                if (!string.Equals(meeting.Call, call, StringComparison.Ordinal))
+                {
+                    throw new InvalidOperationException(
+                        $"{call} meets {meeting.Call}: all threads of a block have to reach the same call.");
+                }
 
-            meeting.Nonzero += predicate ? 1 : 0;
-            Runtime.Join(thread, meeting);
-            CompleteBlockMeeting();
-            Runtime.CompleteCoalescedMeetings(this, thread.Warp);
-            Runtime.StopIfDeadlocked();
-            thread.WaitLocked();
-        }
-
-        ThrowIfStopped();
-        return meeting;
-    }
+                meeting.Nonzero += predicate ? 1 : 0;
+                return meeting;
+            },
+            _ => CompleteBlockMeeting());
 
     /// <summary>Waits until every lane of the mask whose thread hasn't finished is in the same call.</summary>
     public WarpExchange<T> MeetWarp<T>(CudaThread thread, string call, uint mask, T value)
-        where T : unmanaged
-    {
-        WarpExchange<T> exchange;
-        lock (Runtime.Gate)
-        {
-            ThrowIfStopped();
-            var bit = 1u << thread.Lane;
-            if ((mask & bit) == 0)
+        where T : unmanaged =>
+        Runtime.Meet(
+            thread,
+            () =>
             {
-                throw new InvalidOperationException(
-                    $"{call}: lane {thread.Lane} calls with mask 0x{mask:X8}, which doesn't name it.");
-            }
+                var bit = 1u << thread.Lane;
+                if ((mask & bit) == 0)
+                {
+                    throw new InvalidOperationException(
+                        $"{call}: lane {thread.Lane} calls with mask 0x{mask:X8}, which doesn't name it.");
+                }
 
-            // Meetings of one warp with overlapping masks may wait side by side: lanes that the others already
-            // wait for in a later call can be in an earlier one of their own. Those that can't complete at all
-            // end as a deadlock.
-            var pending = _warpMeetings[thread.Warp];
-            var joined = pending.OfType<WarpExchange<T>>().FirstOrDefault(other =>
-                other.Mask == mask && string.Equals(other.Call, call, StringComparison.Ordinal));
-            if (joined is null)
-            {
-                joined = new WarpExchange<T>(call, mask);
-                pending.Add(joined);
-            }
+                // Meetings of one warp with overlapping masks may wait side by side: lanes that the others already
+                // wait for in a later call can be in an earlier one of their own. Those that can't complete at all
+                // end as a deadlock.
+                var pending = _warpMeetings[thread.Warp];
+                var exchange = pending.OfType<WarpExchange<T>>().FirstOrDefault(other =>
+                    other.Mask == mask && string.Equals(other.Call, call, StringComparison.Ordinal));
+                if (exchange is null)
+                {
+                    exchange = new WarpExchange<T>(call, mask);
+                    pending.Add(exchange);
+                }
 
-            exchange = joined;
-            exchange.Lanes |= bit;
-            exchange.Values[thread.Lane] = value;
-            Runtime.Join(thread, exchange);
-            CompleteWarpMeeting(thread.Warp, exchange);
-            Runtime.CompleteCoalescedMeetings(this, thread.Warp);
-            Runtime.StopIfDeadlocked();
-            thread.WaitLocked();
-        }
-
-        ThrowIfStopped();
-        return exchange;
-    }
+                exchange.Lanes |= bit;
+                exchange.Values[thread.Lane] = value;
+                return exchange;
+            },
+            exchange => CompleteWarpMeeting(thread.Warp, exchange));
 
     public long ArriveBlock(CudaThread thread)
     {
@@ -218,17 +208,9 @@ internal sealed class ThreadBlock
             }
 
             thread.HasPendingBlockArrive = false;
-            if (round > MinLiveBlockArrival())
-            {
-                var meeting = new ClusterRuntime.ArrivalWaitMeeting(call, round, this);
-                _blockWaiters.Add(meeting);
-                Runtime.Join(thread, meeting);
-                Runtime.CompleteCoalescedMeetings(this, thread.Warp);
-                Runtime.StopIfDeadlocked();
-                thread.WaitLocked();
-                ThrowIfStopped();
-            }
         }
+
+        Runtime.WaitArrival(thread, _blockWaiters, call, round, CompleteArrivalWaiters);
     }
 
     public ClusterRuntime.SubGroupExchange<T> MeetSubGroup<T>(
@@ -238,33 +220,9 @@ internal sealed class ThreadBlock
         int rank,
         int memberCount,
         T value,
-        bool recordValue = true)
-    {
-        ClusterRuntime.SubGroupExchange<T> exchange;
-        lock (Runtime.Gate)
-        {
-            ThrowIfStopped();
-            exchange = ClusterRuntime.GetOrCreateExchange<T>(_subGroupMeetings, call, key, memberCount);
-            if (key.Kind == GroupKind.Coalesced)
-            {
-                exchange.Lanes |= 1u << thread.Lane;
-            }
-
-            if (recordValue)
-            {
-                exchange.Record(rank, value);
-            }
-
-            Runtime.Join(thread, exchange);
-            CompleteSubGroupMeetings();
-            Runtime.CompleteCoalescedMeetings(this, thread.Warp);
-            Runtime.StopIfDeadlocked();
-            thread.WaitLocked();
-        }
-
-        ThrowIfStopped();
-        return exchange;
-    }
+        bool recordValue = true) =>
+        Runtime.MeetExchange(
+            thread, _subGroupMeetings, call, key, rank, memberCount, value, recordValue, CompleteSubGroupMeetings);
 
     public (ClusterRuntime.MemcpyMeeting Meeting, bool ShouldCopy) EnterSubGroupMemcpy(
         GroupKey key,
@@ -283,25 +241,8 @@ internal sealed class ThreadBlock
         }
     }
 
-    public void JoinSubGroupMemcpy(CudaThread thread, ClusterRuntime.MemcpyMeeting meeting)
-    {
-        lock (Runtime.Gate)
-        {
-            ThrowIfStopped();
-            if (meeting.Key.Kind == GroupKind.Coalesced)
-            {
-                meeting.Lanes |= 1u << thread.Lane;
-            }
-
-            Runtime.Join(thread, meeting);
-            CompleteSubGroupMeetings();
-            Runtime.CompleteCoalescedMeetings(this, thread.Warp);
-            Runtime.StopIfDeadlocked();
-            thread.WaitLocked();
-        }
-
-        ThrowIfStopped();
-    }
+    public void JoinSubGroupMemcpy(CudaThread thread, ClusterRuntime.MemcpyMeeting meeting) =>
+        Runtime.JoinMemcpy(thread, meeting, CompleteSubGroupMeetings);
 
     public void MarkThreadExited(CudaThread thread)
     {
@@ -372,6 +313,8 @@ internal sealed class ThreadBlock
     {
         BlockIdx = nextBlockIdx;
         Shared.StartBlock();
+        Barriers.Clear();
+        Pipelines.Clear();
         _blockMeeting = null;
         _subGroupMeetings.Clear();
         _blockWaiters.Clear();

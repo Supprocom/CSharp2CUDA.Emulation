@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>CUDA's <c>cuda::counting_semaphore&lt;Scope, LeastMaxValue&gt;</c> counting semaphore primitive.</summary>
@@ -7,7 +5,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>
 /// In CUDA C++, <c>max()</c> is <c>static constexpr</c> on the template instantiation; here it is an instance
 /// method returning <c>1</c> when <c>leastMaxValue == 1</c> and <see cref="nint.MaxValue"/> otherwise.
-/// Uses <see cref="Monitor"/> coordination with <see cref="CudaThread.ThrowIfStopped"/> checks during waits.
 /// </para>
 /// <para>Result: exact counting-semaphore contract for release, acquire, try_acquire, try_acquire_for, and try_acquire_until.</para>
 /// <para>Source: libcu++ <c>cuda::counting_semaphore</c> contract (NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>, Apache-2.0 WITH LLVM-exception; R4 #48).</para>
@@ -16,15 +13,11 @@ namespace Supprocom.CSharp2CUDA.Functions;
 public sealed class CudaCountingSemaphore
 {
     // UGG override: UGG7001
-    // Why: polling interval lets waiting threads wake periodically to observe CudaThread.ThrowIfStopped().
-    private const int WaitPollMilliseconds = 5;
-
-    // UGG override: UGG7001
     // Why: C++20/libcu++ defines binary_semaphore as counting_semaphore<1>.
     private const nint BinaryLeastMaxValue = 1;
 
     private readonly object _gate = new();
-    private readonly cuda_thread_scope _scope;
+    private readonly List<ClusterRuntime> _waiting = [];
     private readonly nint _max;
     private nint _count;
 
@@ -68,7 +61,6 @@ public sealed class CudaCountingSemaphore
             throw new ArgumentOutOfRangeException(nameof(leastMaxValue), leastMaxValue, "leastMaxValue cannot be negative.");
         }
 
-        _scope = scope;
         _max = leastMaxValue == BinaryLeastMaxValue ? BinaryLeastMaxValue : nint.MaxValue;
         if (desired < 0 || desired > _max)
         {
@@ -108,6 +100,7 @@ public sealed class CudaCountingSemaphore
             throw new ArgumentOutOfRangeException(nameof(update), update, "Release update cannot be negative.");
         }
 
+        ClusterRuntime[] launches;
         lock (_gate)
         {
             if (update > _max - _count)
@@ -117,13 +110,16 @@ public sealed class CudaCountingSemaphore
             }
 
             _count += update;
-            Interlocked.MemoryBarrier();
             Monitor.PulseAll(_gate);
+            launches = [.. _waiting.Distinct()];
         }
 
-        if (CudaThread.Running is { } thread)
+        foreach (var launch in launches)
         {
-            BlockSyncState.For(thread.Block).RecordProgress();
+            lock (launch.Gate)
+            {
+                launch.Progress();
+            }
         }
     }
 
@@ -133,38 +129,7 @@ public sealed class CudaCountingSemaphore
     /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
     /// </remarks>
     [CudaName("acquire")]
-    public void acquire()
-    {
-        var thread = _scope == cuda_thread_scope.thread_scope_thread ? null : CudaThread.Running;
-        var syncState = thread is null ? null : BlockSyncState.For(thread.Block);
-
-        lock (_gate)
-        {
-            try
-            {
-                while (_count == 0)
-                {
-                    CudaThread.ThrowIfStopped();
-                    if (thread is not null && syncState is not null)
-                    {
-                        syncState.RegisterExternalWait(thread, "cuda::counting_semaphore::acquire");
-                    }
-
-                    _ = Monitor.Wait(_gate, WaitPollMilliseconds);
-                }
-
-                _count--;
-                Interlocked.MemoryBarrier();
-            }
-            finally
-            {
-                if (thread is not null && syncState is not null)
-                {
-                    syncState.UnregisterExternalWait(thread);
-                }
-            }
-        }
-    }
+    public void acquire() => _ = Take(Timeout.Infinite);
 
     /// <summary>Attempts to decrement the counter by 1 without blocking.</summary>
     /// <remarks>
@@ -175,17 +140,7 @@ public sealed class CudaCountingSemaphore
     public bool try_acquire()
     {
         CudaThread.ThrowIfStopped();
-        lock (_gate)
-        {
-            if (_count == 0)
-            {
-                return false;
-            }
-
-            _count--;
-            Interlocked.MemoryBarrier();
-            return true;
-        }
+        return TryTake();
     }
 
     /// <summary>Attempts to decrement the counter by 1, waiting at most <paramref name="rel_time"/>.</summary>
@@ -194,35 +149,8 @@ public sealed class CudaCountingSemaphore
     /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
     /// </remarks>
     [CudaName("try_acquire_for")]
-    public bool try_acquire_for(TimeSpan rel_time)
-    {
-        if (rel_time <= TimeSpan.Zero)
-        {
-            return try_acquire();
-        }
-
-        var deadline = ComputeDeadline(rel_time);
-        lock (_gate)
-        {
-            while (_count == 0)
-            {
-                CudaThread.ThrowIfStopped();
-                var remainingTicks = deadline - Stopwatch.GetTimestamp();
-                if (remainingTicks <= 0)
-                {
-                    return false;
-                }
-
-                var computedMs = remainingTicks * 1000L / Stopwatch.Frequency;
-                var remainingMs = computedMs > WaitPollMilliseconds ? WaitPollMilliseconds : (int)computedMs;
-                _ = Monitor.Wait(_gate, remainingMs);
-            }
-
-            _count--;
-            Interlocked.MemoryBarrier();
-            return true;
-        }
-    }
+    public bool try_acquire_for(TimeSpan rel_time) =>
+        Take(ClusterRuntime.ToMilliseconds(rel_time));
 
     /// <summary>Attempts to decrement the counter by 1, waiting until <paramref name="abs_time"/>.</summary>
     /// <remarks>
@@ -233,15 +161,82 @@ public sealed class CudaCountingSemaphore
     public bool try_acquire_until(DateTimeOffset abs_time) =>
         try_acquire_for(abs_time - DateTimeOffset.UtcNow);
 
-    private static long ComputeDeadline(TimeSpan duration)
+    private bool TryTake()
     {
-        var maxSeconds = (double)(long.MaxValue - Stopwatch.GetTimestamp()) / Stopwatch.Frequency;
-        if (duration.TotalSeconds >= maxSeconds)
+        lock (_gate)
         {
-            return long.MaxValue;
+            if (_count == 0)
+            {
+                return false;
+            }
+
+            _count--;
+            return true;
+        }
+    }
+
+    private bool Take(int milliseconds)
+    {
+        if (try_acquire())
+        {
+            return true;
         }
 
-        var ticks = (long)((Int128)duration.Ticks * Stopwatch.Frequency / TimeSpan.TicksPerSecond);
-        return Stopwatch.GetTimestamp() + ticks;
+        if (milliseconds == 0)
+        {
+            return false;
+        }
+
+        if (CudaThread.Running is not { } thread)
+        {
+            return TakeOutsideALaunch(milliseconds);
+        }
+
+        // Once the launch is in the list, a release wakes it. TryTake runs again under its lock, so that a release
+        // before that isn't missed either.
+        var launch = thread.Block.Runtime;
+        lock (_gate)
+        {
+            _waiting.Add(launch);
+        }
+
+        try
+        {
+            if (milliseconds != Timeout.Infinite)
+            {
+                return launch.TryWait(thread, milliseconds, TryTake);
+            }
+
+            launch.WaitUntil(thread, "cuda::counting_semaphore::acquire", TryTake);
+            return true;
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                _ = _waiting.Remove(launch);
+            }
+        }
+    }
+
+    private bool TakeOutsideALaunch(int milliseconds)
+    {
+        var end = Environment.TickCount64 + milliseconds;
+        lock (_gate)
+        {
+            while (_count == 0)
+            {
+                var left = milliseconds == Timeout.Infinite ? Timeout.Infinite : Math.Max(0, end - Environment.TickCount64);
+                if (left == 0)
+                {
+                    return false;
+                }
+
+                _ = Monitor.Wait(_gate, (int)left);
+            }
+
+            _count--;
+            return true;
+        }
     }
 }

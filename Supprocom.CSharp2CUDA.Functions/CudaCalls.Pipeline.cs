@@ -77,9 +77,7 @@ public static partial class CudaCalls
     [CudaName("__pipeline_commit")]
     public static void __pipeline_commit()
     {
-        var thread = CudaThread.Current;
-        var threadId = (thread.Warp * ThreadBlock.WarpSize) + thread.Lane;
-        BlockSyncState.For(thread.Block).IncrementPipelineCommit(threadId);
+        _ = CudaThread.Current;
         Interlocked.MemoryBarrier();
     }
 
@@ -91,9 +89,7 @@ public static partial class CudaCalls
     [CudaName("__pipeline_wait_prior")]
     public static void __pipeline_wait_prior(nuint n)
     {
-        var thread = CudaThread.Current;
-        var threadId = (thread.Warp * ThreadBlock.WarpSize) + thread.Lane;
-        _ = BlockSyncState.For(thread.Block).GetPipelineCommitCount(threadId);
+        _ = CudaThread.Current;
         _ = n;
         Interlocked.MemoryBarrier();
     }
@@ -110,7 +106,7 @@ public static partial class CudaCalls
     [CudaName("__pipeline_arrive_on")]
     public static void __pipeline_arrive_on(ref __mbarrier_t bar)
     {
-        BlockSyncState.For(CudaThread.Current.Block).ValidateBarrierInitialized(ref bar);
+        _ = BlockBarriers.Current.Find(ref bar);
         Interlocked.MemoryBarrier();
     }
 
@@ -135,10 +131,7 @@ public static partial class CudaCalls
     public static CudaPipeline make_pipeline<TGroup>(TGroup group, ref CudaPipelineSharedState state)
         where TGroup : struct
     {
-        var sync = BlockSyncState.For(CudaThread.Current.Block);
-        var runtime = sync.GetPipelineRuntime(state._runtimeId);
-        var groupSize = PipelineGroupOps.GetSize(group);
-        sync.ExecuteUnderGate(() => runtime.RegisterUnified(groupSize));
+        PipelineSharedRuntime.Get(state._runtimeId).RegisterUnified(PipelineGroupOps.GetSize(group));
         PipelineGroupOps.Sync(group);
         return new CudaPipeline(state._runtimeId, pipeline_role.producer, isUnified: true);
     }
@@ -152,9 +145,7 @@ public static partial class CudaCalls
     public static CudaPipeline make_pipeline<TGroup>(TGroup group, ref CudaPipelineSharedState state, pipeline_role role)
         where TGroup : struct
     {
-        var sync = BlockSyncState.For(CudaThread.Current.Block);
-        var runtime = sync.GetPipelineRuntime(state._runtimeId);
-        sync.ExecuteUnderGate(() => runtime.RegisterPartitioned(role));
+        PipelineSharedRuntime.Get(state._runtimeId).RegisterPartitioned(role);
         PipelineGroupOps.Sync(group);
         return new CudaPipeline(state._runtimeId, role, isUnified: false);
     }

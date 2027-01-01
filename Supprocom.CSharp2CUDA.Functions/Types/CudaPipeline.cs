@@ -45,10 +45,7 @@ public struct CudaPipeline
         EnsureActiveProducer();
         if (!IsThreadScope)
         {
-            var sync = BlockSyncState.For(CudaThread.Current.Block);
-            var runtime = sync.GetPipelineRuntime(_runtimeId);
-            var head = _head;
-            sync.WaitCondition("cuda::pipeline::producer_acquire", () => runtime.CanProducerAcquire(head));
+            PipelineSharedRuntime.Get(_runtimeId).WaitForProducer(_head);
         }
 
         _acquiredCount++;
@@ -71,11 +68,7 @@ public struct CudaPipeline
         Interlocked.MemoryBarrier();
         if (!IsThreadScope)
         {
-            var sync = BlockSyncState.For(CudaThread.Current.Block);
-            var runtime = sync.GetPipelineRuntime(_runtimeId);
-            var head = _head;
-            sync.ExecuteUnderGate(() => runtime.ProducerCommit(head));
-            sync.RecordProgress();
+            PipelineSharedRuntime.Get(_runtimeId).ProducerCommit(_head);
         }
 
         _acquiredCount--;
@@ -101,10 +94,7 @@ public struct CudaPipeline
         }
         else
         {
-            var sync = BlockSyncState.For(CudaThread.Current.Block);
-            var runtime = sync.GetPipelineRuntime(_runtimeId);
-            var tail = _tail;
-            sync.WaitCondition("cuda::pipeline::consumer_wait", () => runtime.CanConsumerWait(tail));
+            PipelineSharedRuntime.Get(_runtimeId).WaitForConsumer("cuda::pipeline::consumer_wait", _tail, keepInFlight: 0);
         }
 
         Interlocked.MemoryBarrier();
@@ -125,13 +115,14 @@ public struct CudaPipeline
             return true;
         }
 
-        if (rel_time <= TimeSpan.Zero)
+        EnsureActiveConsumer();
+        if (!PipelineSharedRuntime.Get(_runtimeId).TryWaitForConsumer(_tail, rel_time))
         {
-            return TryConsumeOnce();
+            return false;
         }
 
-        var deadline = DateTimeOffset.UtcNow + rel_time;
-        return consumer_wait_until(deadline);
+        _waitedCount++;
+        return true;
     }
 
     /// <summary>Waits for the oldest unconsumed stage until <paramref name="abs_time"/>; ignores timeout at thread scope.</summary>
@@ -140,30 +131,7 @@ public struct CudaPipeline
     /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::consumer_wait_until</c> (R4 #35).</para>
     /// </remarks>
     [CudaName("consumer_wait_until")]
-    public bool consumer_wait_until(DateTimeOffset abs_time)
-    {
-        if (IsThreadScope)
-        {
-            consumer_wait();
-            return true;
-        }
-
-        while (true)
-        {
-            if (TryConsumeOnce())
-            {
-                return true;
-            }
-
-            if (DateTimeOffset.UtcNow >= abs_time)
-            {
-                return false;
-            }
-
-            CudaThread.ThrowIfStopped();
-            Thread.Yield();
-        }
-    }
+    public bool consumer_wait_until(DateTimeOffset abs_time) => consumer_wait_for(abs_time - DateTimeOffset.UtcNow);
 
     /// <summary>Releases the oldest waited consumer stage so producers may reuse it.</summary>
     /// <remarks>
@@ -182,11 +150,7 @@ public struct CudaPipeline
         Interlocked.MemoryBarrier();
         if (!IsThreadScope)
         {
-            var sync = BlockSyncState.For(CudaThread.Current.Block);
-            var runtime = sync.GetPipelineRuntime(_runtimeId);
-            var tail = _tail;
-            sync.ExecuteUnderGate(() => runtime.ConsumerRelease(tail));
-            sync.RecordProgress();
+            PipelineSharedRuntime.Get(_runtimeId).ConsumerRelease(_tail);
         }
 
         _waitedCount--;
@@ -219,9 +183,7 @@ public struct CudaPipeline
             return true;
         }
 
-        var sync = BlockSyncState.For(CudaThread.Current.Block);
-        var runtime = sync.GetPipelineRuntime(_runtimeId);
-        return sync.ExecuteUnderGate(runtime.Quit);
+        return PipelineSharedRuntime.Get(_runtimeId).Quit();
     }
 
     internal void WaitPrior(int keepInFlight)
@@ -240,42 +202,10 @@ public struct CudaPipeline
             return;
         }
 
-        var sync = BlockSyncState.For(CudaThread.Current.Block);
-        var runtime = sync.GetPipelineRuntime(_runtimeId);
-        var tail = _tail;
-        sync.WaitCondition(
-            "cuda::pipeline_consumer_wait_prior",
-            () => runtime.CanConsumerWaitPrior(tail, keepInFlight));
-
+        PipelineSharedRuntime.Get(_runtimeId)
+            .WaitForConsumer("cuda::pipeline_consumer_wait_prior", _tail, keepInFlight);
         Interlocked.MemoryBarrier();
         _waitedCount++;
-    }
-
-    private bool TryConsumeOnce()
-    {
-        EnsureActiveConsumer();
-        if (IsThreadScope)
-        {
-            if (_committed <= _tail)
-            {
-                return false;
-            }
-
-            _waitedCount++;
-            return true;
-        }
-
-        var sync = BlockSyncState.For(CudaThread.Current.Block);
-        var runtime = sync.GetPipelineRuntime(_runtimeId);
-        var tail = _tail;
-        if (!sync.ExecuteUnderGate(() => runtime.CanConsumerWait(tail)))
-        {
-            return false;
-        }
-
-        Interlocked.MemoryBarrier();
-        _waitedCount++;
-        return true;
     }
 
     private readonly void EnsureActiveProducer()

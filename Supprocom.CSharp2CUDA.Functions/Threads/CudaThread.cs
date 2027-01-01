@@ -6,6 +6,7 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, 
     [ThreadStatic]
     private static CudaThread? _current;
 
+    private readonly object _wake = new();
     private int _signals;
 
     /// <summary>Gets or sets the CUDA thread that the calling thread runs, if it runs one.</summary>
@@ -85,17 +86,38 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, 
         HasPendingGridArrive = false;
     }
 
-    /// <summary>Blocks while holding the runtime lock until <see cref="Signal"/> has been called.</summary>
-    public void WaitLocked()
-    {
-        var gate = Block.Runtime.Gate;
-        while (_signals == 0)
-        {
-            _ = Monitor.Wait(gate);
-        }
+    /// <summary>Gets or sets the last round in which <see cref="ClusterRuntime.CountMiss"/> counted this thread.</summary>
+    public long MissRound { get; set; }
 
-        _signals--;
+    /// <summary>Blocks until <see cref="Signal"/> has been called. The caller doesn't hold the runtime lock.</summary>
+    public void Wait() => _ = Wait(Timeout.Infinite);
+
+    /// <summary>Blocks until <see cref="Signal"/> has been called, and returns whether that was in time.</summary>
+    public bool Wait(int milliseconds)
+    {
+        lock (_wake)
+        {
+            if (_signals == 0)
+            {
+                _ = Monitor.Wait(_wake, milliseconds);
+            }
+
+            if (_signals == 0)
+            {
+                return false;
+            }
+
+            _signals--;
+            return true;
+        }
     }
 
-    public void Signal() => _signals++;
+    public void Signal()
+    {
+        lock (_wake)
+        {
+            _signals++;
+            Monitor.Pulse(_wake);
+        }
+    }
 }

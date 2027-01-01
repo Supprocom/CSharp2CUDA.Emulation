@@ -42,12 +42,12 @@ public static partial class CudaCalls
 
     private static void InitCudaBarrier(ref CudaBarrier bar, long expected, Action? completion)
     {
-        if (expected < 1 || expected > BlockSyncState.MaximumExpectedCount)
+        if (expected < 1 || expected > BlockBarriers.MaximumExpectedCount)
         {
             throw new InvalidOperationException(
-                $"cuda::barrier init expected count must be between 1 and {BlockSyncState.MaximumExpectedCount}, got {expected}.");
+                $"cuda::barrier init expected count must be between 1 and {BlockBarriers.MaximumExpectedCount}, got {expected}.");
         }
 
-        BlockSyncState.For(CudaThread.Current.Block).InitBarrier(ref bar._native, (uint)expected, completion);
+        BlockBarriers.Current.Init(ref bar._native, (uint)expected, completion);
     }
 }

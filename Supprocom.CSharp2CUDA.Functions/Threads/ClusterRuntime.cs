@@ -19,6 +19,8 @@ internal sealed class ClusterRuntime
     // Why: Hopper and Blackwell allow non-portable cluster sizes up to 16 blocks when enabled via cudaFuncAttributeNonPortableClusterSizeAllowed.
     public const ulong NonPortableMaxClusterSize = 16;
 
+    private const int SpinLimit = 1000;
+
     private static readonly ConcurrentDictionary<MethodInfo, bool> NonPortableClusterAllowed = new();
 
     private readonly Meeting _nextWave = new("the next wave");
@@ -27,10 +29,14 @@ internal sealed class ClusterRuntime
     private readonly Action _kernel;
     private readonly List<ArrivalWaitMeeting> _gridWaiters = [];
     private readonly List<SubGroupMeeting> _gridMeetings = [];
+    private readonly List<Condition> _conditions = [];
     private Exception? _failure;
     private int _live;
     private int _waiting;
     private bool _finished;
+    private long _missRound = 1;
+    private int _missed;
+    private int _roundsWithoutProgress;
 
     private ClusterRuntime(
         dim3 grid,
@@ -130,6 +136,7 @@ internal sealed class ClusterRuntime
         thread.Block.SetWaitingLane(thread);
         meeting.Arrived.Add(thread);
         _waiting++;
+        CountProgress();
     }
 
     public static void Wake(CudaThread thread)
@@ -147,7 +154,157 @@ internal sealed class ClusterRuntime
             Wake(thread);
         }
 
-        Monitor.PulseAll(Gate);
+        CountProgress();
+    }
+
+    /// <summary>Joins a meeting and waits until it's complete.</summary>
+    /// <param name="thread">The calling thread.</param>
+    /// <param name="enter">Finds or creates the meeting and records what the thread brings. It runs under the lock.</param>
+    /// <param name="complete">Completes the meeting if everybody has arrived. It runs under the lock.</param>
+    public T Meet<T>(CudaThread thread, Func<T> enter, Action<T> complete)
+        where T : Meeting
+    {
+        T meeting;
+        lock (Gate)
+        {
+            ThrowIfStopped();
+            meeting = enter();
+            Join(thread, meeting);
+            complete(meeting);
+            CompleteCoalescedMeetings(thread.Block, thread.Warp);
+            StopIfDeadlocked();
+        }
+
+        thread.Wait();
+        ThrowIfStopped();
+        return meeting;
+    }
+
+    /// <summary>Waits until <paramref name="ready"/> holds. It's called again after every <see cref="Progress"/>.</summary>
+    public void WaitUntil(CudaThread thread, string call, Func<bool> ready) =>
+        _ = Meet(
+            thread,
+            () =>
+            {
+                var condition = new Condition(call, ready, limited: null);
+                _conditions.Add(condition);
+                return condition;
+            },
+            condition =>
+            {
+                if (ready())
+                {
+                    _ = _conditions.Remove(condition);
+                    CompleteWaiting(condition.Arrived);
+                }
+            });
+
+    /// <summary>The whole milliseconds that <see cref="TryWait"/> waits at most. A longer time than fits never ends.</summary>
+    public static int ToMilliseconds(TimeSpan time) =>
+        time <= TimeSpan.Zero ? 0
+        : time.TotalMilliseconds > int.MaxValue ? Timeout.Infinite
+        : (int)Math.Ceiling(time.TotalMilliseconds);
+
+    /// <summary>Waits until <paramref name="ready"/> holds or the time is over, and returns whether it does.</summary>
+    public bool TryWait(CudaThread thread, int milliseconds, Func<bool> ready)
+    {
+        Condition condition;
+        lock (Gate)
+        {
+            ThrowIfStopped();
+            if (ready())
+            {
+                return true;
+            }
+
+            if (milliseconds == 0)
+            {
+                return false;
+            }
+
+            condition = new Condition("a wait with a time limit", ready, thread);
+            _conditions.Add(condition);
+        }
+
+        if (!thread.Wait(milliseconds))
+        {
+            lock (Gate)
+            {
+                if (_conditions.Remove(condition))
+                {
+                    return false;
+                }
+            }
+
+            // It became ready, or the launch stopped, just after the time was over.
+            thread.Wait();
+        }
+
+        ThrowIfStopped();
+        return true;
+    }
+
+    /// <summary>Notes, under the lock, that something changed that no thread waits for yet.</summary>
+    public void CountProgress()
+    {
+        _missRound++;
+        _missed = 0;
+        _roundsWithoutProgress = 0;
+    }
+
+    /// <summary>Wakes, under the lock, every thread whose condition holds now, the longest waiting first.</summary>
+    public void Progress()
+    {
+        CountProgress();
+        WakeReady();
+    }
+
+    private void WakeReady() =>
+        _ = _conditions.RemoveAll(condition =>
+        {
+            if (!condition.Ready())
+            {
+                return false;
+            }
+
+            if (condition.Limited is { } thread)
+            {
+                thread.Signal();
+            }
+            else
+            {
+                CompleteWaiting(condition.Arrived);
+            }
+
+            return true;
+        });
+
+    /// <summary>
+    /// Counts a call that came back without what it waits for. Once every unfinished thread waits or has made such
+    /// a call, a new round starts, and after <see cref="SpinLimit"/> rounds in which nothing changed the launch is
+    /// stopped. A thread that does anything else holds the round up, however often the others call.
+    /// </summary>
+    public void CountMiss(CudaThread thread, string call)
+    {
+        if (thread.MissRound != Volatile.Read(ref _missRound))
+        {
+            lock (Gate)
+            {
+                thread.MissRound = _missRound;
+                _missed++;
+                if (_missed + _waiting == _live && _failure is null)
+                {
+                    _missRound++;
+                    _missed = 0;
+                    if (++_roundsWithoutProgress == SpinLimit)
+                    {
+                        Stop(BuildDeadlock($"every other thread spins on {call}, {SpinLimit} times without progress"));
+                    }
+                }
+            }
+        }
+
+        ThrowIfStopped();
     }
 
     public void CompleteCoalescedMeetings(ThreadBlock block, int warp)
@@ -173,32 +330,24 @@ internal sealed class ClusterRuntime
         pending.Clear();
     }
 
-    public uint MeetCoalesced(CudaThread thread, string file, int line)
-    {
-        CoalescedMeeting meeting;
-        lock (Gate)
-        {
-            ThrowIfStopped();
-            var pending = thread.Block.CoalescedMeetings(thread.Warp);
-            var existing = pending.Find(other =>
-                other.Line == line && string.Equals(other.File, file, StringComparison.Ordinal));
-            if (existing is null)
+    public uint MeetCoalesced(CudaThread thread, string file, int line) =>
+        Meet(
+            thread,
+            () =>
             {
-                existing = new CoalescedMeeting(file, line);
-                pending.Add(existing);
-            }
+                var pending = thread.Block.CoalescedMeetings(thread.Warp);
+                var meeting = pending.Find(other =>
+                    other.Line == line && string.Equals(other.File, file, StringComparison.Ordinal));
+                if (meeting is null)
+                {
+                    meeting = new CoalescedMeeting(file, line);
+                    pending.Add(meeting);
+                }
 
-            meeting = existing;
-            meeting.Lanes |= 1u << thread.Lane;
-            Join(thread, meeting);
-            CompleteCoalescedMeetings(thread.Block, thread.Warp);
-            StopIfDeadlocked();
-            thread.WaitLocked();
-        }
-
-        ThrowIfStopped();
-        return meeting.ResultMask;
-    }
+                meeting.Lanes |= 1u << thread.Lane;
+                return meeting;
+            },
+            static _ => { }).ResultMask;
 
     public long ArriveGrid(CudaThread thread)
     {
@@ -246,18 +395,22 @@ internal sealed class ClusterRuntime
             }
 
             thread.HasPendingGridArrive = false;
-            if (round > MinLiveGridArrival())
+        }
+
+        WaitArrival(thread, _gridWaiters, call, round, CompleteGridWaiters);
+    }
+
+    /// <summary>Waits until every live thread that <paramref name="complete"/> looks at has arrived that often.</summary>
+    public void WaitArrival(CudaThread thread, List<ArrivalWaitMeeting> waiters, string call, long round, Action complete) =>
+        _ = Meet(
+            thread,
+            () =>
             {
                 var meeting = new ArrivalWaitMeeting(call, round, thread.Block);
-                _gridWaiters.Add(meeting);
-                Join(thread, meeting);
-                CompleteCoalescedMeetings(thread.Block, thread.Warp);
-                StopIfDeadlocked();
-                thread.WaitLocked();
-                ThrowIfStopped();
-            }
-        }
-    }
+                waiters.Add(meeting);
+                return meeting;
+            },
+            _ => complete());
 
     public void CompleteGridMeetings()
     {
@@ -288,26 +441,45 @@ internal sealed class ClusterRuntime
                 "grid_group collective operations require a launch via cudaLaunchCooperativeKernel.");
         }
 
-        SubGroupExchange<T> exchange;
-        lock (Gate)
-        {
-            ThrowIfStopped();
-            exchange = GetOrCreateExchange<T>(_gridMeetings, call, key, memberCount);
-            if (recordValue)
-            {
-                exchange.Record(rank, value);
-            }
-
-            Join(thread, exchange);
-            CompleteGridMeetings();
-            CompleteCoalescedMeetings(thread.Block, thread.Warp);
-            StopIfDeadlocked();
-            thread.WaitLocked();
-        }
-
-        ThrowIfStopped();
-        return exchange;
+        return MeetExchange(thread, _gridMeetings, call, key, rank, memberCount, value, recordValue, CompleteGridMeetings);
     }
+
+    /// <summary>Brings a value to a meeting of a group of threads, and waits for the others.</summary>
+    public SubGroupExchange<T> MeetExchange<T>(
+        CudaThread thread,
+        List<SubGroupMeeting> pending,
+        string call,
+        GroupKey key,
+        int rank,
+        int memberCount,
+        T value,
+        bool recordValue,
+        Action complete) =>
+        Meet(
+            thread,
+            () =>
+            {
+                var exchange = GetOrCreateExchange<T>(pending, call, key, memberCount);
+                exchange.Lanes |= key.Kind == GroupKind.Coalesced ? 1u << thread.Lane : 0;
+                if (recordValue)
+                {
+                    exchange.Record(rank, value);
+                }
+
+                return exchange;
+            },
+            _ => complete());
+
+    /// <summary>Waits until every thread of the group has issued the same copy.</summary>
+    public void JoinMemcpy(CudaThread thread, MemcpyMeeting meeting, Action complete) =>
+        _ = Meet(
+            thread,
+            () =>
+            {
+                meeting.Lanes |= meeting.Key.Kind == GroupKind.Coalesced ? 1u << thread.Lane : 0;
+                return meeting;
+            },
+            _ => complete());
 
     public (MemcpyMeeting Meeting, bool ShouldCopy) EnterGridMemcpy(
         GroupKey key,
@@ -331,20 +503,8 @@ internal sealed class ClusterRuntime
         }
     }
 
-    public void JoinGridMemcpy(CudaThread thread, MemcpyMeeting meeting)
-    {
-        lock (Gate)
-        {
-            ThrowIfStopped();
-            Join(thread, meeting);
-            CompleteGridMeetings();
-            CompleteCoalescedMeetings(thread.Block, thread.Warp);
-            StopIfDeadlocked();
-            thread.WaitLocked();
-        }
-
-        ThrowIfStopped();
-    }
+    public void JoinGridMemcpy(CudaThread thread, MemcpyMeeting meeting) =>
+        JoinMemcpy(thread, meeting, CompleteGridMeetings);
 
     public void CompleteArrivalList(List<ArrivalWaitMeeting> waiters, long minArrival)
     {
@@ -366,26 +526,30 @@ internal sealed class ClusterRuntime
             return;
         }
 
-        // UGG override: UGG7001
-        // Why: a single-block deadlock formats a simpler diagnostic message than a multi-block deadlock.
-        if (Blocks is [var single])
-        {
-            Stop(BuildSingleBlockDeadlock(single));
-            return;
-        }
-
-        Stop(BuildMultiBlockDeadlock());
+        Stop(BuildDeadlock(spins: null));
     }
 
-    private InvalidOperationException BuildSingleBlockDeadlock(ThreadBlock single)
+    private InvalidOperationException BuildDeadlock(string? spins)
     {
-        var waits = CollectBlockWaits(single);
+        // UGG override: UGG7001
+        // Why: a single-block deadlock formats a simpler diagnostic message than a multi-block deadlock.
+        if (Blocks is not [var block])
+        {
+            return BuildMultiBlockDeadlock(spins);
+        }
+
+        var waits = CollectBlockWaits(block);
+        if (spins is not null)
+        {
+            waits.Add(spins);
+        }
+
         return new InvalidOperationException(
-            $"Deadlock in block ({single.BlockIdx.x}, {single.BlockIdx.y}, {single.BlockIdx.z}): " +
+            $"Deadlock in block ({block.BlockIdx.x}, {block.BlockIdx.y}, {block.BlockIdx.z}): " +
             $"every thread that hasn't finished waits, and no call can complete: {string.Join("; ", waits)}.");
     }
 
-    private InvalidOperationException BuildMultiBlockDeadlock()
+    private InvalidOperationException BuildMultiBlockDeadlock(string? spins)
     {
         var blockTexts = new List<string>();
         foreach (var block in Blocks)
@@ -396,6 +560,11 @@ internal sealed class ClusterRuntime
                 blockTexts.Add(
                     $"block ({block.BlockIdx.x}, {block.BlockIdx.y}, {block.BlockIdx.z}): {string.Join("; ", waits)}");
             }
+        }
+
+        if (spins is not null)
+        {
+            blockTexts.Add(spins);
         }
 
         var scope = IsCooperative
@@ -415,6 +584,11 @@ internal sealed class ClusterRuntime
         {
             waits.Add(gridWait);
         }
+
+        waits.AddRange(_conditions
+            .Where(condition => condition.Arrived is [var thread] && thread.Block == block)
+            .CountBy(static condition => condition.Call, StringComparer.Ordinal)
+            .Select(static entry => $"{entry.Value} thread(s) in {entry.Key}"));
 
         return waits;
     }
@@ -437,7 +611,12 @@ internal sealed class ClusterRuntime
                 }
             }
 
-            Monitor.PulseAll(Gate);
+            foreach (ref var condition in CollectionsMarshal.AsSpan(_conditions))
+            {
+                condition.Limited?.Signal();
+            }
+
+            _conditions.Clear();
         }
     }
 
@@ -469,12 +648,14 @@ internal sealed class ClusterRuntime
                 return !_finished;
             }
 
+            CountProgress();
             thread.WaitsFor = _nextWave;
             _nextWave.Arrived.Add(thread);
             StopIfDeadlocked();
-            thread.WaitLocked();
-            return _failure is null && !_finished;
         }
+
+        thread.Wait();
+        return Volatile.Read(ref _failure) is null && !Volatile.Read(ref _finished);
     }
 
     internal static SubGroupExchange<T> GetOrCreateExchange<T>(
@@ -715,6 +896,10 @@ internal sealed class ClusterRuntime
                 }
             }
         }
+        catch (OperationCanceledException) when (_failure is not null)
+        {
+            // The launch throws the failure that stopped it.
+        }
         finally
         {
             CudaThread.Running = previous;
@@ -814,7 +999,6 @@ internal sealed class ClusterRuntime
         }
 
         meeting.Arrived.Clear();
-        Monitor.PulseAll(Gate);
     }
 
     private void CompleteGridWaiters() =>
@@ -915,17 +1099,9 @@ internal sealed class ClusterRuntime
                 }
 
                 thread.HasPendingClusterArrive = false;
-                if (round > MinLiveArrival())
-                {
-                    var meeting = new ArrivalWaitMeeting(call, round, thread.Block);
-                    _waiters.Add(meeting);
-                    runtime.Join(thread, meeting);
-                    runtime.CompleteCoalescedMeetings(thread.Block, thread.Warp);
-                    runtime.StopIfDeadlocked();
-                    thread.WaitLocked();
-                    runtime.ThrowIfStopped();
-                }
             }
+
+            runtime.WaitArrival(thread, _waiters, call, round, CompleteWaiters);
         }
 
         public void CompleteMeetings()
@@ -949,28 +1125,8 @@ internal sealed class ClusterRuntime
             int rank,
             int memberCount,
             T value,
-            bool recordValue = true)
-        {
-            SubGroupExchange<T> exchange;
-            lock (runtime.Gate)
-            {
-                runtime.ThrowIfStopped();
-                exchange = GetOrCreateExchange<T>(_meetings, call, key, memberCount);
-                if (recordValue)
-                {
-                    exchange.Record(rank, value);
-                }
-
-                runtime.Join(thread, exchange);
-                CompleteMeetings();
-                runtime.CompleteCoalescedMeetings(thread.Block, thread.Warp);
-                runtime.StopIfDeadlocked();
-                thread.WaitLocked();
-            }
-
-            runtime.ThrowIfStopped();
-            return exchange;
-        }
+            bool recordValue = true) =>
+            runtime.MeetExchange(thread, _meetings, call, key, rank, memberCount, value, recordValue, CompleteMeetings);
 
         public (MemcpyMeeting Meeting, bool ShouldCopy) EnterMemcpy(
             GroupKey key,
@@ -988,20 +1144,8 @@ internal sealed class ClusterRuntime
             }
         }
 
-        public void JoinMemcpy(CudaThread thread, MemcpyMeeting meeting)
-        {
-            lock (runtime.Gate)
-            {
-                runtime.ThrowIfStopped();
-                runtime.Join(thread, meeting);
-                CompleteMeetings();
-                runtime.CompleteCoalescedMeetings(thread.Block, thread.Warp);
-                runtime.StopIfDeadlocked();
-                thread.WaitLocked();
-            }
-
-            runtime.ThrowIfStopped();
-        }
+        public void JoinMemcpy(CudaThread thread, MemcpyMeeting meeting) =>
+            runtime.JoinMemcpy(thread, meeting, CompleteMeetings);
 
         public List<string> DescribeWaitsFor(ThreadBlock block)
         {

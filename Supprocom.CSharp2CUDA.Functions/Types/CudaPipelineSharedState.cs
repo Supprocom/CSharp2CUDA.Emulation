@@ -31,6 +31,6 @@ public readonly struct CudaPipelineSharedState
         }
 
         _stages = count;
-        _runtimeId = BlockSyncState.For(CudaThread.Current.Block).CreatePipelineRuntime(count);
+        _runtimeId = PipelineSharedRuntime.Create(count);
     }
 }
