@@ -173,10 +173,11 @@ public static partial class CudaCalls
     /// <summary>Encodes a tiled 1-D through 5-D <see cref="CUtensorMap"/> descriptor on the host.</summary>
     /// <remarks>
     /// <para>
-    /// Result: returns <c>0</c> (<c>CUDA_SUCCESS</c>) on valid input; throws <see cref="ArgumentException"/> for invalid
-    /// rank, alignment, dimensions, strides not divisible by 16, transfer size not divisible by 16, or invalid options.
+    /// Result: returns <c>0</c> (<c>CUDA_SUCCESS</c>) on valid input; throws <see cref="ArgumentException"/> for a rank,
+    /// alignment, dimension, stride, box, element stride or mode outside CUDA's documented limits. The 64-byte alignment
+    /// of <paramref name="tensorMap"/> itself is not checked, since C# cannot give it to a local or a field.
     /// </para>
-    /// <para>Source: CUDA Driver API, <c>cuTensorMapEncodeTiled</c>; PTX ISA 9.5 §§5.5.6–5.5.7 (R3 #36, #37).</para>
+    /// <para>Source: CUDA Driver API, <c>cuTensorMapEncodeTiled</c>; PTX ISA 9.5, "Tensors".</para>
     /// </remarks>
     [CudaName("cuTensorMapEncodeTiled")]
     public static unsafe int cuTensorMapEncodeTiled(
@@ -674,8 +675,8 @@ public static partial class CudaCalls
 
     /// <summary>Replaces the element stride field (<c>.tile.element_stride</c>) at ordinal <paramref name="ord"/>.</summary>
     /// <remarks>
-    /// <para>Result: exact (updates <c>.tile.element_stride</c> per R4 #39).</para>
-    /// <para>Source: PTX ISA 9.5, <c>tensormap.replace.tile.element_stride</c> (R4 #39).</para>
+    /// <para>Result: exact (updates <c>.tile.element_stride</c>).</para>
+    /// <para>Source: PTX ISA 9.5, <c>tensormap.replace.tile.element_stride</c>.</para>
     /// </remarks>
     [CudaName("cuda::ptx::tensormap_replace_element_stride")]
     public static unsafe void tensormap_replace_element_stride<TSpace>(TSpace space, CUtensorMap* tensor_map, uint ord, uint new_val)
@@ -690,10 +691,10 @@ public static partial class CudaCalls
         tensor_map->SetElementStride(ord, new_val);
     }
 
-    /// <summary>Replaces the element stride field (<c>.tile.element_stride</c>) via the <c>element_size</c> name (R4 #39).</summary>
+    /// <summary>Replaces the element stride field (<c>.tile.element_stride</c>) via the <c>element_size</c> name.</summary>
     /// <remarks>
-    /// <para>Result: exact (updates <c>.tile.element_stride</c> identically to <see cref="tensormap_replace_element_stride{TSpace}"/> per R4 #39).</para>
-    /// <para>Source: PTX ISA 9.5, <c>tensormap.replace.tile.element_stride</c> (R4 #39).</para>
+    /// <para>Result: exact (updates <c>.tile.element_stride</c> identically to <see cref="tensormap_replace_element_stride{TSpace}"/>).</para>
+    /// <para>Source: PTX ISA 9.5, <c>tensormap.replace.tile.element_stride</c>.</para>
     /// </remarks>
     [CudaName("cuda::ptx::tensormap_replace_element_size")]
     public static unsafe void tensormap_replace_element_size<TSpace>(TSpace space, CUtensorMap* tensor_map, uint ord, uint new_val)
@@ -779,7 +780,7 @@ public static partial class CudaCalls
     /// <summary>Replaces the swizzle atomicity field (PTX 8.6 / SM_100+, 11th field) of a tiled tensor map.</summary>
     /// <remarks>
     /// <para>Result: exact (0 = 16B, 1 = 32B, 2 = 32B with 8B flip, 3 = 64B).</para>
-    /// <para>Source: PTX ISA 9.5, <c>tensormap.replace.tile.swizzle_atomicity</c> (PTX 8.6 / SM_100+; R4 #39).</para>
+    /// <para>Source: PTX ISA 9.5, <c>tensormap.replace.tile.swizzle_atomicity</c> (PTX 8.6 / SM_100+).</para>
     /// </remarks>
     [CudaName("cuda::ptx::tensormap_replace_swizzle_atomicity")]
     public static unsafe void tensormap_replace_swizzle_atomicity<TSpace>(TSpace space, CUtensorMap* tensor_map, uint new_val)
