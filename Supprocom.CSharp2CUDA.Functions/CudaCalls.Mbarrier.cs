@@ -33,7 +33,7 @@ public static partial class CudaCalls
 
     /// <summary>Arrives once on the barrier and returns a token identifying the phase before the call.</summary>
     /// <remarks>
-    /// <para>Result: exact; the returned token records the pending count prior to this arrive-on (R3 #32).</para>
+    /// <para>Result: exact; the returned token records the pending count prior to this arrive-on.</para>
     /// <para>Source: CUDA C++ Programming Guide, <c>&lt;cuda_awbarrier_primitives.h&gt;</c>; PTX ISA 9.5, <c>mbarrier.arrive</c>.</para>
     /// </remarks>
     [CudaName("__mbarrier_arrive")]
@@ -42,7 +42,7 @@ public static partial class CudaCalls
 
     /// <summary>Arrives once on the barrier and decrements the expected count for subsequent phases.</summary>
     /// <remarks>
-    /// <para>Result: exact; the returned token records the pending count prior to this arrive-on (R3 #32).</para>
+    /// <para>Result: exact; the returned token records the pending count prior to this arrive-on.</para>
     /// <para>Source: CUDA C++ Programming Guide, <c>&lt;cuda_awbarrier_primitives.h&gt;</c>; PTX ISA 9.5, <c>mbarrier.arrive_drop</c>.</para>
     /// </remarks>
     [CudaName("__mbarrier_arrive_and_drop")]
@@ -51,9 +51,9 @@ public static partial class CudaCalls
 
     /// <summary>Returns the pending arrival count recorded in <paramref name="token"/> prior to the arrive-on that produced it.</summary>
     /// <remarks>
-    /// <para>Deprecated in CUDA 11.1; retained for compatibility and returns the count prior to the arrive-on (R3 #32).</para>
+    /// <para>Deprecated in CUDA 11.1; retained for compatibility and returns the count prior to the arrive-on.</para>
     /// <para>Result: exact.</para>
-    /// <para>Source: CUDA C++ Programming Guide, <c>&lt;cuda_awbarrier_primitives.h&gt;</c> (deprecated CUDA 11.1; R3 #32).</para>
+    /// <para>Source: CUDA C++ Programming Guide, <c>&lt;cuda_awbarrier_primitives.h&gt;</c> (deprecated CUDA 11.1).</para>
     /// </remarks>
     [CudaName("__mbarrier_pending_count")]
     public static uint __mbarrier_pending_count(__mbarrier_token_t token) =>

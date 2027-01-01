@@ -304,7 +304,7 @@ public sealed class PipelineTests
 
                     pipe.producer_acquire();
                     pipe.producer_commit();
-                    // R4 #35: thread_scope_thread timed waits ignore timeout and quit() returns true.
+                    // thread_scope_thread timed waits ignore timeout and quit() returns true.
                     waitForReturnedTrue = pipe.consumer_wait_for(TimeSpan.Zero);
                     pipe.consumer_release();
 

@@ -114,7 +114,7 @@ public static partial class CudaCalls
     /// <param name="y">The second operand.</param>
     /// <returns>The maximum value; <c>+0</c> for <c>(-0, +0)</c>; which NaN comes back when both are NaN is not promised.</returns>
     /// <remarks>
-    /// <para>Result: exact (0 ULP); CUDA docs leave signed zero tie unspecified (R1 #16): returns <c>+0</c> for <c>(-0, +0)</c> and <c>(+0, -0)</c>.</para>
+    /// <para>Result: exact (0 ULP); CUDA docs leave signed zero tie unspecified: returns <c>+0</c> for <c>(-0, +0)</c> and <c>(+0, -0)</c>.</para>
     /// <para>Source: CUDA Math API 13.5 (<c>&lt;device_fp128_functions.h&gt;</c>); IEEE 754-2019.</para>
     /// </remarks>
     [CudaName("__nv_fp128_fmax")]
@@ -126,7 +126,7 @@ public static partial class CudaCalls
     /// <param name="y">The second operand.</param>
     /// <returns>The minimum value; <c>-0</c> for <c>(-0, +0)</c>; which NaN comes back when both are NaN is not promised.</returns>
     /// <remarks>
-    /// <para>Result: exact (0 ULP); CUDA docs leave signed zero tie unspecified (R1 #16): returns <c>-0</c> for <c>(-0, +0)</c> and <c>(+0, -0)</c>.</para>
+    /// <para>Result: exact (0 ULP); CUDA docs leave signed zero tie unspecified: returns <c>-0</c> for <c>(-0, +0)</c> and <c>(+0, -0)</c>.</para>
     /// <para>Source: CUDA Math API 13.5 (<c>&lt;device_fp128_functions.h&gt;</c>); IEEE 754-2019.</para>
     /// </remarks>
     [CudaName("__nv_fp128_fmin")]
@@ -217,7 +217,7 @@ public static partial class CudaCalls
     /// <param name="nptr">Receives the base-2 exponent, or <c>0</c> for zero, infinity, and NaN.</param>
     /// <returns>The normalized fraction, or <paramref name="x"/> for zero, infinity, and NaN.</returns>
     /// <remarks>
-    /// <para>Result: exact (0 ULP); handles subnormals; CUDA leaves <paramref name="nptr"/> unspecified for infinity and NaN (R1 #14): stores <c>0</c>.</para>
+    /// <para>Result: exact (0 ULP); handles subnormals; CUDA leaves <paramref name="nptr"/> unspecified for infinity and NaN: stores <c>0</c>.</para>
     /// <para>Source: CUDA Math API 13.5 (<c>&lt;device_fp128_functions.h&gt;</c>); C23 / IEEE 754-2019.</para>
     /// </remarks>
     [CudaName("__nv_fp128_frexp")]
@@ -256,7 +256,7 @@ public static partial class CudaCalls
     /// <param name="x">The input value.</param>
     /// <returns>The true exponent (including for subnormals); <see cref="int.MinValue"/> for zero and NaN; <see cref="int.MaxValue"/> for infinity.</returns>
     /// <remarks>
-    /// <para>Result: exact (0 ULP); <c>ilogb(±0) = ilogb(NaN) = int.MinValue</c>, <c>ilogb(±inf) = int.MaxValue</c> (R1 #15).</para>
+    /// <para>Result: exact (0 ULP); <c>ilogb(±0) = ilogb(NaN) = int.MinValue</c>, <c>ilogb(±inf) = int.MaxValue</c>.</para>
     /// <para>Source: CUDA Math API 13.5 (<c>&lt;device_fp128_functions.h&gt;</c>); C23 / IEEE 754-2019.</para>
     /// </remarks>
     [CudaName("__nv_fp128_ilogb")]

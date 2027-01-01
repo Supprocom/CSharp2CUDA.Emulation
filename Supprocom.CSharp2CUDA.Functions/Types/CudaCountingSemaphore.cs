@@ -7,7 +7,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// method returning <c>1</c> when <c>leastMaxValue == 1</c> and <see cref="nint.MaxValue"/> otherwise.
 /// </para>
 /// <para>Result: exact counting-semaphore contract for release, acquire, try_acquire, try_acquire_for, and try_acquire_until.</para>
-/// <para>Source: libcu++ <c>cuda::counting_semaphore</c> contract (NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>, Apache-2.0 WITH LLVM-exception; R4 #48).</para>
+/// <para>Source: libcu++ <c>cuda::counting_semaphore</c> contract (NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>, Apache-2.0 WITH LLVM-exception).</para>
 /// </remarks>
 [CudaName("cuda::counting_semaphore")]
 public sealed class CudaCountingSemaphore
@@ -25,7 +25,7 @@ public sealed class CudaCountingSemaphore
     /// <summary>Creates a counting semaphore with the given scope and initial count 0.</summary>
     /// <remarks>
     /// <para>Result: exact; <see cref="max"/> returns <see cref="nint.MaxValue"/>.</para>
-    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
     /// </remarks>
     public CudaCountingSemaphore([CudaTemplateArgument] cuda_thread_scope scope)
         : this(scope, desired: 0, nint.MaxValue)
@@ -35,7 +35,7 @@ public sealed class CudaCountingSemaphore
     /// <summary>Creates a counting semaphore with the given scope and initial count.</summary>
     /// <remarks>
     /// <para>Result: exact; <see cref="max"/> returns <see cref="nint.MaxValue"/>.</para>
-    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
     /// </remarks>
     public CudaCountingSemaphore([CudaTemplateArgument] cuda_thread_scope scope, nint desired)
         : this(scope, desired, nint.MaxValue)
@@ -45,7 +45,7 @@ public sealed class CudaCountingSemaphore
     /// <summary>Creates a counting semaphore with the given scope, initial count, and least maximum value.</summary>
     /// <remarks>
     /// <para>Result: exact; <see cref="max"/> returns <c>1</c> when <paramref name="leastMaxValue"/> is 1 and <see cref="nint.MaxValue"/> otherwise.</para>
-    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
     /// </remarks>
     public CudaCountingSemaphore(
         [CudaTemplateArgument] cuda_thread_scope scope,
@@ -77,7 +77,7 @@ public sealed class CudaCountingSemaphore
     /// <summary>Returns the maximum counter value supported by this semaphore.</summary>
     /// <remarks>
     /// <para>Result: exact (<c>1</c> for binary least-max, <see cref="nint.MaxValue"/> otherwise).</para>
-    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
     /// </remarks>
     [CudaName("max")]
     public nint max() => _max;
@@ -85,7 +85,7 @@ public sealed class CudaCountingSemaphore
     /// <summary>Atomically increments the counter by 1 and unblocks waiting threads.</summary>
     /// <remarks>
     /// <para>Result: exact; throws <see cref="InvalidOperationException"/> if exceeding <see cref="max"/>.</para>
-    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
     /// </remarks>
     [CudaName("release")]
     public void release() => release(1);
@@ -93,7 +93,7 @@ public sealed class CudaCountingSemaphore
     /// <summary>Atomically increments the counter by <paramref name="update"/> and unblocks waiting threads.</summary>
     /// <remarks>
     /// <para>Result: exact; throws <see cref="ArgumentOutOfRangeException"/> if negative or <see cref="InvalidOperationException"/> if exceeding <see cref="max"/>.</para>
-    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
     /// </remarks>
     [CudaName("release")]
     public void release(nint update)
@@ -133,7 +133,7 @@ public sealed class CudaCountingSemaphore
     /// Result: exact. With block or thread scope, a launch whose threads can all never go on stops with an error.
     /// With device or system scope the host or another launch may still release the semaphore, so the thread waits.
     /// </para>
-    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
     /// </remarks>
     [CudaName("acquire")]
     public void acquire() => _ = Take(Timeout.Infinite);
@@ -141,7 +141,7 @@ public sealed class CudaCountingSemaphore
     /// <summary>Attempts to decrement the counter by 1 without blocking.</summary>
     /// <remarks>
     /// <para>Result: exact; returns <see langword="true"/> if decremented, <see langword="false"/> if the counter was 0.</para>
-    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
     /// </remarks>
     [CudaName("try_acquire")]
     public bool try_acquire()
@@ -153,7 +153,7 @@ public sealed class CudaCountingSemaphore
     /// <summary>Attempts to decrement the counter by 1, waiting at most <paramref name="rel_time"/>.</summary>
     /// <remarks>
     /// <para>Result: exact up to OS timer scheduling granularity; checks <see cref="CudaThread.ThrowIfStopped"/> while waiting.</para>
-    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
     /// </remarks>
     [CudaName("try_acquire_for")]
     public bool try_acquire_for(TimeSpan rel_time) =>
@@ -162,7 +162,7 @@ public sealed class CudaCountingSemaphore
     /// <summary>Attempts to decrement the counter by 1, waiting until <paramref name="abs_time"/>.</summary>
     /// <remarks>
     /// <para>Result: exact up to OS timer scheduling granularity; checks <see cref="CudaThread.ThrowIfStopped"/> while waiting.</para>
-    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
     /// </remarks>
     [CudaName("try_acquire_until")]
     public bool try_acquire_until(DateTimeOffset abs_time) =>
