@@ -230,11 +230,15 @@ public sealed class TileTests
     }
 
     [Fact]
-    public void ExactSumAndMmaAndScaledMma()
+    public void SequentialSumAndMmaAndScaledMma()
     {
         var accD = new tile<double, shape<_4>>([1.0, BitConverter.UInt64BitsToDouble(0x3CA0000000000000UL), BitConverter.UInt64BitsToDouble(0x3960000000000000UL), 0.0]);
         var s = ct.sum<double, shape<_4>, shape<_1>>(accD, 0);
-        Assert.Equal(0x3FF0000000000001UL, BitConverter.DoubleToUInt64Bits(s[0]));
+        Assert.Equal(0x3FF0000000000000UL, BitConverter.DoubleToUInt64Bits(s[0]));
+
+        var terms = new tile<float, shape<_4>>([1.0f, MathF.ScaleB(1.0f, -24), MathF.ScaleB(1.0f, -48), 0.0f]);
+        Assert.Equal(1.0f, ct.sum<float, shape<_4>, shape<_1>>(terms, 0)[0]);
+        Assert.Equal([1.0f, 1.0f, 1.0f, 1.0f], ToArray(ct.partial_sum(terms, 0)));
 
         var negZero = ct.full<float, shape<_1, _2>>(-0.0f);
         var posOne = ct.full<float, shape<_2, _1>>(1.0f);
