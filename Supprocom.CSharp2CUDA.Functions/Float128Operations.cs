@@ -40,16 +40,15 @@ internal static class Float128Operations
         DivExtraBits = 3;
 
     private static readonly int BitsPerUInt128 = Unsafe.SizeOf<UInt128>() * 8;
-    private static readonly UInt128 SignMask = UInt128.One << (FractionBits + ExponentBits);
-    private static readonly UInt128 MagnitudeMask = SignMask - UInt128.One;
+    internal static readonly UInt128 SignMask = UInt128.One << (FractionBits + ExponentBits);
+    internal static readonly UInt128 MagnitudeMask = SignMask - UInt128.One;
     private static readonly UInt128 FractionMask = (UInt128.One << FractionBits) - UInt128.One;
     private static readonly UInt128 HiddenBit = UInt128.One << FractionBits;
-    private static readonly UInt128 InfBits = (UInt128)ExponentMask << FractionBits;
-    private static readonly UInt128 NegInfBits = SignMask | InfBits;
-    private static readonly UInt128 QuietNanBits = InfBits | (UInt128.One << (FractionBits - 1));
-    private static readonly UInt128 OneBits = (UInt128)ExponentBias << FractionBits;
+    internal static readonly UInt128 InfBits = (UInt128)ExponentMask << FractionBits;
+    internal static readonly UInt128 NegInfBits = SignMask | InfBits;
+    internal static readonly UInt128 QuietNanBits = InfBits | (UInt128.One << (FractionBits - 1));
+    internal static readonly UInt128 OneBits = (UInt128)ExponentBias << FractionBits;
     private static readonly UInt128 NegZeroBits = SignMask;
-    private static readonly BigInteger UInt64Mask = ulong.MaxValue;
 
     private enum IntRoundMode
     {
@@ -380,13 +379,13 @@ internal static class Float128Operations
         }
 
         var baseExp = Math.Min(ex, ey);
-        var termX = UInt128ToBig(mx) << (ex - baseExp);
+        var termX = (BigInteger)mx << (ex - baseExp);
         if (sx)
         {
             termX = -termX;
         }
 
-        var termY = UInt128ToBig(my) << (ey - baseExp);
+        var termY = (BigInteger)my << (ey - baseExp);
         if (sy)
         {
             termY = -termY;
@@ -423,7 +422,7 @@ internal static class Float128Operations
             return neg ? NegZeroBits : UInt128.Zero;
         }
 
-        var product = UInt128ToBig(mx) * UInt128ToBig(my);
+        var product = (BigInteger)mx * (BigInteger)my;
         return Round(neg, product, (long)ex + ey, sticky: false);
     }
 
@@ -447,8 +446,8 @@ internal static class Float128Operations
 
         var (_, mx, ex) = UnpackFinite(x);
         var (_, my, ey) = UnpackFinite(y);
-        var num = UInt128ToBig(mx);
-        var den = UInt128ToBig(my);
+        var num = (BigInteger)mx;
+        var den = (BigInteger)my;
         var shift = (int)Math.Max(0L, den.GetBitLength() - num.GetBitLength() + PrecisionBits + DivExtraBits);
         var quotient = BigInteger.DivRem(num << shift, den, out var remainder);
         return Round(neg, quotient, (long)ex - ey - shift, sticky: !remainder.IsZero);
@@ -478,7 +477,7 @@ internal static class Float128Operations
 
         var (_, mx, ex) = UnpackFinite(x);
         var parity = ex & 1;
-        var scaled = (UInt128ToBig(mx) << parity) << (2 * SqrtExtraBits);
+        var scaled = ((BigInteger)mx << parity) << (2 * SqrtExtraBits);
         var root = BigIntSqrt(scaled);
         var exact = root * root == scaled;
         return Round(negative: false, root, ((ex - parity) / 2) - SqrtExtraBits, sticky: !exact);
@@ -610,7 +609,7 @@ internal static class Float128Operations
             return negative ? NegZeroBits : UInt128.Zero;
         }
 
-        return Round(negative, UInt128ToBig(sig), newExp, sticky: false);
+        return Round(negative, (BigInteger)sig, newExp, sticky: false);
     }
 
     internal static UInt128 Modf(UInt128 x, out UInt128 iptr)
@@ -657,7 +656,7 @@ internal static class Float128Operations
 
     internal static int Isunordered(UInt128 x, UInt128 y) => IsNan(x) || IsNan(y) ? 1 : 0;
 
-    private static (bool Negative, UInt128 Significand, int Exponent) UnpackFinite(UInt128 bits)
+    internal static (bool Negative, UInt128 Significand, int Exponent) UnpackFinite(UInt128 bits)
     {
         var expField = (int)((bits >> FractionBits) & (uint)ExponentMask);
         var frac = bits & FractionMask;
@@ -684,7 +683,7 @@ internal static class Float128Operations
             return z;
         }
 
-        var prod = UInt128ToBig(mx) * UInt128ToBig(my);
+        var prod = (BigInteger)mx * (BigInteger)my;
         var prodExp = (long)ex + ey;
         if (mz == UInt128.Zero)
         {
@@ -698,7 +697,7 @@ internal static class Float128Operations
             alignedProd = -alignedProd;
         }
 
-        var alignedZ = UInt128ToBig(mz) << (int)(ez - baseExp);
+        var alignedZ = (BigInteger)mz << (int)(ez - baseExp);
         if (sz)
         {
             alignedZ = -alignedZ;
@@ -728,8 +727,8 @@ internal static class Float128Operations
         var (sx, mx, ex) = UnpackFinite(x);
         var (_, my, ey) = UnpackFinite(y);
         var baseExp = Math.Min(ex, ey);
-        var a = UInt128ToBig(mx) << (ex - baseExp);
-        var b = UInt128ToBig(my) << (ey - baseExp);
+        var a = (BigInteger)mx << (ex - baseExp);
+        var b = (BigInteger)my << (ey - baseExp);
         var quotient = BigInteger.DivRem(a, b, out var remainder);
         var resNeg = sx;
         if (nearestEven && !remainder.IsZero)
@@ -872,7 +871,7 @@ internal static class Float128Operations
         return (ushort)(sign | result);
     }
 
-    private static UInt128 Round(bool negative, BigInteger significand, long exponent, bool sticky)
+    internal static UInt128 Round(bool negative, BigInteger significand, long exponent, bool sticky)
     {
         var sign = negative ? SignMask : UInt128.Zero;
         if (significand.IsZero && !sticky)
@@ -917,19 +916,19 @@ internal static class Float128Operations
     {
         if (shift <= 0)
         {
-            return (BigToUInt128(significand << (int)(-shift)), false, sticky);
+            return ((UInt128)(significand << (int)(-shift)), false, sticky);
         }
 
         var intShift = (int)shift;
         var guard = significand >> (intShift - 1);
-        var kept = BigToUInt128(guard >> 1);
+        var kept = (UInt128)(guard >> 1);
         var half = !guard.IsEven;
         var lowMask = (BigInteger.One << (intShift - 1)) - BigInteger.One;
         var rest = sticky || !(significand & lowMask).IsZero;
         return (kept, half, rest);
     }
 
-    private static BigInteger BigIntSqrt(BigInteger value)
+    internal static BigInteger BigIntSqrt(BigInteger value)
     {
         if (value <= BigInteger.One)
         {
@@ -948,10 +947,4 @@ internal static class Float128Operations
             estimate = next;
         }
     }
-
-    private static BigInteger UInt128ToBig(UInt128 value) =>
-        (new BigInteger((ulong)(value >> BitsPerUInt64)) << BitsPerUInt64) | new BigInteger((ulong)value);
-
-    private static UInt128 BigToUInt128(BigInteger value) =>
-        new((ulong)((value >> BitsPerUInt64) & UInt64Mask), (ulong)(value & UInt64Mask));
 }
