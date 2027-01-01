@@ -346,8 +346,6 @@ C#: CoreMath/Double/DoubleDouble.cs
 Copyright (c) 2023-2026 Alexei Sibidanov <sibid@uvic.ca>.
 
 src/binary64/tan/tan.c
-C#: CoreMath/Double/CoreMathDint.Tables.cs
-C#: CoreMath/Double/CoreMathDint.cs
 C#: CoreMath/Double/CoreMathTan.Tables.cs
 C#: CoreMath/Double/CoreMathTan.cs
 Copyright (c) 2022-2025 Paul Zimmermann and Tom Hubrecht

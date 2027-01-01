@@ -326,4 +326,13 @@ internal static class SecondPass
         var (sine, cosine) = SinCosQuadrant(quadrant, reduced);
         return (x < 0.0 ? sine.Negate() : sine, cosine);
     }
+
+    // tan
+
+    // tan x, for a finite x other than zero; no double is a multiple of pi/2, so neither sine nor cosine is zero.
+    internal static Dint64 Tan(double x)
+    {
+        var (sine, cosine) = SinCosOfRadians(x);
+        return Divide(sine, cosine);
+    }
 }
