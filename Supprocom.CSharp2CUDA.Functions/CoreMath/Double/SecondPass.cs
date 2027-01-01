@@ -300,12 +300,3 @@ internal static class SecondPass
         return result;
     }
 }
-
-// The table of CoreMathTrig, which is private there.
-#pragma warning disable MA0048 // Why: the accessor has to be a part of CoreMathTrig, and only SecondPass uses it.
-internal static partial class CoreMathTrig
-{
-    // Word i of 1/(2 pi), the word i weighing 2^(-64 i); zero past the end of the table.
-    internal static ulong InverseTwoPiWord(int i) => i < TwoOverPi.Length ? TwoOverPi[i] : 0;
-}
-#pragma warning restore MA0048
