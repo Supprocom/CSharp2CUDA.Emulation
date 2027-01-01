@@ -25,7 +25,6 @@ public readonly struct arch_traits
         Sm90MaxSharedMemoryPerMultiprocessor = 233472,
         Sm90ReservedSharedMemoryPerBlock = 1024,
         Sm90TotalConstantMemory = 65536,
-        Sm90WarpSize = 32,
         Sm90ComputeCapabilityMajor = 9,
         Sm90ComputeCapabilityMinor = 0;
 
@@ -201,7 +200,7 @@ public readonly struct arch_traits
         max_shared_memory_per_multiprocessor = Sm90MaxSharedMemoryPerMultiprocessor;
         reserved_shared_memory_per_block = Sm90ReservedSharedMemoryPerBlock;
         total_constant_memory = Sm90TotalConstantMemory;
-        warp_size = Sm90WarpSize;
+        warp_size = ThreadBlock.WarpSize;
         compute_capability_major = Sm90ComputeCapabilityMajor;
         compute_capability_minor = Sm90ComputeCapabilityMinor;
         cluster_supported = true;

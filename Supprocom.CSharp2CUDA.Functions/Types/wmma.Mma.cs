@@ -352,7 +352,7 @@ public static partial class wmma
         Span<int> dstSpan = dst;
         for (var t = 0; t < accCount; t++)
         {
-            var idx = (t * WarpSize) + thread.Lane;
+            var idx = (t * ThreadBlock.WarpSize) + thread.Lane;
             var row = idx / n;
             var col = idx % n;
             var popc = 0;
@@ -402,7 +402,7 @@ public static partial class wmma
         Span<double> bCol = stackalloc double[k];
         for (var t = 0; t < accCount; t++)
         {
-            var idx = (t * WarpSize) + thread.Lane;
+            var idx = (t * ThreadBlock.WarpSize) + thread.Lane;
             GatherRowAndCol(exchange.Values, idx / n, idx % n, n, k, elements, aRow, bCol);
             dstSpan[t] = ExactDot.Round<TAcc>(Numbers<TAcc>.Of.ToDouble(cSpan[t]), aRow, bCol, satf);
         }
@@ -437,7 +437,7 @@ public static partial class wmma
         var elements = Numbers<TElement>.Of;
         for (var t = 0; t < accCount; t++)
         {
-            var idx = (t * WarpSize) + thread.Lane;
+            var idx = (t * ThreadBlock.WarpSize) + thread.Lane;
             var row = idx / n;
             var col = idx % n;
             var sum = (long)cSpan[t];
@@ -474,7 +474,7 @@ public static partial class wmma
         Span<int> dstSpan = dst;
         for (var t = 0; t < accCount; t++)
         {
-            var idx = (t * WarpSize) + thread.Lane;
+            var idx = (t * ThreadBlock.WarpSize) + thread.Lane;
             var row = idx / n;
             var col = idx % n;
             var sum = (long)cSpan[t];
@@ -529,11 +529,11 @@ public static partial class wmma
 
     private static T ReadA<T>(WarpMmaArgs<T>[] values, int flatIndex)
         where T : unmanaged =>
-        ReadSmallest(values[flatIndex % WarpSize].A, flatIndex / WarpSize);
+        ReadSmallest(values[flatIndex % ThreadBlock.WarpSize].A, flatIndex / ThreadBlock.WarpSize);
 
     private static T ReadB<T>(WarpMmaArgs<T>[] values, int flatIndex)
         where T : unmanaged =>
-        ReadSmallest(values[flatIndex % WarpSize].B, flatIndex / WarpSize);
+        ReadSmallest(values[flatIndex % ThreadBlock.WarpSize].B, flatIndex / ThreadBlock.WarpSize);
 
     private static WarpExchange<WarpMmaArgs<T>> MeetMma<T>(
         CudaThread thread,
@@ -555,7 +555,7 @@ public static partial class wmma
         }
 
         var first = exchange.Values[0];
-        for (var lane = 1; lane < WarpSize; lane++)
+        for (var lane = 1; lane < ThreadBlock.WarpSize; lane++)
         {
             var other = exchange.Values[lane];
             if (other.Flag != first.Flag

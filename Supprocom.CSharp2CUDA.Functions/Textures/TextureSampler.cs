@@ -8,13 +8,9 @@ namespace Supprocom.CSharp2CUDA.Functions;
 internal static unsafe class TextureSampler
 {
     // UGG override: UGG7001
-    // Why: these are the fixed CUDA channel bit widths, cubemap face count, normalized-integer divisors,
+    // Why: these are the normalized-integer divisors
     // and 8-bit fixed-point interpolation constants mandated by the texture specification.
     private const int
-        Bits8 = 8,
-        Bits16 = 16,
-        Bits32 = 32,
-        CubeFaces = 6,
         FilterShift = 8,
         FilterMask = 255,
         MaxS8 = 127,
@@ -129,7 +125,7 @@ internal static unsafe class TextureSampler
     {
         return desc.f switch
         {
-            cudaChannelFormatKind.cudaChannelFormatKindFloat => desc.x == Bits16
+            cudaChannelFormatKind.cudaChannelFormatKindFloat => desc.x == TextureValidation.ChannelBits16
                 ? (float)BitConverter.UInt16BitsToHalf(ReadU16(texel, component))
                 : ReadF32(texel, component),
             cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X1
@@ -149,11 +145,11 @@ internal static unsafe class TextureSampler
                 or cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized16X4 =>
                 DecodeSigned16Normalized(ReadS16(texel, component)),
             cudaChannelFormatKind.cudaChannelFormatKindUnsigned when readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat =>
-                desc.x == Bits8
+                desc.x == TextureValidation.ChannelBits8
                     ? DecodeUnsigned8Normalized(texel[component], sRgb && component < SrgbComponentCount)
                     : ReadU16(texel, component) / MaxU16F,
             cudaChannelFormatKind.cudaChannelFormatKindSigned when readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat =>
-                desc.x == Bits8
+                desc.x == TextureValidation.ChannelBits8
                     ? DecodeSigned8Normalized(unchecked((sbyte)texel[component]))
                     : DecodeSigned16Normalized(ReadS16(texel, component)),
             _ => throw new InvalidOperationException("Unsupported floating-point texture channel format."),
@@ -163,8 +159,8 @@ internal static unsafe class TextureSampler
     internal static uint DecodeRawComponent(byte* texel, cudaChannelFormatDesc desc, int component) =>
         desc.x switch
         {
-            Bits8 => texel[component],
-            Bits16 => ReadU16(texel, component),
+            TextureValidation.ChannelBits8 => texel[component],
+            TextureValidation.ChannelBits16 => ReadU16(texel, component),
             _ => ReadU32(texel, component),
         };
 
@@ -811,8 +807,8 @@ internal static unsafe class TextureSampler
 
     private static int ClampCubeOffset(int layer, nuint slices)
     {
-        var numCubes = (int)(slices / CubeFaces);
-        return Math.Clamp(layer, 0, numCubes - 1) * CubeFaces;
+        var numCubes = (int)(slices / TextureValidation.CubemapFaces);
+        return Math.Clamp(layer, 0, numCubes - 1) * (int)TextureValidation.CubemapFaces;
     }
 
     private static float ReadSingleFloat(
@@ -919,7 +915,7 @@ internal static unsafe class TextureSampler
     // Zero components match no texture.
     private static (TexResultKind Kind, int Components) ShapeOf(cudaChannelFormatDesc desc)
     {
-        if (desc.x == 0 || (desc.f == cudaChannelFormatKind.cudaChannelFormatKindFloat && desc.x == Bits16))
+        if (desc.x == 0 || (desc.f == cudaChannelFormatKind.cudaChannelFormatKindFloat && desc.x == TextureValidation.ChannelBits16))
         {
             return default;
         }
@@ -933,14 +929,14 @@ internal static unsafe class TextureSampler
         {
             cudaChannelFormatKind.cudaChannelFormatKindSigned => desc.x switch
             {
-                Bits32 => TexResultKind.Int,
-                Bits16 => readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat ? TexResultKind.Float : TexResultKind.Short,
+                TextureValidation.ChannelBits32 => TexResultKind.Int,
+                TextureValidation.ChannelBits16 => readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat ? TexResultKind.Float : TexResultKind.Short,
                 _ => readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat ? TexResultKind.Float : TexResultKind.SByte,
             },
             cudaChannelFormatKind.cudaChannelFormatKindUnsigned => desc.x switch
             {
-                Bits32 => TexResultKind.UInt,
-                Bits16 => readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat ? TexResultKind.Float : TexResultKind.UShort,
+                TextureValidation.ChannelBits32 => TexResultKind.UInt,
+                TextureValidation.ChannelBits16 => readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat ? TexResultKind.Float : TexResultKind.UShort,
                 _ => readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat ? TexResultKind.Float : TexResultKind.Byte,
             },
             _ => TexResultKind.Float,
@@ -956,7 +952,7 @@ internal static unsafe class TextureSampler
                 or cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X2
                 or cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X4 => true,
             cudaChannelFormatKind.cudaChannelFormatKindUnsigned =>
-                desc.x == Bits8 && readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat,
+                desc.x == TextureValidation.ChannelBits8 && readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat,
             _ => false,
         };
 

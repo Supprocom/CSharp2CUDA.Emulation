@@ -7,10 +7,8 @@ internal static class ResourceViewValidation
     private const int
         BcTexelFactor = 4,
         Channels3 = 3,
-        Channels4 = 4,
-        Bits8 = 8,
-        Bits16 = 16,
-        Bits32 = 32;
+        Channels4 = 4;
+
 
     /// <summary>The planes that a view makes of an array's mipmap levels; an array without mipmaps has one.</summary>
     public static TexPlane[] Resolve(TextureArrayEntry[] levels, cudaResourceViewDesc viewDesc, string paramName)
@@ -92,8 +90,8 @@ internal static class ResourceViewValidation
         int requiredChannels,
         string paramName)
     {
-        var isUint2 = baseDesc is { f: cudaChannelFormatKind.cudaChannelFormatKindUnsigned, x: Bits32, y: Bits32, z: 0, w: 0 };
-        var isUint4 = baseDesc is { f: cudaChannelFormatKind.cudaChannelFormatKindUnsigned, x: Bits32, y: Bits32, z: Bits32, w: Bits32 };
+        var isUint2 = baseDesc is { f: cudaChannelFormatKind.cudaChannelFormatKindUnsigned, x: TextureValidation.ChannelBits32, y: TextureValidation.ChannelBits32, z: 0, w: 0 };
+        var isUint4 = baseDesc is { f: cudaChannelFormatKind.cudaChannelFormatKindUnsigned, x: TextureValidation.ChannelBits32, y: TextureValidation.ChannelBits32, z: TextureValidation.ChannelBits32, w: TextureValidation.ChannelBits32 };
         // UGG override: UGG7001
         // Why: 64-bit BC1/BC4 blocks map to 2-channel uint2 arrays and 128-bit BC blocks map to 4-channel uint4 arrays.
         TextureValidation.ThrowIf((requiredChannels == 2 && !isUint2) || (requiredChannels == Channels4 && !isUint4),
@@ -117,25 +115,25 @@ internal static class ResourceViewValidation
         (desc, requiredChannels) = format switch
         {
             cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed1 =>
-                (MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1), 2),
+                (MakeDesc(TextureValidation.ChannelBits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed1), 2),
             cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed2 =>
-                (MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2), Channels4),
+                (MakeDesc(TextureValidation.ChannelBits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed2), Channels4),
             cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed3 =>
-                (MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3), Channels4),
+                (MakeDesc(TextureValidation.ChannelBits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed3), Channels4),
             cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed4 =>
-                (MakeDesc(Bits8, 1, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed4), 2),
+                (MakeDesc(TextureValidation.ChannelBits8, 1, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed4), 2),
             cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed4 =>
-                (MakeDesc(Bits8, 1, cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed4), 2),
+                (MakeDesc(TextureValidation.ChannelBits8, 1, cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed4), 2),
             cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed5 =>
-                (MakeDesc(Bits8, 2, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed5), Channels4),
+                (MakeDesc(TextureValidation.ChannelBits8, 2, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed5), Channels4),
             cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed5 =>
-                (MakeDesc(Bits8, 2, cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed5), Channels4),
+                (MakeDesc(TextureValidation.ChannelBits8, 2, cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed5), Channels4),
             cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed6H =>
-                (MakeDesc(Bits16, Channels3, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed6H), Channels4),
+                (MakeDesc(TextureValidation.ChannelBits16, Channels3, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed6H), Channels4),
             cudaResourceViewFormat.cudaResViewFormatSignedBlockCompressed6H =>
-                (MakeDesc(Bits16, Channels3, cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed6H), Channels4),
+                (MakeDesc(TextureValidation.ChannelBits16, Channels3, cudaChannelFormatKind.cudaChannelFormatKindSignedBlockCompressed6H), Channels4),
             cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed7 =>
-                (MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7), Channels4),
+                (MakeDesc(TextureValidation.ChannelBits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsignedBlockCompressed7), Channels4),
             _ => (default(cudaChannelFormatDesc), 0),
         };
         return requiredChannels != 0;
@@ -143,30 +141,30 @@ internal static class ResourceViewValidation
 
     private static cudaChannelFormatDesc MapElementFormat(cudaResourceViewFormat format, string paramName) => format switch
     {
-        cudaResourceViewFormat.cudaResViewFormatUnsignedChar1 => MakeDesc(Bits8, 1, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
-        cudaResourceViewFormat.cudaResViewFormatUnsignedChar2 => MakeDesc(Bits8, 2, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
-        cudaResourceViewFormat.cudaResViewFormatUnsignedChar4 => MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
-        cudaResourceViewFormat.cudaResViewFormatSignedChar1 => MakeDesc(Bits8, 1, cudaChannelFormatKind.cudaChannelFormatKindSigned),
-        cudaResourceViewFormat.cudaResViewFormatSignedChar2 => MakeDesc(Bits8, 2, cudaChannelFormatKind.cudaChannelFormatKindSigned),
-        cudaResourceViewFormat.cudaResViewFormatSignedChar4 => MakeDesc(Bits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindSigned),
-        cudaResourceViewFormat.cudaResViewFormatUnsignedShort1 => MakeDesc(Bits16, 1, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
-        cudaResourceViewFormat.cudaResViewFormatUnsignedShort2 => MakeDesc(Bits16, 2, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
-        cudaResourceViewFormat.cudaResViewFormatUnsignedShort4 => MakeDesc(Bits16, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
-        cudaResourceViewFormat.cudaResViewFormatSignedShort1 => MakeDesc(Bits16, 1, cudaChannelFormatKind.cudaChannelFormatKindSigned),
-        cudaResourceViewFormat.cudaResViewFormatSignedShort2 => MakeDesc(Bits16, 2, cudaChannelFormatKind.cudaChannelFormatKindSigned),
-        cudaResourceViewFormat.cudaResViewFormatSignedShort4 => MakeDesc(Bits16, Channels4, cudaChannelFormatKind.cudaChannelFormatKindSigned),
-        cudaResourceViewFormat.cudaResViewFormatUnsignedInt1 => MakeDesc(Bits32, 1, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
-        cudaResourceViewFormat.cudaResViewFormatUnsignedInt2 => MakeDesc(Bits32, 2, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
-        cudaResourceViewFormat.cudaResViewFormatUnsignedInt4 => MakeDesc(Bits32, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
-        cudaResourceViewFormat.cudaResViewFormatSignedInt1 => MakeDesc(Bits32, 1, cudaChannelFormatKind.cudaChannelFormatKindSigned),
-        cudaResourceViewFormat.cudaResViewFormatSignedInt2 => MakeDesc(Bits32, 2, cudaChannelFormatKind.cudaChannelFormatKindSigned),
-        cudaResourceViewFormat.cudaResViewFormatSignedInt4 => MakeDesc(Bits32, Channels4, cudaChannelFormatKind.cudaChannelFormatKindSigned),
-        cudaResourceViewFormat.cudaResViewFormatHalf1 => MakeDesc(Bits16, 1, cudaChannelFormatKind.cudaChannelFormatKindFloat),
-        cudaResourceViewFormat.cudaResViewFormatHalf2 => MakeDesc(Bits16, 2, cudaChannelFormatKind.cudaChannelFormatKindFloat),
-        cudaResourceViewFormat.cudaResViewFormatHalf4 => MakeDesc(Bits16, Channels4, cudaChannelFormatKind.cudaChannelFormatKindFloat),
-        cudaResourceViewFormat.cudaResViewFormatFloat1 => MakeDesc(Bits32, 1, cudaChannelFormatKind.cudaChannelFormatKindFloat),
-        cudaResourceViewFormat.cudaResViewFormatFloat2 => MakeDesc(Bits32, 2, cudaChannelFormatKind.cudaChannelFormatKindFloat),
-        cudaResourceViewFormat.cudaResViewFormatFloat4 => MakeDesc(Bits32, Channels4, cudaChannelFormatKind.cudaChannelFormatKindFloat),
+        cudaResourceViewFormat.cudaResViewFormatUnsignedChar1 => MakeDesc(TextureValidation.ChannelBits8, 1, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
+        cudaResourceViewFormat.cudaResViewFormatUnsignedChar2 => MakeDesc(TextureValidation.ChannelBits8, 2, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
+        cudaResourceViewFormat.cudaResViewFormatUnsignedChar4 => MakeDesc(TextureValidation.ChannelBits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
+        cudaResourceViewFormat.cudaResViewFormatSignedChar1 => MakeDesc(TextureValidation.ChannelBits8, 1, cudaChannelFormatKind.cudaChannelFormatKindSigned),
+        cudaResourceViewFormat.cudaResViewFormatSignedChar2 => MakeDesc(TextureValidation.ChannelBits8, 2, cudaChannelFormatKind.cudaChannelFormatKindSigned),
+        cudaResourceViewFormat.cudaResViewFormatSignedChar4 => MakeDesc(TextureValidation.ChannelBits8, Channels4, cudaChannelFormatKind.cudaChannelFormatKindSigned),
+        cudaResourceViewFormat.cudaResViewFormatUnsignedShort1 => MakeDesc(TextureValidation.ChannelBits16, 1, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
+        cudaResourceViewFormat.cudaResViewFormatUnsignedShort2 => MakeDesc(TextureValidation.ChannelBits16, 2, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
+        cudaResourceViewFormat.cudaResViewFormatUnsignedShort4 => MakeDesc(TextureValidation.ChannelBits16, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
+        cudaResourceViewFormat.cudaResViewFormatSignedShort1 => MakeDesc(TextureValidation.ChannelBits16, 1, cudaChannelFormatKind.cudaChannelFormatKindSigned),
+        cudaResourceViewFormat.cudaResViewFormatSignedShort2 => MakeDesc(TextureValidation.ChannelBits16, 2, cudaChannelFormatKind.cudaChannelFormatKindSigned),
+        cudaResourceViewFormat.cudaResViewFormatSignedShort4 => MakeDesc(TextureValidation.ChannelBits16, Channels4, cudaChannelFormatKind.cudaChannelFormatKindSigned),
+        cudaResourceViewFormat.cudaResViewFormatUnsignedInt1 => MakeDesc(TextureValidation.ChannelBits32, 1, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
+        cudaResourceViewFormat.cudaResViewFormatUnsignedInt2 => MakeDesc(TextureValidation.ChannelBits32, 2, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
+        cudaResourceViewFormat.cudaResViewFormatUnsignedInt4 => MakeDesc(TextureValidation.ChannelBits32, Channels4, cudaChannelFormatKind.cudaChannelFormatKindUnsigned),
+        cudaResourceViewFormat.cudaResViewFormatSignedInt1 => MakeDesc(TextureValidation.ChannelBits32, 1, cudaChannelFormatKind.cudaChannelFormatKindSigned),
+        cudaResourceViewFormat.cudaResViewFormatSignedInt2 => MakeDesc(TextureValidation.ChannelBits32, 2, cudaChannelFormatKind.cudaChannelFormatKindSigned),
+        cudaResourceViewFormat.cudaResViewFormatSignedInt4 => MakeDesc(TextureValidation.ChannelBits32, Channels4, cudaChannelFormatKind.cudaChannelFormatKindSigned),
+        cudaResourceViewFormat.cudaResViewFormatHalf1 => MakeDesc(TextureValidation.ChannelBits16, 1, cudaChannelFormatKind.cudaChannelFormatKindFloat),
+        cudaResourceViewFormat.cudaResViewFormatHalf2 => MakeDesc(TextureValidation.ChannelBits16, 2, cudaChannelFormatKind.cudaChannelFormatKindFloat),
+        cudaResourceViewFormat.cudaResViewFormatHalf4 => MakeDesc(TextureValidation.ChannelBits16, Channels4, cudaChannelFormatKind.cudaChannelFormatKindFloat),
+        cudaResourceViewFormat.cudaResViewFormatFloat1 => MakeDesc(TextureValidation.ChannelBits32, 1, cudaChannelFormatKind.cudaChannelFormatKindFloat),
+        cudaResourceViewFormat.cudaResViewFormatFloat2 => MakeDesc(TextureValidation.ChannelBits32, 2, cudaChannelFormatKind.cudaChannelFormatKindFloat),
+        cudaResourceViewFormat.cudaResViewFormatFloat4 => MakeDesc(TextureValidation.ChannelBits32, Channels4, cudaChannelFormatKind.cudaChannelFormatKindFloat),
         _ => throw new ArgumentException("Invalid resource view format.", paramName),
     };
 

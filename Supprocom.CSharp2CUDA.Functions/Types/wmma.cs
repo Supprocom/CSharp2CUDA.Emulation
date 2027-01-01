@@ -21,9 +21,8 @@ namespace Supprocom.CSharp2CUDA.Functions;
 public static partial class wmma
 {
     // UGG override: UGG7001
-    // Why: these are the fixed hardware warp width, WMMA matrix dimensions, bit widths, and 16-byte leading-dimension alignment rules defined by CUDA and PTX ISA 9.5.
+    // Why: these are the fixed WMMA matrix dimensions, bit widths, and 16-byte leading-dimension alignment rules defined by CUDA and PTX ISA 9.5.
     private const int
-        WarpSize = 32,
         MaxStorageElements = 16,
         LdmAlignmentBytes = 16,
         Dim4 = 4,
@@ -546,7 +545,7 @@ public static partial class wmma
                 throw new NotSupportedException($"Unsupported WMMA accumulator fragment: ({typeof(TShape).Name}, {typeof(T).Name}).");
             }
 
-            var count = m * n / WarpSize;
+            var count = m * n / ThreadBlock.WarpSize;
             return (count, count);
         }
 
@@ -561,13 +560,13 @@ public static partial class wmma
 
             if (is16x16x16Family && (typeof(T) == typeof(BFloat16) || typeof(T) == typeof(byte) || typeof(T) == typeof(sbyte)))
             {
-                var count = total / WarpSize;
+                var count = total / ThreadBlock.WarpSize;
                 return (count, count);
             }
 
             if (typeof(TShape) == typeof(m16n16k8) && typeof(T) == typeof(precision_tf32))
             {
-                var count = total / WarpSize;
+                var count = total / ThreadBlock.WarpSize;
                 return (count, count);
             }
 

@@ -403,7 +403,7 @@ public static partial class wmma
             var total = rows * cols;
             for (var t = 0; t < count; t++)
             {
-                var idx = ((t * WarpSize) + thread.Lane) % total;
+                var idx = ((t * ThreadBlock.WarpSize) + thread.Lane) % total;
                 var row = idx / cols;
                 var col = idx % cols;
                 var offset = rowMajor ? ((long)row * ldm) + col : ((long)col * ldm) + row;
@@ -453,7 +453,7 @@ public static partial class wmma
             var total = rows * cols;
             for (var t = 0; t < count; t++)
             {
-                var idx = (t * WarpSize) + thread.Lane;
+                var idx = (t * ThreadBlock.WarpSize) + thread.Lane;
                 if (idx >= total)
                 {
                     continue;
@@ -484,7 +484,7 @@ public static partial class wmma
         }
 
         var first = exchange.Values[0];
-        for (var lane = 1; lane < WarpSize; lane++)
+        for (var lane = 1; lane < ThreadBlock.WarpSize; lane++)
         {
             var other = exchange.Values[lane];
             if (other.Address != first.Address

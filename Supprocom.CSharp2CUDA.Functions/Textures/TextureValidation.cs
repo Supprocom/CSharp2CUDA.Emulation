@@ -8,7 +8,7 @@ internal static class TextureValidation
 {
     // UGG override: UGG7001
     // Why: these are the fixed channel bit widths, block dimensions, block byte sizes, and bits-per-byte counts specified by CUDA and Khronos DFS v1.3.1.
-    private const int
+    internal const int
         ChannelBits2 = 2,
         ChannelBits8 = 8,
         ChannelBits10 = 10,
