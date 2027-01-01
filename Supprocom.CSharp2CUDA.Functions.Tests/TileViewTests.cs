@@ -32,7 +32,7 @@ public sealed class TileViewTests
             var v = ct.iota<int, shape<_16>>();
             var buckets = ct.mod(v, ct.full<int, shape<_16>>(4));
             var ptrs = ct.add(basePtr, buckets);
-            _ = ct.atomic_add(ptrs, v);
+            _ = ct.atomic_add(ptrs, v, memory_order.relaxed);
         });
         Assert.Equal([72, 84, 96, 108], outArr);
     }
@@ -42,67 +42,200 @@ public sealed class TileViewTests
     {
         int[] w = [5];
         var p = ct.make_ptr<int>(w);
-        Assert.Equal(5, ct.atomic_add(p, 3));
+        Assert.Equal(5, ct.atomic_add(p, 3, memory_order.relaxed));
         Assert.Equal(8, w[0]);
 
         w[0] = 12;
-        Assert.Equal(12, ct.atomic_sub(p, 10));
+        Assert.Equal(12, ct.atomic_sub(p, 10, memory_order.relaxed));
         Assert.Equal(2, w[0]);
 
         w[0] = 12;
-        Assert.Equal(12, ct.atomic_and(p, 10));
+        Assert.Equal(12, ct.atomic_and(p, 10, memory_order.relaxed));
         Assert.Equal(8, w[0]);
 
         w[0] = 12;
-        Assert.Equal(12, ct.atomic_or(p, 10));
+        Assert.Equal(12, ct.atomic_or(p, 10, memory_order.relaxed));
         Assert.Equal(14, w[0]);
 
         w[0] = 12;
-        Assert.Equal(12, ct.atomic_xor(p, 10));
+        Assert.Equal(12, ct.atomic_xor(p, 10, memory_order.relaxed));
         Assert.Equal(6, w[0]);
 
         w[0] = 12;
-        Assert.Equal(12, ct.atomic_max(p, 20));
+        Assert.Equal(12, ct.atomic_max(p, 20, memory_order.relaxed));
         Assert.Equal(20, w[0]);
 
         w[0] = 12;
-        Assert.Equal(12, ct.atomic_min(p, 10));
+        Assert.Equal(12, ct.atomic_min(p, 10, memory_order.relaxed));
         Assert.Equal(10, w[0]);
 
         w[0] = 12;
-        Assert.Equal(12, ct.atomic_xchg(p, 10));
+        Assert.Equal(12, ct.atomic_xchg(p, 10, memory_order.relaxed));
         Assert.Equal(10, w[0]);
     }
 
     [Fact]
-    public void RowsV15ToV16AndRefCompareExchange()
+    public void RowsV15ToV16AndTileCompareExchange()
     {
         int[] w = [12];
         var p = ct.make_ptr<int>(w);
-        Assert.Equal(12, ct.atomic_compare_exchange(p, 12, 7));
+        Assert.Equal(12, ct.atomic_compare_exchange(p, 12, 7, memory_order.relaxed));
         Assert.Equal(7, w[0]);
 
         w[0] = 12;
-        Assert.Equal(12, ct.atomic_compare_exchange(p, 5, 7));
-        Assert.Equal(12, w[0]);
-
-        // R2 #51: ref expected writes back read value on failure too.
-        var cmp = 5;
-        Assert.Equal(12, ct.atomic_compare_exchange(p, ref cmp, 7));
-        Assert.Equal(12, cmp);
+        Assert.Equal(12, ct.atomic_compare_exchange(p, 5, 7, memory_order.relaxed));
         Assert.Equal(12, w[0]);
 
         int[] words = [10, 11, 12, 13];
         var ptrs = ct.add(ct.make_ptr<int>(words), ct.iota<int, shape<_4>>());
-        var oldTile = ct.atomic_add(ptrs, ct.ones<int, shape<_4>>());
+        var oldTile = ct.atomic_add(ptrs, ct.ones<int, shape<_4>>(), memory_order.relaxed);
         Assert.Equal([10, 11, 12, 13], ToArray(oldTile));
         Assert.Equal([11, 12, 13, 14], words);
 
         var cmpTile = new tile<int, shape<_4>>([11, 99, 13, 14]);
-        var prevTile = ct.atomic_compare_exchange(ptrs, ref cmpTile, ct.full<int, shape<_4>>(50));
+        var prevTile = ct.atomic_compare_exchange(ptrs, cmpTile, ct.full<int, shape<_4>>(50), memory_order.relaxed);
         Assert.Equal([11, 12, 13, 14], ToArray(prevTile));
-        Assert.Equal([11, 12, 13, 14], ToArray(cmpTile));
         Assert.Equal([50, 12, 50, 50], words);
+    }
+
+    [Fact]
+    public void FreeAtomicsPerElementFamily()
+    {
+        uint[] u = [12];
+        var pu = ct.make_ptr<uint>(u);
+        Assert.Equal(12u, ct.atomic_add(pu, uint.MaxValue, memory_order.acq_rel));
+        Assert.Equal(11u, u[0]);
+        Assert.Equal(11u, ct.atomic_sub(pu, 12u, memory_order.acquire));
+        Assert.Equal(uint.MaxValue, u[0]);
+        Assert.Equal(uint.MaxValue, ct.atomic_min(pu, 5u, memory_order.release));
+        Assert.Equal(5u, u[0]);
+        Assert.Equal(5u, ct.atomic_max(pu, 0x80000000u, memory_order.relaxed));
+        Assert.Equal(0x80000000u, u[0]);
+
+        long[] l = [-1L];
+        var pl = ct.make_ptr<long>(l);
+        Assert.Equal(-1L, ct.atomic_add(pl, -2L, memory_order.relaxed));
+        Assert.Equal(-3L, l[0]);
+        Assert.Equal(-3L, ct.atomic_sub(pl, -10L, memory_order.relaxed));
+        Assert.Equal(7L, l[0]);
+        Assert.Equal(7L, ct.atomic_and(pl, 5L, memory_order.relaxed));
+        Assert.Equal(5L, l[0]);
+        Assert.Equal(5L, ct.atomic_or(pl, 10L, memory_order.relaxed));
+        Assert.Equal(15L, l[0]);
+        Assert.Equal(15L, ct.atomic_xor(pl, 6L, memory_order.relaxed));
+        Assert.Equal(9L, l[0]);
+        Assert.Equal(9L, ct.atomic_min(pl, -4L, memory_order.relaxed));
+        Assert.Equal(-4L, l[0]);
+        Assert.Equal(-4L, ct.atomic_max(pl, 2L, memory_order.relaxed));
+        Assert.Equal(2L, l[0]);
+        Assert.Equal(2L, ct.atomic_xchg(pl, long.MinValue, memory_order.relaxed));
+        Assert.Equal(long.MinValue, l[0]);
+
+        ulong[] ul = [1UL];
+        Assert.Equal(1UL, ct.atomic_sub(ct.make_ptr<ulong>(ul), 2UL, memory_order.relaxed));
+        Assert.Equal(ulong.MaxValue, ul[0]);
+
+        float[] f = [1.5f];
+        var pf = ct.make_ptr<float>(f);
+        Assert.Equal(1.5f, ct.atomic_add(pf, 2.0f, memory_order.relaxed));
+        Assert.Equal(3.5f, f[0]);
+        Assert.Equal(3.5f, ct.atomic_sub(pf, 0.5f, memory_order.relaxed));
+        Assert.Equal(3.0f, f[0]);
+        Assert.Equal(3.0f, ct.atomic_xchg(pf, -8.0f, memory_order.relaxed));
+        Assert.Equal(-8.0f, f[0]);
+
+        double[] d = [1.5];
+        var pd = ct.make_ptr<double>(d);
+        Assert.Equal(1.5, ct.atomic_add(pd, 2.0, memory_order.relaxed));
+        Assert.Equal(3.5, ct.atomic_sub(pd, 0.5, memory_order.relaxed));
+        Assert.Equal(3.0, ct.atomic_xchg(pd, -8.0, memory_order.relaxed));
+        Assert.Equal(-8.0, d[0]);
+
+        Half[] h = [(Half)1.5f];
+        var ph = ct.make_ptr<Half>(h);
+        Assert.Equal((Half)1.5f, ct.atomic_add(ph, (Half)2.0f, memory_order.relaxed));
+        Assert.Equal((Half)3.5f, ct.atomic_sub(ph, (Half)0.5f, memory_order.relaxed));
+        Assert.Equal((Half)3.0f, h[0]);
+
+        BFloat16[] bf = [(BFloat16)1.5f];
+        var pbf = ct.make_ptr<BFloat16>(bf);
+        Assert.Equal(1.5f, (float)ct.atomic_add(pbf, (BFloat16)2.0f, memory_order.relaxed));
+        Assert.Equal(3.5f, (float)ct.atomic_sub(pbf, (BFloat16)0.5f, memory_order.relaxed));
+        Assert.Equal(3.0f, (float)bf[0]);
+    }
+
+    [Fact]
+    public void CompareExchangeHitAndMissFor64BitAndFloatingTypes()
+    {
+        long[] l = [5L];
+        var pl = ct.make_ptr<long>(l);
+        Assert.Equal(5L, ct.atomic_compare_exchange(pl, 4L, 9L, memory_order.relaxed));
+        Assert.Equal(5L, l[0]);
+        Assert.Equal(5L, ct.atomic_compare_exchange(pl, 5L, 9L, memory_order.relaxed));
+        Assert.Equal(9L, l[0]);
+
+        float[] f = [0.0f];
+        var pf = ct.make_ptr<float>(f);
+        Assert.Equal(0.0f, ct.atomic_compare_exchange(pf, -0.0f, 1.0f, memory_order.relaxed));
+        Assert.Equal(0.0f, f[0]);
+        _ = ct.atomic_compare_exchange(pf, 0.0f, 1.0f, memory_order.relaxed);
+        Assert.Equal(1.0f, f[0]);
+
+        double[] d = [double.NaN];
+        _ = ct.atomic_compare_exchange(ct.make_ptr<double>(d), double.NaN, 2.0, memory_order.relaxed);
+        Assert.Equal(2.0, d[0]);
+    }
+
+    [Fact]
+    public void TileAtomicsRepeatAnAddressAndSkipMaskedLanes()
+    {
+        int[] w = [10, 20];
+        var ptrs = ct.add(ct.make_ptr<int>(w), new tile<int, shape<_4>>([0, 0, 1, 1]));
+        var one = ct.ones<int, shape<_4>>();
+        Assert.Equal([10, 11, 20, 21], ToArray(ct.atomic_add(ptrs, one, memory_order.relaxed)));
+        Assert.Equal([12, 22], w);
+
+        var mask = new tile<bool, shape<_4>>([true, false, false, true]);
+        Assert.Equal([12, 0, 0, 22], ToArray(ct.atomic_add_masked(ptrs, one, mask, memory_order.relaxed)));
+        Assert.Equal([13, 23], w);
+
+        var compare = ct.full<int, shape<_4>>(13);
+        var desired = ct.full<int, shape<_4>>(50);
+        Assert.Equal([13, 13, 13, 13], ToArray(ct.atomic_compare_exchange_masked(ptrs, compare, desired, mask, memory_order.relaxed)));
+        Assert.Equal([50, 23], w);
+    }
+
+    [Fact]
+    public void AtomicsRefuseUndocumentedTypesAndDefaultToSystemScope()
+    {
+        float[] f = [1.0f];
+        ushort[] s = [1];
+        Assert.Throws<NotSupportedException>(() => ct.atomic_and(ct.make_ptr<float>(f), 1.0f, memory_order.relaxed));
+        Assert.Throws<NotSupportedException>(() => ct.atomic_add(ct.make_ptr<ushort>(s), (ushort)1, memory_order.relaxed));
+        Assert.Throws<NotSupportedException>(() => ct.atomic_compare_exchange(ct.make_ptr<ushort>(s), (ushort)1, (ushort)2, memory_order.relaxed));
+        Assert.Equal(1.0f, f[0]);
+        Assert.Equal((ushort)1, s[0]);
+
+        var scopes = typeof(ct)
+            .GetMethods()
+            .Where(static m => m.Name.StartsWith("atomic_", StringComparison.Ordinal) && !m.Name.StartsWith("atomic_load", StringComparison.Ordinal) && !m.Name.StartsWith("atomic_store", StringComparison.Ordinal))
+            .Select(static m => m.GetParameters()[^1].DefaultValue)
+            .ToArray();
+        Assert.Equal(27, scopes.Length);
+        Assert.All(scopes, static value => Assert.Equal(thread_scope.system, value));
+    }
+
+    [Fact]
+    public void PartitionViewAtomicLoadAndStore()
+    {
+        int[] data = [1, 2, 3, 4, 5, 6];
+        var view = new partition_view<int, shape<_4>>(new tensor_span<int>(data, new extents(6)));
+        Assert.Equal([1, 2, 3, 4], ToArray(view.atomic_load(memory_order.acquire, 0u)));
+        Assert.Equal([5, 6, 0, 0], ToArray(view.atomic_load_masked(memory_order.relaxed, thread_scope.block, 1u)));
+        view.atomic_store(ct.full<int, shape<_4>>(8), memory_order.release, 0u);
+        view.atomic_store_masked(ct.full<int, shape<_4>>(9), memory_order.relaxed, thread_scope.device, 1u);
+        Assert.Equal([8, 8, 8, 8, 9, 9], data);
+        Assert.Throws<ArgumentException>(() => view.atomic_load(memory_order.release, 0u));
     }
 
     [Fact]
@@ -153,11 +286,11 @@ public sealed class TileViewTests
         Assert.Equal([3, 3, 3, 3, 4, 5, 10, 10], data);
         view.atomic_sub_masked(ct.full<int, shape<_4>>(1), memory_order.relaxed, thread_scope.block, 2);
         Assert.Equal([3, 3, 3, 3, 4, 5, 9, 9], data);
-        view.atomic_and(ct.full<int, shape<_4>>(2), 0);
-        view.atomic_or(ct.full<int, shape<_4>>(4), 0);
-        view.atomic_xor(ct.full<int, shape<_4>>(6), 0);
-        view.atomic_min(ct.full<int, shape<_4>>(1), 0);
-        view.atomic_max(ct.full<int, shape<_4>>(5), 0);
+        view.atomic_and(ct.full<int, shape<_4>>(2), memory_order.relaxed, thread_scope.device, 0);
+        view.atomic_or(ct.full<int, shape<_4>>(4), memory_order.relaxed, thread_scope.device, 0);
+        view.atomic_xor(ct.full<int, shape<_4>>(6), memory_order.relaxed, thread_scope.device, 0);
+        view.atomic_min(ct.full<int, shape<_4>>(1), memory_order.relaxed, thread_scope.device, 0);
+        view.atomic_max(ct.full<int, shape<_4>>(5), memory_order.relaxed, thread_scope.device, 0);
         Assert.Equal([5, 5, 5, 5, 4, 5, 9, 9], data);
 
         Assert.Throws<ArgumentException>(() => view.atomic_add(ct.ones<int, shape<_4>>(), memory_order.release, thread_scope.device, 0));
