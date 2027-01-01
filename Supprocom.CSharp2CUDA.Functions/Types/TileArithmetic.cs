@@ -11,16 +11,11 @@ internal static class TileArithmetic
         Xor,
     }
 
-    // UGG override: UGG7001
-    // Why: a single-slot array yields default(T) without default!.
-    private const int SingleSlot = 1;
-
-    internal static T ZeroUnchecked<T>() => (new T[SingleSlot])[0];
-
-    internal static T Zero<T>() =>
+    internal static T Zero<T>()
+        where T : struct =>
         typeof(T) == typeof(Fp8E8M0)
             ? throw new InvalidOperationException("Fp8E8M0 has no zero representation; supply an explicit padding value.")
-            : ZeroUnchecked<T>();
+            : default(T);
 
     internal static T PowI<T>(T value, int exponent)
     {

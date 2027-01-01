@@ -18,7 +18,7 @@ internal static class TileCast
         {
             var b = Numbers<TSrc>.Of.IsFloat
                 ? Numbers<TSrc>.Of.ToDouble(value) != 0.0
-                : !EqualityComparer<TSrc>.Default.Equals(value, TileArithmetic.ZeroUnchecked<TSrc>());
+                : !EqualityComparer<TSrc>.Default.Equals(value, default);
             return As<bool, TDst>(b);
         }
 

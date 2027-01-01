@@ -40,7 +40,7 @@ public readonly struct strided_view<T, TTile>
         }
 
         _hasPad = false;
-        _pad = TileArithmetic.ZeroUnchecked<T>();
+        _pad = default;
     }
 
     /// <summary>Creates a strided view with an explicit out-of-bounds padding value.</summary>

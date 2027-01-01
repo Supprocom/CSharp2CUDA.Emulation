@@ -102,17 +102,8 @@ internal static class CooperativeRuntime
         return Exchange(desc, call, value);
     }
 
-    public static ClusterRuntime.SubGroupExchange<T> Exchange<T>(GroupDescriptor desc, string call, T value) =>
-        desc.Meetings("grid_group collective operations require").Exchange(desc, call, value);
-
-    private static ClusterRuntime.SubGroupExchange<T> ExchangeEmpty<T>(GroupDescriptor desc, string call)
-    {
-        // UGG override: UGG7001
-        // Why: single-slot array yields default(T) without default! for non-winning broadcast lanes.
-        var placeholder = (new T[1])[0];
-        return desc.Meetings("grid_group collective operations require")
-            .Exchange(desc, call, placeholder, recordValue: false);
-    }
+    public static ClusterRuntime.SubGroupExchange<T> Exchange<T>(GroupDescriptor desc, string call, T value, bool recordValue = true) =>
+        desc.Meetings("grid_group collective operations require").Exchange(desc, call, value, recordValue);
 
     public static T Reduce<TGroup, T>(TGroup group, string call, T value, Func<T, T, T> combine)
     {
@@ -190,12 +181,8 @@ internal static class CooperativeRuntime
         T value,
         Func<T, T, T> combine,
         bool inclusive)
-    {
-        // UGG override: UGG7001
-        // Why: single-slot array yields default(T) without default! as placeholder when combine supplies identity.
-        var placeholder = (new T[1])[0];
-        return Scan(group, call, value, combine, inclusive, placeholder);
-    }
+        where T : unmanaged =>
+        Scan(group, call, value, combine, inclusive, default);
 
     public static T ScanUpdate<TGroup, T>(
         TGroup group,
@@ -247,6 +234,7 @@ internal static class CooperativeRuntime
     }
 
     public static T InvokeOneBroadcast<TGroup, T>(TGroup group, Func<T> fn)
+        where T : unmanaged
     {
         var desc = Describe(group);
         var enter = Exchange(desc, "cooperative_groups::invoke_one_broadcast:enter", 0);
@@ -257,7 +245,7 @@ internal static class CooperativeRuntime
             return sent.Values[lowest];
         }
 
-        var received = ExchangeEmpty<T>(desc, "cooperative_groups::invoke_one_broadcast:result");
+        var received = Exchange(desc, "cooperative_groups::invoke_one_broadcast:result", default(T), recordValue: false);
         return received.Values[lowest];
     }
 

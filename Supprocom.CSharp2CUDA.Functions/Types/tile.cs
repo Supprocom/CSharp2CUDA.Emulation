@@ -25,7 +25,7 @@ public readonly struct tile<T, TShape> : IEquatable<tile<T, TShape>>
 
     internal int Length => _data?.Length ?? TileShape.Count<TShape>();
 
-    internal T this[int index] => _data is null ? TileArithmetic.ZeroUnchecked<T>() : _data[index];
+    internal T this[int index] => _data is null ? default : _data[index];
 
     internal T[] CopyData()
     {

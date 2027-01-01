@@ -35,7 +35,7 @@ public readonly struct partition_view<T, TTile>
         _span = span;
         _chunkStrides = TileViewOps.PartitionStrides(dims);
         _hasPad = false;
-        _pad = TileArithmetic.ZeroUnchecked<T>();
+        _pad = default;
     }
 
     /// <summary>Creates a partition view with an explicit out-of-bounds padding value.</summary>

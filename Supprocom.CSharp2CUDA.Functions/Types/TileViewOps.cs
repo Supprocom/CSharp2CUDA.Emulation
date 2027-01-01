@@ -239,10 +239,11 @@ internal static class TileViewOps
     }
 
     internal static T PadValue<T>(bool masked, bool hasPad, T pad)
+        where T : struct
     {
         if (!masked)
         {
-            return TileArithmetic.ZeroUnchecked<T>();
+            return default;
         }
 
         return hasPad ? pad : TileArithmetic.Zero<T>();

@@ -37,7 +37,7 @@ public readonly struct gather_scatter_view<T, TTile>
         _span = span;
         _dim = dim;
         _hasPad = false;
-        _pad = TileArithmetic.ZeroUnchecked<T>();
+        _pad = default;
     }
 
     /// <summary>Creates a gather-scatter view along axis <paramref name="dim"/> with explicit out-of-bounds padding.</summary>

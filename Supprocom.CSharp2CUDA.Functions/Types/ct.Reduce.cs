@@ -221,7 +221,7 @@ public static partial class ct
         where T : struct
         where S : struct, IShape
     {
-        var acc = product ? Numbers<T>.Of.One() : TileArithmetic.ZeroUnchecked<T>();
+        var acc = product ? Numbers<T>.Of.One() : default;
         for (var k = 0; k < extent; k++)
         {
             coords[axis] = k;
