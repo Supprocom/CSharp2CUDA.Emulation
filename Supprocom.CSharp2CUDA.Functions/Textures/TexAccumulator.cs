@@ -22,17 +22,8 @@ internal struct TexAccumulator
         MaxBits = 128,
         MinDivideBits = 130,
         CornerDivisor = 3,
-        FloatExponentShift = 23,
-        FloatExponentMask = 0xFF,
         FloatSubnormalExponent = -149,
-        FloatNormalBias = 150,
         SubnormalShiftBase = 149;
-
-    private const uint
-        FloatSignMask = 0x80000000U,
-        FloatMagnitudeMask = 0x7FFFFFFFU,
-        FloatFractionMask = 0x7FFFFFU,
-        FloatImplicitBit = 0x800000U;
 
     private AccWords _pos;
     private AccWords _neg;
@@ -129,22 +120,17 @@ internal struct TexAccumulator
             return;
         }
 
-        var bits = BitConverter.SingleToUInt32Bits(value);
-        if (bits != FloatSignMask)
+        var (negative, mantissa, exponent) = ExactRounding.Split(value);
+        if (mantissa != 0 || !negative)
         {
             _allNegZero = false;
         }
 
-        if ((bits & FloatMagnitudeMask) == 0)
+        if (mantissa == 0)
         {
             return;
         }
 
-        var negative = (bits & FloatSignMask) != 0;
-        var expField = (int)((bits >> FloatExponentShift) & FloatExponentMask);
-        var frac = bits & FloatFractionMask;
-        var mantissa = expField == 0 ? frac : frac | FloatImplicitBit;
-        var exponent = expField == 0 ? FloatSubnormalExponent : expField - FloatNormalBias;
         var shift = exponent + SubnormalShiftBase;
         if (isCorner)
         {
@@ -160,7 +146,7 @@ internal struct TexAccumulator
         ref AccWords pos,
         ref AccWords neg,
         bool negative,
-        uint mantissa,
+        ulong mantissa,
         int shift,
         ulong weight)
     {
@@ -174,9 +160,9 @@ internal struct TexAccumulator
         }
     }
 
-    private static void AddMagnitude(ref AccWords acc, uint mantissa, int shift, ulong weight)
+    private static void AddMagnitude(ref AccWords acc, ulong mantissa, int shift, ulong weight)
     {
-        var prod = (ulong)mantissa * weight;
+        var prod = mantissa * weight;
         var wordIdx = shift >> WordShift;
         var bitOff = shift & WordMask;
         var lo = prod << bitOff;

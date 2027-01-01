@@ -37,17 +37,6 @@ internal static unsafe class TextureSampler
         HalfStep = 0.5,
         ClampLowBound = -1.0 - HalfStep;
 
-    private const int
-        FloatExpShift = 23,
-        FloatExpMask = 0xFF,
-        FloatSubnormalExp = -149,
-        FloatNormalBias = 150;
-
-    private const uint
-        FloatSignMask = 0x80000000U,
-        FloatMantMask = 0x7FFFFFU,
-        FloatImplicitBit = 0x800000U;
-
     // UGG override: UGG7001
     // Why: fixed CUDA texture sentinel, RGB sRGB channel count, and bilinear tap count per axis.
     private const int
@@ -681,8 +670,8 @@ internal static unsafe class TextureSampler
             (s, m) = (0.0, 1.0); // the middle of the face
         }
 
-        var (sMant, sExp) = SplitFiniteFloat((float)s);
-        var (mMant, mExp) = SplitFiniteFloat((float)m);
+        var (sMant, sExp) = SplitSigned((float)s);
+        var (mMant, mExp) = SplitSigned((float)m);
         var minExp = Math.Min(sExp, mExp);
         var bigS = sMant << (sExp - minExp);
         var bigM = mMant << (mExp - minExp);
@@ -1037,15 +1026,10 @@ internal static unsafe class TextureSampler
     private static float DecodeSigned16Normalized(short value) =>
         value <= -MaxS16 ? -1.0f : value / MaxS16F;
 
-    private static (BigInteger Mantissa, int Exponent) SplitFiniteFloat(float value)
+    private static (BigInteger Mantissa, int Exponent) SplitSigned(float value)
     {
-        var bits = BitConverter.SingleToUInt32Bits(value);
-        var negative = (bits & FloatSignMask) != 0;
-        var expField = (int)((bits >> FloatExpShift) & FloatExpMask);
-        var frac = bits & FloatMantMask;
-        var mantissa = expField == 0 ? frac : frac | FloatImplicitBit;
-        var exponent = expField == 0 ? FloatSubnormalExp : expField - FloatNormalBias;
-        return (new BigInteger(negative ? -(long)mantissa : (long)mantissa), exponent);
+        var (negative, significand, exponent) = ExactRounding.Split(value);
+        return (negative ? -new BigInteger(significand) : new BigInteger(significand), exponent);
     }
 
     private static BigInteger FloorDiv(BigInteger numerator, BigInteger denominator)

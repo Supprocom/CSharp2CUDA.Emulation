@@ -32,18 +32,26 @@ internal static class ExactRounding
     }
 
     /// <summary>Splits a finite double into its sign and |x| = significand * 2^exponent.</summary>
-    public static (bool Negative, ulong Significand, int Exponent) Split(double x)
+    public static (bool Negative, ulong Significand, int Exponent) Split(double x) =>
+        Split(BinaryFormat.Double, BitConverter.DoubleToUInt64Bits(x));
+
+    /// <summary>Splits a finite float like a double; the significand has at most 24 bits.</summary>
+    public static (bool Negative, ulong Significand, int Exponent) Split(float x) =>
+        Split(BinaryFormat.Single, BitConverter.SingleToUInt32Bits(x));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static (bool Negative, ulong Significand, int Exponent) Split(in BinaryFormat format, ulong bits)
     {
-        var bits = BitConverter.DoubleToUInt64Bits(x);
-        var stored = BinaryFormat.Double.Precision - 1;
+        var stored = format.Precision - 1;
 
         // The exponent field of infinity has every bit set, so it is also the field's mask.
-        var field = (int)((bits >> stored) & (BinaryFormat.Double.OverflowBits >> stored));
+        var field = (int)((bits >> stored) & (format.OverflowBits >> stored));
         var fraction = bits & ((1UL << stored) - 1);
-        var smallest = BinaryFormat.Double.MinSubnormalExponent;
+        var smallest = format.MinSubnormalExponent;
+        var negative = (bits & format.SignBit) != 0;
         return field == 0
-            ? (double.IsNegative(x), fraction, smallest)
-            : (double.IsNegative(x), fraction | (1UL << stored), smallest + field - 1);
+            ? (negative, fraction, smallest)
+            : (negative, fraction | (1UL << stored), smallest + field - 1);
     }
 
     /// <summary>The bit pattern, without the sign, of the rounded magnitude in the given format.</summary>
