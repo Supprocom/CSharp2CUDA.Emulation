@@ -57,6 +57,9 @@ internal static partial class CoreMathTrig
 
     internal static int BiasedExponent(ulong bits) => (int)(bits >> 52) & ExponentMask;
 
+    // Word i of 1/(2 pi), the word i weighing 2^(-64 i); zero past the end of the table.
+    internal static ulong InverseTwoPiWord(int i) => i < TwoOverPi.Length ? TwoOverPi[i] : 0;
+
     internal static ReadOnlySpan<double> U1Row(int index) => U1.Slice(index * RowLength, RowLength);
 
     internal static ReadOnlySpan<double> U2Row(int index) => U2.Slice(index * RowLength, RowLength);

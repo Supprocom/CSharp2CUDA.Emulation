@@ -23,7 +23,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// ported to C# from src/binary64/exp10/exp10.c at commit 441f0ee.
+// ported to C# from src/binary64/exp10/exp10.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
@@ -36,24 +37,14 @@ internal static partial class CoreMathExp10
         UnderflowBits = 0x407439b746e36b52ul, // 323.61: below -323.61, 10^x rounds to 0
         LargestExactIntegerHigh = 0x4036, // the top 16 bits of 22: 10^22 is the last exact power of ten
         TinyInputBits = 0x3c7bcb7b1526e50eul, // 2.4e-17: up to it 10^x rounds to 1
-        NormalResultBits = 0xc0733a7146f72a42ul, // -307.65: below it 10^x is subnormal
-        AmbiguousTailUlps = 4, // a low part this close to a rounding boundary needs the table of exceptions
-        ExponentFieldMask = 0x7ff, // the eleven exponent bits
-        SmallTailExponent = 918; // a low part below 2^-105 in size also needs the table
-
-    // UGG override: UGG7001
-    // Why: these are the interval ends, case bounds and step counts of CORE-MATH's exp10; with other values, the result is no longer correctly rounded.
-    private const int
-        LastNeighbour = 1; // the table result is one ulp below, at, or one above the computed one
+        NormalResultBits = 0xc0733a7146f72a42ul; // -307.65: below it 10^x is subnormal
 
     // UGG override: UGG7001
     // Why: these are the interval ends, case bounds and step counts of CORE-MATH's exp10; with other values, the result is no longer correctly rounded.
     private const double
         InverseStep = 13606.617476658635, // 2^12*log2(10)
         StepHigh = 7.349365125719487e-05, // log10(2)/2^12, high bits
-        StepLow = 2.795678930181113e-14, // the next bits of the step, for the fast path
-        StepMiddle = -2.795678930181113e-14, // the same bits with their sign, for the accurate path
-        StepLowest = -6.5950754538526695e-31, // the bits after those
+        StepLow = 2.795678930181113e-14, // the next bits of the step
         FastPathError = 2.17e-19; // the error bound of the fast path
 
     /// <summary>10 raised to x, correctly rounded.</summary>
@@ -90,7 +81,7 @@ internal static partial class CoreMathExp10
         {
             // x > -307.6526555685888
             double ub = fh + (fl + eps), lb = fh + (fl - eps);
-            if (lb != ub) return Exp10Accurate(x);
+            if (lb != ub) return Undecided(x);
             fh = B64.Ldexp(fh + fl, ie);
         }
         else
@@ -99,95 +90,10 @@ internal static partial class CoreMathExp10
             fh = DoubleDouble.FastTwoSum(ix.f, fh, out tl);
             fl += tl;
             double lb = fh + (fl - eps), ub = fh + (fl + eps);
-            if (lb != ub) return Exp10Accurate(x);
+            if (lb != ub) return Undecided(x);
             fh = B64.ToDenormal(fh + fl);
         }
         return fh;
-    }
-
-    private static double Exp10Accurate(double x)
-    {
-
-        B64 ix = new() { f = x };
-        double t = B64.RoundEven(InverseStep * x);
-        long jt = (long)t; int i1 = (int)(jt & 0x3f), i0 = (int)((jt >> 6) & 0x3f); long ie = jt >> 12;
-        double t0h = T0[(2 * i0) + 1], t0l = T0[2 * i0];
-        double t1h = T1[(2 * i1) + 1], t1l = T1[2 * i1];
-        double tl, th = DoubleDouble.Multiply(t0h, t0l, t1h, t1l, out tl);
-        const double l0 = StepHigh, l1 = StepMiddle, l2 = StepLowest;
-        double dx = x - l0 * t, dxl = l1 * t, dxll = l2 * t + Math.FusedMultiplyAdd(l1, t, -dxl);
-        double dxh = dx + dxl; dxl = ((dx - dxh) + dxl) + dxll;
-        double fl, fh = Opolydd(dxh, dxl, AccurateCoefficients, out fl);
-        fh = DoubleDouble.Multiply(dxh, dxl, fh, fl, out fl);
-        if (ix.u < NormalResultBits)
-        {
-            if ((jt & 0xfff) == 0)
-            {
-                fh = DoubleDouble.FastTwoSum(fh, fl, out fl);
-                th = DoubleDouble.FastTwoSum(th, fh, out fh);
-                fh = DoubleDouble.FastTwoSum(fh, fl, out fl);
-                ix.f = fh;
-                if ((ix.u << 12) == 0)
-                {
-                    B64 l = new() { f = fl };
-                    long sfh = ((long)ix.u >> 63) ^ ((long)l.u >> 63);
-                    ix.u += (ulong)(((long)1 << 51) ^ sfh);
-                }
-                fh = th + ix.f;
-            }
-            else
-            {
-                fh = DoubleDouble.Multiply(fh, fl, th, tl, out fl);
-                fh = DoubleDouble.FastSum(th, tl, fh, fl, out fl);
-                fh = DoubleDouble.FastTwoSum(fh, fl, out double low);
-                ix.f = low;
-                // check that ix is near to 0, 1/2 or 1 ulp
-                if (((ix.u + 4) & (~(ulong)0 >> 12)) <= AmbiguousTailUlps || ((ix.u >> 52) & ExponentFieldMask) < SmallTailExponent)
-                    fh = Exp10Database(x, fh);
-            }
-            fh = B64.Ldexp(fh, ie);
-        }
-        else
-        {
-            ix.u = (ulong)(1 - ie) << 52;
-            fh = DoubleDouble.Multiply(fh, fl, th, tl, out fl);
-            fh = DoubleDouble.FastSum(th, tl, fh, fl, out fl);
-            fh = DoubleDouble.FastTwoSum(ix.f, fh, out tl);
-            fl += tl;
-            fh = B64.ToDenormal(fh + fl);
-        }
-        return fh;
-    }
-
-    private static double Exp10Database(double x, double f)
-    {
-
-        B64 ix = new() { f = x };
-        int a = 0, b = Exceptions.Length - 1, m = (a + b) / 2;
-        while (a <= b)
-        {
-            ulong t = BitConverter.DoubleToUInt64Bits(Exceptions[m]);
-            if (t < ix.u)
-                a = m + 1;
-            else if (t == ix.u)
-            {
-
-                const ulong s = 371470981966157ul;
-                B64 d = new() { u = ((s >> m) & 1) << 63 | 0x3c90000000000000ul }, jf = new() { f = f };
-                ulong p = (ExceptionBits[m >> 5] >> (2 * (m & 31))) & 3;
-                for (int k = -1; k <= LastNeighbour; k++)
-                {
-                    B64 r = new() { u = jf.u + (ulong)k };
-                    if ((r.u & 3) == p) return r.f + d.f;
-                }
-            }
-            else
-            {
-                b = m - 1;
-            }
-            m = (a + b) / 2;
-        }
-        return f;
     }
 
     // 10^k for an integer k from 0 to 22, where every product is exact.
@@ -198,19 +104,8 @@ internal static partial class CoreMathExp10
         return r;
     }
 
-    // The polynomial with double-double coefficients c, pairs of high and low part, at xh+xl.
-    private static double Opolydd(double xh, double xl, ReadOnlySpan<double> c, out double l)
-    {
-        int i = (c.Length / 2) - 1;
-        double ch = c[2 * i], cl = c[(2 * i) + 1];
-        while (--i >= 0)
-        {
-            ch = DoubleDouble.Multiply(xh, xl, ch, cl, out cl);
-            double th = ch + c[2 * i], tl = (c[2 * i] - th) + ch;
-            ch = th;
-            cl += tl + c[(2 * i) + 1];
-        }
-        l = cl;
-        return ch;
-    }
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.Exp(Dint64.Multiply(Dint64.FromDouble(x), SecondPass.Ln10)), out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.Exp10, x);
 }
