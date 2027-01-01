@@ -212,6 +212,7 @@ public static partial class CudaCalls
     /// <param name="op">The binary reduction operator.</param>
     /// <remarks>
     /// <para>Result: exact for wrapping integer arithmetic; left-to-right rounded order for floating point.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce")]
@@ -228,6 +229,7 @@ public static partial class CudaCalls
     /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for wrapping integer arithmetic; left-to-right rounded order for floating point.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce")]
@@ -245,6 +247,7 @@ public static partial class CudaCalls
     /// <param name="op">The binary reduction operator.</param>
     /// <remarks>
     /// <para>Result: exact; updated once per group with relaxed memory ordering.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_update_async".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce_update_async")]
@@ -263,6 +266,7 @@ public static partial class CudaCalls
     /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for integers; updated once per group with relaxed memory ordering.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_update_async".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce_update_async")]
@@ -280,6 +284,7 @@ public static partial class CudaCalls
     /// <param name="op">The binary reduction operator.</param>
     /// <remarks>
     /// <para>Result: exact; stored once per group with relaxed memory ordering.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce_store_async")]
@@ -297,6 +302,7 @@ public static partial class CudaCalls
     /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for integers; left-to-right rounded order for floating point.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce_store_async")]
@@ -314,6 +320,7 @@ public static partial class CudaCalls
     /// <param name="op">The binary reduction operator.</param>
     /// <remarks>
     /// <para>Result: exact.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce_store_async")]
@@ -331,6 +338,7 @@ public static partial class CudaCalls
     /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for integers; left-to-right rounded order for floating point.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — reduce_store_async".</para>
     /// </remarks>
     [CudaName("cooperative_groups::reduce_store_async")]
@@ -346,6 +354,7 @@ public static partial class CudaCalls
     /// <param name="val">The calling member's value.</param>
     /// <remarks>
     /// <para>Result: exact for wrapping integer arithmetic; left-to-right rounded order for floating point.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan")]
@@ -361,6 +370,7 @@ public static partial class CudaCalls
     /// <param name="op">The binary scan operator.</param>
     /// <remarks>
     /// <para>Result: exact for wrapping integer arithmetic; left-to-right rounded order for floating point.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan")]
@@ -377,6 +387,7 @@ public static partial class CudaCalls
     /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for wrapping integer arithmetic; left-to-right rounded order for floating point.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan")]
@@ -392,6 +403,7 @@ public static partial class CudaCalls
     /// <param name="val">The calling member's value.</param>
     /// <remarks>
     /// <para>Result: exact for wrapping integer arithmetic; left-to-right rounded order for floating point.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan")]
@@ -407,6 +419,7 @@ public static partial class CudaCalls
     /// <param name="op">The binary scan operator.</param>
     /// <remarks>
     /// <para>Result: exact for wrapping integer arithmetic; left-to-right rounded order for floating point; rank 0 returns <c>default(T)</c>.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan")]
@@ -423,6 +436,7 @@ public static partial class CudaCalls
     /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for wrapping integer arithmetic; left-to-right rounded order for floating point.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Scan".</para>
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan")]
@@ -439,6 +453,7 @@ public static partial class CudaCalls
     /// <param name="val">The calling member's value.</param>
     /// <remarks>
     /// <para>Result: exact for integers.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — inclusive_scan_update".</para>
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan_update")]
@@ -456,6 +471,7 @@ public static partial class CudaCalls
     /// <param name="op">The binary scan operator.</param>
     /// <remarks>
     /// <para>Result: exact for integers.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — inclusive_scan_update".</para>
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan_update")]
@@ -477,6 +493,7 @@ public static partial class CudaCalls
     /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for integers.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — inclusive_scan_update".</para>
     /// </remarks>
     [CudaName("cooperative_groups::inclusive_scan_update")]
@@ -494,6 +511,7 @@ public static partial class CudaCalls
     /// <param name="val">The calling member's value.</param>
     /// <remarks>
     /// <para>Result: exact for integers.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — exclusive_scan_update".</para>
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan_update")]
@@ -511,6 +529,7 @@ public static partial class CudaCalls
     /// <param name="op">The binary scan operator.</param>
     /// <remarks>
     /// <para>Result: exact for integers; rank 0 combines the prior value with <c>default(T)</c>.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — exclusive_scan_update".</para>
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan_update")]
@@ -532,6 +551,7 @@ public static partial class CudaCalls
     /// <param name="op">The operator.</param>
     /// <remarks>
     /// <para>Result: exact for integers.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — exclusive_scan_update".</para>
     /// </remarks>
     [CudaName("cooperative_groups::exclusive_scan_update")]

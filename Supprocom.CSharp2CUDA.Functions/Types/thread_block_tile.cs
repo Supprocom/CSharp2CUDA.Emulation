@@ -104,6 +104,7 @@ public readonly struct thread_block_tile : ICooperativeGroup
     /// <remarks>
     /// <para>For tiles larger than 32 threads, all members must pass the same <paramref name="srcRank"/>, otherwise <see cref="InvalidOperationException"/> is thrown.</para>
     /// <para>Result: exact bit-for-bit value transfer; all bits set if the source member already exited.</para>
+    /// <para>Takes values of at most 32 bytes, or 8 in a tile of more than 32 threads; larger ones throw <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Thread Block Tiles".</para>
     /// </remarks>
     [CudaName("shfl")]
@@ -117,6 +118,7 @@ public readonly struct thread_block_tile : ICooperativeGroup
     /// <param name="delta">The rank offset downward.</param>
     /// <remarks>
     /// <para>Result: exact bit-for-bit value transfer; supported for tile sizes up to 32.</para>
+    /// <para>Takes values of at most 32 bytes; larger ones throw <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Thread Block Tiles".</para>
     /// </remarks>
     [CudaName("shfl_up")]
@@ -130,6 +132,7 @@ public readonly struct thread_block_tile : ICooperativeGroup
     /// <param name="delta">The rank offset upward.</param>
     /// <remarks>
     /// <para>Result: exact bit-for-bit value transfer; supported for tile sizes up to 32.</para>
+    /// <para>Takes values of at most 32 bytes; larger ones throw <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Thread Block Tiles".</para>
     /// </remarks>
     [CudaName("shfl_down")]
@@ -143,6 +146,7 @@ public readonly struct thread_block_tile : ICooperativeGroup
     /// <param name="laneMask">The rank XOR mask.</param>
     /// <remarks>
     /// <para>Result: exact bit-for-bit value transfer; supported for tile sizes up to 32.</para>
+    /// <para>Takes values of at most 32 bytes; larger ones throw <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Thread Block Tiles".</para>
     /// </remarks>
     [CudaName("shfl_xor")]
