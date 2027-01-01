@@ -55,29 +55,15 @@ public static partial class ct
         int axis,
         rounding_mode rounding,
         subnormals_rounding_mode subnormals)
-        where S : struct, IShape
-    {
-        var dims = TileShape.Dims<S>();
-        TileShape.ValidateAxis(axis, dims.Length);
-        var strides = TileShape.Strides(dims);
-        var result = new T[TileShape.Count<S>()];
-        var laneDims = (int[])dims.Clone();
-        laneDims[axis] = 1;
-        var laneCount = result.Length / dims[axis];
-        var coords = new int[dims.Length];
-        var isFloat = Numbers<T>.Of.IsFloat;
-        for (var lane = 0; lane < laneCount; lane++)
-        {
-            TileShape.Unravel(lane, laneDims, coords);
-            ScanSumLane(x, result, coords, dims[axis], axis, strides, isFloat, rounding, subnormals);
-        }
-
-        return new tile<T, S>(result);
-    }
+        where S : struct, IShape =>
+        Scan(x, axis, product: false, rounding, subnormals);
 
     /// <summary>Computes the inclusive prefix product along <paramref name="axis"/>.</summary>
     /// <remarks>
-    /// <para>Result: exact for integers (wrapping); sequential rounding for floating-point.</para>
+    /// <para>
+    /// Result: exact for integers (wrapping); sequential rounding for floating-point. CUDA leaves the grouping and the order
+    /// of the multiplications unspecified, so a floating-point result on a device may be another valid one.
+    /// </para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::partial_prod</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::partial_prod")]
@@ -87,7 +73,10 @@ public static partial class ct
 
     /// <summary>Computes the inclusive prefix product along <paramref name="axis"/> with explicit rounding and subnormal modes.</summary>
     /// <remarks>
-    /// <para>Result: exact for integers (wrapping); floating-point prefix products flush subnormals when requested.</para>
+    /// <para>
+    /// Result: exact for integers (wrapping); floating-point prefix products flush subnormals when requested. CUDA leaves the
+    /// grouping and the order of the multiplications unspecified, so a floating-point result may differ on a device.
+    /// </para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::partial_prod</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::partial_prod")]
@@ -96,29 +85,12 @@ public static partial class ct
         int axis,
         rounding_mode rounding,
         subnormals_rounding_mode subnormals)
-        where S : struct, IShape
-    {
-        var dims = TileShape.Dims<S>();
-        TileShape.ValidateAxis(axis, dims.Length);
-        var strides = TileShape.Strides(dims);
-        var result = new T[TileShape.Count<S>()];
-        var laneDims = (int[])dims.Clone();
-        laneDims[axis] = 1;
-        var laneCount = result.Length / dims[axis];
-        var coords = new int[dims.Length];
-        var isFloat = Numbers<T>.Of.IsFloat;
-        for (var lane = 0; lane < laneCount; lane++)
-        {
-            TileShape.Unravel(lane, laneDims, coords);
-            ScanProdLane(x, result, coords, dims[axis], axis, strides, isFloat, rounding, subnormals);
-        }
-
-        return new tile<T, S>(result);
-    }
+        where S : struct, IShape =>
+        Scan(x, axis, product: true, rounding, subnormals);
 
     /// <summary>Returns the index of the maximum element along <paramref name="axis"/> (first index wins ties), keeping that axis with extent 1.</summary>
     /// <remarks>
-    /// <para>Result: exact (NaN handling suppresses single NaN).</para>
+    /// <para>Result: exact; a NaN is never chosen over a number (all NaN gives index 0), which the reference leaves unspecified.</para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::max_element</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::max_element")]
@@ -129,7 +101,7 @@ public static partial class ct
 
     /// <summary>Returns the index of the minimum element along <paramref name="axis"/> (first index wins ties), keeping that axis with extent 1.</summary>
     /// <remarks>
-    /// <para>Result: exact (NaN handling suppresses single NaN).</para>
+    /// <para>Result: exact; a NaN is never chosen over a number (all NaN gives index 0), which the reference leaves unspecified.</para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::min_element</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::min_element")]
@@ -197,74 +169,75 @@ public static partial class ct
         return sum;
     }
 
-    private static void ScanSumLane<T, S>(
+    private static tile<T, S> Scan<T, S>(
+        in tile<T, S> x,
+        int axis,
+        bool product,
+        rounding_mode rounding,
+        subnormals_rounding_mode subnormals)
+        where S : struct, IShape
+    {
+        var dims = TileShape.Dims<S>();
+        TileShape.ValidateAxis(axis, dims.Length);
+        var strides = TileShape.Strides(dims);
+        var result = new T[TileShape.Count<S>()];
+        var laneDims = (int[])dims.Clone();
+        laneDims[axis] = 1;
+        var laneCount = result.Length / dims[axis];
+        var coords = new int[dims.Length];
+        var isFloat = Numbers<T>.Of.IsFloat;
+        for (var lane = 0; lane < laneCount; lane++)
+        {
+            TileShape.Unravel(lane, laneDims, coords);
+            ScanLane(x, result, coords, dims[axis], axis, strides, product, isFloat, rounding, subnormals);
+        }
+
+        return new tile<T, S>(result);
+    }
+
+    private static void ScanLane<T, S>(
         in tile<T, S> x,
         T[] result,
         int[] coords,
         int extent,
         int axis,
         int[] strides,
+        bool product,
         bool isFloat,
         rounding_mode rounding,
         subnormals_rounding_mode subnormals)
         where S : struct, IShape
     {
-        var acc = TileArithmetic.ZeroUnchecked<T>();
+        var acc = product ? Numbers<T>.Of.One() : TileArithmetic.ZeroUnchecked<T>();
         for (var k = 0; k < extent; k++)
         {
             coords[axis] = k;
             var idx = TileShape.LinearIndex(coords, strides);
             var value = TileArithmetic.FlushSubnormal(x[idx], subnormals);
-            if (k == 0)
+            if (!product && k == 0)
             {
+                // The sum starts with the value itself, which keeps -0.
                 acc = value;
             }
-            else if (isFloat)
+            else if (!isFloat)
             {
-                // One addition, rounded with the requested mode.
+                acc = product ? Numbers<T>.Of.Mul(acc, value) : Numbers<T>.Of.Add(acc, value);
+            }
+            else
+            {
+                // One operation, rounded with the requested mode.
                 var exact = default(ExactSum);
-                exact.Add(Numbers<T>.Of.ToDouble(acc));
-                exact.Add(Numbers<T>.Of.ToDouble(value));
+                if (product)
+                {
+                    exact.AddProduct(Numbers<T>.Of.ToDouble(acc), Numbers<T>.Of.ToDouble(value));
+                }
+                else
+                {
+                    exact.Add(Numbers<T>.Of.ToDouble(acc));
+                    exact.Add(Numbers<T>.Of.ToDouble(value));
+                }
+
                 acc = TileArithmetic.FlushSubnormal(Numbers<T>.Of.Round(exact, rounding), subnormals);
-            }
-            else
-            {
-                acc = Numbers<T>.Of.Add(acc, value);
-            }
-
-            result[idx] = acc;
-        }
-    }
-
-    private static void ScanProdLane<T, S>(
-        in tile<T, S> x,
-        T[] result,
-        int[] coords,
-        int extent,
-        int axis,
-        int[] strides,
-        bool isFloat,
-        rounding_mode rounding,
-        subnormals_rounding_mode subnormals)
-        where S : struct, IShape
-    {
-        var acc = Numbers<T>.Of.One();
-        for (var k = 0; k < extent; k++)
-        {
-            coords[axis] = k;
-            var idx = TileShape.LinearIndex(coords, strides);
-            if (isFloat)
-            {
-                var exact = default(ExactSum);
-                var a = TileArithmetic.FlushSubnormal(acc, subnormals);
-                var b = TileArithmetic.FlushSubnormal(x[idx], subnormals);
-                exact.AddProduct(Numbers<T>.Of.ToDouble(a), Numbers<T>.Of.ToDouble(b));
-                var rounded = Numbers<T>.Of.Round(exact, rounding);
-                acc = TileArithmetic.FlushSubnormal(rounded, subnormals);
-            }
-            else
-            {
-                acc = Numbers<T>.Of.Mul(acc, x[idx]);
             }
 
             result[idx] = acc;

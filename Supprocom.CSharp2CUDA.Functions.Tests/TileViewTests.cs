@@ -351,6 +351,81 @@ public sealed class TileViewTests
         Assert.DoesNotContain("atomic_max", methodNames);
     }
 
+    [Fact]
+    public void PartitionAndStridedViewsStoreUnmaskedAndLeaveTheNeighbours()
+    {
+        var tileValue = new tile<int, shape<_2, _2>>([-1, -2, -3, -4]);
+
+        // Tile (1, 0) of a 4x4 span: rows 2..3, columns 0..1.
+        var partitioned = new int[16];
+        new partition_view<int, shape<_2, _2>>(new tensor_span<int>(partitioned, new extents(4, 4))).store(tileValue, 1, 0);
+        Assert.Equal([0, 0, 0, 0, 0, 0, 0, 0, -1, -2, 0, 0, -3, -4, 0, 0], partitioned);
+
+        // Strides (2, 1), chunk (1, 1): rows 2..3, columns 1..2.
+        var strided = new int[16];
+        new strided_view<int, shape<_2, _2>>(new tensor_span<int>(strided, new extents(4, 4)), new strides(2, 1)).store(tileValue, 1, 1);
+        Assert.Equal([0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -2, 0, 0, -3, -4, 0], strided);
+    }
+
+    [Fact]
+    public void GatherScatterViewLoadsAndStoresAlongAxisOne()
+    {
+        int[] matrix = [0, 1, 2, 3, 10, 11, 12, 13, 20, 21, 22, 23];
+        var view = new gather_scatter_view<int, shape<_2, _2>>(new tensor_span<int>(matrix, new extents(3, 4)), dim: 1, padding: -1);
+        var columns = new tile<int, shape<_2>>([3, 0]);
+        var outside = new tile<int, shape<_2>>([4, 1]);
+
+        Assert.Equal([13, 10, 23, 20], ToArray(view.load(columns, 1)));
+        Assert.Equal([-1, 11, -1, 21], ToArray(view.load_masked(outside, 1)));
+        Assert.Equal([13, 10, 23, 20], ToArray(view.atomic_load(columns, memory_order.acquire, thread_scope.device, 1)));
+        Assert.Equal([-1, 11, -1, 21], ToArray(view.atomic_load_masked(outside, memory_order.relaxed, thread_scope.block, 1)));
+
+        view.store(new tile<int, shape<_2, _2>>([100, 101, 102, 103]), new tile<int, shape<_2>>([2, 0]), 0);
+        Assert.Equal([101, 1, 100, 3, 103, 11, 102, 13, 20, 21, 22, 23], matrix);
+
+        view.store_masked(new tile<int, shape<_2, _2>>([200, 201, 202, 203]), new tile<int, shape<_2>>([9, 3]), 1);
+        Assert.Equal([101, 1, 100, 3, 103, 11, 102, 201, 20, 21, 22, 203], matrix);
+
+        view.atomic_store(new tile<int, shape<_2, _2>>([300, 301, 302, 303]), columns, memory_order.release, thread_scope.system, 1);
+        Assert.Equal([101, 1, 100, 3, 301, 11, 102, 300, 303, 21, 22, 302], matrix);
+
+        view.atomic_store_masked(new tile<int, shape<_2, _2>>([400, 401, 402, 403]), outside, memory_order.relaxed, thread_scope.device, 0);
+        Assert.Equal([101, 401, 100, 3, 301, 403, 102, 300, 303, 21, 22, 302], matrix);
+    }
+
+    [Fact]
+    public void GatherScatterViewRefusesBadIndexTilesBeforeWriting()
+    {
+        var data = new int[4];
+        var view = new gather_scatter_view<int, shape<_4>>(new tensor_span<int>(data, new extents(4)), dim: 0);
+        var value = ct.full<int, shape<_4>>(7);
+        var negativeLast = new tile<int, shape<_4>>([0, 1, 2, -1]);
+
+        Assert.Throws<ArgumentException>(() => view.load(new tile<int, shape<_2>>([0, 1])));
+        Assert.Throws<ArgumentException>(() => view.store(value, new tile<int, shape<_2, _2>>([0, 1, 2, 3])));
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.store(value, negativeLast));
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.store_masked(value, negativeLast));
+        Assert.Equal([0, 0, 0, 0], data);
+    }
+
+    [Fact]
+    public void OffsetsOutsideTheBackingMemoryThrowBeforeWriting()
+    {
+        // Eight elements by the extents, six of them backed: tile 1 has two elements inside the memory and two outside.
+        var data = new int[8];
+        var span = new tensor_span<int>(data.AsMemory(0, 6), new extents(8));
+        var view = new partition_view<int, shape<_4>>(span);
+        var gather = new gather_scatter_view<int, shape<_4>>(span, dim: 0);
+        var value = ct.full<int, shape<_4>>(7);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.load(1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.store(value, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.atomic_store(value, memory_order.relaxed, 1u));
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.atomic_add(value, memory_order.relaxed, thread_scope.device, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => gather.store(value, new tile<int, shape<_4>>([0, 1, 6, 2])));
+        Assert.Equal([0, 0, 0, 0, 0, 0, 0, 0], data);
+    }
+
     private static T[] ToArray<T, S>(tile<T, S> t)
         where S : struct, IShape
     {
