@@ -319,31 +319,8 @@ public readonly ref struct CudaAtomicRef<T>
     /// Supports <c>int</c>, <c>uint</c>, <c>long</c>, and <c>ulong</c>; throws <see cref="NotSupportedException"/> otherwise.
     /// </remarks>
     [CudaName("fetch_and")]
-    public T fetch_and(T val, int order)
-    {
-        CudaCalls.ValidateOrder(order);
-        if (typeof(T) == typeof(int))
-        {
-            return Unsafe.BitCast<int, T>(CudaCalls.__nv_atomic_fetch_and(ref AtomicBits.As<T, int>(ref _target), Unsafe.BitCast<T, int>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(uint))
-        {
-            return Unsafe.BitCast<uint, T>(CudaCalls.__nv_atomic_fetch_and(ref AtomicBits.As<T, uint>(ref _target), Unsafe.BitCast<T, uint>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(long))
-        {
-            return Unsafe.BitCast<long, T>(CudaCalls.__nv_atomic_fetch_and(ref AtomicBits.As<T, long>(ref _target), Unsafe.BitCast<T, long>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(ulong))
-        {
-            return Unsafe.BitCast<ulong, T>(CudaCalls.__nv_atomic_fetch_and(ref AtomicBits.As<T, ulong>(ref _target), Unsafe.BitCast<T, ulong>(val), order, _scope));
-        }
-
-        throw new NotSupportedException($"fetch_and is not supported for {typeof(T)}.");
-    }
+    public unsafe T fetch_and(T val, int order) =>
+        FetchInteger(val, order, "fetch_and", &CudaCalls.__nv_atomic_fetch_and, &CudaCalls.__nv_atomic_fetch_and, &CudaCalls.__nv_atomic_fetch_and, &CudaCalls.__nv_atomic_fetch_and);
 
     /// <summary>Atomically computes the bitwise OR with val and returns the old value.</summary>
     /// <remarks>
@@ -362,31 +339,8 @@ public readonly ref struct CudaAtomicRef<T>
     /// Supports <c>int</c>, <c>uint</c>, <c>long</c>, and <c>ulong</c>; throws <see cref="NotSupportedException"/> otherwise.
     /// </remarks>
     [CudaName("fetch_or")]
-    public T fetch_or(T val, int order)
-    {
-        CudaCalls.ValidateOrder(order);
-        if (typeof(T) == typeof(int))
-        {
-            return Unsafe.BitCast<int, T>(CudaCalls.__nv_atomic_fetch_or(ref AtomicBits.As<T, int>(ref _target), Unsafe.BitCast<T, int>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(uint))
-        {
-            return Unsafe.BitCast<uint, T>(CudaCalls.__nv_atomic_fetch_or(ref AtomicBits.As<T, uint>(ref _target), Unsafe.BitCast<T, uint>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(long))
-        {
-            return Unsafe.BitCast<long, T>(CudaCalls.__nv_atomic_fetch_or(ref AtomicBits.As<T, long>(ref _target), Unsafe.BitCast<T, long>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(ulong))
-        {
-            return Unsafe.BitCast<ulong, T>(CudaCalls.__nv_atomic_fetch_or(ref AtomicBits.As<T, ulong>(ref _target), Unsafe.BitCast<T, ulong>(val), order, _scope));
-        }
-
-        throw new NotSupportedException($"fetch_or is not supported for {typeof(T)}.");
-    }
+    public unsafe T fetch_or(T val, int order) =>
+        FetchInteger(val, order, "fetch_or", &CudaCalls.__nv_atomic_fetch_or, &CudaCalls.__nv_atomic_fetch_or, &CudaCalls.__nv_atomic_fetch_or, &CudaCalls.__nv_atomic_fetch_or);
 
     /// <summary>Atomically computes the bitwise XOR with val and returns the old value.</summary>
     /// <remarks>
@@ -405,31 +359,8 @@ public readonly ref struct CudaAtomicRef<T>
     /// Supports <c>int</c>, <c>uint</c>, <c>long</c>, and <c>ulong</c>; throws <see cref="NotSupportedException"/> otherwise.
     /// </remarks>
     [CudaName("fetch_xor")]
-    public T fetch_xor(T val, int order)
-    {
-        CudaCalls.ValidateOrder(order);
-        if (typeof(T) == typeof(int))
-        {
-            return Unsafe.BitCast<int, T>(CudaCalls.__nv_atomic_fetch_xor(ref AtomicBits.As<T, int>(ref _target), Unsafe.BitCast<T, int>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(uint))
-        {
-            return Unsafe.BitCast<uint, T>(CudaCalls.__nv_atomic_fetch_xor(ref AtomicBits.As<T, uint>(ref _target), Unsafe.BitCast<T, uint>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(long))
-        {
-            return Unsafe.BitCast<long, T>(CudaCalls.__nv_atomic_fetch_xor(ref AtomicBits.As<T, long>(ref _target), Unsafe.BitCast<T, long>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(ulong))
-        {
-            return Unsafe.BitCast<ulong, T>(CudaCalls.__nv_atomic_fetch_xor(ref AtomicBits.As<T, ulong>(ref _target), Unsafe.BitCast<T, ulong>(val), order, _scope));
-        }
-
-        throw new NotSupportedException($"fetch_xor is not supported for {typeof(T)}.");
-    }
+    public unsafe T fetch_xor(T val, int order) =>
+        FetchInteger(val, order, "fetch_xor", &CudaCalls.__nv_atomic_fetch_xor, &CudaCalls.__nv_atomic_fetch_xor, &CudaCalls.__nv_atomic_fetch_xor, &CudaCalls.__nv_atomic_fetch_xor);
 
     /// <summary>Atomically stores the smaller of the referenced value and val and returns the old value.</summary>
     /// <remarks>
@@ -448,31 +379,8 @@ public readonly ref struct CudaAtomicRef<T>
     /// Supports <c>int</c>, <c>uint</c>, <c>long</c>, and <c>ulong</c>; throws <see cref="NotSupportedException"/> otherwise.
     /// </remarks>
     [CudaName("fetch_min")]
-    public T fetch_min(T val, int order)
-    {
-        CudaCalls.ValidateOrder(order);
-        if (typeof(T) == typeof(int))
-        {
-            return Unsafe.BitCast<int, T>(CudaCalls.__nv_atomic_fetch_min(ref AtomicBits.As<T, int>(ref _target), Unsafe.BitCast<T, int>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(uint))
-        {
-            return Unsafe.BitCast<uint, T>(CudaCalls.__nv_atomic_fetch_min(ref AtomicBits.As<T, uint>(ref _target), Unsafe.BitCast<T, uint>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(long))
-        {
-            return Unsafe.BitCast<long, T>(CudaCalls.__nv_atomic_fetch_min(ref AtomicBits.As<T, long>(ref _target), Unsafe.BitCast<T, long>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(ulong))
-        {
-            return Unsafe.BitCast<ulong, T>(CudaCalls.__nv_atomic_fetch_min(ref AtomicBits.As<T, ulong>(ref _target), Unsafe.BitCast<T, ulong>(val), order, _scope));
-        }
-
-        throw new NotSupportedException($"fetch_min is not supported for {typeof(T)}.");
-    }
+    public unsafe T fetch_min(T val, int order) =>
+        FetchInteger(val, order, "fetch_min", &CudaCalls.__nv_atomic_fetch_min, &CudaCalls.__nv_atomic_fetch_min, &CudaCalls.__nv_atomic_fetch_min, &CudaCalls.__nv_atomic_fetch_min);
 
     /// <summary>Atomically stores the larger of the referenced value and val and returns the old value.</summary>
     /// <remarks>
@@ -491,30 +399,41 @@ public readonly ref struct CudaAtomicRef<T>
     /// Supports <c>int</c>, <c>uint</c>, <c>long</c>, and <c>ulong</c>; throws <see cref="NotSupportedException"/> otherwise.
     /// </remarks>
     [CudaName("fetch_max")]
-    public T fetch_max(T val, int order)
+    public unsafe T fetch_max(T val, int order) =>
+        FetchInteger(val, order, "fetch_max", &CudaCalls.__nv_atomic_fetch_max, &CudaCalls.__nv_atomic_fetch_max, &CudaCalls.__nv_atomic_fetch_max, &CudaCalls.__nv_atomic_fetch_max);
+
+    // The 32- and 64-bit integer types; the caller passes CUDA's builtin for each.
+    private unsafe T FetchInteger(
+        T val,
+        int order,
+        string name,
+        delegate*<ref int, int, int, int, int> forInt,
+        delegate*<ref uint, uint, int, int, uint> forUInt,
+        delegate*<ref long, long, int, int, long> forLong,
+        delegate*<ref ulong, ulong, int, int, ulong> forULong)
     {
         CudaCalls.ValidateOrder(order);
         if (typeof(T) == typeof(int))
         {
-            return Unsafe.BitCast<int, T>(CudaCalls.__nv_atomic_fetch_max(ref AtomicBits.As<T, int>(ref _target), Unsafe.BitCast<T, int>(val), order, _scope));
+            return Unsafe.BitCast<int, T>(forInt(ref AtomicBits.As<T, int>(ref _target), Unsafe.BitCast<T, int>(val), order, _scope));
         }
 
         if (typeof(T) == typeof(uint))
         {
-            return Unsafe.BitCast<uint, T>(CudaCalls.__nv_atomic_fetch_max(ref AtomicBits.As<T, uint>(ref _target), Unsafe.BitCast<T, uint>(val), order, _scope));
+            return Unsafe.BitCast<uint, T>(forUInt(ref AtomicBits.As<T, uint>(ref _target), Unsafe.BitCast<T, uint>(val), order, _scope));
         }
 
         if (typeof(T) == typeof(long))
         {
-            return Unsafe.BitCast<long, T>(CudaCalls.__nv_atomic_fetch_max(ref AtomicBits.As<T, long>(ref _target), Unsafe.BitCast<T, long>(val), order, _scope));
+            return Unsafe.BitCast<long, T>(forLong(ref AtomicBits.As<T, long>(ref _target), Unsafe.BitCast<T, long>(val), order, _scope));
         }
 
         if (typeof(T) == typeof(ulong))
         {
-            return Unsafe.BitCast<ulong, T>(CudaCalls.__nv_atomic_fetch_max(ref AtomicBits.As<T, ulong>(ref _target), Unsafe.BitCast<T, ulong>(val), order, _scope));
+            return Unsafe.BitCast<ulong, T>(forULong(ref AtomicBits.As<T, ulong>(ref _target), Unsafe.BitCast<T, ulong>(val), order, _scope));
         }
 
-        throw new NotSupportedException($"fetch_max is not supported for {typeof(T)}.");
+        throw new NotSupportedException($"{name} is not supported for {typeof(T)}.");
     }
 
     private static int FailureOrder(int order) =>

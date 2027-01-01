@@ -208,17 +208,9 @@ internal static class TileCast
     {
         var v = TileArithmetic.IsFloatType<TSrc>()
             ? RoundFloatToIntegral(TileArithmetic.ToDouble(value), mode)
-            : ToBigInteger(value);
+            : Numbers<TSrc>.Of.ToBigInteger(value);
 
-        if (typeof(TDst) == typeof(sbyte)) return As<sbyte, TDst>((sbyte)Clamp(v, sbyte.MinValue, sbyte.MaxValue));
-        if (typeof(TDst) == typeof(byte)) return As<byte, TDst>((byte)Clamp(v, byte.MinValue, byte.MaxValue));
-        if (typeof(TDst) == typeof(short)) return As<short, TDst>((short)Clamp(v, short.MinValue, short.MaxValue));
-        if (typeof(TDst) == typeof(ushort)) return As<ushort, TDst>((ushort)Clamp(v, ushort.MinValue, ushort.MaxValue));
-        if (typeof(TDst) == typeof(int)) return As<int, TDst>((int)Clamp(v, int.MinValue, int.MaxValue));
-        if (typeof(TDst) == typeof(uint)) return As<uint, TDst>((uint)Clamp(v, uint.MinValue, uint.MaxValue));
-        if (typeof(TDst) == typeof(long)) return As<long, TDst>((long)Clamp(v, long.MinValue, long.MaxValue));
-        if (typeof(TDst) == typeof(ulong)) return As<ulong, TDst>((ulong)Clamp(v, ulong.MinValue, ulong.MaxValue));
-        throw new NotSupportedException($"element_cast target type {typeof(TDst).Name} is not supported.");
+        return Numbers<TDst>.Of.Saturate(v);
     }
 
     private static BigInteger RoundFloatToIntegral(double value, rounding_mode mode)
@@ -248,23 +240,6 @@ internal static class TileCast
         };
         return new BigInteger(rounded);
     }
-
-    private static BigInteger ToBigInteger<TSrc>(TSrc value)
-    {
-        if (typeof(TSrc) == typeof(sbyte)) return As<TSrc, sbyte>(value);
-        if (typeof(TSrc) == typeof(byte)) return As<TSrc, byte>(value);
-        if (typeof(TSrc) == typeof(short)) return As<TSrc, short>(value);
-        if (typeof(TSrc) == typeof(ushort)) return As<TSrc, ushort>(value);
-        if (typeof(TSrc) == typeof(int)) return As<TSrc, int>(value);
-        if (typeof(TSrc) == typeof(uint)) return As<TSrc, uint>(value);
-        if (typeof(TSrc) == typeof(long)) return As<TSrc, long>(value);
-        if (typeof(TSrc) == typeof(ulong)) return As<TSrc, ulong>(value);
-        if (typeof(TSrc) == typeof(bool)) return As<TSrc, bool>(value) ? BigInteger.One : BigInteger.Zero;
-        throw new NotSupportedException($"element_cast source type {typeof(TSrc).Name} is not supported.");
-    }
-
-    private static BigInteger Clamp(BigInteger value, BigInteger min, BigInteger max) =>
-        value < min ? min : value > max ? max : value;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static TTo As<TFrom, TTo>(TFrom value) =>
