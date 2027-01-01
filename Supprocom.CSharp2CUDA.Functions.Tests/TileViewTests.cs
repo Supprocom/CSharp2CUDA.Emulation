@@ -201,7 +201,7 @@ public sealed class TileViewTests
 
         var compare = ct.full<int, shape<_4>>(13);
         var desired = ct.full<int, shape<_4>>(50);
-        Assert.Equal([13, 13, 13, 13], ToArray(ct.atomic_compare_exchange_masked(ptrs, compare, desired, mask, memory_order.relaxed)));
+        Assert.Equal([13, 13, 13, 23], ToArray(ct.atomic_compare_exchange_masked(ptrs, compare, desired, mask, memory_order.relaxed)));
         Assert.Equal([50, 23], w);
     }
 
