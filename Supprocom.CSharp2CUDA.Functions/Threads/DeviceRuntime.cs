@@ -478,6 +478,8 @@ internal static unsafe class DeviceRuntime
     // Runs one launch with a state of its own, which shares the output of the launch it was made in.
     public static void RunGrid(Action run)
     {
+        // A kernel that launches keeps its block's shared memory known to the new launch.
+        CaptureCurrentBlock();
         var previous = CurrentGrid.Value;
         var state = previous?.CreateChild() ?? GridRuntimeState.CreateRoot(Console.Out);
         CurrentGrid.Value = state;
