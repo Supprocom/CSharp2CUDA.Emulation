@@ -4,6 +4,9 @@ The library contains code ported to C# from CORE-MATH
 (https://gitlab.inria.fr/core-math/core-math), commit
 441f0ee772d5643ff21b223ebdaf320505302694, under the MIT license.
 
+The tests in the repository, which aren't in the package, use arguments from the
+lists of hard cases (.wc files) of the same commit, under the same license.
+
 Each entry names a C file or C header, the C# files with code from it, and its
 copyright lines. The license text follows the entries.
 
