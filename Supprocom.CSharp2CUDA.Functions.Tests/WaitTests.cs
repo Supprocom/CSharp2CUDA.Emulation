@@ -90,6 +90,26 @@ public sealed class WaitTests
     }
 
     [Fact]
+    public async Task AThreadThatSpinsOnAnAtomicLoadEndsWithTheLaunch()
+    {
+        var flag = new int[1];
+        var error = await Fails(2, () =>
+        {
+            if (CudaCalls.threadIdx.x == 1)
+            {
+                throw new InvalidOperationException("The other thread's error.");
+            }
+
+            var addresses = ct.add(ct.make_ptr<int>(flag), new tile<int, shape<_1>>([0]));
+            while (ct.atomic_load(addresses, memory_order.acquire)[0] == 0)
+            {
+            }
+        });
+
+        Assert.Equal("The other thread's error.", error.Message);
+    }
+
+    [Fact]
     public async Task AThreadThatMissesOftenIsNoDeadlockWhileAnotherStillWorks()
     {
         var arrived = 0;

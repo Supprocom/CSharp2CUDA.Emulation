@@ -163,6 +163,7 @@ internal static class TileAtomics
 
     internal static T AtomicRead<T>(ref T element, memory_order order)
     {
+        CudaThread.ThrowIfStopped();
         if (order == memory_order.acquire)
         {
             Thread.MemoryBarrier();
