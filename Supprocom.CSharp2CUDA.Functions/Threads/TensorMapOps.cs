@@ -381,9 +381,19 @@ internal static unsafe class TensorMapOps
             throw new ArgumentException($"{dataType} can be stored but not loaded with {swizzle}.", nameof(tensorMap));
         }
 
+        if (isWrite && tensorMap->SwizzleAtomicity == Atomicity32BFlip8B)
+        {
+            throw new ArgumentException("A swizzle that flips 8 bytes can only be loaded, not stored.", nameof(tensorMap));
+        }
+
         if (coordinates.Length < tensorMap->Rank)
         {
             throw new ArgumentException($"Expected {tensorMap->Rank} coordinates, got {coordinates.Length}.", nameof(coordinates));
+        }
+
+        if (IsPadded(dataType) && coordinates[0] % PaddedBoxDim != 0)
+        {
+            throw new ArgumentException($"The first coordinate must be a multiple of {PaddedBoxDim} for {dataType}, got {coordinates[0]}.", nameof(coordinates));
         }
 
         if (!SharedMemory.Contains(sharedPtr))

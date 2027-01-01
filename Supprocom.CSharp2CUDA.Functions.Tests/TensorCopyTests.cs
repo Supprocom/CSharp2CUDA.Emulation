@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Xunit;
 
@@ -18,6 +19,20 @@ public sealed class TensorCopyTests
     // 16 U4 of values 0..15, and 16 U6 of values 0..15, packed without gaps.
     private const string U4Group = "1032547698BADCFE";
     private const string U6Group = "40200C44611C48A22C4CE33C";
+
+    [Fact]
+    public unsafe void EverySharedVariableStartsWhereASwizzlePatternStarts()
+    {
+        var starts = new nuint[3];
+        CudaCalls.launch(new dim3(1), new dim3(1), () =>
+        {
+            starts[0] = (nuint)Unsafe.AsPointer(ref CudaCalls.shared<byte>("one"));
+            starts[1] = (nuint)Unsafe.AsPointer(ref CudaCalls.sharedArray<int>("many", 5)[0]);
+            starts[2] = (nuint)Unsafe.AsPointer(ref CudaCalls.sharedDynamic<double>()[0]);
+        }, sharedBytes: 64);
+
+        Assert.All(starts, start => Assert.Equal((nuint)0, start % PatternAlignment));
+    }
 
     // Each group of eight digits is one 128-byte line: which 16-byte cell of the line each place holds.
     [Theory]
