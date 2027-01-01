@@ -9,7 +9,8 @@ internal static class CooperativeRuntime
 {
     public const int MaxTiledPartitionSize = 1024;
 
-    // The Programming Guide's largest values for the shuffles, reduce, the scans and invoke_one_broadcast.
+    // UGG override: UGG7001
+    // Why: CUDA's own limits: the Programming Guide allows values of 32 bytes in coalesced groups and tiles up to 32 threads, and of 8 bytes in larger groups (11.4.2.1, 11.4.2.2, 11.6.3, 11.6.4.1).
     private const int
         MaxValueBytes = 32,
         MaxValueBytesOverAWarp = 8;

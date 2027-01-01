@@ -45,8 +45,6 @@ internal struct TileExact
         BFloat16NegInfBits = 0xFF80,
         HalfSignBits = 0x8000;
 
-    // UGG override: UGG7001
-    // Why: these are the fixed IEEE 754 binary32 and TF32 sign, magnitude, and normal-threshold bit patterns.
     private const uint
         FloatSignBits = 0x80000000U;
 

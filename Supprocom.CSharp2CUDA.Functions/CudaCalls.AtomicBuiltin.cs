@@ -89,9 +89,9 @@ public static partial class CudaCalls
     /// Result: exact (values match CUDA 12.8+ enum order; on the processor all scopes use host-wide ordering).
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions" (CUDA 12.8+).
     /// </remarks>
-    [CudaName("__NV_THREAD_SCOPE_SYSTEM")]
     // UGG override: UGG7001
     // Why: this is CUDA's own number for a scope, and the scope a call has when it names none; it bounds nothing.
+    [CudaName("__NV_THREAD_SCOPE_SYSTEM")]
     public const int __NV_THREAD_SCOPE_SYSTEM = 4;
 
     /// <summary>Atomically adds val to the value, wrapping, and returns the old value.</summary>
