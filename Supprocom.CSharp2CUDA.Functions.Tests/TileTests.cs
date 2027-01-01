@@ -424,8 +424,67 @@ public sealed class TileTests
         Assert.Throws<ArgumentException>(() => ct.element_cast<Half, float, shape<_2>>(large, saturation_mode.saturate_finite));
     }
 
+    [Theory]
+    [InlineData(rounding_mode.round_ties_to_even, 0x3FC00002U)]
+    [InlineData(rounding_mode.round_toward_zero, 0x3FC00001U)]
+    public void PartialProdRoundsWithTheRequestedMode(rounding_mode rounding, uint expected)
+    {
+        // (1 + 2^-23) * 1.5 lies halfway between 0x3FC00001 and 0x3FC00002.
+        var x = new tile<float, shape<_2>>([BitConverter.UInt32BitsToSingle(0x3F800001U), 1.5f]);
+        var result = ct.partial_prod(x, 0, rounding, subnormals_rounding_mode.preserve_subnormals);
+        Assert.Equal([0x3F800001U, expected], Bits(result));
+    }
+
+    [Fact]
+    public void PartialProdFlushesSubnormalInputsAndResultsKeepingTheSign()
+    {
+        const subnormals_rounding_mode flush = subnormals_rounding_mode.round_subnormals_to_zero;
+        const rounding_mode even = rounding_mode.round_ties_to_even;
+
+        // 2^-149 is a subnormal input: flushed to zero before it is multiplied by 2^100.
+        var input = new tile<float, shape<_2>>([float.Epsilon, MathF.ScaleB(1.0f, 100)]);
+        Assert.Equal([0U, 0U], Bits(ct.partial_prod(input, 0, even, flush)));
+        Assert.Equal([1U, 0x27000000U], Bits(ct.partial_prod(input, 0)));
+
+        // -2^-100 * 2^-40 = -2^-140 is a subnormal result.
+        var result = new tile<float, shape<_2>>([-MathF.ScaleB(1.0f, -100), MathF.ScaleB(1.0f, -40)]);
+        Assert.Equal([0x8D800000U, 0x80000000U], Bits(ct.partial_prod(result, 0, even, flush)));
+        Assert.Equal([0x8D800000U, 0x80000200U], Bits(ct.partial_prod(result, 0)));
+    }
+
+    [Theory]
+    [InlineData(rounding_mode.round_ties_to_even, 0x3F800000U)]
+    [InlineData(rounding_mode.round_toward_positive, 0x3F800001U)]
+    public void PartialSumRoundsWithTheRequestedMode(rounding_mode rounding, uint expected)
+    {
+        var x = new tile<float, shape<_2>>([1.0f, MathF.ScaleB(1.0f, -30)]);
+        var result = ct.partial_sum(x, 0, rounding, subnormals_rounding_mode.preserve_subnormals);
+        Assert.Equal([0x3F800000U, expected], Bits(result));
+    }
+
+    [Fact]
+    public void PartialSumKeepsAFirstNegativeZero()
+    {
+        var x = new tile<float, shape<_2>>([-0.0f, -0.0f]);
+        Assert.Equal([0x80000000U, 0x80000000U], Bits(ct.partial_sum(x, 0)));
+    }
+
+    [Theory]
+    [InlineData(float.NaN, 1.0f, 3.0f, 2.0f, 2, 1)]
+    [InlineData(3.0f, float.NaN, 1.0f, float.NaN, 0, 2)]
+    [InlineData(float.NaN, float.NaN, float.NaN, float.NaN, 0, 0)]
+    public void ArgExtremaNeverChooseNaNOverANumber(float a, float b, float c, float d, int max, int min)
+    {
+        var x = new tile<float, shape<_4>>([a, b, c, d]);
+        Assert.Equal(max, ct.max_element<float, shape<_4>, shape<_1>>(x, 0)[0]);
+        Assert.Equal(min, ct.min_element<float, shape<_4>, shape<_1>>(x, 0)[0]);
+    }
+
     private static TDst Cast<TDst, TSrc>(TSrc value) =>
         ct.element_cast<TDst, TSrc, shape<_1>>(new tile<TSrc, shape<_1>>([value]))[0];
+
+    private static uint[] Bits<S>(tile<float, S> t)
+        where S : struct, IShape => Array.ConvertAll(ToArray(t), BitConverter.SingleToUInt32Bits);
 
     private static T[] ToArray<T, S>(tile<T, S> t)
         where S : struct, IShape
