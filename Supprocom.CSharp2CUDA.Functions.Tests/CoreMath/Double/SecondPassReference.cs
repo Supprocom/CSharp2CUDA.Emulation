@@ -81,4 +81,60 @@ internal static class SecondPassReference
         var difference = BigInteger.Abs((got << (power - common)) - reference);
         return difference << bits < BigInteger.Abs(reference);
     }
+
+    // For the arc functions: pi = 4 atan(1).
+    internal static readonly BigInteger Pi = 4 * Arctangent(One);
+
+    // |x| in units of 2^-1074, which is exact for every finite double.
+    internal static BigInteger Units(double x)
+    {
+        var bits = BitConverter.DoubleToInt64Bits(x);
+        var exponent = (int)((bits >> 52) & 0x7ff);
+        var mantissa = (bits & 0xfffffffffffff) | (exponent == 0 ? 0 : 1L << 52);
+        return new BigInteger(mantissa) << (Math.Max(exponent, 1) - 1);
+    }
+
+    // The angle of (x, y), for positive integers x and y: value * 2^scale.
+    internal static (BigInteger Value, int Scale) Angle(BigInteger y, BigInteger x)
+    {
+        var gap = (int)(y.GetBitLength() - x.GetBitLength());
+
+        // Here atan(y/x) is y/x up to a relative error of 2^-198.
+        if (gap < -100)
+            return ((y << (Precision - gap)) / x, gap - Precision);
+        return y <= x
+            ? (Arctangent((y << Precision) / x), -Precision)
+            : ((Pi >> 1) - Arctangent((x << Precision) / y), -Precision);
+    }
+
+    // The largest integer whose square is at most value > 0.
+    internal static BigInteger Root(BigInteger value)
+    {
+        var root = BigInteger.One << (int)((value.GetBitLength() + 1) / 2);
+        while (true)
+        {
+            var next = (root + (value / root)) >> 1;
+            if (next >= root)
+                return root;
+            root = next;
+        }
+    }
+
+    // atan(z) for 0 <= z <= 1 in fixed point: halve the angle until z <= 2^-8, then the series.
+    private static BigInteger Arctangent(BigInteger z)
+    {
+        var halvings = 0;
+        for (; z > One >> 8; halvings++)
+            z = z * One / (One + Root((One * One) + (z * z)));
+        var square = z * z / One;
+        var sum = BigInteger.Zero;
+        var power = z;
+        for (var n = 1; !power.IsZero; n += 2)
+        {
+            sum += ((n & 2) == 0 ? power : -power) / n;
+            power = power * square / One;
+        }
+
+        return sum << halvings;
+    }
 }
