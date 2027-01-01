@@ -9,21 +9,6 @@ public static partial class wmma
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="Half"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
-    /// <para>Result: exact real sum <c>C[i,j] + sum_k A[i,k] * B[k,j]</c> rounded once to <see cref="float"/> nearest-even (subnormals kept; NaN, <c>+inf + -inf</c>, or <c>0 * inf</c> yield NaN; <c>-0</c> only when <c>C</c> and every product are <c>-0</c>). Equal to a GPU where every product and partial sum in any order is exact in the accumulator type; otherwise only the documented minimum precision.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m16n16k16, float, no_layout> d,
-        ref readonly fragment<matrix_a, m16n16k16, Half, TLayoutA> a,
-        ref readonly fragment<matrix_b, m16n16k16, Half, TLayoutB> b,
-        ref readonly fragment<accumulator, m16n16k16, float, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="Half"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
     /// <para>Result: exact real sum <c>C[i,j] + sum_k A[i,k] * B[k,j]</c> rounded once to <see cref="float"/> nearest-even (subnormals kept; NaN, <c>+inf + -inf</c>, or <c>0 * inf</c> yield NaN; <c>-0</c> only when <c>C</c> and every product are <c>-0</c>; with <paramref name="satf"/>, <c>±inf</c> clamps to <c>±0x7F7FFFFF</c> and NaN yields <c>+0</c>). Equal to a GPU where every product and partial sum in any order is exact in the accumulator type; otherwise only the documented minimum precision.</para>
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
     /// </remarks>
@@ -33,25 +18,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m16n16k16, Half, TLayoutA> a,
         ref readonly fragment<matrix_b, m16n16k16, Half, TLayoutB> b,
         ref readonly fragment<accumulator, m16n16k16, float, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaFloat(ref d, in a, in b, in c, satf, static v => (double)v, static v => (double)v, static v => v);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="Half"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact real sum rounded once to <see cref="float"/> nearest-even (subnormals kept). Equal to a GPU where every product and partial sum in any order is exact in the accumulator type; otherwise only the documented minimum precision.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m32n8k16, float, no_layout> d,
-        ref readonly fragment<matrix_a, m32n8k16, Half, TLayoutA> a,
-        ref readonly fragment<matrix_b, m32n8k16, Half, TLayoutB> b,
-        ref readonly fragment<accumulator, m32n8k16, float, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="Half"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -64,25 +34,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m32n8k16, Half, TLayoutA> a,
         ref readonly fragment<matrix_b, m32n8k16, Half, TLayoutB> b,
         ref readonly fragment<accumulator, m32n8k16, float, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaFloat(ref d, in a, in b, in c, satf, static v => (double)v, static v => (double)v, static v => v);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="Half"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact real sum rounded once to <see cref="float"/> nearest-even (subnormals kept). Equal to a GPU where every product and partial sum in any order is exact in the accumulator type; otherwise only the documented minimum precision.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m8n32k16, float, no_layout> d,
-        ref readonly fragment<matrix_a, m8n32k16, Half, TLayoutA> a,
-        ref readonly fragment<matrix_b, m8n32k16, Half, TLayoutB> b,
-        ref readonly fragment<accumulator, m8n32k16, float, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="Half"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -95,25 +50,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m8n32k16, Half, TLayoutA> a,
         ref readonly fragment<matrix_b, m8n32k16, Half, TLayoutB> b,
         ref readonly fragment<accumulator, m8n32k16, float, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaFloat(ref d, in a, in b, in c, satf, static v => (double)v, static v => (double)v, static v => v);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="Half"/> inputs and <see cref="Half"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact real sum rounded once to <see cref="Half"/> nearest-even (subnormals kept). Equal to a GPU where every product and partial sum in any order is exact in the accumulator type; otherwise only the documented minimum precision.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m16n16k16, Half, no_layout> d,
-        ref readonly fragment<matrix_a, m16n16k16, Half, TLayoutA> a,
-        ref readonly fragment<matrix_b, m16n16k16, Half, TLayoutB> b,
-        ref readonly fragment<accumulator, m16n16k16, Half, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="Half"/> inputs and <see cref="Half"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -126,25 +66,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m16n16k16, Half, TLayoutA> a,
         ref readonly fragment<matrix_b, m16n16k16, Half, TLayoutB> b,
         ref readonly fragment<accumulator, m16n16k16, Half, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaHalf(ref d, in a, in b, in c, satf);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="Half"/> inputs and <see cref="Half"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact real sum rounded once to <see cref="Half"/> nearest-even (subnormals kept). Equal to a GPU where every product and partial sum in any order is exact in the accumulator type; otherwise only the documented minimum precision.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m32n8k16, Half, no_layout> d,
-        ref readonly fragment<matrix_a, m32n8k16, Half, TLayoutA> a,
-        ref readonly fragment<matrix_b, m32n8k16, Half, TLayoutB> b,
-        ref readonly fragment<accumulator, m32n8k16, Half, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="Half"/> inputs and <see cref="Half"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -157,25 +82,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m32n8k16, Half, TLayoutA> a,
         ref readonly fragment<matrix_b, m32n8k16, Half, TLayoutB> b,
         ref readonly fragment<accumulator, m32n8k16, Half, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaHalf(ref d, in a, in b, in c, satf);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="Half"/> inputs and <see cref="Half"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact real sum rounded once to <see cref="Half"/> nearest-even (subnormals kept). Equal to a GPU where every product and partial sum in any order is exact in the accumulator type; otherwise only the documented minimum precision.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m8n32k16, Half, no_layout> d,
-        ref readonly fragment<matrix_a, m8n32k16, Half, TLayoutA> a,
-        ref readonly fragment<matrix_b, m8n32k16, Half, TLayoutB> b,
-        ref readonly fragment<accumulator, m8n32k16, Half, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="Half"/> inputs and <see cref="Half"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -188,7 +98,7 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m8n32k16, Half, TLayoutA> a,
         ref readonly fragment<matrix_b, m8n32k16, Half, TLayoutB> b,
         ref readonly fragment<accumulator, m8n32k16, Half, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaHalf(ref d, in a, in b, in c, satf);
@@ -203,41 +113,11 @@ public static partial class wmma
         ref fragment<accumulator, m16n16k16, float, no_layout> d,
         ref readonly fragment<matrix_a, m16n16k16, BFloat16, TLayoutA> a,
         ref readonly fragment<matrix_b, m16n16k16, BFloat16, TLayoutB> b,
-        ref readonly fragment<accumulator, m16n16k16, float, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="BFloat16"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact real sum rounded once to <see cref="float"/> nearest-even (subnormals kept). Equal to a GPU where every product and partial sum in any order is exact in the accumulator type; otherwise only the documented minimum precision.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m16n16k16, float, no_layout> d,
-        ref readonly fragment<matrix_a, m16n16k16, BFloat16, TLayoutA> a,
-        ref readonly fragment<matrix_b, m16n16k16, BFloat16, TLayoutB> b,
         ref readonly fragment<accumulator, m16n16k16, float, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaFloat(ref d, in a, in b, in c, satf, static v => v.ToSingle(), static v => v.ToSingle(), static v => v);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="BFloat16"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact real sum rounded once to <see cref="float"/> nearest-even (subnormals kept). Equal to a GPU where every product and partial sum in any order is exact in the accumulator type; otherwise only the documented minimum precision.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m32n8k16, float, no_layout> d,
-        ref readonly fragment<matrix_a, m32n8k16, BFloat16, TLayoutA> a,
-        ref readonly fragment<matrix_b, m32n8k16, BFloat16, TLayoutB> b,
-        ref readonly fragment<accumulator, m32n8k16, float, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="BFloat16"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -250,25 +130,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m32n8k16, BFloat16, TLayoutA> a,
         ref readonly fragment<matrix_b, m32n8k16, BFloat16, TLayoutB> b,
         ref readonly fragment<accumulator, m32n8k16, float, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaFloat(ref d, in a, in b, in c, satf, static v => v.ToSingle(), static v => v.ToSingle(), static v => v);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="BFloat16"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact real sum rounded once to <see cref="float"/> nearest-even (subnormals kept). Equal to a GPU where every product and partial sum in any order is exact in the accumulator type; otherwise only the documented minimum precision.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m8n32k16, float, no_layout> d,
-        ref readonly fragment<matrix_a, m8n32k16, BFloat16, TLayoutA> a,
-        ref readonly fragment<matrix_b, m8n32k16, BFloat16, TLayoutB> b,
-        ref readonly fragment<accumulator, m8n32k16, float, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="BFloat16"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -281,28 +146,13 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m8n32k16, BFloat16, TLayoutA> a,
         ref readonly fragment<matrix_b, m8n32k16, BFloat16, TLayoutB> b,
         ref readonly fragment<accumulator, m8n32k16, float, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaFloat(ref d, in a, in b, in c, satf, static v => v.ToSingle(), static v => v.ToSingle(), static v => v);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="byte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
-    /// <para>Result: exact 32-bit wrapping sum.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m16n16k16, int, no_layout> d,
-        ref readonly fragment<matrix_a, m16n16k16, byte, TLayoutA> a,
-        ref readonly fragment<matrix_b, m16n16k16, byte, TLayoutB> b,
-        ref readonly fragment<accumulator, m16n16k16, int, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="byte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
     /// <para>Result: exact 32-bit wrapping sum, or single end-of-sum clamp to <c>int.MinValue..int.MaxValue</c> when <paramref name="satf"/> is true.</para>
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
     /// </remarks>
@@ -312,25 +162,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m16n16k16, byte, TLayoutA> a,
         ref readonly fragment<matrix_b, m16n16k16, byte, TLayoutB> b,
         ref readonly fragment<accumulator, m16n16k16, int, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaInteger(ref d, in a, in b, in c, satf, static v => v, static v => v);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="byte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact 32-bit wrapping sum.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m32n8k16, int, no_layout> d,
-        ref readonly fragment<matrix_a, m32n8k16, byte, TLayoutA> a,
-        ref readonly fragment<matrix_b, m32n8k16, byte, TLayoutB> b,
-        ref readonly fragment<accumulator, m32n8k16, int, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="byte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -343,25 +178,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m32n8k16, byte, TLayoutA> a,
         ref readonly fragment<matrix_b, m32n8k16, byte, TLayoutB> b,
         ref readonly fragment<accumulator, m32n8k16, int, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaInteger(ref d, in a, in b, in c, satf, static v => v, static v => v);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="byte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact 32-bit wrapping sum.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m8n32k16, int, no_layout> d,
-        ref readonly fragment<matrix_a, m8n32k16, byte, TLayoutA> a,
-        ref readonly fragment<matrix_b, m8n32k16, byte, TLayoutB> b,
-        ref readonly fragment<accumulator, m8n32k16, int, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="byte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -374,25 +194,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m8n32k16, byte, TLayoutA> a,
         ref readonly fragment<matrix_b, m8n32k16, byte, TLayoutB> b,
         ref readonly fragment<accumulator, m8n32k16, int, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaInteger(ref d, in a, in b, in c, satf, static v => v, static v => v);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="sbyte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact 32-bit wrapping sum.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m16n16k16, int, no_layout> d,
-        ref readonly fragment<matrix_a, m16n16k16, sbyte, TLayoutA> a,
-        ref readonly fragment<matrix_b, m16n16k16, sbyte, TLayoutB> b,
-        ref readonly fragment<accumulator, m16n16k16, int, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="sbyte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -405,25 +210,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m16n16k16, sbyte, TLayoutA> a,
         ref readonly fragment<matrix_b, m16n16k16, sbyte, TLayoutB> b,
         ref readonly fragment<accumulator, m16n16k16, int, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaInteger(ref d, in a, in b, in c, satf, static v => v, static v => v);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="sbyte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact 32-bit wrapping sum.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m32n8k16, int, no_layout> d,
-        ref readonly fragment<matrix_a, m32n8k16, sbyte, TLayoutA> a,
-        ref readonly fragment<matrix_b, m32n8k16, sbyte, TLayoutB> b,
-        ref readonly fragment<accumulator, m32n8k16, int, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="sbyte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -436,25 +226,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m32n8k16, sbyte, TLayoutA> a,
         ref readonly fragment<matrix_b, m32n8k16, sbyte, TLayoutB> b,
         ref readonly fragment<accumulator, m32n8k16, int, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaInteger(ref d, in a, in b, in c, satf, static v => v, static v => v);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="sbyte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>Result: exact 32-bit wrapping sum.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m8n32k16, int, no_layout> d,
-        ref readonly fragment<matrix_a, m8n32k16, sbyte, TLayoutA> a,
-        ref readonly fragment<matrix_b, m8n32k16, sbyte, TLayoutB> b,
-        ref readonly fragment<accumulator, m8n32k16, int, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="sbyte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -467,30 +242,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m8n32k16, sbyte, TLayoutA> a,
         ref readonly fragment<matrix_b, m8n32k16, sbyte, TLayoutB> b,
         ref readonly fragment<accumulator, m8n32k16, int, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaInteger(ref d, in a, in b, in c, satf, static v => v, static v => v);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 8</c> TF32 inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>
-    /// Consumes the stored <see cref="float"/> values directly without re-rounding them; callers apply
-    /// <see cref="CudaCalls.__float_to_tf32"/> beforehand (which follows <c>sm_90+</c> round-to-nearest-even
-    /// <c>cvt.rn.tf32.f32</c>, whereas <c>sm_80+</c> <c>cvt.rna.tf32.f32</c> rounds ties away from zero).
-    /// </para>
-    /// <para>Result: exact real sum rounded once to <see cref="float"/> nearest-even (subnormals kept). Equal to a GPU where every product and partial sum in any order is exact in the accumulator type; otherwise only the documented minimum precision.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5 §§9.7.10.24, 9.7.14.4.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m16n16k8, float, no_layout> d,
-        ref readonly fragment<matrix_a, m16n16k8, precision_tf32, TLayoutA> a,
-        ref readonly fragment<matrix_b, m16n16k8, precision_tf32, TLayoutB> b,
-        ref readonly fragment<accumulator, m16n16k8, float, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 8</c> TF32 inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -508,29 +263,10 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m16n16k8, precision_tf32, TLayoutA> a,
         ref readonly fragment<matrix_b, m16n16k8, precision_tf32, TLayoutB> b,
         ref readonly fragment<accumulator, m16n16k8, float, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaFloat(ref d, in a, in b, in c, satf, static v => v._value, static v => v._value, static v => v);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 8 x 4</c> <see cref="double"/> inputs and <see cref="double"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
-    /// <para>
-    /// PTX ISA 9.5's WMMA table lists one accumulator register for <c>m8n8k4 .f64</c> while its example uses two; this
-    /// library uses <c>m * n / 32 = 2</c> elements per lane.
-    /// </para>
-    /// <para>Result: exact real sum rounded once to <see cref="double"/> nearest-even (subnormals kept). Equal to a GPU where every product and partial sum in any order is exact in the accumulator type; otherwise only the documented minimum precision.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync<TLayoutA, TLayoutB>(
-        ref fragment<accumulator, m8n8k4, double, no_layout> d,
-        ref readonly fragment<matrix_a, m8n8k4, double, TLayoutA> a,
-        ref readonly fragment<matrix_b, m8n8k4, double, TLayoutB> b,
-        ref readonly fragment<accumulator, m8n8k4, double, no_layout> c)
-        where TLayoutA : struct
-        where TLayoutB : struct =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 8 x 4</c> <see cref="double"/> inputs and <see cref="double"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -547,26 +283,13 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m8n8k4, double, TLayoutA> a,
         ref readonly fragment<matrix_b, m8n8k4, double, TLayoutB> b,
         ref readonly fragment<accumulator, m8n8k4, double, no_layout> c,
-        bool satf)
+        bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
         MmaDouble(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 8 x 32</c> packed unsigned 4-bit inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
-    /// <para>Result: exact 32-bit wrapping sum.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync(
-        ref fragment<accumulator, m8n8k32, int, no_layout> d,
-        ref readonly fragment<matrix_a, m8n8k32, precision_u4, row_major> a,
-        ref readonly fragment<matrix_b, m8n8k32, precision_u4, col_major> b,
-        ref readonly fragment<accumulator, m8n8k32, int, no_layout> c) =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 8 x 32</c> packed unsigned 4-bit inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
     /// <para>Result: exact 32-bit wrapping sum, or single end-of-sum clamp to <c>int.MinValue..int.MaxValue</c> when <paramref name="satf"/> is true.</para>
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
     /// </remarks>
@@ -576,24 +299,11 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m8n8k32, precision_u4, row_major> a,
         ref readonly fragment<matrix_b, m8n8k32, precision_u4, col_major> b,
         ref readonly fragment<accumulator, m8n8k32, int, no_layout> c,
-        bool satf) =>
+        bool satf = false) =>
         MmaNibble(ref d, in a, in b, in c, satf, static v => v._value, static v => v._value, signed: false);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 8 x 32</c> packed signed 4-bit inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
-    /// <para>Result: exact 32-bit wrapping sum.</para>
-    /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
-    /// </remarks>
-    [CudaName("nvcuda::wmma::mma_sync")]
-    public static void mma_sync(
-        ref fragment<accumulator, m8n8k32, int, no_layout> d,
-        ref readonly fragment<matrix_a, m8n8k32, precision_s4, row_major> a,
-        ref readonly fragment<matrix_b, m8n8k32, precision_s4, col_major> b,
-        ref readonly fragment<accumulator, m8n8k32, int, no_layout> c) =>
-        mma_sync(ref d, in a, in b, in c, satf: false);
-
-    /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 8 x 32</c> packed signed 4-bit inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
-    /// <remarks>
     /// <para>Result: exact 32-bit wrapping sum, or single end-of-sum clamp to <c>int.MinValue..int.MaxValue</c> when <paramref name="satf"/> is true.</para>
     /// <para>Source: CUDA C++ Programming Guide 13.5, "Warp Matrix Functions" (<c>mma_sync</c>); PTX ISA 9.5, <c>wmma.mma.sync</c>.</para>
     /// </remarks>
@@ -603,7 +313,7 @@ public static partial class wmma
         ref readonly fragment<matrix_a, m8n8k32, precision_s4, row_major> a,
         ref readonly fragment<matrix_b, m8n8k32, precision_s4, col_major> b,
         ref readonly fragment<accumulator, m8n8k32, int, no_layout> c,
-        bool satf) =>
+        bool satf = false) =>
         MmaNibble(ref d, in a, in b, in c, satf, static v => unchecked((uint)v._value), static v => unchecked((uint)v._value), signed: true);
 
     /// <summary>Computes binary <c>D = popc(A op B) + C</c> for <c>8 x 8 x 128</c> packed 1-bit inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
