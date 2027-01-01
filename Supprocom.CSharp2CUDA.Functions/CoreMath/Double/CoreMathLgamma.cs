@@ -296,11 +296,18 @@ internal static partial class CoreMathLgamma
         }
 
         var d = ix - sx;
-        var d2 = d * d;
         var sh = SineTable[2 * kx + 1];
         var sl = SineTable[2 * kx];
         var ch = SineTable[2 * ky + 1];
         var cl = SineTable[2 * ky];
+        return SinPiNextTo(d, sh, sl, ch, cl, out low);
+    }
+
+    // The sine d steps of pi/128 from a place where the sine is sh + sl and the cosine is ch + cl. lgamma's table has both
+    // divided by pi, and so the result.
+    internal static double SinPiNextTo(double d, double sh, double sl, double ch, double cl, out double low)
+    {
+        var d2 = d * d;
         var c = CosineSeries;
         var s = SineSeries;
         var p = d2 * (c[1] + d2 * (c[2] + d2 * c[3]));

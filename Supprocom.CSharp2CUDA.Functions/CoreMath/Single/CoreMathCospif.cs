@@ -42,17 +42,18 @@ internal static class CoreMathCospif
         FullShift = 31, // exponents above this shift every fraction bit out of the angle
         EvenShift = 63; // exponents above this: x is an even integer
 
-    private static ReadOnlySpan<double> SnTable =>
+    // sinpif.c has the same three tables.
+    internal static ReadOnlySpan<double> SnTable =>
     [
         1.142904749427467e-11, -2.488163196168101e-34, 1.625023320396236e-57,
     ];
 
-    private static ReadOnlySpan<double> CnTable =>
+    internal static ReadOnlySpan<double> CnTable =>
     [
         -6.531156331319305e-23, 7.109333835435933e-46, -3.0954114513195225e-69,
     ];
 
-    private static ReadOnlySpan<double> STable =>
+    internal static ReadOnlySpan<double> STable =>
     [
         0.0, 0.049067674327418015, 0.0980171403295606, 0.14673047445536175,
         0.19509032201612828, 0.2429801799032639, 0.2902846772544624, 0.33688985339222005,

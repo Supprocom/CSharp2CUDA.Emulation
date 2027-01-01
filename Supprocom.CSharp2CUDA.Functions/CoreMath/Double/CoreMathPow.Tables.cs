@@ -131,7 +131,8 @@ internal static partial class CoreMathPow
         0.3439217907746297, 2.730651892134709e-14, 0.3466804132137895, -5.277820018864269e-14,
     ];
 
-    private static ReadOnlySpan<double> Powers1 =>
+    // erfc.c has this table and the next as T1 and T2.
+    internal static ReadOnlySpan<double> Powers1 =>
     [
         1.0, 0.0, 1.0108892860517005, -1.5234778603368577e-17,
         1.0218971486541166, 5.109225028973444e-17, 1.0330248790212284, 7.600838874027088e-18,
@@ -167,7 +168,7 @@ internal static partial class CoreMathPow
         1.9571441241754002, 8.960767791036668e-17, 1.978456026387951, 4.0388753109278167e-17,
     ];
 
-    private static ReadOnlySpan<double> Powers2 =>
+    internal static ReadOnlySpan<double> Powers2 =>
     [
         1.0, 0.0, 1.0001692397053021, 9.336185335478462e-17,
         1.0003385080526823, -5.141333931318957e-18, 1.0005078050469876, 6.962424022020573e-17,

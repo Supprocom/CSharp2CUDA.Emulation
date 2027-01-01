@@ -130,12 +130,6 @@ internal static partial class CoreMathLog10
         0.3439217907746297, 2.730651892134709e-14, 0.34530015074483345, -5.5127272536363026e-14, 0.3466804132137895, -5.277820018864269e-14,
     ];
 
-    private static ReadOnlySpan<double> FastCoefficients =>
-    [
-        1.0, -0.49999999999999967, 0.33333333333196213,
-        -0.25000000030374225, 0.20000091537201936, -0.16660715889531294,
-    ];
-
     private static ReadOnlySpan<double> PowersOfTen =>
     [
         1.0, 10.0, 100.0, 1000.0,

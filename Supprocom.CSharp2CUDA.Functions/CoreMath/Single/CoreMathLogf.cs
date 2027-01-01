@@ -41,7 +41,8 @@ internal static class CoreMathLogf
     private const float
         NearOneWidth = 0.0009765625f; // |x - 1| below 2^-10 returns the series without the table terms
 
-    private static ReadOnlySpan<double> TrTable =>
+    // log10f.c and log2f.c have the same table.
+    internal static ReadOnlySpan<double> TrTable =>
     [
         1.0, 0.9846153855323792, 0.969696968793869, 0.9552238807082176,
         0.9411764703691006, 0.9275362323969603, 0.9142857138067484, 0.9014084506779909,

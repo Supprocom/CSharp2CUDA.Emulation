@@ -220,7 +220,8 @@ internal static partial class CoreMathErfc
         var m = (n >> 12) + 0x3ff;
         var i2 = (int)(n >> 6) & 0x3f;
         var i1 = (int)n & 0x3f;
-        Product(out hi, out lo, Fine[2 * i1], Fine[2 * i1 + 1], Coarse[2 * i2], Coarse[2 * i2 + 1]);
+        ReadOnlySpan<double> coarse = CoreMathPow.Powers1, fine = CoreMathPow.Powers2;
+        Product(out hi, out lo, fine[2 * i1], fine[2 * i1 + 1], coarse[2 * i2], coarse[2 * i2 + 1]);
         var z = yh + yl;
         var q = Math.FusedMultiplyAdd(ExpSeries[4], yh, ExpSeries[3]);
         q = Math.FusedMultiplyAdd(q, z, ExpSeries[2]);

@@ -29,6 +29,7 @@ namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
 internal static partial class CoreMathTableLog
 {
+    // tgamma.c and lgamma.c have the same table.
     internal static ReadOnlySpan<int> B =>
     [
         301, 27565,

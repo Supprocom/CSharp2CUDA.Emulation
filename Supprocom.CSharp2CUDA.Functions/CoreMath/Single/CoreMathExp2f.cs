@@ -86,12 +86,6 @@ internal static class CoreMathExp2f
         1, 0.6931471805202393, 0.2402288551437867, 0.05550459682799693,
     ];
 
-    private static ReadOnlySpan<double> CTable =>
-    [
-        0.6931471805599453, 0.24022650695910072, 0.05550410866402609, 0.009618129107500536,
-        0.001333362331326638, 0.00015403602972146417,
-    ];
-
     private static float Special(float x)
     {
         Bits32 t = new() { Value = x };
@@ -155,7 +149,7 @@ internal static class CoreMathExp2f
                 if (t.Bits == SecondHardCaseBits) return 0.9795943f - 1.4901161e-08f;
                 if (t.Bits == ThirdHardCaseBits) return 0.99992996f + 1.4901161e-08f;
             }
-            ReadOnlySpan<double> c = CTable;
+            ReadOnlySpan<double> c = CoreMathExpf.CTable;
             r = sv.Value + (sv.Value * h) * ((c[0] + h * c[1]) + h2 * ((c[2] + h * c[3]) + h2 * (c[4] + h * c[5])));
             ub = (float)r;
         }

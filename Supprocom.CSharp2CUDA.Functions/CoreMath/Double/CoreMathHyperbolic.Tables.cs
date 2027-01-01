@@ -27,8 +27,8 @@ SOFTWARE.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
-// What CORE-MATH's sinh, cosh and tanh share in the first pass: the tables of 2^(i/64) and 2^(i/4096) and the
-// coefficients for the reduced argument.
+// What CORE-MATH's sinh, cosh and tanh share in the first pass: the tables of 2^(i/64) and 2^(i/4096), which exp2.c,
+// exp10.c and expm1.c have too, and the coefficients for the reduced argument.
 internal static partial class CoreMathHyperbolic
 {
     internal static ReadOnlySpan<double> T0 =>

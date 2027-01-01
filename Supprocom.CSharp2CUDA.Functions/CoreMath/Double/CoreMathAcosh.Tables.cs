@@ -36,7 +36,8 @@ internal static partial class CoreMathAcosh
         -1.4840272705632399e-05,
     ];
 
-    private static ReadOnlySpan<double> FastCoefficients =>
+    // asinh.c has the same ones.
+    internal static ReadOnlySpan<double> FastCoefficients =>
     [
         -0.5, 0.33333333333333126, -0.24999999999999734, 0.20000003428574614, -0.16666670095823385,
     ];

@@ -278,27 +278,13 @@ internal static partial class CoreMathTgamma
         x *= 128;
         var ix = Math.Round(x, MidpointRounding.ToEven);
         var d = ix - x;
-        var d2 = d * d;
         var ky = (int)ix;
         var kx = QuarterTurn - ky;
         var sh = SineTable[2 * kx + 1];
         var sl = SineTable[2 * kx];
         var ch = SineTable[2 * ky + 1];
         var cl = SineTable[2 * ky];
-        var c = CosineSeries;
-        var s = SineSeries;
-        var p = d2 * (c[1] + d2 * (c[2] + d2 * c[3]));
-        var q = d2 * (s[1] + d2 * (s[2] + d2 * s[3]));
-        var qh = DoubleDouble.FastTwoSum(s[0], q, out var ql);
-        ql += 9.567540887362087e-19;
-        ch = DoubleDouble.Multiply(qh, ql, ch, cl, out cl);
-        var th = DoubleDouble.FastTwoSum(c[0], p, out var tl);
-        tl += -1.912015617779642e-20;
-        th = DoubleDouble.MultiplyDouble(d, th, tl, out tl);
-        var ph = DoubleDouble.Multiply(th, tl, sh, sl, out var pl);
-        ch = DoubleDouble.FastSum(ch, cl, ph, pl, out cl);
-        ch = DoubleDouble.MultiplyDouble(d, ch, cl, out cl);
-        return DoubleDouble.FastSum(sh, sl, ch, cl, out low);
+        return CoreMathLgamma.SinPiNextTo(d, sh, sl, ch, cl, out low);
     }
 
     // exp(x + low) as a double-double times 2^e.

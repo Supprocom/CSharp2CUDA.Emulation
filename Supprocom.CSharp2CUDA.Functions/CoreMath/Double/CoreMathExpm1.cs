@@ -26,6 +26,8 @@ SOFTWARE.
 // ported to C# from src/binary64/expm1/expm1.c at commit 441f0ee: the first pass. What it can't decide goes to
 // SecondPass and ThirdPass, which are ours.
 
+using static Supprocom.CSharp2CUDA.Functions.CoreMath.Double.CoreMathHyperbolic;
+
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
 internal static partial class CoreMathExpm1

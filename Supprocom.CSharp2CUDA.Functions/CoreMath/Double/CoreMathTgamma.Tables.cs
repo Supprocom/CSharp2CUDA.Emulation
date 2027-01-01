@@ -107,18 +107,6 @@ internal static partial class CoreMathTgamma
         1.0,
     ];
 
-    // double c[]
-    private static ReadOnlySpan<double> CosineSeries =>
-    [
-        -0.0003011964233730883, 1.5119880908790113e-08, -3.0360360343398624e-13, 3.2658548907715e-18,
-    ];
-
-    // double s[]
-    private static ReadOnlySpan<double> SineSeries =>
-    [
-        0.02454369260617026, -2.4641574764489986e-06, 7.421954185251001e-11, -1.0645026354944996e-15,
-    ];
-
     // double E0[][2]
     private static ReadOnlySpan<double> E0 =>
     [

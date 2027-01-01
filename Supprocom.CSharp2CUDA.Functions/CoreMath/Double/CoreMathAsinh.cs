@@ -134,7 +134,8 @@ internal static partial class CoreMathAsinh
         Index(fraction, out int i1, out int i2);
         double mantissa = B64.Value(fraction | (0x3fful << 52));
         double r = R1[i1] * R2[i2], dx = Math.FusedMultiplyAdd(r, mantissa, -1), dx2 = dx * dx;
-        double f = dx2 * ((FastCoefficients[0] + dx * FastCoefficients[1]) + dx2 * ((FastCoefficients[2] + dx * FastCoefficients[3]) + dx2 * FastCoefficients[4]));
+        ReadOnlySpan<double> coefficients = CoreMathAcosh.FastCoefficients;
+        double f = dx2 * ((coefficients[0] + dx * coefficients[1]) + dx2 * ((coefficients[2] + dx * coefficients[3]) + dx2 * coefficients[4]));
         double lh = Ln2High * ed + (L1[(2 * i1) + 1] + L2[(2 * i2) + 1]);
         double ll = Ln2Low * ed + L1[2 * i1] + L2[2 * i2] + al / ah + f;
         ll += dx;

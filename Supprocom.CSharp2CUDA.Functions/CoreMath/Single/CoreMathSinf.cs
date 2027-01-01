@@ -66,17 +66,18 @@ internal static class CoreMathSinf
         0xfe5163abdebbc562, 0xdb6295993c439041, 0xfc2757d1f534ddc0, 0xa2f9836e4e441529,
     ];
 
-    private static ReadOnlySpan<double> BTable =>
+    // cosf.c and sincosf.c have the same tables and reductions; tanf.c has Rbig for quarter turns.
+    internal static ReadOnlySpan<double> BTable =>
     [
         0.019276571095877645, -6.193103220211784e-05, 7.958785981094399e-08, -5.4777514393633976e-11,
     ];
 
-    private static ReadOnlySpan<double> ATable =>
+    internal static ReadOnlySpan<double> ATable =>
     [
         0.19634954084936204, -0.0012616486279372187, 2.432025854080733e-06, -2.2318367225754577e-09,
     ];
 
-    private static ReadOnlySpan<double> TbTable =>
+    internal static ReadOnlySpan<double> TbTable =>
     [
         0.0, 0.19509032201612828, 0.3826834323650898, 0.5555702330196022,
         0.7071067811865476, 0.8314696123025452, 0.9238795325112867, 0.9807852804032304,
@@ -88,7 +89,8 @@ internal static class CoreMathSinf
         -0.7071067811865476, -0.5555702330196022, -0.3826834323650898, -0.19509032201612828,
     ];
 
-    private static double Rbig(uint u, out int q)
+    // u times 2^unitBits * 2/pi, as the nearest whole number q and the rest.
+    internal static double Rbig(uint u, int unitBits, out int q)
     {
         ReadOnlySpan<ulong> ipi = IpiTable;
         int e = (int)((u >> 23) & 0xff), i;
@@ -99,7 +101,7 @@ internal static class CoreMathSinf
         UInt128 p3 = (UInt128)m * ipi[3]; p3 += p2 >> 64;
         ulong p3h = (ulong)(p3 >> 64), p3l = (ulong)(p3), p2l = (ulong)(p2), p1l = (ulong)(p1);
         long a;
-        int k = e - 124, s = k - 23;
+        int k = e - 127 + unitBits, s = k - 23;
         if (s < WordBits)
         {
             i = (int)(p3h << s | p3l >> (64 - s));
@@ -123,20 +125,20 @@ internal static class CoreMathSinf
         q = i;
         return z;
     }
-    private static double Rltl(float z, out int q)
+    internal static double Rltl(float z, out int q)
     {
         double x = z;
         double idl = -3.1558305786379073e-09 * x, idh = 5.092958182096481 * x, id = Math.Round(idh);
         Bits64 Q = new() { Value = 6755399441055744.0 + id }; q = (int)(Q.Bits);
         return (idh - id) + idl;
     }
-    private static double Rltl0(double x, out int q)
+    internal static double Rltl0(double x, out int q)
     {
         double idh = 5.092958178940651 * x, id = Math.Round(idh);
         Bits64 Q = new() { Value = 6755399441055744.0 + id }; q = (int)(Q.Bits);
         return idh - id;
     }
-    private static float AddSign(float x, float rh, float rl)
+    internal static float AddSign(float x, float rh, float rl)
     {
         float sgn = MathF.CopySign(1.0f, x);
         return sgn * rh + sgn * rl;
@@ -160,7 +162,7 @@ internal static class CoreMathSinf
             return float.NaN;
         }
         int ia;
-        double z = Rbig(t.Bits, out ia);
+        double z = Rbig(t.Bits, 3, out ia);
         double z2 = z * z, z4 = z2 * z2;
         double aa = (ATable[0] + z2 * ATable[1]) + z4 * (ATable[2] + z2 * ATable[3]);
         double bb = (BTable[0] + z2 * BTable[1]) + z4 * (BTable[2] + z2 * BTable[3]);

@@ -48,20 +48,6 @@ internal static class CoreMathAsinf
         -621.89777643639, 435.8403729646551, -182.48552714860514, 34.63705332873756,
     ];
 
-    private static ReadOnlySpan<double> CTable =>
-    [
-        0.1666666666666473, 0.07500000000425495, 0.044642856775806136, 0.030381960865898193,
-        0.022371723076598973, 0.01736016508415668, 0.01388117521087077, 0.012193412697105537,
-        0.0064317722535114155, 0.019772599269663224, -0.016582844751635805, 0.03214361520381252,
-    ];
-
-    private static ReadOnlySpan<double> CTable2 =>
-    [
-        1.4142135623730947, 0.11785113019794026, 0.026516504277464867, 0.007891817376506467,
-        0.0026853981502991025, 0.000988848836905083, 0.00038253952347123667, 0.00015842231966484147,
-        5.141249514992934e-05, 5.100236375743145e-05, -1.66352623873716e-05, 2.1931983490736225e-05,
-    ];
-
     private static float Special(float x)
     {
         Bits32 t = new() { Value = x };
@@ -105,7 +91,7 @@ internal static class CoreMathAsinf
         }
         if (ax < (HalfShiftedBits))
         {
-            ReadOnlySpan<double> c = CTable;
+            ReadOnlySpan<double> c = CoreMathAcosf.CTable;
             double z = xs, z2 = z * z, c0 = Poly12(z2, c);
             r = z + (z * z2) * c0;
         }
@@ -116,7 +102,7 @@ internal static class CoreMathAsinf
             double bx = Math.Abs(xs);
             double z = 1.0 - bx;
             double s = Math.Sqrt(z);
-            ReadOnlySpan<double> c = CTable2;
+            ReadOnlySpan<double> c = CoreMathAcosf.CTable2;
             r = (double.Pi / 2) - s * Poly12(z, c);
             r = Math.CopySign(r, xs);
         }

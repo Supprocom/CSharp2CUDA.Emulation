@@ -154,7 +154,6 @@ internal static class CoreMathPowf
         1.3594238037092167e-16, -8.23812497323582e-33, 5.542771640076379e-18, -4.787321441390354e-35,
     ];
 
-
     internal static float Pow(float x0, float y0)
     {
         if (x0 == 1.0f) return x0;

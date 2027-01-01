@@ -47,7 +47,8 @@ internal static class CoreMathExpf
         Log2InverseLow = 6.331784189566044e-10, // what Log2InverseHigh leaves of 1 / ln 2
         UnderflowFloor = 3.503246160812043e-46; // 2^-151, a quarter of the smallest float
 
-    private static ReadOnlySpan<double> CTable =>
+    // exp2f.c and exp10f.c have the same table.
+    internal static ReadOnlySpan<double> CTable =>
     [
         0.6931471805599453, 0.24022650695910072, 0.05550410866402609, 0.009618129107500536,
         0.001333362331326638, 0.00015403602972146417,
@@ -85,7 +86,6 @@ internal static class CoreMathExpf
 
     internal static float Exp(float x)
     {
-
         Bits32 t = new() { Value = x };
         double z = x, a = Log2Inverse * z;
         Bits64 u = new() { Value = a + IntegerRounder };
@@ -110,7 +110,6 @@ internal static class CoreMathExpf
         float ub = (float)r, lb = (float)(r - r * 1.45e-10);
         if (ub != lb)
         {
-
             h = (Log2InverseHigh * z + ia) + Log2InverseLow * z;
             double s = sv.Value;
             h2 = h * h;

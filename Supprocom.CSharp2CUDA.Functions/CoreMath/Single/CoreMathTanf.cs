@@ -25,6 +25,7 @@ SOFTWARE.
 */
 // ported to C# from src/binary32/tan/tanf.c at commit 441f0ee
 using System.Numerics;
+using static Supprocom.CSharp2CUDA.Functions.CoreMath.Single.CoreMathSinf;
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Single;
 
@@ -33,7 +34,6 @@ internal static class CoreMathTanf
     // UGG override: UGG7001
     // Why: these are thresholds and step constants of CORE-MATH's tan; with other values, its result is no longer correctly rounded.
     private const int
-        WordBits = 64, // the bits of one word of 2/pi
         LongReductionExponent = 127 + 28, // |x| from 2^28 needs the long reduction
         SmallExponent = 115, // |x| below 2^-12: a short polynomial
         TinyExponent = 102; // |x| below 2^-25: the result is x rounded away from zero
@@ -61,11 +61,6 @@ internal static class CoreMathTanf
         1.7449128e-16f, 8.1730744e-16f, -1.2783293e-16f, -2.478792e-16f,
     ];
 
-    private static ReadOnlySpan<ulong> IpiTable =>
-    [
-        0xfe5163abdebbc562, 0xdb6295993c439041, 0xfc2757d1f534ddc0, 0xa2f9836e4e441529,
-    ];
-
     private static ReadOnlySpan<double> CnTable =>
     [
         1.5707963267948966, -0.49720165641032027, 0.02683402276915988, -0.00017660096093977045,
@@ -88,41 +83,6 @@ internal static class CoreMathTanf
         q = (int)((long)id);
         return (idh - id) + idl;
     }
-    private static double Rbig(uint u, out int q)
-    {
-        ReadOnlySpan<ulong> ipi = IpiTable;
-        int e = (int)((u >> 23) & 0xff), i;
-        ulong m = (u & (~0u >> 9)) | 1 << 23;
-        UInt128 p0 = (UInt128)m * ipi[0];
-        UInt128 p1 = (UInt128)m * ipi[1]; p1 += p0 >> 64;
-        UInt128 p2 = (UInt128)m * ipi[2]; p2 += p1 >> 64;
-        UInt128 p3 = (UInt128)m * ipi[3]; p3 += p2 >> 64;
-        ulong p3h = (ulong)(p3 >> 64), p3l = (ulong)(p3), p2l = (ulong)(p2), p1l = (ulong)(p1);
-        long a;
-        int k = e - 127, s = k - 23;
-        if (s < WordBits)
-        {
-            i = (int)(p3h << s | p3l >> (64 - s));
-            a = (long)(p3l << s | p2l >> (64 - s));
-        }
-        else if (s == WordBits)
-        {
-            i = (int)p3l;
-            a = (long)(p2l);
-        }
-        else
-        {
-            i = (int)(p3l << (s - 64) | p2l >> (128 - s));
-            a = (long)(p2l << (s - 64) | p1l >> (128 - s));
-        }
-        int sgn = (int)u; sgn >>= 31;
-        long sm = a >> 63;
-        i -= (int)sm;
-        double z = (a ^ sgn) * 5.421010862427522e-20;
-        i = (i ^ sgn) - sgn;
-        q = i;
-        return z;
-    }
     internal static float Tan(float x)
     {
         Bits32 t = new() { Value = x };
@@ -143,7 +103,7 @@ internal static class CoreMathTanf
         }
         else if (float.IsFinite(x))
         {
-            z = Rbig(t.Bits, out i);
+            z = Rbig(t.Bits, 0, out i);
         }
         else
         {

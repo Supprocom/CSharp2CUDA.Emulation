@@ -42,7 +42,8 @@ internal static partial class CoreMathLog2
         0.7213478088378906,
     ];
 
-    private static ReadOnlySpan<double> Reciprocal2 =>
+    // tgamma.c and lgamma.c have the same table as r2.
+    internal static ReadOnlySpan<double> Reciprocal2 =>
     [
         1.0, 0.9993209838867188, 0.9986495971679688, 0.9979705810546875,
         0.9972991943359375, 0.9966201782226562, 0.9959487915039062, 0.995269775390625,

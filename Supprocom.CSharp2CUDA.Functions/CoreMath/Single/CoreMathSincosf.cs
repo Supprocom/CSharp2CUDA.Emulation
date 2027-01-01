@@ -25,16 +25,12 @@ SOFTWARE.
 */
 // ported to C# from src/binary32/sincos/sincosf.c at commit 441f0ee
 using System.Numerics;
+using static Supprocom.CSharp2CUDA.Functions.CoreMath.Single.CoreMathSinf;
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Single;
 
 internal static class CoreMathSincosf
 {
-    // UGG override: UGG7001
-    // Why: these are thresholds and step constants of CORE-MATH's sincos; with other values, its result is no longer correctly rounded.
-    private const int
-        WordBits = 64; // the bits of one word of 2/pi
-
     // UGG override: UGG7001
     // Why: these are thresholds and step constants of CORE-MATH's sincos; with other values, its result is no longer correctly rounded.
     private const uint
@@ -85,86 +81,6 @@ internal static class CoreMathSincosf
         -1.4901161e-08f,
     ];
 
-    private static ReadOnlySpan<ulong> IpiTable =>
-    [
-        0xfe5163abdebbc562, 0xdb6295993c439041, 0xfc2757d1f534ddc0, 0xa2f9836e4e441529,
-    ];
-
-    private static ReadOnlySpan<double> BTable =>
-    [
-        0.019276571095877645, -6.193103220211784e-05, 7.958785981094399e-08, -5.4777514393633976e-11,
-    ];
-
-    private static ReadOnlySpan<double> ATable =>
-    [
-        0.19634954084936204, -0.0012616486279372187, 2.432025854080733e-06, -2.2318367225754577e-09,
-    ];
-
-    private static ReadOnlySpan<double> TbTable =>
-    [
-        0.0, 0.19509032201612828, 0.3826834323650898, 0.5555702330196022,
-        0.7071067811865476, 0.8314696123025452, 0.9238795325112867, 0.9807852804032304,
-        1.0, 0.9807852804032304, 0.9238795325112867, 0.8314696123025452,
-        0.7071067811865476, 0.5555702330196022, 0.3826834323650898, 0.19509032201612828,
-        0.0, -0.19509032201612828, -0.3826834323650898, -0.5555702330196022,
-        -0.7071067811865476, -0.8314696123025452, -0.9238795325112867, -0.9807852804032304,
-        -1.0, -0.9807852804032304, -0.9238795325112867, -0.8314696123025452,
-        -0.7071067811865476, -0.5555702330196022, -0.3826834323650898, -0.19509032201612828,
-    ];
-
-    private static double Rbig(uint u, out int q)
-    {
-        ReadOnlySpan<ulong> ipi = IpiTable;
-        int e = (int)((u >> 23) & 0xff), i;
-        ulong m = (u & (~0u >> 9)) | 1 << 23;
-        UInt128 p0 = (UInt128)m * ipi[0];
-        UInt128 p1 = (UInt128)m * ipi[1]; p1 += p0 >> 64;
-        UInt128 p2 = (UInt128)m * ipi[2]; p2 += p1 >> 64;
-        UInt128 p3 = (UInt128)m * ipi[3]; p3 += p2 >> 64;
-        ulong p3h = (ulong)(p3 >> 64), p3l = (ulong)(p3), p2l = (ulong)(p2), p1l = (ulong)(p1);
-        long a;
-        int k = e - 124, s = k - 23;
-        if (s < WordBits)
-        {
-            i = (int)(p3h << s | p3l >> (64 - s));
-            a = (long)(p3l << s | p2l >> (64 - s));
-        }
-        else if (s == WordBits)
-        {
-            i = (int)p3l;
-            a = (long)(p2l);
-        }
-        else
-        {
-            i = (int)(p3l << (s - 64) | p2l >> (128 - s));
-            a = (long)(p2l << (s - 64) | p1l >> (128 - s));
-        }
-        int sgn = (int)u; sgn >>= 31;
-        long sm = a >> 63;
-        i -= (int)sm;
-        double z = (a ^ sgn) * 5.421010862427522e-20;
-        i = (i ^ sgn) - sgn;
-        q = i;
-        return z;
-    }
-    private static double Rltl(float z, out int q)
-    {
-        double x = z;
-        double idl = -3.1558305786379073e-09 * x, idh = 5.092958182096481 * x, id = Math.Round(idh);
-        Bits64 Q = new() { Value = 6755399441055744.0 + id }; q = (int)(Q.Bits);
-        return (idh - id) + idl;
-    }
-    private static double Rltl0(double x, out int q)
-    {
-        double idh = 5.092958178940651 * x, id = Math.Round(idh);
-        Bits64 Q = new() { Value = 6755399441055744.0 + id }; q = (int)(Q.Bits);
-        return idh - id;
-    }
-    private static float AddSign(float x, float rh, float rl)
-    {
-        float sgn = MathF.CopySign(1.0f, x);
-        return sgn * rh + sgn * rl;
-    }
     private static void SincosfDatabase(float x, ref float sout, ref float cout)
     {
         Bits32 t = new() { Value = x };
@@ -194,7 +110,7 @@ internal static class CoreMathSincosf
             return;
         }
         int ia;
-        double z = Rbig(t.Bits, out ia);
+        double z = Rbig(t.Bits, 3, out ia);
         double z2 = z * z, z4 = z2 * z2;
         double aa = (ATable[0] + z2 * ATable[1]) + z4 * (ATable[2] + z2 * ATable[3]);
         double bb = (BTable[0] + z2 * BTable[1]) + z4 * (BTable[2] + z2 * BTable[3]);

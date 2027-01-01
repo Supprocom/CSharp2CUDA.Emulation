@@ -50,13 +50,14 @@ internal static class CoreMathCoshf
         1, 0.021660849391257477, 0.0002345984913513542, 1.6938658699950235e-06,
     ];
 
-    private static ReadOnlySpan<double> ChTable =>
+    // sinhf.c has this table and the next.
+    internal static ReadOnlySpan<double> ChTable =>
     [
         1, 0.02166084939249829, 0.0002345961982022468, 1.6938509724129055e-06,
         9.172562701702629e-09, 3.973729405780548e-11, 1.4345723178374038e-13,
     ];
 
-    private static ReadOnlySpan<ulong> TbTable =>
+    internal static ReadOnlySpan<ulong> TbTable =>
     [
         0x3fe0000000000000, 0x3fe059b0d3158574, 0x3fe0b5586cf9890f, 0x3fe11301d0125b51,
         0x3fe172b83c7d517b, 0x3fe1d4873168b9aa, 0x3fe2387a6e756238, 0x3fe29e9df51fdee1,
@@ -108,7 +109,6 @@ internal static class CoreMathCoshf
         float ub = (float)r, lb = (float)(r - 1.45e-10 * r);
         if (ub != lb)
         {
-
             h = (Log2InverseHigh * z - ia) + Log2InverseLow * z;
             h2 = h * h;
             te = ch[0] + h2 * ch[2] + (h2 * h2) * (ch[4] + h2 * ch[6]);

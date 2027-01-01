@@ -52,7 +52,8 @@ internal static class CoreMathAcoshf
         Ln2Low = 1.4286068203094173e-06, // what Ln2High leaves of ln 2
         Ln2High = 0.693145751953125; // the upper part of ln 2
 
-    private static ReadOnlySpan<double> IxTable =>
+    // asinhf.c has the same four tables.
+    internal static ReadOnlySpan<double> IxTable =>
     [
         1.0, 0.9922480620152783, 0.9846153846156085, 0.977099236639333,
         0.9696969696960878, 0.962406015038141, 0.9552238805918023, 0.9481481481489027,
@@ -89,7 +90,7 @@ internal static class CoreMathAcoshf
         0.5,
     ];
 
-    private static ReadOnlySpan<double> LixTable =>
+    internal static ReadOnlySpan<double> LixTable =>
     [
         0.0, 0.007782140442282323, 0.01550418653573788, 0.023167059283467056,
         0.030771658667663182, 0.03831886430156817, 0.04580953603675117, 0.05324451451801648,
@@ -132,12 +133,12 @@ internal static class CoreMathAcoshf
         -0.0006990184157670764, 0.00027017646829586764, -0.00010420707647055027, 3.116411306139845e-05,
     ];
 
-    private static ReadOnlySpan<double> CTable2 =>
+    internal static ReadOnlySpan<double> CTable2 =>
     [
         1.0000000000932958, -0.5000037855050093, 0.33332252602066714,
     ];
 
-    private static ReadOnlySpan<double> CpTable =>
+    internal static ReadOnlySpan<double> CpTable =>
     [
         1.0, -0.5, 0.33333333331462334, -0.24999999997581948,
         0.20000326978745125, -0.16666993701509006,

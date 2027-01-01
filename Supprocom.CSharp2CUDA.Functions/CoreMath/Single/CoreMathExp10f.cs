@@ -47,12 +47,6 @@ internal static class CoreMathExp10f
         Log10Of2InverseLow = 3.5401447880558664e-09, // what Log10Of2InverseHigh leaves of log2 10
         UnderflowFloor = 3.503246160812043e-46; // 2^-151, a quarter of the smallest float
 
-    private static ReadOnlySpan<double> CTable =>
-    [
-        0.6931471805599453, 0.24022650695910072, 0.05550410866402609, 0.009618129107500536,
-        0.001333362331326638, 0.00015403602972146417,
-    ];
-
     private static ReadOnlySpan<double> BTable =>
     [
         1, 0.021660849391257477, 0.0002345984913513542, 1.6938658699950235e-06,
@@ -84,7 +78,7 @@ internal static class CoreMathExp10f
 
     internal static float Exp10(float x)
     {
-        ReadOnlySpan<double> c = CTable;
+        ReadOnlySpan<double> c = CoreMathExpf.CTable;
         ReadOnlySpan<double> b = BTable;
         ReadOnlySpan<ulong> tb = TbTable;
         ReadOnlySpan<float> ex = ExTable;

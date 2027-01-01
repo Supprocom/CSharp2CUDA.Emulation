@@ -90,10 +90,11 @@ internal static partial class CoreMathLog10
         double l2 = Logarithms[(2 * (i - 362)) + 1];
         double z = Math.FusedMultiplyAdd(r, y, -1.0);
         double z2 = z * z;
-        double p45 = Math.FusedMultiplyAdd(FastCoefficients[5], z, FastCoefficients[4]);
-        double p23 = Math.FusedMultiplyAdd(FastCoefficients[3], z, FastCoefficients[2]);
+        ReadOnlySpan<double> coefficients = CoreMathLog.FastCoefficients;
+        double p45 = Math.FusedMultiplyAdd(coefficients[5], z, coefficients[4]);
+        double p23 = Math.FusedMultiplyAdd(coefficients[3], z, coefficients[2]);
         double ph = Math.FusedMultiplyAdd(p45, z2, p23);
-        ph = Math.FusedMultiplyAdd(ph, z, FastCoefficients[1]);
+        ph = Math.FusedMultiplyAdd(ph, z, coefficients[1]);
         ph *= z2;
         double ee = e;
         double h = DoubleDouble.FastTwoSum(Math.FusedMultiplyAdd(ee, Ln2High, l1), z, out l);

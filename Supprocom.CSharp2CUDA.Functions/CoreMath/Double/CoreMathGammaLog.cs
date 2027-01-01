@@ -80,14 +80,14 @@ internal static partial class CoreMathGammaLog
     }
 
     // The product of the two table values that is close to the reciprocal of the mantissa.
-    internal static double Reciprocal(int i1, int i2) => R1[i1] * R2[i2];
+    internal static double Reciprocal(int i1, int i2) => R1[i1] * CoreMathLog2.Reciprocal2[i2];
 
     // The indices into the two levels of tables for the mantissa bits of x.
     internal static void Split(ulong mantissa, out int i1, out int i2)
     {
         var i = (int)(mantissa >> (52 - 5));
         var d = (long)(mantissa & (~0UL >> 17));
-        var j = unchecked(mantissa + ((ulong)B[2 * i] << 33) + (ulong)(B[2 * i + 1] * (d >> 16))) >> (52 - 10);
+        var j = unchecked(mantissa + ((ulong)CoreMathTableLog.B[2 * i] << 33) + (ulong)(CoreMathTableLog.B[2 * i + 1] * (d >> 16))) >> (52 - 10);
         i1 = (int)(j >> 5);
         i2 = (int)(j & 0x1f);
     }
