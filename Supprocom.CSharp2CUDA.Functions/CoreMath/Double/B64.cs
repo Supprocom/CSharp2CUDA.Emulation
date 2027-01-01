@@ -64,13 +64,4 @@ internal struct B64
 
     /// <summary>The value with these bits.</summary>
     public static double Value(ulong bits) => BitConverter.UInt64BitsToDouble(bits);
-
-    /// <summary>One step from low0 toward the side error lies on, when low0 is a power of two (CORE-MATH's tie breaking).</summary>
-    public static double NudgePowerOfTwo(double low0, double error)
-    {
-        ulong t = Bits(low0);
-        if ((t & (~0UL >> 12)) != 0)
-            return low0;
-        return Value(((Bits(error) ^ t) >> 63) != 0 ? t - 1 : t + 1);
-    }
 }

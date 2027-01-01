@@ -99,18 +99,6 @@ internal static class DoubleDouble
         return FastTwoSum(ahhh, ahhl, out low);
     }
 
-    // (xh + xl) * ch, renormalized.
-    internal static double MultiplyByDouble(double xh, double xl, double ch, out double low)
-    {
-        var ahlh = ch * xl;
-        var ahhh = ch * xh;
-        var ahhl = Math.FusedMultiplyAdd(ch, xh, -ahhh);
-        ahhl += ahlh;
-        ch = ahhh + ahhl;
-        low = (ahhh - ch) + ahhl;
-        return ch;
-    }
-
     // Horner's rule in x = xh + xl; coefficients holds (high, low) pairs from degree 0 up, and low
     // comes in as a correction added to the leading coefficient.
     internal static double Polynomial(double xh, double xl, ReadOnlySpan<double> coefficients, ref double low)
