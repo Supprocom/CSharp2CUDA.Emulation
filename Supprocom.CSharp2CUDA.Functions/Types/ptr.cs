@@ -41,8 +41,8 @@ public readonly struct ptr<T>
         return Offset;
     }
 
-    internal ref T ElementRef() =>
-        ref Memory.Span[ValidateOffset("address")];
+    internal ref T ElementRef(string paramName = "address") =>
+        ref Memory.Span[ValidateOffset(paramName)];
 
     /// <summary>Returns a pointer offset forward by <paramref name="offset"/> elements.</summary>
     public static ptr<T> operator +(ptr<T> address, int offset) =>

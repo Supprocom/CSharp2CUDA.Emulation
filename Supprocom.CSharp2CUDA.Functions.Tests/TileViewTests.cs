@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Xunit;
 
 namespace Supprocom.CSharp2CUDA.Functions.Tests;
@@ -224,6 +225,30 @@ public sealed class TileViewTests
         Assert.Equal(27, scopes.Length);
         Assert.All(scopes, static value => Assert.Equal(thread_scope.system, value));
     }
+
+    [Fact]
+    public void PointerAtomicLoadsAndStoresKeepTheBitsAtEveryWidth()
+    {
+        AssertAtomicRoundTrip<byte>([1, 2, 3, 255]);
+        AssertAtomicRoundTrip<Half>([(Half)1.5f, Half.NegativeZero, Half.NaN, Half.MaxValue]);
+        AssertAtomicRoundTrip<BFloat16>([(BFloat16)1.5f, (BFloat16)(-2.0f), new BFloat16(0x7FC1), new BFloat16(0x8000)]);
+        AssertAtomicRoundTrip<long>([long.MinValue, -1L, 1L, long.MaxValue]);
+        AssertAtomicRoundTrip<double>([1.5, -0.0, double.NaN, double.MaxValue]);
+        AssertAtomicRoundTrip<Int128>([Int128.MinValue, -1, 1, Int128.MaxValue]);
+    }
+
+    private static void AssertAtomicRoundTrip<T>(T[] expected)
+        where T : unmanaged
+    {
+        var memory = new T[expected.Length];
+        var pointers = ct.add(ct.make_ptr<T>(memory), ct.iota<int, shape<_4>>());
+        ct.atomic_store(pointers, new tile<T, shape<_4>>(expected), memory_order.release);
+        Assert.Equal(Bytes(expected), Bytes(memory));
+        Assert.Equal(Bytes(expected), Bytes(ToArray(ct.atomic_load(pointers, memory_order.acquire))));
+    }
+
+    private static byte[] Bytes<T>(T[] values)
+        where T : unmanaged => MemoryMarshal.AsBytes<T>(values).ToArray();
 
     [Fact]
     public void PartitionViewAtomicLoadAndStore()

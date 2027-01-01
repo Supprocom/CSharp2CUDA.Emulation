@@ -1,6 +1,4 @@
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -163,68 +161,24 @@ internal static class TileAtomics
         _ => "atomic_xchg",
     };
 
-    internal static T AtomicRead<T>(Memory<T> memory, int offset, memory_order order)
+    internal static T AtomicRead<T>(ref T element, memory_order order)
     {
         if (order == memory_order.acquire)
         {
             Thread.MemoryBarrier();
         }
 
-        if (MemoryMarshal.TryGetArray((ReadOnlyMemory<T>)memory, out var seg) && seg.Array is not null)
-        {
-            var index = seg.Offset + offset;
-            if (typeof(T) == typeof(int)) return Cast<int, T>(Volatile.Read(ref RequireTypedArray<int>(seg.Array, "atomic_load")[index]));
-            if (typeof(T) == typeof(uint)) return Cast<uint, T>(Volatile.Read(ref RequireTypedArray<uint>(seg.Array, "atomic_load")[index]));
-            if (typeof(T) == typeof(long)) return Cast<long, T>(Volatile.Read(ref RequireTypedArray<long>(seg.Array, "atomic_load")[index]));
-            if (typeof(T) == typeof(ulong)) return Cast<ulong, T>(Volatile.Read(ref RequireTypedArray<ulong>(seg.Array, "atomic_load")[index]));
-            if (typeof(T) == typeof(short)) return Cast<short, T>(Volatile.Read(ref RequireTypedArray<short>(seg.Array, "atomic_load")[index]));
-            if (typeof(T) == typeof(ushort)) return Cast<ushort, T>(Volatile.Read(ref RequireTypedArray<ushort>(seg.Array, "atomic_load")[index]));
-            if (typeof(T) == typeof(sbyte)) return Cast<sbyte, T>(Volatile.Read(ref RequireTypedArray<sbyte>(seg.Array, "atomic_load")[index]));
-            if (typeof(T) == typeof(byte)) return Cast<byte, T>(Volatile.Read(ref RequireTypedArray<byte>(seg.Array, "atomic_load")[index]));
-            if (typeof(T) == typeof(float)) return Cast<float, T>(Volatile.Read(ref RequireTypedArray<float>(seg.Array, "atomic_load")[index]));
-            if (typeof(T) == typeof(double)) return Cast<double, T>(Volatile.Read(ref RequireTypedArray<double>(seg.Array, "atomic_load")[index]));
-        }
-
-        var result = memory.Span[offset];
-        Thread.MemoryBarrier();
-        return result;
+        return AtomicBits.LoadVolatile(ref element);
     }
 
-    internal static void AtomicWrite<T>(Memory<T> memory, int offset, T value, memory_order order)
+    internal static void AtomicWrite<T>(ref T element, T value, memory_order order)
     {
-        if (MemoryMarshal.TryGetArray((ReadOnlyMemory<T>)memory, out var seg) && seg.Array is not null)
-        {
-            var index = seg.Offset + offset;
-            if (typeof(T) == typeof(int)) Volatile.Write(ref RequireTypedArray<int>(seg.Array, "atomic_store")[index], Cast<T, int>(value));
-            else if (typeof(T) == typeof(uint)) Volatile.Write(ref RequireTypedArray<uint>(seg.Array, "atomic_store")[index], Cast<T, uint>(value));
-            else if (typeof(T) == typeof(long)) Volatile.Write(ref RequireTypedArray<long>(seg.Array, "atomic_store")[index], Cast<T, long>(value));
-            else if (typeof(T) == typeof(ulong)) Volatile.Write(ref RequireTypedArray<ulong>(seg.Array, "atomic_store")[index], Cast<T, ulong>(value));
-            else if (typeof(T) == typeof(short)) Volatile.Write(ref RequireTypedArray<short>(seg.Array, "atomic_store")[index], Cast<T, short>(value));
-            else if (typeof(T) == typeof(ushort)) Volatile.Write(ref RequireTypedArray<ushort>(seg.Array, "atomic_store")[index], Cast<T, ushort>(value));
-            else if (typeof(T) == typeof(sbyte)) Volatile.Write(ref RequireTypedArray<sbyte>(seg.Array, "atomic_store")[index], Cast<T, sbyte>(value));
-            else if (typeof(T) == typeof(byte)) Volatile.Write(ref RequireTypedArray<byte>(seg.Array, "atomic_store")[index], Cast<T, byte>(value));
-            else if (typeof(T) == typeof(float)) Volatile.Write(ref RequireTypedArray<float>(seg.Array, "atomic_store")[index], Cast<T, float>(value));
-            else if (typeof(T) == typeof(double)) Volatile.Write(ref RequireTypedArray<double>(seg.Array, "atomic_store")[index], Cast<T, double>(value));
-            else
-            {
-                Thread.MemoryBarrier();
-                memory.Span[offset] = value;
-            }
-        }
-        else
-        {
-            Thread.MemoryBarrier();
-            memory.Span[offset] = value;
-        }
-
+        AtomicBits.StoreVolatile(ref element, value);
         if (order == memory_order.release)
         {
             Thread.MemoryBarrier();
         }
     }
-
-    private static TElem[] RequireTypedArray<TElem>(Array array, string op) =>
-        array is TElem[] typed ? typed : throw Unsupported<TElem>(op);
 
     private static void ValidateScope(thread_scope scope)
     {
@@ -233,9 +187,6 @@ internal static class TileAtomics
             throw new ArgumentOutOfRangeException(nameof(scope), scope, "Unknown thread_scope value.");
         }
     }
-
-    private static TTo Cast<TFrom, TTo>(TFrom value) =>
-        value is TTo result ? result : throw new UnreachableException($"Expected {typeof(TTo).Name}.");
 
     private static NotSupportedException Unsupported<T>(string op) =>
         new($"{op} is not supported for element type {typeof(T).Name}.");
