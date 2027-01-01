@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -59,7 +60,7 @@ public static partial class CudaCalls
         where TOther : unmanaged => IsLayoutCompatibleCore(typeof(T), typeof(TOther));
 
     // What a struct without a Pack of its own reports, whatever its fields need.
-    private static readonly int NoPack = typeof(Alignment<byte>).StructLayoutAttribute!.Pack;
+    private static readonly int NoPack = PackOf(typeof(Alignment<byte>));
 
     private static readonly Type[] AlignedToTheirSize =
         [typeof(Int128), typeof(UInt128), typeof(Vector128<>), typeof(Vector256<>), typeof(Vector512<>)];
@@ -82,12 +83,15 @@ public static partial class CudaCalls
             return RuntimeHelpers.SizeOf(type.TypeHandle);
         }
 
-        int pack = type.StructLayoutAttribute!.Pack;
+        int pack = PackOf(type);
         int fields = type.GetFields(InstanceFields).Aggregate(sizeof(byte), (largest, field) => Math.Max(largest, AlignmentOf(field.FieldType)));
         return Math.Max(
             pack == NoPack ? fields : Math.Min(fields, pack),
             type.GetCustomAttribute<CudaAlignAttribute>(inherit: false)?.Bytes ?? sizeof(byte));
     }
+
+    private static int PackOf(Type type) =>
+        (type.StructLayoutAttribute ?? throw new UnreachableException($"{type} is a struct, and every struct has a layout.")).Pack;
 
     private static bool IsAlignmentHelper(FieldInfo field) =>
         field.FieldType.IsGenericType && field.FieldType.GetGenericTypeDefinition() == typeof(Alignment<>);

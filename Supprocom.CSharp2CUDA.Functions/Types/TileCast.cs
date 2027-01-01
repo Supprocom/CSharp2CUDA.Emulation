@@ -22,8 +22,7 @@ internal static class TileCast
             return As<bool, TDst>(b);
         }
 
-        var mode = rounding
-            ?? (typeof(TDst) == typeof(Fp8E8M0) ? rounding_mode.round_toward_positive : rounding_mode.round_ties_to_even);
+        var mode = rounding ?? DefaultRounding<TDst>();
         if (IsSmallFloat<TDst>())
         {
             return ConvertToSmallFloat<TSrc, TDst>(value, ToCudaRoundMode(mode));
@@ -36,6 +35,9 @@ internal static class TileCast
 
         return ConvertToInteger<TSrc, TDst>(value);
     }
+
+    private static rounding_mode DefaultRounding<TDst>() =>
+        typeof(TDst) == typeof(Fp8E8M0) ? rounding_mode.round_toward_positive : rounding_mode.round_ties_to_even;
 
     internal static void ValidateRounding<TSrc, TDst>(rounding_mode rounding)
     {

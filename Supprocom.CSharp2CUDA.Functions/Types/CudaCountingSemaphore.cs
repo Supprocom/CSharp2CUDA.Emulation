@@ -256,8 +256,14 @@ public sealed class CudaCountingSemaphore
         {
             while (_count == 0)
             {
-                var left = milliseconds == Timeout.Infinite ? Timeout.Infinite : Math.Max(0, end - Environment.TickCount64);
-                if (left == 0)
+                if (milliseconds == Timeout.Infinite)
+                {
+                    _ = Monitor.Wait(_gate);
+                    continue;
+                }
+
+                var left = end - Environment.TickCount64;
+                if (left <= 0)
                 {
                     return false;
                 }

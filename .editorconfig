@@ -73,6 +73,10 @@ dotnet_diagnostic.VSTHRD200.severity = none
 dotnet_diagnostic.RS0026.severity = none
 dotnet_diagnostic.RS0027.severity = none
 
+[Supprocom.CSharp2CUDA.Functions/CudaCalls.AtomicBuiltin.cs]
+# The default scope is CUDA's own, __NV_THREAD_SCOPE_SYSTEM: it names one of five scopes and bounds nothing.
+dotnet_diagnostic.UGG7002.severity = none
+
 [Supprocom.CSharp2CUDA.Functions/CudaCalls.Assert.cs]
 # CUDA's assert(bool, ...) and assert(long, ...) overloads both capture optional caller-info parameters;
 # C# requires a constant default value on [CallerLineNumber] parameters.

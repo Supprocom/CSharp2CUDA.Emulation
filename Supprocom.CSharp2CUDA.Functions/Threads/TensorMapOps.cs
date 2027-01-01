@@ -24,14 +24,11 @@ internal static unsafe class TensorMapOps
         Bits32 = 32,
         Bits64 = 64;
 
-    // UGG override: UGG7001
-    // Why: CUDA Driver API cuTensorMapEncodeTiled fixes global dimensions to 1..2^31, global strides below 2^40, box dimensions to 1..256 and element strides to 1..8.
+    // CUDA Driver API cuTensorMapEncodeTiled fixes global dimensions to 1..2^31, global strides below 2^40, box dimensions to 1..256 and element strides to 1..8.
     private const ulong
         MaxGlobalDim = 1UL << 31,
         GlobalStrideLimit = 1UL << 40;
 
-    // UGG override: UGG7001
-    // Why: CUDA Driver API cuTensorMapEncodeTiled fixes global dimensions to 1..2^31, global strides below 2^40, box dimensions to 1..256 and element strides to 1..8.
     private const uint
         MaxBoxDim = 256,
         MaxElementStride = 8;
@@ -247,11 +244,13 @@ internal static unsafe class TensorMapOps
             }
         }
 
-        var multiple = IsPadded(tensorDataType) ? PaddedBoxDim
-            : tensorDataType == CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B ? Align8BDimMultiple : 1;
-        if (globalDim[0] % (ulong)multiple != 0)
+        if (IsPadded(tensorDataType))
         {
-            throw new ArgumentException($"globalDim[0] must be a multiple of {multiple} for {tensorDataType}, got {globalDim[0]}.", nameof(globalDim));
+            RequireMultiple(PaddedBoxDim);
+        }
+        else if (tensorDataType == CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B)
+        {
+            RequireMultiple(Align8BDimMultiple);
         }
 
         // UGG override: UGG7001
@@ -263,6 +262,14 @@ internal static unsafe class TensorMapOps
                 throw new ArgumentException(
                     $"globalStrides[{d}] must be a positive multiple of {align} bytes below {GlobalStrideLimit}, got {globalStrides[d]}.",
                     nameof(globalStrides));
+            }
+        }
+
+        void RequireMultiple(ulong multiple)
+        {
+            if (globalDim[0] % multiple != 0)
+            {
+                throw new ArgumentException($"globalDim[0] must be a multiple of {multiple} for {tensorDataType}, got {globalDim[0]}.", nameof(globalDim));
             }
         }
     }

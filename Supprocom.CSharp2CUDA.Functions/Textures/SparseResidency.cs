@@ -138,8 +138,10 @@ internal sealed unsafe class SparseResidency
             return new cudaArraySparseTileExtent { width = (uint)(TileSizeBytes / elementSize), height = 1, depth = 1 };
         }
 
-        TextureValidation.ThrowIf(elementSize == 0 || elementSize > MaxStandardElementSize || !BitOperations.IsPow2(elementSize),
-            "Sparse arrays require element sizes of 1, 2, 4, 8, or 16 bytes.", nameof(flags));
+        if (!BitOperations.IsPow2(elementSize) || elementSize > MaxStandardElementSize)
+        {
+            throw new ArgumentException("Sparse arrays require element sizes of 1, 2, 4, 8, or 16 bytes.", nameof(flags));
+        }
 
         var index = BitOperations.Log2(elementSize);
         return is3D ? Standard3DTiles[index] : Standard2DTiles[index];
@@ -301,7 +303,7 @@ internal sealed unsafe class SparseResidency
         bool map,
         string paramName)
     {
-        TextureValidation.ThrowIf(props.miptailFirstLevel >= (uint)targets.Length || miptail.layer != 0,
+        TextureValidation.ThrowIf(props.miptailFirstLevel >= (uint)targets.Length || miptail.layer > 0,
             "Target resource has no matching single mip tail.", paramName);
 
         return new MapOp(targets, true, (int)props.miptailFirstLevel, 0, 0, 0, 0, 0, 0, 0, map);
@@ -332,7 +334,7 @@ internal sealed unsafe class SparseResidency
         }
         else
         {
-            TextureValidation.ThrowIf(region.offsetZ != 0 || region.extentDepth != 1 || region.layer >= level.Slices,
+            TextureValidation.ThrowIf(region.offsetZ != 0 || region.extentDepth != props.tileExtent.depth || region.layer >= level.Slices,
                 "Sparse layer or Z range is out of bounds.", paramName);
         }
 

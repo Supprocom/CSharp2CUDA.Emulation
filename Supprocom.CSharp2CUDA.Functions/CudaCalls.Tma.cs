@@ -611,8 +611,6 @@ public static partial class CudaCalls
         where TSpace : struct
     {
         _ = space;
-        // UGG override: UGG7001
-        // Why: PTX ISA tensormap.replace takes the zero-based rank 0..4.
         if (new_val > 4)
         {
             throw new ArgumentOutOfRangeException(nameof(new_val), new_val, "The zero-based tensor rank must be in 0..4.");
@@ -795,7 +793,8 @@ public static partial class CudaCalls
         tensor_map->SwizzleAtomicity = (byte)new_val;
     }
 
-    // PTX's .elemtype values, indexed by new_val; they differ from the driver API's CUtensorMapDataType values.
+    // UGG override: UGG7001
+    // Why: these are PTX's .elemtype values, indexed by new_val; they differ from the driver API's CUtensorMapDataType values, and a number beyond them throws.
     private static readonly CUtensorMapDataType[] PtxElementTypes =
     [
         CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_UINT8,

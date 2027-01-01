@@ -53,8 +53,7 @@ internal static unsafe class DeviceRuntime
         ParameterBufferAlignment = 64,
         WarpRoundGranularity = 32;
 
-    // UGG override: UGG7001
-    // Why: the CUDA C++ Programming Guide says memory from the runtime API's allocation routines is always aligned to at least 256 bytes.
+    // The CUDA C++ Programming Guide says memory from the runtime API's allocation routines is always aligned to at least 256 bytes.
     private const nuint HostAllocationAlignment = 256;
 
     private static readonly AsyncLocal<GridRuntimeState?> CurrentGrid = new();
