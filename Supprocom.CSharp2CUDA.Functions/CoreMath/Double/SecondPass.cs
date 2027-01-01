@@ -299,4 +299,31 @@ internal static class SecondPass
             result[k] = Divide(One, FromDouble((2 * k) + 1));
         return result;
     }
+
+    // sin, cos, sincos, tan, sinpi, cospi
+
+    // sin and cos of reduced + quadrant * pi/2, for |reduced| <= pi/4.
+    private static (Dint64 Sine, Dint64 Cosine) SinCosQuadrant(int quadrant, in Dint64 reduced)
+    {
+        var (sine, cosine) = SinCos(reduced with { Sign = 0 });
+        if (reduced.Sign != 0)
+            sine = sine.Negate();
+        return (quadrant & 3) switch
+        {
+            0 => (sine, cosine),
+            1 => (cosine, sine.Negate()),
+            2 => (sine.Negate(), cosine.Negate()),
+            _ => (cosine.Negate(), sine),
+        };
+    }
+
+    // sin, cos, sincos, tan
+
+    // sin x and cos x, for a finite x.
+    internal static (Dint64 Sine, Dint64 Cosine) SinCosOfRadians(double x)
+    {
+        var (quadrant, reduced) = ReduceHalfPi(Math.Abs(x));
+        var (sine, cosine) = SinCosQuadrant(quadrant, reduced);
+        return (x < 0.0 ? sine.Negate() : sine, cosine);
+    }
 }

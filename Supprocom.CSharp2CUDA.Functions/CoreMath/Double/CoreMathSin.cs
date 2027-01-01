@@ -23,7 +23,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// Ported to C# from src/binary64/sin/sin.c at commit 441f0ee.
+// ported to C# from src/binary64/sin/sin.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
@@ -35,11 +36,6 @@ internal static partial class CoreMathSin
         TinyExponent = 0x3ff - 26, // biased exponent of 2^-26
         HugeExponent = 0x3ff + 31, // biased exponent of 2^31
         SpecialExponent = 0x7ff; // biased exponent of infinity and NaN
-
-    // UGG override: UGG7001
-    // Why: below this bound, CORE-MATH's sin takes its accurate phase for small arguments.
-    private const double
-        SmallBound = 1.52587890625e-05; // 2^-16
 
     internal static double Sin(double x)
     {
@@ -56,25 +52,6 @@ internal static partial class CoreMathSin
         }
 
         return e == SpecialExponent ? double.NaN : Large(x);
-    }
-
-    private static ReadOnlySpan<double> SmallPoly =>
-        [-0.16666666666666666, -9.251854266180608e-18, 0.00833333333327091];
-
-    // For 2^-27 <= |x| < 2^-16, where the sine is close to x.
-    internal static double SmallAccurate(double x)
-    {
-        // x + (c0 + c1)*x^3 + c2*x^5 approximates sin(x) on [0,2^-16] with relative error < 2^-112.
-        var x2h = x * x;
-        var x2l = Math.FusedMultiplyAdd(x, x, -x2h);
-        var h = SmallPoly[2] * x2h;
-        h += SmallPoly[1];
-        h = DoubleDouble.FastTwoSum(SmallPoly[0], h, out var l);
-        h = DoubleDouble.Multiply(h, l, x2h, x2l, out l);
-        h = DoubleDouble.Multiply(h, l, x, 0, out l);
-        h = DoubleDouble.FastTwoSum(x, h, out var t);
-        l += t;
-        return h + l;
     }
 
     private static double Moderate(double x, int sbit)
@@ -108,7 +85,7 @@ internal static partial class CoreMathSin
             return lb;
         }
 
-        return Math.Abs(x) < SmallBound ? SmallAccurate(x) : CoreMathTrig.SinAccurate(x);
+        return Undecided(x);
     }
 
     private static double Large(double x)
@@ -137,6 +114,11 @@ internal static partial class CoreMathSin
         const double eps = 1.088437337221776e-19;
         var lb = fh + (fl - eps);
         var ub = fh + (fl + eps);
-        return lb == ub ? lb : CoreMathTrig.SinAccurate(x);
+        return lb == ub ? lb : Undecided(x);
     }
+
+    internal static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.SinCosOfRadians(x).Sine, out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.Sin, x);
 }
