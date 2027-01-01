@@ -318,4 +318,23 @@ internal static class SecondPass
         var m = ExpM1(x.Scale(1));
         return Divide(m, Add(m, One.Scale(1)));
     }
+
+    // asinh, acosh, atanh: each for the magnitude of the argument.
+
+    // log1p(x + x^2 / (1 + sqrt(1 + x^2))), for x > 0; the exponent of x^2 is a long and can't overflow.
+    internal static Dint64 Asinh(in Dint64 x)
+    {
+        var square = Multiply(x, x);
+        return Log1P(Add(x, Divide(square, Add(One, Sqrt(Add(One, square))))));
+    }
+
+    // log1p(t + sqrt(t (t + 2))) with t = x - 1, for x > 1; t is exact below 2^127 and within 2^-127 above.
+    internal static Dint64 Acosh(in Dint64 x)
+    {
+        var t = Subtract(x, One);
+        return Log1P(Add(t, Sqrt(Multiply(t, Add(t, One.Scale(1))))));
+    }
+
+    // log1p(2 x / (1 - x)) / 2, for 0 < x < 1.
+    internal static Dint64 Atanh(in Dint64 x) => Log1P(Divide(x.Scale(1), Subtract(One, x))).Scale(-1);
 }

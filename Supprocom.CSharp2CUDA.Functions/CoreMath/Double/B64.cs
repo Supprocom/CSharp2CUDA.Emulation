@@ -73,32 +73,4 @@ internal struct B64
             return low0;
         return Value(((Bits(error) ^ t) >> 63) != 0 ? t - 1 : t + 1);
     }
-
-    /// <summary>Looks x up in rows of (argument, high, low), sorted by argument.</summary>
-    public static bool TryFind(ReadOnlySpan<double> rows, double x, out double high, out double low)
-    {
-        int a = 0, b = (rows.Length / 3) - 1;
-        while (a <= b)
-        {
-            int m = (a + b) / 2;
-            double key = rows[3 * m];
-            if (key < x)
-            {
-                a = m + 1;
-            }
-            else if (key == x)
-            {
-                high = rows[(3 * m) + 1];
-                low = rows[(3 * m) + 2];
-                return true;
-            }
-            else
-            {
-                b = m - 1;
-            }
-        }
-        high = 0;
-        low = 0;
-        return false;
-    }
 }
