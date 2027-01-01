@@ -174,11 +174,6 @@ C#: CoreMath/Double/CoreMathAtan2.cs
 Copyright (c) 2024-2026 Paul Zimmermann and Alexei Sibidanov
 Copyright (c) 2026 eth100tx
 
-src/binary64/atan2/tint.h
-C#: CoreMath/Double/CoreMathTint.Tables.cs
-C#: CoreMath/Double/CoreMathTint.cs
-Copyright (c) 2023-2024 Paul Zimmermann and Alexei Sibidanov
-
 src/binary64/atanh/atanh.c
 C#: CoreMath/Double/CoreMathAtanh.Tables.cs
 C#: CoreMath/Double/CoreMathAtanh.cs

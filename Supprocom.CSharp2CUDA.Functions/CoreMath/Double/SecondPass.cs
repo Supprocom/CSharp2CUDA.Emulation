@@ -300,7 +300,7 @@ internal static class SecondPass
         return result;
     }
 
-    // asin, acos, atan.
+    // asin, acos, atan, atan2.
 
     // For 0 < |x| < 1.
     internal static Dint64 Asin(in Dint64 x) => Atan2(x with { Sign = 0 }, OtherLeg(x)) with { Sign = x.Sign };
@@ -314,6 +314,13 @@ internal static class SecondPass
 
     // For x other than zero.
     internal static Dint64 Atan(in Dint64 x) => Atan2(x with { Sign = 0 }, One) with { Sign = x.Sign };
+
+    // atan2(y, x), for y and x other than zero.
+    internal static Dint64 QuadrantAtan2(in Dint64 y, in Dint64 x)
+    {
+        var angle = Atan2(y with { Sign = 0 }, x with { Sign = 0 });
+        return (x.Sign == 0 ? angle : Subtract(Pi, angle)) with { Sign = y.Sign };
+    }
 
     // sqrt((1 - x)(1 + x)). For a double |x| >= 2^-74 both factors are exact; below, their error is under 2^-126.
     private static Dint64 OtherLeg(in Dint64 x) => Sqrt(Multiply(Subtract(One, x), Add(One, x)));
