@@ -816,13 +816,13 @@ internal static class Float128Transcendental
 
         var term = Normalize(input, precision);
         var sum = term;
-        var topSum = TopBit(BigInteger.Abs(sum.Mantissa), sum.Exponent);
+        var floor = TopBit(sum) - precision - SeriesStopMargin;
         var n = 1;
         while (!term.Mantissa.IsZero)
         {
             n++;
             term = Divide(Multiply(term, input, precision), new BigFloat(new BigInteger(n), 0), precision);
-            if (term.Mantissa.IsZero || TopBit(BigInteger.Abs(term.Mantissa), term.Exponent) < topSum - precision - SeriesStopMargin)
+            if (term.Mantissa.IsZero || TopBit(term) < floor)
             {
                 break;
             }
@@ -857,7 +857,7 @@ internal static class Float128Transcendental
         }
 
         var z = Divide(new BigFloat(numerator, 0), new BigFloat(input.Mantissa + unit, 0), precision);
-        return Add(expPart, ScalePow2(AtanhSeries(z, precision), 1), precision);
+        return Add(expPart, ScalePow2(OddPowerSeries(z, alternating: false, precision), 1), precision);
     }
 
     private static BigFloat Log1pBigFloat(BigFloat input, int precision)
@@ -870,37 +870,10 @@ internal static class Float128Transcendental
         if (CompareAbsPow2(input, Log1pSmallExp) < 0)
         {
             var z = Divide(input, Add(BigTwo, input, precision), precision);
-            return ScalePow2(AtanhSeries(z, precision), 1);
+            return ScalePow2(OddPowerSeries(z, alternating: false, precision), 1);
         }
 
         return LnBigFloat(Add(BigOne, input, precision), precision);
-    }
-
-    private static BigFloat AtanhSeries(BigFloat z, int precision)
-    {
-        if (z.Mantissa.IsZero)
-        {
-            return z;
-        }
-
-        var zSquared = Multiply(z, z, precision);
-        var power = Normalize(z, precision);
-        var sum = power;
-        var topSum = TopBit(BigInteger.Abs(sum.Mantissa), sum.Exponent);
-        var n = 1;
-        while (!power.Mantissa.IsZero)
-        {
-            power = Multiply(power, zSquared, precision);
-            if (power.Mantissa.IsZero || TopBit(BigInteger.Abs(power.Mantissa), power.Exponent) < topSum - precision - SeriesStopMargin)
-            {
-                break;
-            }
-
-            n += Two;
-            sum = Add(sum, Divide(power, new BigFloat(new BigInteger(n), 0), precision), precision);
-        }
-
-        return sum;
     }
 
     private static (BigFloat Sin, BigFloat Cos) SinCosBigFloat(BigInteger xMag, int xExp, int precision)
@@ -960,50 +933,28 @@ internal static class Float128Transcendental
         }
 
         var angleSquared = Multiply(angle, angle, precision);
-        var sinVal = SinSeries(angle, angleSquared, precision);
-        var cosVal = CosSeries(angleSquared, precision);
+        var sinVal = FactorialSeries(angle, angleSquared, 1, precision);
+        var cosVal = FactorialSeries(BigOne, angleSquared, 0, precision);
         return (sinVal, cosVal);
     }
 
-    private static BigFloat SinSeries(BigFloat angle, BigFloat angleSquared, int precision)
+    // The alternating series first - first x^2 / ((order+1)(order+2)) + ...: the sine from the angle (order 1), the cosine from one (order 0).
+    private static BigFloat FactorialSeries(BigFloat first, BigFloat squared, int order, int precision)
     {
-        var term = angle;
+        var term = first;
         var sum = term;
-        var topSum = TopBit(BigInteger.Abs(sum.Mantissa), sum.Exponent);
-        var i = 1;
+        var floor = TopBit(sum) - precision - SeriesStopMargin;
         while (!term.Mantissa.IsZero)
         {
-            var divisor = new BigInteger(i + 1) * new BigInteger(i + Two);
-            term = Divide(Multiply(term, angleSquared, precision), new BigFloat(divisor, 0), precision);
-            if (term.Mantissa.IsZero || TopBit(BigInteger.Abs(term.Mantissa), term.Exponent) < topSum - precision - SeriesStopMargin)
+            var divisor = new BigInteger(order + 1) * new BigInteger(order + Two);
+            term = Divide(Multiply(term, squared, precision), new BigFloat(divisor, 0), precision);
+            if (term.Mantissa.IsZero || TopBit(term) < floor)
             {
                 break;
             }
 
             term = Negate(term);
-            i += Two;
-            sum = Add(sum, term, precision);
-        }
-
-        return sum;
-    }
-
-    private static BigFloat CosSeries(BigFloat angleSquared, int precision)
-    {
-        var term = BigOne;
-        var sum = term;
-        var i = 0;
-        while (!term.Mantissa.IsZero)
-        {
-            var divisor = new BigInteger(i + 1) * new BigInteger(i + Two);
-            term = Divide(Multiply(term, angleSquared, precision), new BigFloat(divisor, 0), precision);
-            if (term.Mantissa.IsZero || TopBit(BigInteger.Abs(term.Mantissa), term.Exponent) < -precision - SeriesStopMargin)
-            {
-                break;
-            }
-
-            term = Negate(term);
-            i += Two;
+            order += Two;
             sum = Add(sum, term, precision);
         }
 
@@ -1022,28 +973,29 @@ internal static class Float128Transcendental
             halvings++;
         }
 
-        var result = ScalePow2(AtanSeries(value, precision), halvings);
+        var result = ScalePow2(OddPowerSeries(value, alternating: true, precision), halvings);
         return invert ? Add(GetHalfPi(precision), Negate(result), precision) : result;
     }
 
-    private static BigFloat AtanSeries(BigFloat value, int precision)
+    // The sum of value^n / n over the odd n: atanh, or atan with alternating signs.
+    private static BigFloat OddPowerSeries(BigFloat value, bool alternating, int precision)
     {
         var squared = Multiply(value, value, precision);
-        var power = value;
+        var power = Normalize(value, precision);
         var sum = power;
-        var topSum = TopBit(BigInteger.Abs(sum.Mantissa), sum.Exponent);
+        var floor = TopBit(sum) - precision - SeriesStopMargin;
         var n = 1;
         var negate = false;
         while (!power.Mantissa.IsZero)
         {
             power = Multiply(power, squared, precision);
-            if (power.Mantissa.IsZero || TopBit(BigInteger.Abs(power.Mantissa), power.Exponent) < topSum - precision - SeriesStopMargin)
+            if (power.Mantissa.IsZero || TopBit(power) < floor)
             {
                 break;
             }
 
             n += Two;
-            negate = !negate;
+            negate = alternating && !negate;
             var term = Divide(power, new BigFloat(new BigInteger(n), 0), precision);
             sum = Add(sum, negate ? Negate(term) : term, precision);
         }
@@ -1125,52 +1077,36 @@ internal static class Float128Transcendental
     private static BigFloat GetHalfPi(int precision) =>
         new(GetPi(precision), -(precision + 1));
 
-    private static BigInteger GetPi(int bits)
+    private static BigInteger GetPi(int bits) =>
+        Cached(ref _cachedPi, bits, Math.Max(bits, InitialPiBits), static guarded =>
+            (MachinPrimaryScale * InverseSeries(MachinPrimaryDivisor, guarded, alternating: true))
+            - (MachinSecondaryScale * InverseSeries(MachinSecondaryDivisor, guarded, alternating: true)));
+
+    private static BigFloat GetLn2(int precision) =>
+        new(Cached(ref _cachedLn2, precision, precision, static guarded =>
+            Two * InverseSeries(Ln2AtanhDivisor, guarded, alternating: false)), -precision);
+
+    private static BigFloat GetLn10(int precision) =>
+        new(Cached(ref _cachedLn10, precision, precision, static guarded =>
+            (Ln2ScaleForLn10 * InverseSeries(Ln2AtanhDivisor, guarded, alternating: false))
+            + (Two * InverseSeries(Ln10AtanhDivisor, guarded, alternating: false))), -precision);
+
+    // A constant in fixed point with at least the asked bits; a new one is computed to target bits plus guard bits.
+    private static BigInteger Cached(ref CachedConstant cache, int bits, int target, Func<int, BigInteger> compute)
     {
-        var current = Volatile.Read(ref _cachedPi);
+        var current = Volatile.Read(ref cache);
         if (current.Bits >= bits)
         {
             return current.Value >> (current.Bits - bits);
         }
 
-        var target = Math.Max(bits, InitialPiBits);
-        var guarded = target + ConstantGuardBits;
-        var value = ((MachinPrimaryScale * AtanInverse(MachinPrimaryDivisor, guarded))
-            - (MachinSecondaryScale * AtanInverse(MachinSecondaryDivisor, guarded))) >> ConstantGuardBits;
-        Volatile.Write(ref _cachedPi, new CachedConstant(target, value));
+        var value = compute(target + ConstantGuardBits) >> ConstantGuardBits;
+        Volatile.Write(ref cache, new CachedConstant(target, value));
         return value >> (target - bits);
     }
 
-    private static BigFloat GetLn2(int precision)
-    {
-        var current = Volatile.Read(ref _cachedLn2);
-        if (current.Bits >= precision)
-        {
-            return new BigFloat(current.Value >> (current.Bits - precision), -precision);
-        }
-
-        var guarded = precision + ConstantGuardBits;
-        var value = (Two * AtanhInverse(Ln2AtanhDivisor, guarded)) >> ConstantGuardBits;
-        Volatile.Write(ref _cachedLn2, new CachedConstant(precision, value));
-        return new BigFloat(value, -precision);
-    }
-
-    private static BigFloat GetLn10(int precision)
-    {
-        var current = Volatile.Read(ref _cachedLn10);
-        if (current.Bits >= precision)
-        {
-            return new BigFloat(current.Value >> (current.Bits - precision), -precision);
-        }
-
-        var guarded = precision + ConstantGuardBits;
-        var value = ((Ln2ScaleForLn10 * AtanhInverse(Ln2AtanhDivisor, guarded))
-            + (Two * AtanhInverse(Ln10AtanhDivisor, guarded))) >> ConstantGuardBits;
-        Volatile.Write(ref _cachedLn10, new CachedConstant(precision, value));
-        return new BigFloat(value, -precision);
-    }
-
-    private static BigInteger AtanInverse(int divisor, int fractionBits)
+    // atanh(1 / divisor), or atan(1 / divisor) with alternating signs, in fixed point.
+    private static BigInteger InverseSeries(int divisor, int fractionBits, bool alternating)
     {
         var term = (BigInteger.One << fractionBits) / divisor;
         var sum = term;
@@ -1181,25 +1117,9 @@ internal static class Float128Transcendental
         {
             term /= divisorSquared;
             n += Two;
-            negate = !negate;
+            negate = alternating && !negate;
             var step = term / n;
             sum = negate ? sum - step : sum + step;
-        }
-
-        return sum;
-    }
-
-    private static BigInteger AtanhInverse(int divisor, int fractionBits)
-    {
-        var term = (BigInteger.One << fractionBits) / divisor;
-        var sum = term;
-        var divisorSquared = divisor * divisor;
-        var n = 1;
-        while (!term.IsZero)
-        {
-            term /= divisorSquared;
-            n += Two;
-            sum += term / n;
         }
 
         return sum;
