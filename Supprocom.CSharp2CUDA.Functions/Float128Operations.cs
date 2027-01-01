@@ -147,8 +147,19 @@ internal static class Float128Operations
         return FromUInt128(negative: false, raw);
     }
 
-    internal static UInt128 FromUInt128(bool negative, UInt128 magnitude) =>
-        Round(negative, magnitude, 0, sticky: false);
+    internal static UInt128 FromUInt128(bool negative, UInt128 magnitude)
+    {
+        var bitLength = BitsPerUInt128 - (int)UInt128.LeadingZeroCount(magnitude);
+        if (magnitude == UInt128.Zero || bitLength > PrecisionBits)
+        {
+            return Round(negative, magnitude, 0, sticky: false);
+        }
+
+        // Exact, as every number of up to 64 bits is; no BigInteger needed.
+        var field = (UInt128)(ulong)(ExponentBias + bitLength - 1);
+        var fraction = (magnitude << (PrecisionBits - bitLength)) & FractionMask;
+        return (negative ? SignMask : UInt128.Zero) | (field << FractionBits) | fraction;
+    }
 
     internal static UInt128 FromDouble(double value)
     {
