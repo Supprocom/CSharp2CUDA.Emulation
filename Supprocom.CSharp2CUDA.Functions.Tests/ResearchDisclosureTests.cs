@@ -27,6 +27,18 @@ public sealed partial class ResearchDisclosureTests
         Assert.DoesNotContain(lines, line => line.Contains("in work", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public void EveryRowHasThreeCells()
+    {
+        // A name, a result and a source; a bar inside a cell is written \|.
+        var rows = File.ReadAllLines(Path.Combine(Repository.Root, "RESEARCH-DISCLOSURE.md"))
+            .Where(line => line.StartsWith('|'))
+            .ToArray();
+
+        Assert.NotEmpty(rows);
+        Assert.Empty(rows.Where(row => row.Replace("\\|", "", StringComparison.Ordinal).Count(c => c == '|') != 4));
+    }
+
     // The names on types and their members. A static class's name is a compiler option, not a function,
     // so only its members count.
     private static IEnumerable<string> PublicNames() =>
