@@ -114,6 +114,12 @@ public sealed class MemoryTests
             ref var flag = ref shared<int>("flag");
             ref var longData = ref shared<CLong>("longData");
             ref var vecData = ref shared<int4>("vecData");
+            if (threadIdx.x == 0)
+            {
+                flag = 0;
+            }
+
+            __syncthreads();
             if (threadIdx.x == 63)
             {
                 __stwt(ref longData, expectedLong);

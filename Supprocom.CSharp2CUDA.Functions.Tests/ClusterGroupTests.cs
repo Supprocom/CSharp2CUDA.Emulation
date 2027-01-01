@@ -120,6 +120,11 @@ public sealed class ClusterGroupTests
         {
             var c = this_cluster();
             var d = sharedArray<int>("d", 1);
+            if (threadIdx.x == 0)
+            {
+                d[0] = 0;
+            }
+
             c.sync();
             var mapped = c.map_shared_rank(d, 0);
             atomicAdd(ref mapped[0], 1);
