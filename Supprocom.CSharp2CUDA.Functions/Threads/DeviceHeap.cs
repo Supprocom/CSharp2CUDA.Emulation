@@ -43,7 +43,9 @@ internal sealed unsafe class DeviceHeap
     {
         lock (_gate)
         {
-            if (_capacity > 0)
+            // UGG override: UGG1005
+            // Why: the pointer is null until the first allocation reserves the heap, and until then the size can be set.
+            if (_base is not null)
             {
                 return false;
             }
@@ -125,15 +127,14 @@ internal sealed unsafe class DeviceHeap
 
     private void EnsureReserved()
     {
-        if (_capacity > 0)
+        if (_base is not null)
         {
             return;
         }
 
-        var capacity = checked((nuint)_limit);
-        _base = (byte*)NativeMemory.AlignedAlloc(capacity, BaseAlignment);
-        _capacity = capacity;
-        _freeBlocks.Add((0, capacity));
+        _capacity = checked((nuint)_limit);
+        _base = (byte*)NativeMemory.AlignedAlloc(_capacity, BaseAlignment);
+        _freeBlocks.Add((0, _capacity));
     }
 
     private nuint TryReserveLocked(nuint roundedSize, nuint effectiveAlign)

@@ -780,7 +780,9 @@ public static partial class CudaCalls
                 throw new ArgumentException("Invalid resource type.", nameof(pResDesc));
         }
 
-        TextureValidation.ThrowIf((nuint)pResViewDesc != 0,
+        // UGG override: UGG1005
+        // Why: the pointer is null when the caller gives no view, which is the usual case for a buffer.
+        TextureValidation.ThrowIf(pResViewDesc is not null,
             "Resource view descriptors require an array or mipmapped array resource.", nameof(pResViewDesc));
         return [buffer];
 
@@ -792,7 +794,7 @@ public static partial class CudaCalls
 
     [UnnecessaryGuardGuard.GuardBoundary]
     private static unsafe cudaResourceViewDesc? ReadView(void* pResViewDesc) =>
-        (nuint)pResViewDesc == 0 ? null : *(cudaResourceViewDesc*)pResViewDesc;
+        pResViewDesc is null ? null : *(cudaResourceViewDesc*)pResViewDesc;
 
     private static unsafe void ValidatePitch2DResource(
         cudaResourcePitch2D pitch2D,
