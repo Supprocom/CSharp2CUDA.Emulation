@@ -1,3 +1,5 @@
+using Xunit;
+
 namespace Supprocom.CSharp2CUDA.Functions.Tests;
 
 /// <summary>A launch ends whatever its threads wait for: it finishes, or it throws.</summary>

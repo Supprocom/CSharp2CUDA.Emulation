@@ -11,8 +11,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </summary>
 internal sealed class SharedArea(int dynamicBytes)
 {
-    // UGG override: UGG7001
-    // Why: the longest swizzle pattern of the PTX ISA document, 128B, starts at addresses that are multiples of 1024, so a tile's layout in a variable must not depend on where the variable happens to lie.
+    // The longest swizzle pattern of the PTX ISA document, 128B, starts at addresses that are multiples of 1024, so a tile's layout in a variable must not depend on where the variable happens to lie.
     private const int VariableAlignment = 1024;
 
     private readonly Lock _gate = new();

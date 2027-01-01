@@ -21,6 +21,7 @@ internal static class TextureValidation
         Packed422ElementBytes = 2,
         Packed444ElementBytes = 4,
         Packed1010102ElementBytes = 4,
+        OneComponent = 1,
         PackedComponents = 4,
         PlanarComponents = 3;
 
@@ -88,7 +89,7 @@ internal static class TextureValidation
         {
             if (candidate == type)
             {
-                var second = channels >= 2 ? bits : 0;
+                var second = channels == OneComponent ? 0 : bits;
                 var rest = channels == PackedComponents ? bits : 0;
                 return new() { x = bits, y = second, z = rest, w = rest, f = kind };
             }
@@ -355,7 +356,7 @@ internal static class TextureValidation
 
     public static void ValidateMemcpyKind(cudaMemcpyKind kind, string paramName)
     {
-        ThrowIf((uint)kind > (uint)cudaMemcpyKind.cudaMemcpyDefault, "Invalid memory copy kind.", paramName);
+        ThrowIf(!Enum.IsDefined(kind), "Invalid memory copy kind.", paramName);
     }
 
     public static cudaTextureDesc ValidateAndNormalizeTextureDesc(
@@ -365,8 +366,10 @@ internal static class TextureValidation
         string paramName)
     {
         ValidateTextureEnums(texDesc, paramName);
-        ThrowIf(resType == cudaResourceType.cudaResourceTypeMipmappedArray && texDesc.normalizedCoords == 0,
-            "Mipmapped texture resources require normalized coordinates.", paramName);
+        if (resType == cudaResourceType.cudaResourceTypeMipmappedArray && texDesc.normalizedCoords == 0)
+        {
+            throw new ArgumentException("Mipmapped texture resources require normalized coordinates.", paramName);
+        }
 
         ThrowIf(
             resType != cudaResourceType.cudaResourceTypeLinear
@@ -537,17 +540,17 @@ internal static class TextureValidation
 
     private static void ValidateTextureEnums(cudaTextureDesc texDesc, string paramName)
     {
-        ThrowIf((uint)texDesc.filterMode > (uint)cudaTextureFilterMode.cudaFilterModeLinear, "Invalid texture filter mode.", paramName);
+        ThrowIf(!Enum.IsDefined(texDesc.filterMode), "Invalid texture filter mode.", paramName);
 
-        ThrowIf((uint)texDesc.readMode > (uint)cudaTextureReadMode.cudaReadModeNormalizedFloat, "Invalid texture read mode.", paramName);
+        ThrowIf(!Enum.IsDefined(texDesc.readMode), "Invalid texture read mode.", paramName);
 
-        ThrowIf((uint)texDesc.mipmapFilterMode > (uint)cudaTextureFilterMode.cudaFilterModeLinear, "Invalid mipmap filter mode.", paramName);
+        ThrowIf(!Enum.IsDefined(texDesc.mipmapFilterMode), "Invalid mipmap filter mode.", paramName);
 
         // UGG override: UGG7001
         // Why: CUDA texture descriptors store addressMode for 3 coordinate axes (x, y, z).
         for (var i = 0; i < 3; i++)
         {
-            ThrowIf((uint)texDesc.addressMode[i] > (uint)cudaTextureAddressMode.cudaAddressModeBorder, "Invalid texture address mode.", paramName);
+            ThrowIf(!Enum.IsDefined(texDesc.addressMode[i]), "Invalid texture address mode.", paramName);
         }
     }
 

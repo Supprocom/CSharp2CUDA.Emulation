@@ -111,11 +111,6 @@ internal static unsafe class TextureCopy
         var dstXBytes = dst.Array is not null ? MultiplyChecked(p.dstPos.x, dst.Array.ElementSize, paramName) : p.dstPos.x;
         Validate3DEndpoint(in src, srcXBytes, p.srcPos.y, p.srcPos.z, widthBytes, p.extent.height, p.extent.depth, paramName);
         Validate3DEndpoint(in dst, dstXBytes, p.dstPos.y, p.dstPos.z, widthBytes, p.extent.height, p.extent.depth, paramName);
-        if (widthBytes == 0 || p.extent.height == 0 || p.extent.depth == 0)
-        {
-            return;
-        }
-
         Copy3DBox(in src, srcXBytes, p.srcPos, in dst, dstXBytes, p.dstPos, widthBytes, p.extent, paramName);
     }
 

@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -165,12 +164,12 @@ internal static unsafe class TextureSampler
         };
 
     private static ushort ReadU16(byte* texel, int component) =>
-        BinaryPrimitives.ReadUInt16LittleEndian(new ReadOnlySpan<byte>(texel + (component * sizeof(ushort)), sizeof(ushort)));
+        ((ushort*)texel)[component];
 
     private static short ReadS16(byte* texel, int component) => unchecked((short)ReadU16(texel, component));
 
     private static uint ReadU32(byte* texel, int component) =>
-        BinaryPrimitives.ReadUInt32LittleEndian(new ReadOnlySpan<byte>(texel + (component * sizeof(uint)), sizeof(uint)));
+        ((uint*)texel)[component];
 
     private static float ReadF32(byte* texel, int component) =>
         BitConverter.UInt32BitsToSingle(ReadU32(texel, component));
@@ -995,8 +994,18 @@ internal static unsafe class TextureSampler
     private static int PackedCount(int count) => count is ScalarComponents or PairComponents ? count : QuadComponents;
 
     private static T Pack<T>(ReadOnlySpan<byte> bytes)
-        where T : unmanaged =>
-        bytes.Length == sizeof(T) ? MemoryMarshal.Read<T>(bytes) : throw new NotSupportedException();
+        where T : unmanaged
+    {
+        if (bytes.Length != sizeof(T))
+        {
+            throw new NotSupportedException();
+        }
+
+        fixed (byte* first = bytes)
+        {
+            return *(T*)first;
+        }
+    }
 
     private static int GetSpatialWeightShift(TexDimension dim, bool linear)
     {

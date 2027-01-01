@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
@@ -6,13 +7,10 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <summary>The <see cref="__mbarrier_t"/> objects in the shared memory of one thread block.</summary>
 internal sealed class BlockBarriers(ClusterRuntime runtime)
 {
-    // UGG override: UGG7001
-    // Why: PTX ISA mbarrier .layout::v0 has 20 bits for the expected and the pending arrival count.
+    // PTX ISA mbarrier .layout::v0 has 20 bits for the expected and the pending arrival count.
     private const int CountBits = 20;
 
     public const uint MaximumExpectedCount = (1u << CountBits) - 1;
-
-    private const uint NanosecondsPerMillisecond = 1_000_000;
 
     private readonly ConcurrentDictionary<nint, BarrierState> _states = new();
 
@@ -183,7 +181,7 @@ internal sealed class BlockBarriers(ClusterRuntime runtime)
     private bool Sleep(BarrierState state, uint maxSleepNanosec, Func<bool> ready)
     {
         var thread = CudaThread.Current;
-        var milliseconds = (int)(maxSleepNanosec / NanosecondsPerMillisecond);
+        var milliseconds = (int)(maxSleepNanosec / TimeSpan.NanosecondsPerTick / TimeSpan.TicksPerMillisecond);
         if (milliseconds > 0 && runtime.Wait(thread, "__mbarrier_try_wait", ready, EndsBy.Miss, milliseconds))
         {
             ThrowIfInvalid(state);
@@ -198,7 +196,7 @@ internal sealed class BlockBarriers(ClusterRuntime runtime)
     private TResult Change<TResult>(ref __mbarrier_t bar, string call, Func<BarrierState, TResult> change)
     {
         var state = Find(ref bar);
-        TResult result;
+        TResult? result;
         while (!TryChange(state, change, out result))
         {
             _ = runtime.Wait(CudaThread.Current, call, () => !state.Completing);
@@ -208,21 +206,24 @@ internal sealed class BlockBarriers(ClusterRuntime runtime)
     }
 
     /// <summary>Changes the barrier unless the completion function of its phase runs.</summary>
-    private bool TryChange<TResult>(BarrierState state, Func<BarrierState, TResult> change, out TResult result)
+    private bool TryChange<TResult>(BarrierState state, Func<BarrierState, TResult> change, [MaybeNullWhen(false)] out TResult result)
     {
+        Action? completion;
         lock (runtime.Gate)
         {
             runtime.ThrowIfStopped();
             ThrowIfInvalid(state);
-            result = state.Completing ? default! : change(state);
             if (state.Completing)
             {
+                result = default;
                 return false;
             }
 
+            result = change(state);
             runtime.CountProgress();
-            state.Completing = state.IsPhaseComplete && state.Completion is not null;
-            if (!state.Completing)
+            completion = state.IsPhaseComplete ? state.Completion : null;
+            state.Completing = completion is not null;
+            if (completion is null)
             {
                 if (state.IsPhaseComplete)
                 {
@@ -234,7 +235,7 @@ internal sealed class BlockBarriers(ClusterRuntime runtime)
         }
 
         // The completion function runs outside the lock, because it may use the block's other calls.
-        state.Completion!();
+        completion();
         lock (runtime.Gate)
         {
             CompletePhase(state);

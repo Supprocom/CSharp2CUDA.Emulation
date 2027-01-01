@@ -451,7 +451,7 @@ internal sealed class ClusterRuntime
         }
 
         waits.AddRange(_conditions
-            .Where(condition => condition.Arrived is [var thread] && thread.Block == block)
+            .Where(condition => condition.Arrived.Exists(thread => thread.Block == block))
             .CountBy(static condition => condition.Call, StringComparer.Ordinal)
             .Select(static entry => $"{entry.Value} thread(s) in {entry.Key}"));
 
@@ -714,9 +714,9 @@ internal sealed class ClusterRuntime
                 }
             }
         }
-        catch (OperationCanceledException) when (_failure is not null)
+        catch (OperationCanceledException) when (_failure is { } failure)
         {
-            // The launch throws the failure that stopped it.
+            ExceptionDispatchInfo.Throw(failure);
         }
         finally
         {
@@ -803,7 +803,7 @@ internal sealed class ClusterRuntime
         WakeAll(_nextWave);
     }
 
-    private void WakeAll(Meeting meeting)
+    private static void WakeAll(Meeting meeting)
     {
         foreach (ref var thread in CollectionsMarshal.AsSpan(meeting.Arrived))
         {

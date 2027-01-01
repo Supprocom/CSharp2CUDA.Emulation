@@ -43,7 +43,7 @@ internal sealed unsafe class DeviceHeap
     {
         lock (_gate)
         {
-            if (_base is not null)
+            if (_capacity > 0)
             {
                 return false;
             }
@@ -125,14 +125,15 @@ internal sealed unsafe class DeviceHeap
 
     private void EnsureReserved()
     {
-        if (_base is not null)
+        if (_capacity > 0)
         {
             return;
         }
 
-        _capacity = checked((nuint)_limit);
-        _base = (byte*)NativeMemory.AlignedAlloc(_capacity, BaseAlignment);
-        _freeBlocks.Add((0, _capacity));
+        var capacity = checked((nuint)_limit);
+        _base = (byte*)NativeMemory.AlignedAlloc(capacity, BaseAlignment);
+        _capacity = capacity;
+        _freeBlocks.Add((0, capacity));
     }
 
     private nuint TryReserveLocked(nuint roundedSize, nuint effectiveAlign)

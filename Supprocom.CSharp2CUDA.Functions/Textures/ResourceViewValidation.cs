@@ -42,15 +42,15 @@ internal static class ResourceViewValidation
             ValidateSameExtent(original.Extent, viewDesc, paramName);
         }
 
-        var planes = new TexPlane[viewDesc.lastMipmapLevel - viewDesc.firstMipmapLevel + 1];
-        for (var i = 0; i < planes.Length; i++)
+        var planes = new List<TexPlane>();
+        for (var i = viewDesc.firstMipmapLevel; i <= viewDesc.lastMipmapLevel; i++)
         {
-            var level = levels[viewDesc.firstMipmapLevel + i];
+            var level = levels[i];
             var slices = level.IsLayered ? viewDesc.lastLayer - viewDesc.firstLayer + 1 : level.Slices;
-            planes[i] = new TexPlane(level, desc, elementSize, componentCount, texelsPerElement, viewDesc.firstLayer, slices);
+            planes.Add(new TexPlane(level, desc, elementSize, componentCount, texelsPerElement, viewDesc.firstLayer, slices));
         }
 
-        return planes;
+        return [.. planes];
     }
 
     private static void ValidateRanges(TextureArrayEntry original, uint levelCount, cudaResourceViewDesc viewDesc, string paramName)

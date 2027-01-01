@@ -756,6 +756,7 @@ public static partial class CudaCalls
     // What the texture object reads: the resource's mipmap levels, as the view shows them if there is one.
     private static unsafe TexPlane[] ResolveTextureResource(cudaResourceDesc pResDesc, void* pResViewDesc)
     {
+        cudaResourceViewDesc? view = pResViewDesc is null ? null : *(cudaResourceViewDesc*)pResViewDesc;
         TexPlane buffer;
         switch (pResDesc.resType)
         {
@@ -780,14 +781,14 @@ public static partial class CudaCalls
                 throw new ArgumentException("Invalid resource type.", nameof(pResDesc));
         }
 
-        TextureValidation.ThrowIf(pResViewDesc is not null,
+        TextureValidation.ThrowIf(view is not null,
             "Resource view descriptors require an array or mipmapped array resource.", nameof(pResViewDesc));
         return [buffer];
 
         TexPlane[] View(TextureArrayEntry[] levels) =>
-            pResViewDesc is null
-                ? Array.ConvertAll(levels, level => new TexPlane(level))
-                : ResourceViewValidation.Resolve(levels, Unsafe.ReadUnaligned<cudaResourceViewDesc>(pResViewDesc), nameof(pResViewDesc));
+            view is { } shown
+                ? ResourceViewValidation.Resolve(levels, shown, nameof(pResViewDesc))
+                : Array.ConvertAll(levels, level => new TexPlane(level));
     }
 
     private static unsafe void ValidatePitch2DResource(

@@ -150,7 +150,11 @@ public struct CudaPipeline
         if (IsThreadScope)
         {
             // After pipeline_consumer_wait_prior with more stages than are committed, there may be none to release.
-            _tail = Math.Min(_tail + 1, _head);
+            if (_tail < _head)
+            {
+                _tail++;
+            }
+
             return;
         }
 
