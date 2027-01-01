@@ -1048,10 +1048,8 @@ public static partial class CudaCalls
     private static void RequireIntegral<T>(string anyType)
         where T : unmanaged
     {
-        if (!TileCast.IsIntegral<T>()
-            && typeof(T) != typeof(char)
-            && typeof(T) != typeof(nint)
-            && typeof(T) != typeof(nuint)
+        // Every other primitive type is integral; an enum isn't primitive.
+        if ((!typeof(T).IsPrimitive || typeof(T) == typeof(float) || typeof(T) == typeof(double))
             && typeof(T) != typeof(CLong)
             && typeof(T) != typeof(CULong)
             && typeof(T) != typeof(Int128)
