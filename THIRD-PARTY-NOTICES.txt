@@ -300,7 +300,6 @@ Copyright (c) 2026 Alexei Sibidanov <sibid@uvic.ca> and Paul Zimmermann
 
 src/binary64/sinh/sinh.c
 C#: CoreMath/Double/CoreMathHyperbolic.Tables.cs
-C#: CoreMath/Double/CoreMathHyperbolic.cs
 C#: CoreMath/Double/CoreMathSinh.Tables.cs
 C#: CoreMath/Double/CoreMathSinh.cs
 Copyright (c) 2023-2026 Alexei Sibidanov and Paul Zimmermann.
