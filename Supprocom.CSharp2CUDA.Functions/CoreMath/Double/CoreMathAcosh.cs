@@ -138,7 +138,5 @@ internal static partial class CoreMathAcosh
     }
 
     private static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.Acosh(Dint64.FromDouble(x)), out var result)
-            ? result
-            : ThirdPass.Of(Float128Transcendental.Acosh, x);
+        SecondPass.Decide(SecondPass.Acosh(Dint64.FromDouble(x)), Float128Transcendental.Acosh, x);
 }

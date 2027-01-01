@@ -196,6 +196,14 @@ internal static class SecondPass
         return lower == upper;
     }
 
+    // The correctly rounded f(x), from this pass's value of it or, where that can't decide, from the third pass.
+    internal static double Decide(in Dint64 value, Func<UInt128, bool, UInt128> function, double x) =>
+        TryRound(value, out double result) ? result : ThirdPass.Of(function, x);
+
+    // The same for atan2 and pow.
+    internal static double Decide(in Dint64 value, Func<UInt128, UInt128, bool, UInt128> function, double x, double y) =>
+        TryRound(value, out double result) ? result : ThirdPass.Of(function, x, y);
+
     // The bits of the double nearest to m * 2^(exponent - 125), for m >= 2^124.
     private static ulong Round(UInt128 m, long exponent)
     {
@@ -353,32 +361,34 @@ internal static class SecondPass
         return SinCosQuadrant((int)((long)halves & 3), angle);
     }
 
-    // sinh, cosh, tanh: each for the magnitude of the argument.
+    // sinh, cosh, tanh.
 
-    // (m + m / (m + 1)) / 2 with m = e^x - 1, for 0 < x < 2^11.
+    // (m + m / (m + 1)) / 2 with m = e^|x| - 1 and the sign of x, for 0 < |x| < 2^11.
     internal static Dint64 Sinh(in Dint64 x)
     {
-        var m = ExpM1(x);
-        return Add(m, Divide(m, Add(m, One))).Scale(-1);
+        var m = ExpM1(x with { Sign = 0 });
+        return Add(m, Divide(m, Add(m, One))).Scale(-1) with { Sign = x.Sign };
     }
 
     // For |x| < 2^11.
     internal static Dint64 Cosh(in Dint64 x) => Add(Exp(x), Exp(x.Negate())).Scale(-1);
 
-    // m / (m + 2) with m = e^(2x) - 1, for 0 < x < 2^10.
+    // m / (m + 2) with m = e^(2|x|) - 1 and the sign of x, for 0 < |x| < 2^10.
     internal static Dint64 Tanh(in Dint64 x)
     {
-        var m = ExpM1(x.Scale(1));
-        return Divide(m, Add(m, One.Scale(1)));
+        var m = ExpM1(x.Scale(1) with { Sign = 0 });
+        return Divide(m, Add(m, One.Scale(1))) with { Sign = x.Sign };
     }
 
-    // asinh, acosh, atanh: each for the magnitude of the argument.
+    // asinh, acosh, atanh.
 
-    // log1p(x + x^2 / (1 + sqrt(1 + x^2))), for x > 0; the exponent of x^2 is a long and can't overflow.
+    // log1p(a + a^2 / (1 + sqrt(1 + a^2))) with a = |x| and the sign of x, for x other than zero; the exponent of a^2
+    // is a long and can't overflow.
     internal static Dint64 Asinh(in Dint64 x)
     {
         var square = Multiply(x, x);
-        return Log1P(Add(x, Divide(square, Add(One, Sqrt(Add(One, square))))));
+        var rest = Divide(square, Add(One, Sqrt(Add(One, square))));
+        return Log1P(Add(x with { Sign = 0 }, rest)) with { Sign = x.Sign };
     }
 
     // log1p(t + sqrt(t (t + 2))) with t = x - 1, for x > 1; t is exact below 2^127 and within 2^-127 above.
@@ -388,8 +398,12 @@ internal static class SecondPass
         return Log1P(Add(t, Sqrt(Multiply(t, Add(t, One.Scale(1))))));
     }
 
-    // log1p(2 x / (1 - x)) / 2, for 0 < x < 1.
-    internal static Dint64 Atanh(in Dint64 x) => Log1P(Divide(x.Scale(1), Subtract(One, x))).Scale(-1);
+    // log1p(2 a / (1 - a)) / 2 with a = |x| and the sign of x, for 0 < |x| < 1.
+    internal static Dint64 Atanh(in Dint64 x)
+    {
+        var a = x with { Sign = 0 };
+        return Log1P(Divide(a.Scale(1), Subtract(One, a))).Scale(-1) with { Sign = x.Sign };
+    }
 
     // asin, acos, atan, atan2.
 

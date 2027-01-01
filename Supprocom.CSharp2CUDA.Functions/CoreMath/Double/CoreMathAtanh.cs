@@ -109,7 +109,5 @@ internal static partial class CoreMathAtanh
     }
 
     private static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.Atanh(Dint64.FromDouble(Math.Abs(x))), out var result)
-            ? Math.CopySign(result, x)
-            : ThirdPass.Of(Float128Transcendental.Atanh, x);
+        SecondPass.Decide(SecondPass.Atanh(Dint64.FromDouble(x)), Float128Transcendental.Atanh, x);
 }

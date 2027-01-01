@@ -118,7 +118,5 @@ internal static partial class CoreMathSin
     }
 
     internal static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.SinCosOfRadians(x).Sine, out var result)
-            ? result
-            : ThirdPass.Of(Float128Transcendental.Sin, x);
+        SecondPass.Decide(SecondPass.SinCosOfRadians(x).Sine, Float128Transcendental.Sin, x);
 }

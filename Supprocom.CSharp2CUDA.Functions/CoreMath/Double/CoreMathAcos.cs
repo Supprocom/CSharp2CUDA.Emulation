@@ -106,7 +106,5 @@ internal static partial class CoreMathAcos
     }
 
     private static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.Acos(Dint64.FromDouble(x)), out var result)
-            ? result
-            : ThirdPass.Of(Float128Transcendental.Acos, x);
+        SecondPass.Decide(SecondPass.Acos(Dint64.FromDouble(x)), Float128Transcendental.Acos, x);
 }

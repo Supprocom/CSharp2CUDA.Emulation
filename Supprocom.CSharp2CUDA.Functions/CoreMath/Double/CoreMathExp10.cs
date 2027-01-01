@@ -105,7 +105,7 @@ internal static partial class CoreMathExp10
     }
 
     private static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.Exp(Dint64.Multiply(Dint64.FromDouble(x), SecondPass.Ln10)), out var result)
-            ? result
-            : ThirdPass.Of(Float128Transcendental.Exp10, x);
+        SecondPass.Decide(
+            SecondPass.Exp(Dint64.Multiply(Dint64.FromDouble(x), SecondPass.Ln10)),
+            Float128Transcendental.Exp10, x);
 }

@@ -154,7 +154,5 @@ internal static partial class CoreMathSinPi
     }
 
     private static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.SinCosOfHalfTurns(x).Sine, out var result)
-            ? result
-            : ThirdPass.Of(Float128Transcendental.SinPi, x);
+        SecondPass.Decide(SecondPass.SinCosOfHalfTurns(x).Sine, Float128Transcendental.SinPi, x);
 }

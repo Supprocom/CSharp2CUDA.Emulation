@@ -146,7 +146,5 @@ internal static partial class CoreMathAsinh
     }
 
     private static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.Asinh(Dint64.FromDouble(Math.Abs(x))), out var result)
-            ? Math.CopySign(result, x)
-            : ThirdPass.Of(Float128Transcendental.Asinh, x);
+        SecondPass.Decide(SecondPass.Asinh(Dint64.FromDouble(x)), Float128Transcendental.Asinh, x);
 }

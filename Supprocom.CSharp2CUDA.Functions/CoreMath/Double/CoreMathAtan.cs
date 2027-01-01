@@ -118,7 +118,5 @@ internal static partial class CoreMathAtan
     }
 
     private static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.Atan(Dint64.FromDouble(x)), out var result)
-            ? result
-            : ThirdPass.Of(Float128Transcendental.Atan, x);
+        SecondPass.Decide(SecondPass.Atan(Dint64.FromDouble(x)), Float128Transcendental.Atan, x);
 }

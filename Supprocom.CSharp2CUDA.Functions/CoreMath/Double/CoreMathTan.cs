@@ -305,7 +305,5 @@ internal static partial class CoreMathTan
     }
 
     private static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.Tan(x), out var result)
-            ? result
-            : ThirdPass.Of(Float128Transcendental.Tan, x);
+        SecondPass.Decide(SecondPass.Tan(x), Float128Transcendental.Tan, x);
 }

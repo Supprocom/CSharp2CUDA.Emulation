@@ -152,7 +152,5 @@ internal static partial class CoreMathTanh
     }
 
     private static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.Tanh(Dint64.FromDouble(Math.Abs(x))), out var result)
-            ? Math.CopySign(result, x)
-            : ThirdPass.Of(Float128Transcendental.Tanh, x);
+        SecondPass.Decide(SecondPass.Tanh(Dint64.FromDouble(x)), Float128Transcendental.Tanh, x);
 }

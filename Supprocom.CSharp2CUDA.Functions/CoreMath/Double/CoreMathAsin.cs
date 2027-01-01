@@ -92,7 +92,5 @@ internal static partial class CoreMathAsin
     }
 
     private static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.Asin(Dint64.FromDouble(x)), out var result)
-            ? result
-            : ThirdPass.Of(Float128Transcendental.Asin, x);
+        SecondPass.Decide(SecondPass.Asin(Dint64.FromDouble(x)), Float128Transcendental.Asin, x);
 }

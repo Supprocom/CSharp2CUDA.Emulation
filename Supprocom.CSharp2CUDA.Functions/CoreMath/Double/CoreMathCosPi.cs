@@ -128,7 +128,5 @@ internal static partial class CoreMathCosPi
     }
 
     private static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.SinCosOfHalfTurns(x).Cosine, out var result)
-            ? result
-            : ThirdPass.Of(Float128Transcendental.CosPi, x);
+        SecondPass.Decide(SecondPass.SinCosOfHalfTurns(x).Cosine, Float128Transcendental.CosPi, x);
 }

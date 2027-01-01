@@ -85,7 +85,5 @@ internal static partial class CoreMathLog2
     }
 
     private static double Undecided(double x) =>
-        SecondPass.TryRound(SecondPass.Log2(Dint64.FromDouble(x)), out var result)
-            ? result
-            : ThirdPass.Of(Float128Transcendental.Log2, x);
+        SecondPass.Decide(SecondPass.Log2(Dint64.FromDouble(x)), Float128Transcendental.Log2, x);
 }

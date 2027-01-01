@@ -79,15 +79,6 @@ internal static class DoubleDouble
         return product;
     }
 
-    // (xh + xl) + (ch + cl) for operands in either order of size.
-    internal static double Add(double xh, double xl, double ch, double cl, out double low)
-    {
-        var s = xh + ch;
-        var d = s - xh;
-        low = ((ch - d) + (xh + (d - s))) + (xl + cl);
-        return s;
-    }
-
     // (xh + xl) * (ch + cl) without the product xl * cl, renormalized.
     internal static double MultiplyNormalized(double xh, double xl, double ch, double cl, out double low)
     {
@@ -97,26 +88,6 @@ internal static class DoubleDouble
         var ahhl = Math.FusedMultiplyAdd(ch, xh, -ahhh);
         ahhl += alhh + ahlh;
         return FastTwoSum(ahhh, ahhl, out low);
-    }
-
-    // Horner's rule in x = xh + xl; coefficients holds (high, low) pairs from degree 0 up, and low
-    // comes in as a correction added to the leading coefficient.
-    internal static double Polynomial(double xh, double xl, ReadOnlySpan<double> coefficients, ref double low)
-    {
-        var i = coefficients.Length - Pair;
-        var ch = coefficients[i] + low;
-        var cl = ((coefficients[i] - ch) + low) + coefficients[i + 1];
-        for (i -= Pair; i >= 0; i -= Pair)
-        {
-            ch = MultiplyNormalized(xh, xl, ch, cl, out cl);
-            var th = ch + coefficients[i];
-            var tl = (coefficients[i] - th) + ch;
-            ch = th;
-            cl += tl + coefficients[i + 1];
-        }
-
-        low = cl;
-        return ch;
     }
 
     // a + b for operands in either order of size.
