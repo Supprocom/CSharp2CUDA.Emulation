@@ -447,6 +447,12 @@ public sealed class ThreadTests
         {
             ref var flag = ref shared<int>("flag");
             ref var data = ref shared<int>("data");
+            if (threadIdx.x == 0)
+            {
+                flag = 0;
+            }
+
+            __syncthreads();
             if (threadIdx.x == 63)
             {
                 data = 42;

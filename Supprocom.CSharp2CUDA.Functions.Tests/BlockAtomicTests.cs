@@ -15,6 +15,8 @@ public sealed class BlockAtomicTests
         launch(4, 256, () =>
         {
             var hist = sharedArray<int>("hist", 256);
+            hist[(int)threadIdx.x] = 0;
+            __syncthreads();
             var first = (int)(blockIdx.x * 4096);
             for (var i = (int)threadIdx.x; i < 4096; i += (int)blockDim.x)
             {
