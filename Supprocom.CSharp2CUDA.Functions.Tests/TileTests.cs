@@ -256,6 +256,81 @@ public sealed class TileTests
     }
 
     [Fact]
+    public void RestrictedElementTypesRefuseArithmetic()
+    {
+        AssertRefusesArithmetic(new Tf32(1.0f));
+        AssertRefusesArithmetic(new Fp8E4M3(1.0f));
+        AssertRefusesArithmetic(new Fp8E5M2(1.0f));
+        AssertRefusesArithmetic(new Fp8UE5M3(1.0f));
+        AssertRefusesArithmetic(new Fp8E8M0(1.0f));
+        AssertRefusesArithmetic(new Fp6E2M3(1.0f));
+        AssertRefusesArithmetic(new Fp6E3M2(1.0f));
+        AssertRefusesArithmetic(new Fp4E2M1(1.0f));
+
+        // An infinity test needs a floating-point type, powi a basic one.
+        var integers = ct.ones<int, shape<_1>>();
+        Assert.Throws<NotSupportedException>(() => ct.isinf(integers));
+        Assert.Throws<NotSupportedException>(() => ct.isnan(integers));
+        Assert.Throws<NotSupportedException>(() => ct.powi(integers, integers));
+    }
+
+    [Fact]
+    public void FloorAndCeilingDivisionTakeIntegersOnly()
+    {
+        AssertRefusesIntegerDivision(7.0);
+        AssertRefusesIntegerDivision(7.0f);
+        AssertRefusesIntegerDivision((Half)7.0f);
+        AssertRefusesIntegerDivision(BFloat16.FromSingle(7.0f));
+
+        // The remainder takes both.
+        Assert.Equal(1.5f, ct.remainder(ct.full<float, shape<_1>>(7.5f), ct.full<float, shape<_1>>(2.0f))[0]);
+    }
+
+    [Theory]
+    [InlineData(rounding_mode.round_ties_to_even, 1.0f)]
+    [InlineData(rounding_mode.round_toward_zero, 1.0f)]
+    [InlineData(rounding_mode.round_toward_negative, 1.0f)]
+    [InlineData(rounding_mode.round_toward_positive, 1.0000001f)]
+    public void ScansRoundWithEachArithmeticMode(rounding_mode mode, float expected)
+    {
+        const subnormals_rounding_mode keep = subnormals_rounding_mode.preserve_subnormals;
+        var terms = new tile<float, shape<_2>>([1.0f, MathF.ScaleB(1.0f, -30)]);
+        Assert.Equal([1.0f, expected], ToArray(ct.partial_sum(terms, 0, mode, keep)));
+
+        // (1 + 2^-23) * (1 - 2^-24) lies just below the middle between 1 and 1 + 2^-23.
+        var factors = new tile<float, shape<_2>>([MathF.BitIncrement(1.0f), MathF.BitDecrement(1.0f)]);
+        Assert.Equal([MathF.BitIncrement(1.0f), expected], ToArray(ct.partial_prod(factors, 0, mode, keep)));
+    }
+
+    [Fact]
+    public void ScansRefuseModesThatTheReferenceExcludes()
+    {
+        const rounding_mode even = rounding_mode.round_ties_to_even;
+        const subnormals_rounding_mode keep = subnormals_rounding_mode.preserve_subnormals;
+        const subnormals_rounding_mode flush = subnormals_rounding_mode.round_subnormals_to_zero;
+        foreach (var mode in new[] { rounding_mode.round_ties_to_away, rounding_mode.round_approximate, rounding_mode.round_full })
+        {
+            AssertScansThrow<float, ArgumentException>(mode, keep);
+        }
+
+        AssertScansThrow<double, ArgumentException>(even, flush);
+        AssertScansThrow<Half, ArgumentException>(even, flush);
+        AssertScansThrow<BFloat16, ArgumentException>(even, flush);
+        AssertScansThrow<int, NotSupportedException>(even, keep);
+    }
+
+    [Fact]
+    public void IotaTakesIntegersThatHoldTheLastIndex()
+    {
+        Assert.Equal(127, ct.iota<sbyte, shape<_128>>()[127]);
+        Assert.Equal(255, ct.iota<byte, shape<_256>>()[255]);
+        Assert.Throws<OverflowException>(() => ct.iota<sbyte, shape<_256>>());
+        Assert.Throws<OverflowException>(() => ct.iota<byte, shape<_512>>());
+        Assert.Throws<NotSupportedException>(() => ct.iota<float, shape<_4>>());
+        Assert.Throws<NotSupportedException>(() => ct.iota<Fp8E4M3, shape<_4>>());
+    }
+
+    [Fact]
     public void ScansArgExtremaAndBitwiseReductions()
     {
         var a = new tile<int, shape<_2, _4>>([1, 2, 3, 4, 2, 0, 2, 1]);
@@ -407,6 +482,66 @@ public sealed class TileTests
         Assert.Throws<ArgumentException>(() => ct.element_cast<Fp8E4M3, float, shape<_2>>(large, rounding_mode.round_toward_zero));
         Assert.Throws<ArgumentException>(() => ct.element_cast<Half, float, shape<_2>>(large, rounding_mode.round_toward_negative));
         Assert.Throws<ArgumentException>(() => ct.element_cast<Half, float, shape<_2>>(large, saturation_mode.saturate_finite));
+    }
+
+    private static void AssertRefusesArithmetic<T>(T one)
+        where T : struct
+    {
+        var x = ct.full<T, shape<_1>>(one);
+        var y = ct.full<T, shape<_1>>(one);
+        Action[] calls =
+        [
+            () => ct.add(x, y),
+            () => ct.sub(x, y),
+            () => ct.mul(x, y),
+            () => ct.div(x, y),
+            () => ct.remainder(x, y),
+            () => ct.min(x, y),
+            () => ct.max(x, y),
+            () => ct.exp(x),
+            () => ct.pow(x, y),
+            () => ct.powi(x, ct.ones<int, shape<_1>>()),
+            () => ct.sum<T, shape<_1>, shape<_1>>(x, 0),
+            () => ct.partial_sum(x, 0),
+            () => ct.partial_prod(x, 0),
+            () => ct.max_element<T, shape<_1>, shape<_1>>(x, 0),
+            () => ct.min_element<T, shape<_1>, shape<_1>>(x, 0),
+            () => _ = -x,
+            () => _ = x == y,
+            () => _ = x != y,
+            () => _ = x < y,
+            () => _ = x <= y,
+            () => _ = x > y,
+            () => _ = x >= y,
+        ];
+        foreach (var call in calls)
+        {
+            Assert.Throws<NotSupportedException>(call);
+        }
+
+        // What the reference allows for these types still works.
+        Assert.False(ct.isnan(x)[0]);
+        Assert.False(ct.isinf(x)[0]);
+        Assert.Equal(one, ct.select(ct.full<bool, shape<_1>>(true), x, x)[0]);
+        Assert.Equal(one, ct.ones<T, shape<_1>>()[0]);
+        Assert.Equal(1.0f, ct.element_cast<float, T, shape<_1>>(x)[0]);
+    }
+
+    private static void AssertRefusesIntegerDivision<T>(T seven)
+        where T : struct
+    {
+        var x = ct.full<T, shape<_1>>(seven);
+        Assert.Throws<NotSupportedException>(() => ct.floordiv(x, x));
+        Assert.Throws<NotSupportedException>(() => ct.ceildiv(x, x));
+    }
+
+    private static void AssertScansThrow<T, TException>(rounding_mode rounding, subnormals_rounding_mode subnormals)
+        where T : struct
+        where TException : Exception
+    {
+        var x = ct.ones<T, shape<_2>>();
+        Assert.Throws<TException>(() => ct.partial_sum(x, 0, rounding, subnormals));
+        Assert.Throws<TException>(() => ct.partial_prod(x, 0, rounding, subnormals));
     }
 
     private static TDst Cast<TDst, TSrc>(TSrc value)

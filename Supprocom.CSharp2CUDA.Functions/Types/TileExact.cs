@@ -43,16 +43,12 @@ internal struct TileExact
         BFloat16NanBits = 0x7FC0,
         BFloat16PosInfBits = 0x7F80,
         BFloat16NegInfBits = 0xFF80,
-        HalfSignBits = 0x8000,
-        BFloat16MagMask = 0x7FFF,
-        BFloat16MinNormal = 0x0080;
+        HalfSignBits = 0x8000;
 
     // UGG override: UGG7001
     // Why: these are the fixed IEEE 754 binary32 and TF32 sign, magnitude, and normal-threshold bit patterns.
     private const uint
-        FloatSignBits = 0x80000000U,
-        FloatMagMask = 0x7FFFFFFFU,
-        Tf32MinNormal = 0x00800000U;
+        FloatSignBits = 0x80000000U;
 
     private BigInteger _sum;
     private int _exponent;
@@ -384,51 +380,11 @@ internal struct TileExact
         AddScaledBig(negative, mag, sa.Exponent + ssa.Exponent + sb.Exponent + ssb.Exponent);
     }
 
-    internal static T FlushSubnormal<T>(T value, subnormals_rounding_mode subnormals)
-    {
-        if (subnormals != subnormals_rounding_mode.round_subnormals_to_zero)
-        {
-            return value;
-        }
-
-        if (typeof(T) == typeof(double) && value is double d)
-        {
-            var r = double.IsSubnormal(d) ? (double.IsNegative(d) ? -0.0 : 0.0) : d;
-            return Unsafe.BitCast<double, T>(r);
-        }
-
-        if (typeof(T) == typeof(float) && value is float f)
-        {
-            var r = float.IsSubnormal(f) ? (float.IsNegative(f) ? -0.0f : 0.0f) : f;
-            return Unsafe.BitCast<float, T>(r);
-        }
-
-        if (typeof(T) == typeof(Half) && value is Half h)
-        {
-            var r = Half.IsSubnormal(h) ? (Half.IsNegative(h) ? Half.NegativeZero : Half.Zero) : h;
-            return Unsafe.BitCast<Half, T>(r);
-        }
-
-        if (typeof(T) == typeof(BFloat16) && value is BFloat16 bf)
-        {
-            var mag = bf.Bits & BFloat16MagMask;
-            if (mag != 0 && mag < BFloat16MinNormal)
-            {
-                return Unsafe.BitCast<BFloat16, T>(new BFloat16((ushort)(bf.Bits & HalfSignBits)));
-            }
-        }
-
-        if (typeof(T) == typeof(Tf32) && value is Tf32 tf)
-        {
-            var mag = tf._bits & FloatMagMask;
-            if (mag != 0 && mag < Tf32MinNormal)
-            {
-                return Unsafe.BitCast<Tf32, T>(Unsafe.BitCast<uint, Tf32>(tf._bits & FloatSignBits));
-            }
-        }
-
-        return value;
-    }
+    // A subnormal number becomes the zero of its sign. Only float has this mode.
+    internal static T FlushSubnormal<T>(T value, subnormals_rounding_mode subnormals) =>
+        subnormals == subnormals_rounding_mode.round_subnormals_to_zero && value is float f && float.IsSubnormal(f)
+            ? Unsafe.BitCast<float, T>(MathF.CopySign(0.0f, f))
+            : value;
 
     private void AddScaled(bool negative, UInt128 magnitude, int exp) =>
         AddScaledBig(negative, (BigInteger)magnitude, exp);

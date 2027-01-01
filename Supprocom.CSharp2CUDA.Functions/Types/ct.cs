@@ -115,7 +115,7 @@ public static partial class ct
 
     /// <summary>Creates a tile containing <c>0, 1, 2, ...</c> in row-major order.</summary>
     /// <remarks>
-    /// <para>Result: exact.</para>
+    /// <para>Result: exact. Integers only, and the last index has to fit the type: otherwise <see cref="OverflowException"/>.</para>
     /// <para>Source: CUDA Programming Guide, "Writing Tile Kernels"; CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::iota</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::iota")]

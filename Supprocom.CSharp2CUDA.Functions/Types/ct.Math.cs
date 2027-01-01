@@ -185,7 +185,7 @@ public static partial class ct
 
     /// <summary>Raises <paramref name="x"/> to the integer power <paramref name="exponent"/> element-wise using binary exponentiation.</summary>
     /// <remarks>
-    /// <para>Result: binary exponentiation using wrapping multiplication for integers and type arithmetic for floating-point.</para>
+    /// <para>Result: binary exponentiation in the arithmetic of the element type, a basic floating-point type.</para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::powi</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::powi")]

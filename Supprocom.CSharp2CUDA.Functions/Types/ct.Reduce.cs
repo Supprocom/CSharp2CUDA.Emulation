@@ -17,6 +17,7 @@ public static partial class ct
         where S : struct, IShape
         where SR : struct, IShape
     {
+        TileArithmetic.RequireArithmetic<T>("sum");
         var (srcDims, outDims, srcStrides, outCount) = PrepareReduction<S, SR>(axis);
         var result = new T[outCount];
         var coords = new int[srcDims.Length];
@@ -41,13 +42,17 @@ public static partial class ct
     public static tile<T, S> partial_sum<T, S>(in tile<T, S> x, int axis)
         where T : struct
         where S : struct, IShape =>
-        partial_sum(x, axis, rounding_mode.round_ties_to_even, subnormals_rounding_mode.preserve_subnormals);
+        Scan(x, axis, product: false, rounding_mode.round_ties_to_even, subnormals_rounding_mode.preserve_subnormals);
 
     /// <summary>Computes the inclusive prefix sum along <paramref name="axis"/> with explicit rounding and subnormal modes.</summary>
     /// <remarks>
     /// <para>
-    /// Result: each addition rounds with <paramref name="rounding"/> (integers wrap), in the order of the elements. CUDA
-    /// leaves the grouping and the order of the additions unspecified, so a floating-point result may differ on a device.
+    /// Result: each addition rounds with <paramref name="rounding"/>, in the order of the elements. CUDA leaves the grouping
+    /// and the order of the additions unspecified, so the result may differ on a device.
+    /// </para>
+    /// <para>
+    /// For <c>double</c>, <c>float</c>, <c>Half</c> and <c>BFloat16</c>, to even, toward zero, toward negative or toward
+    /// positive. Only <c>float</c> can round its subnormals to zero. Anything else throws, as it doesn't compile in CUDA.
     /// </para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::partial_sum</c>.</para>
     /// </remarks>
@@ -60,38 +65,34 @@ public static partial class ct
         where T : struct
         where S : struct, IShape
     {
-        var dims = TileShape.Dims<S>();
-        TileShape.ValidateAxis(axis, dims.Length);
-        var strides = TileShape.Strides(dims);
-        var result = new T[TileShape.Count<S>()];
-        var laneDims = (int[])dims.Clone();
-        laneDims[axis] = 1;
-        var laneCount = result.Length / dims[axis];
-        var coords = new int[dims.Length];
-        var isFloat = TileArithmetic.IsFloatType<T>();
-        for (var lane = 0; lane < laneCount; lane++)
-        {
-            TileShape.Unravel(lane, laneDims, coords);
-            ScanSumLane(x, result, coords, dims[axis], axis, strides, isFloat, rounding, subnormals);
-        }
-
-        return new tile<T, S>(result);
+        TileArithmetic.ValidateModes<T>(rounding, subnormals);
+        return Scan(x, axis, product: false, rounding, subnormals);
     }
 
     /// <summary>Computes the inclusive prefix product along <paramref name="axis"/>.</summary>
     /// <remarks>
-    /// <para>Result: exact for integers (wrapping); sequential rounding for floating-point.</para>
+    /// <para>
+    /// Result: each multiplication rounds ties to even (integers wrap), in the order of the elements. CUDA leaves the grouping
+    /// and the order of the multiplications unspecified, so a floating-point result on a device may be another valid one.
+    /// </para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::partial_prod</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::partial_prod")]
     public static tile<T, S> partial_prod<T, S>(in tile<T, S> x, int axis)
         where T : struct
         where S : struct, IShape =>
-        partial_prod(x, axis, rounding_mode.round_ties_to_even, subnormals_rounding_mode.preserve_subnormals);
+        Scan(x, axis, product: true, rounding_mode.round_ties_to_even, subnormals_rounding_mode.preserve_subnormals);
 
     /// <summary>Computes the inclusive prefix product along <paramref name="axis"/> with explicit rounding and subnormal modes.</summary>
     /// <remarks>
-    /// <para>Result: exact for integers (wrapping); floating-point prefix products flush subnormals when requested.</para>
+    /// <para>
+    /// Result: each multiplication rounds with <paramref name="rounding"/>, in the order of the elements. CUDA leaves the
+    /// grouping and the order of the multiplications unspecified, so the result may differ on a device.
+    /// </para>
+    /// <para>
+    /// For <c>double</c>, <c>float</c>, <c>Half</c> and <c>BFloat16</c>, to even, toward zero, toward negative or toward
+    /// positive. Only <c>float</c> can round its subnormals to zero. Anything else throws, as it doesn't compile in CUDA.
+    /// </para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::partial_prod</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::partial_prod")]
@@ -103,22 +104,8 @@ public static partial class ct
         where T : struct
         where S : struct, IShape
     {
-        var dims = TileShape.Dims<S>();
-        TileShape.ValidateAxis(axis, dims.Length);
-        var strides = TileShape.Strides(dims);
-        var result = new T[TileShape.Count<S>()];
-        var laneDims = (int[])dims.Clone();
-        laneDims[axis] = 1;
-        var laneCount = result.Length / dims[axis];
-        var coords = new int[dims.Length];
-        var isFloat = TileArithmetic.IsFloatType<T>();
-        for (var lane = 0; lane < laneCount; lane++)
-        {
-            TileShape.Unravel(lane, laneDims, coords);
-            ScanProdLane(x, result, coords, dims[axis], axis, strides, isFloat, rounding, subnormals);
-        }
-
-        return new tile<T, S>(result);
+        TileArithmetic.ValidateModes<T>(rounding, subnormals);
+        return Scan(x, axis, product: true, rounding, subnormals);
     }
 
     /// <summary>Returns the index of the maximum element along <paramref name="axis"/> (first index wins ties), keeping that axis with extent 1.</summary>
@@ -208,6 +195,41 @@ public static partial class ct
         return sum;
     }
 
+    private static tile<T, S> Scan<T, S>(
+        in tile<T, S> x,
+        int axis,
+        bool product,
+        rounding_mode rounding,
+        subnormals_rounding_mode subnormals)
+        where T : struct
+        where S : struct, IShape
+    {
+        TileArithmetic.RequireArithmetic<T>(product ? "partial_prod" : "partial_sum");
+        var dims = TileShape.Dims<S>();
+        TileShape.ValidateAxis(axis, dims.Length);
+        var strides = TileShape.Strides(dims);
+        var result = new T[TileShape.Count<S>()];
+        var laneDims = (int[])dims.Clone();
+        laneDims[axis] = 1;
+        var laneCount = result.Length / dims[axis];
+        var coords = new int[dims.Length];
+        var isFloat = TileCast.IsBasicFloat<T>();
+        for (var lane = 0; lane < laneCount; lane++)
+        {
+            TileShape.Unravel(lane, laneDims, coords);
+            if (product)
+            {
+                ScanProdLane(x, result, coords, dims[axis], axis, strides, isFloat, rounding, subnormals);
+            }
+            else
+            {
+                ScanSumLane(x, result, coords, dims[axis], axis, strides, isFloat, rounding, subnormals);
+            }
+        }
+
+        return new tile<T, S>(result);
+    }
+
     private static void ScanSumLane<T, S>(
         in tile<T, S> x,
         T[] result,
@@ -289,6 +311,7 @@ public static partial class ct
         where S : struct, IShape
         where SR : struct, IShape
     {
+        TileArithmetic.RequireArithmetic<T>(findMax ? "max_element" : "min_element");
         var (srcDims, outDims, srcStrides, outCount) = PrepareReduction<S, SR>(axis);
         var result = new int[outCount];
         var coords = new int[srcDims.Length];
@@ -317,7 +340,7 @@ public static partial class ct
 
     private static bool IsBetterExtreme<T>(T candidate, T best, bool findMax)
     {
-        if (TileArithmetic.IsFloatType<T>())
+        if (TileCast.IsBasicFloat<T>())
         {
             var dc = TileArithmetic.ToDouble(candidate);
             var db = TileArithmetic.ToDouble(best);
@@ -334,7 +357,7 @@ public static partial class ct
             return findMax ? dc > db : dc < db;
         }
 
-        var cmp = TileArithmetic.Compare(candidate, best);
+        var cmp = Comparer<T>.Default.Compare(candidate, best);
         return findMax ? cmp > 0 : cmp < 0;
     }
 

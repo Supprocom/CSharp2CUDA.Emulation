@@ -52,20 +52,15 @@ internal static class TileArithmetic
 
     internal static T FromIndex<T>(int index)
     {
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)index));
-        if (typeof(T) == typeof(byte)) return As<byte, T>(unchecked((byte)index));
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)index));
-        if (typeof(T) == typeof(ushort)) return As<ushort, T>(unchecked((ushort)index));
+        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(checked((sbyte)index));
+        if (typeof(T) == typeof(byte)) return As<byte, T>(checked((byte)index));
+        if (typeof(T) == typeof(short)) return As<short, T>(checked((short)index));
+        if (typeof(T) == typeof(ushort)) return As<ushort, T>(checked((ushort)index));
         if (typeof(T) == typeof(int)) return As<int, T>(index);
-        if (typeof(T) == typeof(uint)) return As<uint, T>(unchecked((uint)index));
+        if (typeof(T) == typeof(uint)) return As<uint, T>((uint)index);
         if (typeof(T) == typeof(long)) return As<long, T>(index);
-        if (typeof(T) == typeof(ulong)) return As<ulong, T>(unchecked((ulong)index));
-        if (typeof(T) == typeof(float)) return As<float, T>(index);
-        if (typeof(T) == typeof(double)) return As<double, T>(index);
-        if (typeof(T) == typeof(Half)) return As<Half, T>((Half)index);
-        if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(BFloat16.FromSingle(index));
-        if (typeof(T) == typeof(Tf32)) return As<Tf32, T>(new Tf32(index));
-        return FromDouble<T>(index);
+        if (typeof(T) == typeof(ulong)) return As<ulong, T>((ulong)index);
+        throw Unsupported<T>("iota");
     }
 
     internal static bool IsFloatType<T>() =>
@@ -126,6 +121,37 @@ internal static class TileArithmetic
         throw new NotSupportedException($"Type {typeof(T).Name} is not supported for floating-point tile operations.");
     }
 
+    // The reference's arithmetic_tile: integers and the basic floating-point types. The restricted floating-point types
+    // (Tf32 and the small floats) only convert, move and take part in mma.
+    internal static void RequireArithmetic<T>(string operation)
+    {
+        if (!TileCast.IsBasicFloat<T>() && !TileCast.IsIntegral<T>())
+        {
+            throw Unsupported<T>(operation);
+        }
+    }
+
+    // Sums and products with modes take the basic floating-point types, and only float can flush its subnormals.
+    internal static void ValidateModes<T>(rounding_mode rounding, subnormals_rounding_mode subnormals)
+    {
+        if (!TileCast.IsBasicFloat<T>())
+        {
+            throw Unsupported<T>("A rounding mode");
+        }
+
+        if (rounding is not (rounding_mode.round_ties_to_even or rounding_mode.round_toward_zero
+            or rounding_mode.round_toward_negative or rounding_mode.round_toward_positive))
+        {
+            throw new ArgumentException($"{rounding} is not supported in arithmetic operations.", nameof(rounding));
+        }
+
+        if (subnormals != subnormals_rounding_mode.preserve_subnormals
+            && (subnormals != subnormals_rounding_mode.round_subnormals_to_zero || typeof(T) != typeof(float)))
+        {
+            throw new ArgumentException($"{subnormals} is not supported for {typeof(T).Name}.", nameof(subnormals));
+        }
+    }
+
     internal static T Add<T>(T a, T b)
     {
         if (typeof(T) == typeof(int)) return As<int, T>(unchecked(As<T, int>(a) + As<T, int>(b)));
@@ -140,7 +166,7 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(double)) return As<double, T>(As<T, double>(a) + As<T, double>(b));
         if (typeof(T) == typeof(Half)) return As<Half, T>(As<T, Half>(a) + As<T, Half>(b));
         if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(As<T, BFloat16>(a) + As<T, BFloat16>(b));
-        return FromDouble<T>(ToDouble(a) + ToDouble(b));
+        throw Unsupported<T>("+");
     }
 
     internal static T Sub<T>(T a, T b)
@@ -157,7 +183,7 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(double)) return As<double, T>(As<T, double>(a) - As<T, double>(b));
         if (typeof(T) == typeof(Half)) return As<Half, T>(As<T, Half>(a) - As<T, Half>(b));
         if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(As<T, BFloat16>(a) - As<T, BFloat16>(b));
-        return FromDouble<T>(ToDouble(a) - ToDouble(b));
+        throw Unsupported<T>("-");
     }
 
     internal static T Mul<T>(T a, T b)
@@ -174,7 +200,7 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(double)) return As<double, T>(As<T, double>(a) * As<T, double>(b));
         if (typeof(T) == typeof(Half)) return As<Half, T>(As<T, Half>(a) * As<T, Half>(b));
         if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(As<T, BFloat16>(a) * As<T, BFloat16>(b));
-        return FromDouble<T>(ToDouble(a) * ToDouble(b));
+        throw Unsupported<T>("*");
     }
 
     internal static T Div<T>(T a, T b)
@@ -191,7 +217,7 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(double)) return As<double, T>(As<T, double>(a) / As<T, double>(b));
         if (typeof(T) == typeof(Half)) return As<Half, T>(As<T, Half>(a) / As<T, Half>(b));
         if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(As<T, BFloat16>(a) / As<T, BFloat16>(b));
-        return FromDouble<T>(ToDouble(a) / ToDouble(b));
+        throw Unsupported<T>("/");
     }
 
     internal static T FloorDiv<T>(T a, T b)
@@ -201,7 +227,7 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)FloorDiv64(As<T, short>(a), As<T, short>(b), short.MinValue)));
         if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)FloorDiv64(As<T, sbyte>(a), As<T, sbyte>(b), sbyte.MinValue)));
         if (typeof(T) == typeof(uint) || typeof(T) == typeof(ulong) || typeof(T) == typeof(ushort) || typeof(T) == typeof(byte)) return Div(a, b);
-        return FromDouble<T>(Math.Floor(ToDouble(a) / ToDouble(b)));
+        throw Unsupported<T>("floordiv");
     }
 
     internal static T CeilDiv<T>(T a, T b)
@@ -214,7 +240,7 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(ulong)) return As<ulong, T>(CeilDivU64(As<T, ulong>(a), As<T, ulong>(b)));
         if (typeof(T) == typeof(ushort)) return As<ushort, T>((ushort)CeilDivU64(As<T, ushort>(a), As<T, ushort>(b)));
         if (typeof(T) == typeof(byte)) return As<byte, T>((byte)CeilDivU64(As<T, byte>(a), As<T, byte>(b)));
-        return FromDouble<T>(Math.Ceiling(ToDouble(a) / ToDouble(b)));
+        throw Unsupported<T>("ceildiv");
     }
 
     internal static T Mod<T>(T a, T b)
@@ -227,7 +253,7 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(ushort)) return As<ushort, T>((ushort)(As<T, ushort>(a) % As<T, ushort>(b)));
         if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)ModSigned(As<T, sbyte>(a), As<T, sbyte>(b), sbyte.MinValue)));
         if (typeof(T) == typeof(byte)) return As<byte, T>((byte)(As<T, byte>(a) % As<T, byte>(b)));
-        return FromDouble<T>(ToDouble(a) % ToDouble(b));
+        return TileCast.IsBasicFloat<T>() ? FromDouble<T>(ToDouble(a) % ToDouble(b)) : throw Unsupported<T>("remainder");
     }
 
     internal static T MulHi<T>(T a, T b)
@@ -257,11 +283,16 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(double)) return As<double, T>(-As<T, double>(a));
         if (typeof(T) == typeof(Half)) return As<Half, T>(-As<T, Half>(a));
         if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(-As<T, BFloat16>(a));
-        return FromDouble<T>(-ToDouble(a));
+        throw Unsupported<T>("-");
     }
 
     internal static T PowI<T>(T value, int exponent)
     {
+        if (!TileCast.IsBasicFloat<T>())
+        {
+            throw Unsupported<T>("powi");
+        }
+
         var neg = exponent < 0;
         var e = neg ? unchecked((uint)-exponent) : (uint)exponent;
         var acc = One<T>();
@@ -291,7 +322,7 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(float)) return As<float, T>(singleOp(As<T, float>(x)));
         if (typeof(T) == typeof(Half)) return As<Half, T>((Half)singleOp((float)As<T, Half>(x)));
         if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(BFloat16.FromSingle(singleOp(As<T, BFloat16>(x).ToSingle())));
-        return FromDouble<T>(singleOp((float)ToDouble(x)));
+        throw Unsupported<T>("A mathematical function");
     }
 
     internal static T ApplyBinaryMath<T>(T x, T y, Func<float, float, float> singleOp, Func<double, double, double> doubleOp)
@@ -305,17 +336,7 @@ internal static class TileArithmetic
             return As<BFloat16, T>(BFloat16.FromSingle(r));
         }
 
-        return FromDouble<T>(singleOp((float)ToDouble(x), (float)ToDouble(y)));
-    }
-
-    internal static int Compare<T>(T a, T b)
-    {
-        if (typeof(T) == typeof(float)) return As<T, float>(a).CompareTo(As<T, float>(b));
-        if (typeof(T) == typeof(double)) return As<T, double>(a).CompareTo(As<T, double>(b));
-        if (typeof(T) == typeof(Half)) return As<T, Half>(a).CompareTo(As<T, Half>(b));
-        if (typeof(T) == typeof(BFloat16)) return As<T, BFloat16>(a).ToSingle().CompareTo(As<T, BFloat16>(b).ToSingle());
-        if (IsFloatType<T>()) return ToDouble(a).CompareTo(ToDouble(b));
-        return Comparer<T>.Default.Compare(a, b);
+        throw Unsupported<T>("A mathematical function");
     }
 
     internal static bool Equal<T>(T a, T b)
@@ -324,25 +345,24 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(double)) return As<T, double>(a) == As<T, double>(b);
         if (typeof(T) == typeof(Half)) return As<T, Half>(a) == As<T, Half>(b);
         if (typeof(T) == typeof(BFloat16)) return As<T, BFloat16>(a) == As<T, BFloat16>(b);
-        if (IsFloatType<T>()) return ToDouble(a) == ToDouble(b);
-        return EqualityComparer<T>.Default.Equals(a, b);
+        return IsFloatType<T>() ? throw Unsupported<T>("==") : EqualityComparer<T>.Default.Equals(a, b);
     }
 
     internal static bool LessThan<T>(T a, T b) =>
-        IsFloatType<T>() ? ToDouble(a) < ToDouble(b) : Comparer<T>.Default.Compare(a, b) < 0;
+        IsArithmeticFloat<T>("<") ? ToDouble(a) < ToDouble(b) : Comparer<T>.Default.Compare(a, b) < 0;
 
     internal static bool LessOrEqual<T>(T a, T b) =>
-        IsFloatType<T>() ? ToDouble(a) <= ToDouble(b) : Comparer<T>.Default.Compare(a, b) <= 0;
+        IsArithmeticFloat<T>("<=") ? ToDouble(a) <= ToDouble(b) : Comparer<T>.Default.Compare(a, b) <= 0;
 
     internal static bool GreaterThan<T>(T a, T b) =>
-        IsFloatType<T>() ? ToDouble(a) > ToDouble(b) : Comparer<T>.Default.Compare(a, b) > 0;
+        IsArithmeticFloat<T>(">") ? ToDouble(a) > ToDouble(b) : Comparer<T>.Default.Compare(a, b) > 0;
 
     internal static bool GreaterOrEqual<T>(T a, T b) =>
-        IsFloatType<T>() ? ToDouble(a) >= ToDouble(b) : Comparer<T>.Default.Compare(a, b) >= 0;
+        IsArithmeticFloat<T>(">=") ? ToDouble(a) >= ToDouble(b) : Comparer<T>.Default.Compare(a, b) >= 0;
 
     internal static T MinMax<T>(T a, T b, bool isMax, nan_propagation_mode nanMode)
     {
-        if (IsFloatType<T>())
+        if (IsArithmeticFloat<T>(isMax ? "max" : "min"))
         {
             var da = ToDouble(a);
             var db = ToDouble(b);
@@ -378,7 +398,7 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(double)) return double.IsInfinity(As<T, double>(value));
         if (typeof(T) == typeof(Half)) return Half.IsInfinity(As<T, Half>(value));
         if (typeof(T) == typeof(BFloat16)) return float.IsInfinity(As<T, BFloat16>(value).ToSingle());
-        return IsFloatType<T>() && double.IsInfinity(ToDouble(value));
+        return IsFloatType<T>() ? double.IsInfinity(ToDouble(value)) : throw Unsupported<T>("isinf");
     }
 
     internal static bool IsNan<T>(T value)
@@ -387,7 +407,7 @@ internal static class TileArithmetic
         if (typeof(T) == typeof(double)) return double.IsNaN(As<T, double>(value));
         if (typeof(T) == typeof(Half)) return Half.IsNaN(As<T, Half>(value));
         if (typeof(T) == typeof(BFloat16)) return float.IsNaN(As<T, BFloat16>(value).ToSingle());
-        return IsFloatType<T>() && double.IsNaN(ToDouble(value));
+        return IsFloatType<T>() ? double.IsNaN(ToDouble(value)) : throw Unsupported<T>("isnan");
     }
 
     internal static T BitOp<T>(T a, T b, BitOpKind kind)
@@ -465,6 +485,15 @@ internal static class TileArithmetic
     internal static float Atan2F(float y, float x) => CoreMathAtan2f.Atan2(y, x);
 
     internal static double Atan2D(double y, double x) => CoreMathAtan2.Atan2(y, x);
+
+    private static bool IsArithmeticFloat<T>(string operation)
+    {
+        RequireArithmetic<T>(operation);
+        return TileCast.IsBasicFloat<T>();
+    }
+
+    private static NotSupportedException Unsupported<T>(string operation) =>
+        new($"{operation} is not supported on tiles of {typeof(T).Name}.");
 
     private static TTo As<TFrom, TTo>(TFrom value) =>
         value is TTo result ? result : throw new UnreachableException($"Expected {typeof(TTo).Name}.");

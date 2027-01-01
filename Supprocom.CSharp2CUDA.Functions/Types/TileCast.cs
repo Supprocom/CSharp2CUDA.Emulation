@@ -116,13 +116,13 @@ internal static class TileCast
         return typeof(TDst) == typeof(Half) && belowHalf;
     }
 
-    private static bool IsBasicFloat<T>() =>
+    internal static bool IsBasicFloat<T>() =>
         typeof(T) == typeof(double)
         || typeof(T) == typeof(float)
         || typeof(T) == typeof(Half)
         || typeof(T) == typeof(BFloat16);
 
-    private static bool IsIntegral<T>() =>
+    internal static bool IsIntegral<T>() =>
         typeof(T) == typeof(bool)
         || typeof(T) == typeof(sbyte)
         || typeof(T) == typeof(byte)
