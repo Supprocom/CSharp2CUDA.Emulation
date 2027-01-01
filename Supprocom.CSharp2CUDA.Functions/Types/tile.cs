@@ -40,27 +40,27 @@ public readonly struct tile<T, TShape> : IEquatable<tile<T, TShape>>
 
     /// <summary>Adds two tiles of the same shape element-wise (integer arithmetic wraps).</summary>
     public static tile<T, TShape> operator +(tile<T, TShape> left, tile<T, TShape> right) =>
-        MapBinary(left, right, static (a, b) => TileArithmetic.Add(a, b));
+        MapBinary(left, right, static (a, b) => Numbers<T>.Of.Add(a, b));
 
     /// <summary>Adds a scalar to every element of a tile.</summary>
     public static tile<T, TShape> operator +(tile<T, TShape> left, T right) =>
-        MapScalarRight(left, right, static (a, b) => TileArithmetic.Add(a, b));
+        MapScalarRight(left, right, static (a, b) => Numbers<T>.Of.Add(a, b));
 
     /// <summary>Adds every element of a tile to a scalar.</summary>
     public static tile<T, TShape> operator +(T left, tile<T, TShape> right) =>
-        MapScalarLeft(left, right, static (a, b) => TileArithmetic.Add(a, b));
+        MapScalarLeft(left, right, static (a, b) => Numbers<T>.Of.Add(a, b));
 
     /// <summary>Subtracts two tiles of the same shape element-wise (integer arithmetic wraps).</summary>
     public static tile<T, TShape> operator -(tile<T, TShape> left, tile<T, TShape> right) =>
-        MapBinary(left, right, static (a, b) => TileArithmetic.Sub(a, b));
+        MapBinary(left, right, static (a, b) => Numbers<T>.Of.Sub(a, b));
 
     /// <summary>Subtracts a scalar from every element of a tile.</summary>
     public static tile<T, TShape> operator -(tile<T, TShape> left, T right) =>
-        MapScalarRight(left, right, static (a, b) => TileArithmetic.Sub(a, b));
+        MapScalarRight(left, right, static (a, b) => Numbers<T>.Of.Sub(a, b));
 
     /// <summary>Subtracts every element of a tile from a scalar.</summary>
     public static tile<T, TShape> operator -(T left, tile<T, TShape> right) =>
-        MapScalarLeft(left, right, static (a, b) => TileArithmetic.Sub(a, b));
+        MapScalarLeft(left, right, static (a, b) => Numbers<T>.Of.Sub(a, b));
 
     /// <summary>Negates every element (integers wrap, so an unsigned <c>a</c> gives <c>2^n - a</c>).</summary>
     public static tile<T, TShape> operator -(tile<T, TShape> value)
@@ -69,7 +69,7 @@ public readonly struct tile<T, TShape> : IEquatable<tile<T, TShape>>
         var result = new T[count];
         for (var i = 0; i < count; i++)
         {
-            result[i] = TileArithmetic.Negate(value[i]);
+            result[i] = Numbers<T>.Of.Negate(value[i]);
         }
 
         return new tile<T, TShape>(result);
@@ -77,99 +77,99 @@ public readonly struct tile<T, TShape> : IEquatable<tile<T, TShape>>
 
     /// <summary>Multiplies two tiles of the same shape element-wise (integer arithmetic wraps).</summary>
     public static tile<T, TShape> operator *(tile<T, TShape> left, tile<T, TShape> right) =>
-        MapBinary(left, right, static (a, b) => TileArithmetic.Mul(a, b));
+        MapBinary(left, right, static (a, b) => Numbers<T>.Of.Mul(a, b));
 
     /// <summary>Multiplies every element of a tile by a scalar.</summary>
     public static tile<T, TShape> operator *(tile<T, TShape> left, T right) =>
-        MapScalarRight(left, right, static (a, b) => TileArithmetic.Mul(a, b));
+        MapScalarRight(left, right, static (a, b) => Numbers<T>.Of.Mul(a, b));
 
     /// <summary>Multiplies a scalar by every element of a tile.</summary>
     public static tile<T, TShape> operator *(T left, tile<T, TShape> right) =>
-        MapScalarLeft(left, right, static (a, b) => TileArithmetic.Mul(a, b));
+        MapScalarLeft(left, right, static (a, b) => Numbers<T>.Of.Mul(a, b));
 
     /// <summary>Divides two tiles of the same shape element-wise (integer division truncates toward zero; zero throws <see cref="DivideByZeroException"/>).</summary>
     public static tile<T, TShape> operator /(tile<T, TShape> left, tile<T, TShape> right) =>
-        MapBinary(left, right, static (a, b) => TileArithmetic.Div(a, b));
+        MapBinary(left, right, static (a, b) => Numbers<T>.Of.Div(a, b));
 
     /// <summary>Divides every element of a tile by a scalar.</summary>
     public static tile<T, TShape> operator /(tile<T, TShape> left, T right) =>
-        MapScalarRight(left, right, static (a, b) => TileArithmetic.Div(a, b));
+        MapScalarRight(left, right, static (a, b) => Numbers<T>.Of.Div(a, b));
 
     /// <summary>Divides a scalar by every element of a tile.</summary>
     public static tile<T, TShape> operator /(T left, tile<T, TShape> right) =>
-        MapScalarLeft(left, right, static (a, b) => TileArithmetic.Div(a, b));
+        MapScalarLeft(left, right, static (a, b) => Numbers<T>.Of.Div(a, b));
 
     /// <summary>Compares two tiles element-wise for less-than.</summary>
     public static tile<bool, TShape> operator <(tile<T, TShape> left, tile<T, TShape> right) =>
-        CompareBinary(left, right, static (a, b) => TileArithmetic.LessThan(a, b));
+        CompareBinary(left, right, static (a, b) => Numbers<T>.Of.Less(a, b));
 
     /// <summary>Compares each tile element against a scalar for less-than.</summary>
     public static tile<bool, TShape> operator <(tile<T, TShape> left, T right) =>
-        CompareScalarRight(left, right, static (a, b) => TileArithmetic.LessThan(a, b));
+        CompareScalarRight(left, right, static (a, b) => Numbers<T>.Of.Less(a, b));
 
     /// <summary>Compares a scalar against each tile element for less-than.</summary>
     public static tile<bool, TShape> operator <(T left, tile<T, TShape> right) =>
-        CompareScalarLeft(left, right, static (a, b) => TileArithmetic.LessThan(a, b));
+        CompareScalarLeft(left, right, static (a, b) => Numbers<T>.Of.Less(a, b));
 
     /// <summary>Compares two tiles element-wise for less-than-or-equal.</summary>
     public static tile<bool, TShape> operator <=(tile<T, TShape> left, tile<T, TShape> right) =>
-        CompareBinary(left, right, static (a, b) => TileArithmetic.LessOrEqual(a, b));
+        CompareBinary(left, right, static (a, b) => Numbers<T>.Of.LessOrEqual(a, b));
 
     /// <summary>Compares each tile element against a scalar for less-than-or-equal.</summary>
     public static tile<bool, TShape> operator <=(tile<T, TShape> left, T right) =>
-        CompareScalarRight(left, right, static (a, b) => TileArithmetic.LessOrEqual(a, b));
+        CompareScalarRight(left, right, static (a, b) => Numbers<T>.Of.LessOrEqual(a, b));
 
     /// <summary>Compares a scalar against each tile element for less-than-or-equal.</summary>
     public static tile<bool, TShape> operator <=(T left, tile<T, TShape> right) =>
-        CompareScalarLeft(left, right, static (a, b) => TileArithmetic.LessOrEqual(a, b));
+        CompareScalarLeft(left, right, static (a, b) => Numbers<T>.Of.LessOrEqual(a, b));
 
     /// <summary>Compares two tiles element-wise for greater-than.</summary>
     public static tile<bool, TShape> operator >(tile<T, TShape> left, tile<T, TShape> right) =>
-        CompareBinary(left, right, static (a, b) => TileArithmetic.GreaterThan(a, b));
+        CompareBinary(left, right, static (a, b) => Numbers<T>.Of.Greater(a, b));
 
     /// <summary>Compares each tile element against a scalar for greater-than.</summary>
     public static tile<bool, TShape> operator >(tile<T, TShape> left, T right) =>
-        CompareScalarRight(left, right, static (a, b) => TileArithmetic.GreaterThan(a, b));
+        CompareScalarRight(left, right, static (a, b) => Numbers<T>.Of.Greater(a, b));
 
     /// <summary>Compares a scalar against each tile element for greater-than.</summary>
     public static tile<bool, TShape> operator >(T left, tile<T, TShape> right) =>
-        CompareScalarLeft(left, right, static (a, b) => TileArithmetic.GreaterThan(a, b));
+        CompareScalarLeft(left, right, static (a, b) => Numbers<T>.Of.Greater(a, b));
 
     /// <summary>Compares two tiles element-wise for greater-than-or-equal.</summary>
     public static tile<bool, TShape> operator >=(tile<T, TShape> left, tile<T, TShape> right) =>
-        CompareBinary(left, right, static (a, b) => TileArithmetic.GreaterOrEqual(a, b));
+        CompareBinary(left, right, static (a, b) => Numbers<T>.Of.GreaterOrEqual(a, b));
 
     /// <summary>Compares each tile element against a scalar for greater-than-or-equal.</summary>
     public static tile<bool, TShape> operator >=(tile<T, TShape> left, T right) =>
-        CompareScalarRight(left, right, static (a, b) => TileArithmetic.GreaterOrEqual(a, b));
+        CompareScalarRight(left, right, static (a, b) => Numbers<T>.Of.GreaterOrEqual(a, b));
 
     /// <summary>Compares a scalar against each tile element for greater-than-or-equal.</summary>
     public static tile<bool, TShape> operator >=(T left, tile<T, TShape> right) =>
-        CompareScalarLeft(left, right, static (a, b) => TileArithmetic.GreaterOrEqual(a, b));
+        CompareScalarLeft(left, right, static (a, b) => Numbers<T>.Of.GreaterOrEqual(a, b));
 
     /// <summary>Compares two tiles element-wise for equality.</summary>
     public static tile<bool, TShape> operator ==(tile<T, TShape> left, tile<T, TShape> right) =>
-        CompareBinary(left, right, static (a, b) => TileArithmetic.Equal(a, b));
+        CompareBinary(left, right, static (a, b) => Numbers<T>.Of.Equal(a, b));
 
     /// <summary>Compares each tile element against a scalar for equality.</summary>
     public static tile<bool, TShape> operator ==(tile<T, TShape> left, T right) =>
-        CompareScalarRight(left, right, static (a, b) => TileArithmetic.Equal(a, b));
+        CompareScalarRight(left, right, static (a, b) => Numbers<T>.Of.Equal(a, b));
 
     /// <summary>Compares a scalar against each tile element for equality.</summary>
     public static tile<bool, TShape> operator ==(T left, tile<T, TShape> right) =>
-        CompareScalarLeft(left, right, static (a, b) => TileArithmetic.Equal(a, b));
+        CompareScalarLeft(left, right, static (a, b) => Numbers<T>.Of.Equal(a, b));
 
     /// <summary>Compares two tiles element-wise for inequality.</summary>
     public static tile<bool, TShape> operator !=(tile<T, TShape> left, tile<T, TShape> right) =>
-        CompareBinary(left, right, static (a, b) => !TileArithmetic.Equal(a, b));
+        CompareBinary(left, right, static (a, b) => !Numbers<T>.Of.Equal(a, b));
 
     /// <summary>Compares each tile element against a scalar for inequality.</summary>
     public static tile<bool, TShape> operator !=(tile<T, TShape> left, T right) =>
-        CompareScalarRight(left, right, static (a, b) => !TileArithmetic.Equal(a, b));
+        CompareScalarRight(left, right, static (a, b) => !Numbers<T>.Of.Equal(a, b));
 
     /// <summary>Compares a scalar against each tile element for inequality.</summary>
     public static tile<bool, TShape> operator !=(T left, tile<T, TShape> right) =>
-        CompareScalarLeft(left, right, static (a, b) => !TileArithmetic.Equal(a, b));
+        CompareScalarLeft(left, right, static (a, b) => !Numbers<T>.Of.Equal(a, b));
 
     /// <summary>Determines whether all elements match <paramref name="other"/> using default element equality.</summary>
     public bool Equals(tile<T, TShape> other)

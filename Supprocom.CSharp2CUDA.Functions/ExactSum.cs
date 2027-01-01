@@ -120,15 +120,6 @@ internal struct ExactSum
     internal readonly double ToDouble(rounding_mode mode) =>
         BitConverter.UInt64BitsToDouble(ToBits(BinaryFormat.Double, mode));
 
-    internal readonly float ToSingle(rounding_mode mode) =>
-        BitConverter.UInt32BitsToSingle((uint)ToBits(BinaryFormat.Single, mode));
-
-    internal readonly Half ToHalf(rounding_mode mode) =>
-        BitConverter.UInt16BitsToHalf((ushort)ToBits(BinaryFormat.Half, mode));
-
-    internal readonly BFloat16 ToBFloat16(rounding_mode mode) =>
-        new((ushort)ToBits(BinaryFormat.BFloat16, mode));
-
     // NaN and infinity reach TF32 through its conversion from float.
     internal readonly Tf32 ToTf32(rounding_mode mode) =>
         _hasNan || _hasPosInf || _hasNegInf

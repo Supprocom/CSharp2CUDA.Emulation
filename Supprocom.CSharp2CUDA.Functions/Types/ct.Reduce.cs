@@ -65,7 +65,7 @@ public static partial class ct
         laneDims[axis] = 1;
         var laneCount = result.Length / dims[axis];
         var coords = new int[dims.Length];
-        var isFloat = TileArithmetic.IsFloatType<T>();
+        var isFloat = Numbers<T>.Of.IsFloat;
         for (var lane = 0; lane < laneCount; lane++)
         {
             TileShape.Unravel(lane, laneDims, coords);
@@ -106,7 +106,7 @@ public static partial class ct
         laneDims[axis] = 1;
         var laneCount = result.Length / dims[axis];
         var coords = new int[dims.Length];
-        var isFloat = TileArithmetic.IsFloatType<T>();
+        var isFloat = Numbers<T>.Of.IsFloat;
         for (var lane = 0; lane < laneCount; lane++)
         {
             TileShape.Unravel(lane, laneDims, coords);
@@ -191,7 +191,7 @@ public static partial class ct
         for (var k = 1; k < extent; k++)
         {
             coords[axis] = k;
-            sum = TileArithmetic.Add(sum, x[TileShape.LinearIndex(coords, strides)]);
+            sum = Numbers<T>.Of.Add(sum, x[TileShape.LinearIndex(coords, strides)]);
         }
 
         return sum;
@@ -223,13 +223,13 @@ public static partial class ct
             {
                 // One addition, rounded with the requested mode.
                 var exact = default(ExactSum);
-                exact.Add(TileArithmetic.ToDouble(acc));
-                exact.Add(TileArithmetic.ToDouble(value));
-                acc = TileArithmetic.FlushSubnormal(TileArithmetic.RoundExactSum<T>(exact, rounding), subnormals);
+                exact.Add(Numbers<T>.Of.ToDouble(acc));
+                exact.Add(Numbers<T>.Of.ToDouble(value));
+                acc = TileArithmetic.FlushSubnormal(Numbers<T>.Of.Round(exact, rounding), subnormals);
             }
             else
             {
-                acc = TileArithmetic.Add(acc, value);
+                acc = Numbers<T>.Of.Add(acc, value);
             }
 
             result[idx] = acc;
@@ -248,7 +248,7 @@ public static partial class ct
         subnormals_rounding_mode subnormals)
         where S : struct, IShape
     {
-        var acc = TileArithmetic.One<T>();
+        var acc = Numbers<T>.Of.One();
         for (var k = 0; k < extent; k++)
         {
             coords[axis] = k;
@@ -258,13 +258,13 @@ public static partial class ct
                 var exact = default(ExactSum);
                 var a = TileArithmetic.FlushSubnormal(acc, subnormals);
                 var b = TileArithmetic.FlushSubnormal(x[idx], subnormals);
-                exact.AddProduct(TileArithmetic.ToDouble(a), TileArithmetic.ToDouble(b));
-                var rounded = TileArithmetic.RoundExactSum<T>(exact, rounding);
+                exact.AddProduct(Numbers<T>.Of.ToDouble(a), Numbers<T>.Of.ToDouble(b));
+                var rounded = Numbers<T>.Of.Round(exact, rounding);
                 acc = TileArithmetic.FlushSubnormal(rounded, subnormals);
             }
             else
             {
-                acc = TileArithmetic.Mul(acc, x[idx]);
+                acc = Numbers<T>.Of.Mul(acc, x[idx]);
             }
 
             result[idx] = acc;
@@ -303,10 +303,10 @@ public static partial class ct
 
     private static bool IsBetterExtreme<T>(T candidate, T best, bool findMax)
     {
-        if (TileArithmetic.IsFloatType<T>())
+        if (Numbers<T>.Of.IsFloat)
         {
-            var dc = TileArithmetic.ToDouble(candidate);
-            var db = TileArithmetic.ToDouble(best);
+            var dc = Numbers<T>.Of.ToDouble(candidate);
+            var db = Numbers<T>.Of.ToDouble(best);
             if (double.IsNaN(dc))
             {
                 return false;
@@ -320,7 +320,7 @@ public static partial class ct
             return findMax ? dc > db : dc < db;
         }
 
-        var cmp = TileArithmetic.Compare(candidate, best);
+        var cmp = Numbers<T>.Of.Compare(candidate, best);
         return findMax ? cmp > 0 : cmp < 0;
     }
 
@@ -339,7 +339,7 @@ public static partial class ct
             for (var k = 1; k < srcDims[axis]; k++)
             {
                 coords[axis] = k;
-                acc = TileArithmetic.BitOp(acc, x[TileShape.LinearIndex(coords, srcStrides)], kind);
+                acc = Numbers<T>.Of.Bits(acc, x[TileShape.LinearIndex(coords, srcStrides)], kind);
             }
 
             result[o] = acc;

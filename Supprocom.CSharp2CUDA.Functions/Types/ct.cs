@@ -93,7 +93,7 @@ public static partial class ct
     [CudaName("cuda::tiles::ones")]
     public static tile<T, S> ones<T, S>()
         where S : struct, IShape =>
-        full<T, S>(TileArithmetic.One<T>());
+        full<T, S>(Numbers<T>.Of.One());
 
     /// <summary>Creates a tile filled with <paramref name="value"/>.</summary>
     /// <remarks>
@@ -123,7 +123,7 @@ public static partial class ct
         var data = new T[count];
         for (var i = 0; i < count; i++)
         {
-            data[i] = TileArithmetic.FromIndex<T>(i);
+            data[i] = Numbers<T>.Of.FromIndex(i);
         }
 
         return new tile<T, S>(data);
@@ -303,8 +303,8 @@ public static partial class ct
         var inDims = TileShape.Dims<SIn>();
         var outDims = TileShape.Dims<SOut>();
         TileShape.ValidateAxis(axis, inDims.Length);
-        var inBits = TileCast.BitWidth<TIn>();
-        var outBits = TileCast.BitWidth<TOut>();
+        var inBits = Numbers<TIn>.Of.StorageBits;
+        var outBits = Numbers<TOut>.Of.StorageBits;
         ValidateRepackShapes(inDims, outDims, axis, inBits, outBits);
         if (typeof(TIn) != typeof(TOut) && inDims[axis] * inBits % BitsPerByte != 0)
         {
@@ -340,7 +340,7 @@ public static partial class ct
     {
         var (batches, m, k, n, batA, batB) = ValidateMmaShapes(TileShape.Dims<SMK>(), TileShape.Dims<SKN>(), TileShape.Dims<SMN>());
         var result = new T[batches * m * n];
-        var isFloat = TileArithmetic.IsFloatType<T>() || TileArithmetic.IsFloatType<TIn>();
+        var isFloat = Numbers<T>.Of.IsFloat || Numbers<TIn>.Of.IsFloat;
         for (var batch = 0; batch < batches; batch++)
         {
             var baseA = (batA == BroadcastBatch ? 0 : batch) * m * k;
@@ -526,7 +526,7 @@ public static partial class ct
         for (var i = 0; i < inLen; i++)
         {
             coords[axis] = i;
-            var raw = TileCast.ReadRawBits(source[TileShape.LinearIndex(coords, inStrides)]);
+            var raw = Numbers<TIn>.Of.ReadRawBits(source[TileShape.LinearIndex(coords, inStrides)]);
             for (var b = 0; b < inBits; b++)
             {
                 bitBuf[bitPos++] = ((raw >> b) & 1UL) != 0UL;
@@ -546,7 +546,7 @@ public static partial class ct
                 }
             }
 
-            result[TileShape.LinearIndex(coords, outStrides)] = TileCast.WriteRawBits<TOut>(raw);
+            result[TileShape.LinearIndex(coords, outStrides)] = Numbers<TOut>.Of.WriteRawBits(raw);
         }
     }
 
@@ -643,15 +643,15 @@ public static partial class ct
                 if (isFloat)
                 {
                     var exact = default(ExactSum);
-                    exact.Add(TileArithmetic.ToDouble(acc[idxC]));
+                    exact.Add(Numbers<T>.Of.ToDouble(acc[idxC]));
                     for (var p = 0; p < k; p++)
                     {
                         exact.AddProduct(
-                            TileArithmetic.ToDouble(a[baseA + (i * k) + p]),
-                            TileArithmetic.ToDouble(b[baseB + (p * n) + j]));
+                            Numbers<TIn>.Of.ToDouble(a[baseA + (i * k) + p]),
+                            Numbers<TIn>.Of.ToDouble(b[baseB + (p * n) + j]));
                     }
 
-                    result[idxC] = TileArithmetic.RoundExactSum<T>(exact, rounding_mode.round_ties_to_even);
+                    result[idxC] = Numbers<T>.Of.Round(exact, rounding_mode.round_ties_to_even);
                 }
                 else
                 {
@@ -660,7 +660,7 @@ public static partial class ct
                     {
                         var pa = TileCast.Convert<TIn, T>(a[baseA + (i * k) + p]);
                         var pb = TileCast.Convert<TIn, T>(b[baseB + (p * n) + j]);
-                        sum = TileArithmetic.Add(sum, TileArithmetic.Mul(pa, pb));
+                        sum = Numbers<T>.Of.Add(sum, Numbers<T>.Of.Mul(pa, pb));
                     }
 
                     result[idxC] = sum;
@@ -699,17 +699,17 @@ public static partial class ct
             {
                 var idxC = baseC + (i * n) + j;
                 var exact = default(ExactSum);
-                exact.Add(TileArithmetic.ToDouble(acc[idxC]));
+                exact.Add(Numbers<T>.Of.ToDouble(acc[idxC]));
                 for (var p = 0; p < k; p++)
                 {
-                    var sa = TileArithmetic.ToDouble(lhsScale[baseSA + (i * scaleKA) + (p / vecA)]);
-                    var sb = TileArithmetic.ToDouble(rhsScale[baseSB + ((p / vecB) * n) + j]);
-                    var av = TileArithmetic.ToDouble(lhs[baseA + (i * k) + p]);
-                    var bv = TileArithmetic.ToDouble(rhs[baseB + (p * n) + j]);
+                    var sa = Numbers<TScale>.Of.ToDouble(lhsScale[baseSA + (i * scaleKA) + (p / vecA)]);
+                    var sb = Numbers<TScale>.Of.ToDouble(rhsScale[baseSB + ((p / vecB) * n) + j]);
+                    var av = Numbers<TIn>.Of.ToDouble(lhs[baseA + (i * k) + p]);
+                    var bv = Numbers<TIn>.Of.ToDouble(rhs[baseB + (p * n) + j]);
                     exact.AddScaledProduct(av, sa, bv, sb);
                 }
 
-                result[idxC] = TileArithmetic.RoundExactSum<T>(exact, rounding_mode.round_ties_to_even);
+                result[idxC] = Numbers<T>.Of.Round(exact, rounding_mode.round_ties_to_even);
             }
         }
     }

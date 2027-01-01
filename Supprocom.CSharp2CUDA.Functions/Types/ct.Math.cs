@@ -10,7 +10,7 @@ public static partial class ct
     [CudaName("cuda::tiles::add")]
     public static tile<T, S> add<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
-        MapBinary(x, y, static (a, b) => TileArithmetic.Add(a, b));
+        MapBinary(x, y, static (a, b) => Numbers<T>.Of.Add(a, b));
 
     /// <summary>Broadcast-adds <paramref name="x"/> and <paramref name="y"/> into shape <typeparamref name="SR"/>.</summary>
     /// <remarks>
@@ -22,7 +22,7 @@ public static partial class ct
         where SA : struct, IShape
         where SB : struct, IShape
         where SR : struct, IShape =>
-        BroadcastBinary<T, SA, SB, SR>(x, y, static (a, b) => TileArithmetic.Add(a, b));
+        BroadcastBinary<T, SA, SB, SR>(x, y, static (a, b) => Numbers<T>.Of.Add(a, b));
 
     /// <summary>Offsets base pointer <paramref name="address"/> by each integer lane of <paramref name="offsets"/>.</summary>
     /// <remarks>
@@ -70,7 +70,7 @@ public static partial class ct
     [CudaName("cuda::tiles::sub")]
     public static tile<T, S> sub<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
-        MapBinary(x, y, static (a, b) => TileArithmetic.Sub(a, b));
+        MapBinary(x, y, static (a, b) => Numbers<T>.Of.Sub(a, b));
 
     /// <summary>Broadcast-subtracts <paramref name="y"/> from <paramref name="x"/> into shape <typeparamref name="SR"/>.</summary>
     /// <remarks>
@@ -82,7 +82,7 @@ public static partial class ct
         where SA : struct, IShape
         where SB : struct, IShape
         where SR : struct, IShape =>
-        BroadcastBinary<T, SA, SB, SR>(x, y, static (a, b) => TileArithmetic.Sub(a, b));
+        BroadcastBinary<T, SA, SB, SR>(x, y, static (a, b) => Numbers<T>.Of.Sub(a, b));
 
     /// <summary>Multiplies two tiles of equal shape element-wise (integers wrap).</summary>
     /// <remarks>
@@ -92,7 +92,7 @@ public static partial class ct
     [CudaName("cuda::tiles::mul")]
     public static tile<T, S> mul<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
-        MapBinary(x, y, static (a, b) => TileArithmetic.Mul(a, b));
+        MapBinary(x, y, static (a, b) => Numbers<T>.Of.Mul(a, b));
 
     /// <summary>Broadcast-multiplies <paramref name="x"/> and <paramref name="y"/> into shape <typeparamref name="SR"/>.</summary>
     /// <remarks>
@@ -104,7 +104,7 @@ public static partial class ct
         where SA : struct, IShape
         where SB : struct, IShape
         where SR : struct, IShape =>
-        BroadcastBinary<T, SA, SB, SR>(x, y, static (a, b) => TileArithmetic.Mul(a, b));
+        BroadcastBinary<T, SA, SB, SR>(x, y, static (a, b) => Numbers<T>.Of.Mul(a, b));
 
     /// <summary>Divides element-wise (integers truncate toward zero; zero throws <see cref="DivideByZeroException"/>; signed overflow wraps).</summary>
     /// <remarks>
@@ -114,7 +114,7 @@ public static partial class ct
     [CudaName("cuda::tiles::div")]
     public static tile<T, S> div<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
-        MapBinary(x, y, static (a, b) => TileArithmetic.Div(a, b));
+        MapBinary(x, y, static (a, b) => Numbers<T>.Of.Div(a, b));
 
     /// <summary>Performs element-wise floor division (rounds toward negative infinity; zero throws <see cref="DivideByZeroException"/>; signed overflow wraps).</summary>
     /// <remarks>
@@ -124,7 +124,7 @@ public static partial class ct
     [CudaName("cuda::tiles::floordiv")]
     public static tile<T, S> floordiv<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
-        MapBinary(x, y, static (a, b) => TileArithmetic.FloorDiv(a, b));
+        MapBinary(x, y, static (a, b) => Numbers<T>.Of.FloorDiv(a, b));
 
     /// <summary>Performs element-wise ceiling division (rounds toward positive infinity; zero throws <see cref="DivideByZeroException"/>; signed overflow wraps).</summary>
     /// <remarks>
@@ -134,7 +134,7 @@ public static partial class ct
     [CudaName("cuda::tiles::ceildiv")]
     public static tile<T, S> ceildiv<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
-        MapBinary(x, y, static (a, b) => TileArithmetic.CeilDiv(a, b));
+        MapBinary(x, y, static (a, b) => Numbers<T>.Of.CeilDiv(a, b));
 
     /// <summary>Computes the element-wise remainder <c>a - trunc(a / b) * b</c>, which takes the sign of <c>a</c>.</summary>
     /// <remarks>
@@ -147,7 +147,7 @@ public static partial class ct
     [CudaName("cuda::tiles::remainder")]
     public static tile<T, S> remainder<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
-        MapBinary(x, y, static (a, b) => TileArithmetic.Mod(a, b));
+        MapBinary(x, y, static (a, b) => Numbers<T>.Of.Mod(a, b));
 
     /// <summary>Returns the upper N bits of the 2N-bit integer product element-wise (unsigned reinterpret rule for signed integers per API v13.5).</summary>
     /// <remarks>
@@ -409,7 +409,7 @@ public static partial class ct
         var result = new bool[count];
         for (var i = 0; i < count; i++)
         {
-            result[i] = TileArithmetic.IsInf(x[i]);
+            result[i] = Numbers<T>.Of.IsInf(x[i]);
         }
 
         return new tile<bool, S>(result);
@@ -428,7 +428,7 @@ public static partial class ct
         var result = new bool[count];
         for (var i = 0; i < count; i++)
         {
-            result[i] = TileArithmetic.IsNan(x[i]);
+            result[i] = Numbers<T>.Of.IsNan(x[i]);
         }
 
         return new tile<bool, S>(result);

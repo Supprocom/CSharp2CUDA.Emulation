@@ -1,9 +1,13 @@
+using System.Diagnostics;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
 internal static class Numbers
 {
+    private const int BitsPerByte = 8;
+
     // One line per type: reflection would not survive trimming.
     internal static object? Create(Type type) =>
         type == typeof(int) ? new IntegerNumbers<int>()
@@ -14,18 +18,29 @@ internal static class Numbers
         : type == typeof(ushort) ? new IntegerNumbers<ushort>()
         : type == typeof(sbyte) ? new IntegerNumbers<sbyte>()
         : type == typeof(byte) ? new IntegerNumbers<byte>()
-        : type == typeof(float) ? new FloatNumbers<float>()
-        : type == typeof(double) ? new FloatNumbers<double>()
-        : type == typeof(Half) ? new FloatNumbers<Half>()
+        : type == typeof(float) ? new FloatNumbers<float>(BinaryFormat.Single)
+        : type == typeof(double) ? new FloatNumbers<double>(BinaryFormat.Double)
+        : type == typeof(Half) ? new FloatNumbers<Half>(BinaryFormat.Half)
         : type == typeof(BFloat16) ? new BFloat16Numbers()
         : type == typeof(Tf32) ? new Tf32Numbers()
         : type == typeof(bool) ? new BoolNumbers()
+        : type == typeof(Fp8E4M3) ? new SmallFloatNumbers<Fp8E4M3>(SmallFloatEncoding.E4M3)
+        : type == typeof(Fp8E5M2) ? new SmallFloatNumbers<Fp8E5M2>(SmallFloatEncoding.E5M2)
+        : type == typeof(Fp8UE5M3) ? new SmallFloatNumbers<Fp8UE5M3>(SmallFloatEncoding.UE5M3)
+        : type == typeof(Fp8E8M0) ? new E8M0Numbers()
+        : type == typeof(Fp6E2M3) ? new SmallFloatNumbers<Fp6E2M3>(SmallFloatEncoding.E2M3)
+        : type == typeof(Fp6E3M2) ? new SmallFloatNumbers<Fp6E3M2>(SmallFloatEncoding.E3M2)
+        : type == typeof(Fp4E2M1) ? new SmallFloatNumbers<Fp4E2M1>(SmallFloatEncoding.E2M1)
         : null;
 
     internal sealed class IntegerNumbers<TInteger> : Numbers<TInteger>
         where TInteger : unmanaged, IBinaryInteger<TInteger>, IMinMaxValue<TInteger>
     {
         internal override bool IsInteger => true;
+
+        internal override int BitWidth => Unsafe.SizeOf<TInteger>() * BitsPerByte;
+
+        internal override double ToDouble(TInteger value) => double.CreateTruncating(value);
 
         internal override TInteger Add(TInteger a, TInteger b) => a + b;
 
@@ -86,9 +101,56 @@ internal static class Numbers
             TInteger.IsNegative(b) && b == ~TInteger.Zero && a == TInteger.MinValue;
     }
 
-    internal sealed class FloatNumbers<TFloat> : Numbers<TFloat>
+    // The floating-point types: their comparisons and classes are those of the same number as a double.
+    internal abstract class FloatingNumbers<T> : Numbers<T>
+    {
+        internal override bool IsFloat => true;
+
+        internal override bool Equal(T a, T b) => ToDouble(a) == ToDouble(b);
+
+        internal override int Compare(T a, T b) => ToDouble(a).CompareTo(ToDouble(b));
+
+        internal override bool Less(T a, T b) => ToDouble(a) < ToDouble(b);
+
+        internal override bool LessOrEqual(T a, T b) => ToDouble(a) <= ToDouble(b);
+
+        internal override bool Greater(T a, T b) => ToDouble(a) > ToDouble(b);
+
+        internal override bool GreaterOrEqual(T a, T b) => ToDouble(a) >= ToDouble(b);
+
+        internal override bool IsNan(T value) => double.IsNaN(ToDouble(value));
+
+        internal override bool IsInf(T value) => double.IsInfinity(ToDouble(value));
+    }
+
+    // The formats that exact rounding describes: they also flush their subnormals.
+    internal abstract class BinaryNumbers<T>(BinaryFormat format) : FloatingNumbers<T>
+    {
+        private readonly BinaryFormat _format = format;
+        private readonly double _smallestNormal = Math.ScaleB(1.0, format.MinSubnormalExponent + format.Precision - 1);
+
+        internal override int BitWidth => Unsafe.SizeOf<T>() * BitsPerByte;
+
+        internal override T Flush(T value)
+        {
+            var d = ToDouble(value);
+            return d != 0 && Math.Abs(d) < _smallestNormal ? FromDouble(Math.CopySign(0.0, d)) : value;
+        }
+
+        internal override T Round(ExactSum exact, rounding_mode mode) => WriteRawBits(exact.ToBits(_format, mode));
+    }
+
+    internal sealed class FloatNumbers<TFloat>(BinaryFormat format) : BinaryNumbers<TFloat>(format)
         where TFloat : unmanaged, IBinaryFloatingPointIeee754<TFloat>
     {
+        internal override double ToDouble(TFloat value) => double.CreateTruncating(value);
+
+        internal override TFloat FromDouble(double value) => TFloat.CreateTruncating(value);
+
+        internal override float ToSingle(TFloat value) => float.CreateTruncating(value);
+
+        internal override TFloat FromSingle(float value) => TFloat.CreateTruncating(value);
+
         internal override TFloat Add(TFloat a, TFloat b) => a + b;
 
         internal override TFloat Sub(TFloat a, TFloat b) => a - b;
@@ -113,8 +175,16 @@ internal static class Numbers
         internal override TFloat MinValue() => TFloat.NegativeInfinity;
     }
 
-    internal sealed class BFloat16Numbers : Numbers<BFloat16>
+    internal sealed class BFloat16Numbers() : BinaryNumbers<BFloat16>(BinaryFormat.BFloat16)
     {
+        internal override double ToDouble(BFloat16 value) => value.ToSingle();
+
+        internal override BFloat16 FromDouble(double value) => (BFloat16)value;
+
+        internal override float ToSingle(BFloat16 value) => value.ToSingle();
+
+        internal override BFloat16 FromSingle(float value) => BFloat16.FromSingle(value);
+
         internal override BFloat16 Add(BFloat16 a, BFloat16 b) => a + b;
 
         internal override BFloat16 Sub(BFloat16 a, BFloat16 b) => a - b;
@@ -128,13 +198,61 @@ internal static class Numbers
         internal override BFloat16 FromIndex(int index) => BFloat16.FromSingle(index);
     }
 
-    internal sealed class Tf32Numbers : Numbers<Tf32>
+    internal sealed class Tf32Numbers() : BinaryNumbers<Tf32>(BinaryFormat.Tf32)
     {
+        internal override double ToDouble(Tf32 value) => (float)value;
+
+        internal override Tf32 FromDouble(double value) => new(value);
+
         internal override Tf32 FromIndex(int index) => new(index);
+
+        // TF32 bits sit above the low end of a binary32 word, and NaN and infinity take their own path.
+        internal override Tf32 Round(ExactSum exact, rounding_mode mode) => exact.ToTf32(mode);
+    }
+
+    // The formats of 8 bits and fewer; they keep their subnormals.
+    internal sealed class SmallFloatNumbers<T>(SmallFloatEncoding.Format format) : FloatingNumbers<T>
+    {
+        private readonly SmallFloatEncoding.Format _format = format;
+
+        internal override bool IsSmallFloat => true;
+
+        internal override int BitWidth => BitOperations.PopCount(_format.ReadMask);
+
+        internal override double ToDouble(T value) =>
+            SmallFloatEncoding.DecodeToDouble(_format, Unsafe.BitCast<T, byte>(value));
+
+        internal override T FromDouble(double value) => Encode(value, cudaRoundMode.cudaRoundNearest);
+
+        internal override T Encode(double value, cudaRoundMode mode) =>
+            Unsafe.BitCast<byte, T>(SmallFloatEncoding.EncodeDouble(_format, value, true, mode));
+    }
+
+    // Fp8E8M0 holds a power of two only; it has its own codes and rounds upward by default.
+    internal sealed class E8M0Numbers : FloatingNumbers<Fp8E8M0>
+    {
+        internal override bool IsSmallFloat => true;
+
+        internal override int BitWidth => BitsPerByte;
+
+        internal override double ToDouble(Fp8E8M0 value) => SmallFloatEncoding.DecodeE8M0ToDouble(value._bits);
+
+        internal override Fp8E8M0 FromDouble(double value) => Encode(value, cudaRoundMode.cudaRoundPosInf);
+
+        internal override Fp8E8M0 Encode(double value, cudaRoundMode mode) =>
+            Unsafe.BitCast<byte, Fp8E8M0>(SmallFloatEncoding.EncodeDoubleToE8M0(value, true, mode));
     }
 
     internal sealed class BoolNumbers : Numbers<bool>
     {
+        internal override int BitWidth => 1;
+
+        internal override double ToDouble(bool value) => value ? 1.0 : 0.0;
+
+        internal override ulong ReadRawBits(bool value) => value ? 1UL : 0UL;
+
+        internal override bool WriteRawBits(ulong bits) => bits != 0UL;
+
         internal override bool One() => true;
 
         internal override bool Bits(bool a, bool b, TileArithmetic.BitOpKind kind) =>
@@ -152,32 +270,113 @@ internal static class Numbers
 /// <summary>The operations on one element type; this class serves the types without operations of their own.</summary>
 internal class Numbers<T>
 {
+    private const int BitsPerByte = 8;
+
     internal static readonly Numbers<T> Of = (Numbers<T>?)Numbers.Create(typeof(T)) ?? new Numbers<T>();
 
     // Bitwise operations of cooperative groups accept integers only.
     internal virtual bool IsInteger => false;
 
-    internal virtual T Add(T a, T b) => TileArithmetic.FromDouble<T>(TileArithmetic.ToDouble(a) + TileArithmetic.ToDouble(b));
+    internal virtual bool IsFloat => false;
 
-    internal virtual T Sub(T a, T b) => TileArithmetic.FromDouble<T>(TileArithmetic.ToDouble(a) - TileArithmetic.ToDouble(b));
+    internal virtual bool IsSmallFloat => false;
 
-    internal virtual T Mul(T a, T b) => TileArithmetic.FromDouble<T>(TileArithmetic.ToDouble(a) * TileArithmetic.ToDouble(b));
+    // The bits of one element in repack; 0 means that the type has no raw bits.
+    internal virtual int BitWidth => 0;
 
-    internal virtual T Div(T a, T b) => TileArithmetic.FromDouble<T>(TileArithmetic.ToDouble(a) / TileArithmetic.ToDouble(b));
+    // The width that repack shapes are checked with, before the raw bits are asked for.
+    internal int StorageBits => BitWidth != 0 ? BitWidth : Unsafe.SizeOf<T>() * BitsPerByte;
 
-    internal virtual T Mod(T a, T b) => TileArithmetic.FromDouble<T>(TileArithmetic.ToDouble(a) % TileArithmetic.ToDouble(b));
+    internal virtual double ToDouble(T value) =>
+        throw new NotSupportedException($"Type {typeof(T).Name} is not supported for floating-point tile operations.");
+
+    internal virtual T FromDouble(double value) =>
+        throw new NotSupportedException($"Type {typeof(T).Name} is not supported for floating-point tile operations.");
+
+    // The argument and result of the float math functions.
+    internal virtual float ToSingle(T value) => (float)ToDouble(value);
+
+    internal virtual T FromSingle(float value) => FromDouble(value);
+
+    // Called for the small floats only.
+    internal virtual T Encode(double value, cudaRoundMode mode) =>
+        throw new UnreachableException($"Expected a small float, not {typeof(T).Name}.");
+
+    internal virtual T Round(ExactSum exact, rounding_mode mode) => FromDouble(exact.ToDouble(mode));
+
+    // A subnormal number becomes the zero of its sign.
+    internal virtual T Flush(T value) => value;
+
+    internal virtual bool Equal(T a, T b) => EqualityComparer<T>.Default.Equals(a, b);
+
+    internal virtual int Compare(T a, T b) => Comparer<T>.Default.Compare(a, b);
+
+    internal virtual bool Less(T a, T b) => Compare(a, b) < 0;
+
+    internal virtual bool LessOrEqual(T a, T b) => Compare(a, b) <= 0;
+
+    internal virtual bool Greater(T a, T b) => Compare(a, b) > 0;
+
+    internal virtual bool GreaterOrEqual(T a, T b) => Compare(a, b) >= 0;
+
+    internal virtual bool IsNan(T value) => false;
+
+    internal virtual bool IsInf(T value) => false;
+
+    internal virtual ulong ReadRawBits(T value)
+    {
+        if (BitWidth == 0)
+        {
+            throw new NotSupportedException($"repack is not supported for element type {typeof(T).Name}.");
+        }
+
+        return Unsafe.SizeOf<T>() switch
+        {
+            sizeof(byte) => Unsafe.BitCast<T, byte>(value),
+            sizeof(ushort) => Unsafe.BitCast<T, ushort>(value),
+            sizeof(uint) => Unsafe.BitCast<T, uint>(value),
+            _ => Unsafe.BitCast<T, ulong>(value),
+        };
+    }
+
+    internal virtual T WriteRawBits(ulong bits)
+    {
+        if (BitWidth == 0)
+        {
+            throw new NotSupportedException($"Element type {typeof(T).Name} is not supported.");
+        }
+
+        var kept = bits & (ulong.MaxValue >> ((sizeof(ulong) * BitsPerByte) - BitWidth));
+        return Unsafe.SizeOf<T>() switch
+        {
+            sizeof(byte) => Unsafe.BitCast<byte, T>(unchecked((byte)kept)),
+            sizeof(ushort) => Unsafe.BitCast<ushort, T>(unchecked((ushort)kept)),
+            sizeof(uint) => Unsafe.BitCast<uint, T>(unchecked((uint)kept)),
+            _ => Unsafe.BitCast<ulong, T>(kept),
+        };
+    }
+
+    internal virtual T Add(T a, T b) => FromDouble(ToDouble(a) + ToDouble(b));
+
+    internal virtual T Sub(T a, T b) => FromDouble(ToDouble(a) - ToDouble(b));
+
+    internal virtual T Mul(T a, T b) => FromDouble(ToDouble(a) * ToDouble(b));
+
+    internal virtual T Div(T a, T b) => FromDouble(ToDouble(a) / ToDouble(b));
+
+    internal virtual T Mod(T a, T b) => FromDouble(ToDouble(a) % ToDouble(b));
 
     internal virtual T FloorDiv(T a, T b) =>
-        TileArithmetic.FromDouble<T>(Math.Floor(TileArithmetic.ToDouble(a) / TileArithmetic.ToDouble(b)));
+        FromDouble(Math.Floor(ToDouble(a) / ToDouble(b)));
 
     internal virtual T CeilDiv(T a, T b) =>
-        TileArithmetic.FromDouble<T>(Math.Ceiling(TileArithmetic.ToDouble(a) / TileArithmetic.ToDouble(b)));
+        FromDouble(Math.Ceiling(ToDouble(a) / ToDouble(b)));
 
-    internal virtual T Negate(T a) => TileArithmetic.FromDouble<T>(-TileArithmetic.ToDouble(a));
+    internal virtual T Negate(T a) => FromDouble(-ToDouble(a));
 
-    internal virtual T One() => TileArithmetic.FromDouble<T>(1.0);
+    internal virtual T One() => FromDouble(1.0);
 
-    internal virtual T FromIndex(int index) => TileArithmetic.FromDouble<T>(index);
+    internal virtual T FromIndex(int index) => FromDouble(index);
 
     internal virtual T Bits(T a, T b, TileArithmetic.BitOpKind kind) =>
         throw new NotSupportedException($"Bitwise reduction is only supported on integer or bool types, not {typeof(T).Name}.");
