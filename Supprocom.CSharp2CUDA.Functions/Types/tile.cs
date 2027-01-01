@@ -14,7 +14,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 [SuppressMessage(
     "Usage",
     "CA2225:Operator overloads have named alternates",
-    Justification = "CUDA Tile exposes the named free functions in ct (add, sub, mul, truediv); duplicating them on tile would invent non-CUDA public members.")]
+    Justification = "CUDA Tile exposes the named free functions in ct (add, sub, mul, div); duplicating them on tile would invent non-CUDA public members.")]
 public readonly struct tile<T, TShape> : IEquatable<tile<T, TShape>>
     where TShape : struct, IShape
 {
@@ -61,6 +61,19 @@ public readonly struct tile<T, TShape> : IEquatable<tile<T, TShape>>
     /// <summary>Subtracts every element of a tile from a scalar.</summary>
     public static tile<T, TShape> operator -(T left, tile<T, TShape> right) =>
         MapScalarLeft(left, right, static (a, b) => TileArithmetic.Sub(a, b));
+
+    /// <summary>Negates every element (integers wrap, so an unsigned <c>a</c> gives <c>2^n - a</c>).</summary>
+    public static tile<T, TShape> operator -(tile<T, TShape> value)
+    {
+        var count = TileShape.Count<TShape>();
+        var result = new T[count];
+        for (var i = 0; i < count; i++)
+        {
+            result[i] = TileArithmetic.Negate(value[i]);
+        }
+
+        return new tile<T, TShape>(result);
+    }
 
     /// <summary>Multiplies two tiles of the same shape element-wise (integer arithmetic wraps).</summary>
     public static tile<T, TShape> operator *(tile<T, TShape> left, tile<T, TShape> right) =>

@@ -4,37 +4,64 @@ namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class ct
 {
-    /// <summary>Converts each element of <paramref name="source"/> to <typeparamref name="TDst"/> using default ties-to-even rounding without saturation.</summary>
+    /// <summary>Converts each element of <paramref name="source"/> to <typeparamref name="TDst"/> by the tile "scalar conversion".</summary>
     /// <remarks>
-    /// <para>Result: single rounding without intermediate float double rounding.</para>
-    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::element_cast</c>.</para>
+    /// <para>
+    /// Result: exact. Floating point to integer rounds toward zero (out of range takes the nearest integer and NaN takes 0,
+    /// where CUDA leaves it undefined); integer to integer is the C++ conversion (modulo the width); to <see cref="bool"/>
+    /// nonzero is true. To <see cref="Fp8E8M0"/> rounds toward positive, to every other floating-point type ties to even.
+    /// A number outside the range of an 8-, 6- or 4-bit format takes its nearest finite value, and NaN to
+    /// <see cref="Fp4E2M1"/> takes its greatest positive value.
+    /// </para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, "scalar conversion" and <c>cuda::tiles::element_cast</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::element_cast")]
     public static tile<TDst, S> element_cast<TDst, TSrc, S>(in tile<TSrc, S> source)
         where S : struct, IShape =>
-        element_cast<TDst, TSrc, S>(source, rounding_mode.round_ties_to_even, saturation_mode.saturate_none);
+        CastElements<TDst, TSrc, S>(source, rounding: null);
 
-    /// <summary>Converts each element of <paramref name="source"/> to <typeparamref name="TDst"/> with explicit rounding and saturation modes.</summary>
+    /// <summary>Converts between floating-point element types with the rounding mode <paramref name="rounding"/>.</summary>
     /// <remarks>
     /// <para>
-    /// Result: single rounding for binary floats (supports all rounding modes; small-float formats map ties-to-away,
-    /// approximate, and full to nearest-even via <c>SmallFloatEncoding</c>). Integer targets clamp out-of-range values
-    /// and yield 0 for NaN.
+    /// Result: exact single rounding. Throws <see cref="ArgumentException"/> unless both element types are floating point
+    /// and the reference's support matrix lists the mode for the conversion.
     /// </para>
     /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::element_cast</c>.</para>
     /// </remarks>
     [CudaName("cuda::tiles::element_cast")]
-    public static tile<TDst, S> element_cast<TDst, TSrc, S>(
-        in tile<TSrc, S> source,
-        rounding_mode rounding,
-        saturation_mode saturation = saturation_mode.saturate_none)
+    public static tile<TDst, S> element_cast<TDst, TSrc, S>(in tile<TSrc, S> source, rounding_mode rounding)
+        where S : struct, IShape
+    {
+        TileCast.ValidateRounding<TSrc, TDst>(rounding);
+        return CastElements<TDst, TSrc, S>(source, rounding);
+    }
+
+    /// <summary>Converts floating-point elements to an integral type with the saturation mode <paramref name="saturation"/>.</summary>
+    /// <remarks>
+    /// <para>
+    /// Result: rounds toward zero. <see cref="saturation_mode.saturate_finite"/> gives the nearest integer value and 0 for NaN;
+    /// <see cref="saturation_mode.saturate_none"/> leaves those undefined in CUDA and gives the same here. No effect for
+    /// <see cref="bool"/>. Throws <see cref="ArgumentException"/> unless the source is floating point (not a restricted
+    /// type) and the destination integral.
+    /// </para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::element_cast</c>.</para>
+    /// </remarks>
+    [CudaName("cuda::tiles::element_cast")]
+    public static tile<TDst, S> element_cast<TDst, TSrc, S>(in tile<TSrc, S> source, saturation_mode saturation)
+        where S : struct, IShape
+    {
+        TileCast.ValidateSaturation<TSrc, TDst>(saturation);
+        return CastElements<TDst, TSrc, S>(source, rounding: null);
+    }
+
+    private static tile<TDst, S> CastElements<TDst, TSrc, S>(in tile<TSrc, S> source, rounding_mode? rounding)
         where S : struct, IShape
     {
         var count = TileShape.Count<S>();
         var result = new TDst[count];
         for (var i = 0; i < count; i++)
         {
-            result[i] = TileCast.Convert<TSrc, TDst>(source[i], rounding, saturation);
+            result[i] = TileCast.Convert<TSrc, TDst>(source[i], rounding);
         }
 
         return new tile<TDst, S>(result);

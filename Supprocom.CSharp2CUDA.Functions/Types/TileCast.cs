@@ -6,7 +6,8 @@ namespace Supprocom.CSharp2CUDA.Functions;
 
 internal static class TileCast
 {
-    internal static TDst Convert<TSrc, TDst>(TSrc value, rounding_mode rounding, saturation_mode saturation)
+    // The one rule for converting a tile element: "scalar conversion" of the CUDA Tile C++ API Reference.
+    internal static TDst Convert<TSrc, TDst>(TSrc value, rounding_mode? rounding = null)
     {
         if (typeof(TSrc) == typeof(TDst))
         {
@@ -21,22 +22,117 @@ internal static class TileCast
             return As<bool, TDst>(b);
         }
 
-        var saturate = saturation == saturation_mode.saturate_finite;
-        var mode = ToCudaRoundMode(rounding);
+        var mode = rounding
+            ?? (typeof(TDst) == typeof(Fp8E8M0) ? rounding_mode.round_toward_positive : rounding_mode.round_ties_to_even);
         if (IsSmallFloat<TDst>())
         {
-            return ConvertToSmallFloat<TDst>(TileArithmetic.ToDouble(value), mode, saturate);
+            return ConvertToSmallFloat<TSrc, TDst>(value, ToCudaRoundMode(mode));
         }
 
         if (TileArithmetic.IsFloatType<TDst>())
         {
-            return ConvertToBinaryFloat<TSrc, TDst>(value, rounding, saturate);
+            return ConvertToBinaryFloat<TSrc, TDst>(value, mode);
         }
 
-        return ConvertToInteger<TSrc, TDst>(value, rounding);
+        return ConvertToInteger<TSrc, TDst>(value);
     }
 
+    internal static void ValidateRounding<TSrc, TDst>(rounding_mode rounding)
+    {
+        if (!TileArithmetic.IsFloatType<TSrc>() || !TileArithmetic.IsFloatType<TDst>() || !SupportsRounding<TSrc, TDst>(rounding))
+        {
+            throw new ArgumentException($"element_cast from {typeof(TSrc).Name} to {typeof(TDst).Name} has no such rounding mode.", nameof(rounding));
+        }
+    }
+
+    internal static void ValidateSaturation<TSrc, TDst>(saturation_mode saturation)
+    {
+        if (saturation is not (saturation_mode.saturate_none or saturation_mode.saturate_finite)
+            || !IsBasicFloat<TSrc>()
+            || !IsIntegral<TDst>())
+        {
+            throw new ArgumentException($"element_cast from {typeof(TSrc).Name} to {typeof(TDst).Name} has no saturation mode.", nameof(saturation));
+        }
+    }
+
+    // The reference's support matrix: the first row that matches decides.
+    private static bool SupportsRounding<TSrc, TDst>(rounding_mode rounding)
+    {
+        var even = rounding == rounding_mode.round_ties_to_even;
+        var zero = rounding == rounding_mode.round_toward_zero;
+        var directed = rounding is rounding_mode.round_toward_negative or rounding_mode.round_toward_positive;
+        var away = rounding == rounding_mode.round_ties_to_away;
+        if (typeof(TDst) == typeof(Fp8E8M0))
+        {
+            return zero || rounding == rounding_mode.round_toward_positive;
+        }
+
+        if (typeof(TDst) == typeof(Fp8E4M3) || typeof(TDst) == typeof(Fp8E5M2) || typeof(TDst) == typeof(Fp8UE5M3) || typeof(TDst) == typeof(Fp4E2M1))
+        {
+            return even;
+        }
+
+        if (IsNonNarrowing<TSrc, TDst>())
+        {
+            return even || zero || directed || away;
+        }
+
+        if (typeof(TSrc) == typeof(double) && typeof(TDst) == typeof(float))
+        {
+            return even || zero || directed;
+        }
+
+        return typeof(TSrc) == typeof(float) && typeof(TDst) == typeof(Tf32)
+            ? even || zero || away
+            : even || zero;
+    }
+
+    // The reference's floating-point conversion ranks, for the destinations that reach this row of the matrix.
+    private static bool IsNonNarrowing<TSrc, TDst>()
+    {
+        if (typeof(TSrc) == typeof(TDst) || typeof(TDst) == typeof(double))
+        {
+            return true;
+        }
+
+        if (typeof(TDst) == typeof(float))
+        {
+            return typeof(TSrc) != typeof(double);
+        }
+
+        if (typeof(TDst) == typeof(Tf32))
+        {
+            return typeof(TSrc) != typeof(double) && typeof(TSrc) != typeof(float);
+        }
+
+        var belowHalf = typeof(TSrc) == typeof(Fp8E4M3) || typeof(TSrc) == typeof(Fp8E5M2) || typeof(TSrc) == typeof(Fp4E2M1);
+        if (typeof(TDst) == typeof(BFloat16))
+        {
+            return belowHalf || typeof(TSrc) == typeof(Fp8E8M0) || typeof(TSrc) == typeof(Fp8UE5M3);
+        }
+
+        return typeof(TDst) == typeof(Half) && belowHalf;
+    }
+
+    private static bool IsBasicFloat<T>() =>
+        typeof(T) == typeof(double)
+        || typeof(T) == typeof(float)
+        || typeof(T) == typeof(Half)
+        || typeof(T) == typeof(BFloat16);
+
+    private static bool IsIntegral<T>() =>
+        typeof(T) == typeof(bool)
+        || typeof(T) == typeof(sbyte)
+        || typeof(T) == typeof(byte)
+        || typeof(T) == typeof(short)
+        || typeof(T) == typeof(ushort)
+        || typeof(T) == typeof(int)
+        || typeof(T) == typeof(uint)
+        || typeof(T) == typeof(long)
+        || typeof(T) == typeof(ulong);
+
     private const int
+        BoolBits = 1,
         Fp4Bits = 4,
         Fp6Bits = 6,
         BitsPerByte = 8,
@@ -48,6 +144,11 @@ internal static class TileCast
 
     internal static int BitWidth<T>()
     {
+        if (typeof(T) == typeof(bool))
+        {
+            return BoolBits;
+        }
+
         if (typeof(T) == typeof(Fp4E2M1))
         {
             return Fp4Bits;
@@ -71,6 +172,7 @@ internal static class TileCast
             Fp8E5M2 v => v._bits,
             Fp8UE5M3 v => v._bits,
             Fp8E8M0 v => v._bits,
+            bool v => v ? 1UL : 0UL,
             byte v => v,
             sbyte v => (byte)v,
             ushort v => v,
@@ -87,36 +189,30 @@ internal static class TileCast
             _ => throw new NotSupportedException($"repack is not supported for element type {typeof(T).Name}."),
         };
 
-    internal static T WriteRawBits<T>(ulong bits) =>
-        As<object, T>(WriteRawBoxed<T>(bits));
-
-    private static object WriteRawBoxed<T>(ulong bits) =>
-        TryWriteRawSmallFloat<T>(bits)
-        ?? (typeof(T) == typeof(byte) ? (byte)bits
-            : typeof(T) == typeof(sbyte) ? unchecked((sbyte)bits)
-            : typeof(T) == typeof(ushort) ? (ushort)bits
-            : typeof(T) == typeof(short) ? unchecked((short)bits)
-            : typeof(T) == typeof(Half) ? BitConverter.UInt16BitsToHalf((ushort)bits)
-            : typeof(T) == typeof(BFloat16) ? new BFloat16((ushort)bits)
-            : typeof(T) == typeof(uint) ? (uint)bits
-            : typeof(T) == typeof(int) ? unchecked((int)bits)
-            : typeof(T) == typeof(float) ? BitConverter.UInt32BitsToSingle((uint)bits)
-            : typeof(T) == typeof(Tf32) ? Unsafe.BitCast<uint, Tf32>((uint)bits)
-            : typeof(T) == typeof(ulong) ? bits
-            : typeof(T) == typeof(long) ? unchecked((long)bits)
-            : typeof(T) == typeof(double) ? BitConverter.UInt64BitsToDouble(bits)
-            : throw new NotSupportedException($"repack is not supported for element type {typeof(T).Name}."));
-
-    private static object? TryWriteRawSmallFloat<T>(ulong bits)
+    internal static T WriteRawBits<T>(ulong bits)
     {
-        if (typeof(T) == typeof(Fp4E2M1)) return Unsafe.BitCast<byte, Fp4E2M1>((byte)(bits & NibbleMask));
-        if (typeof(T) == typeof(Fp6E2M3)) return Unsafe.BitCast<byte, Fp6E2M3>((byte)(bits & SixBitMask));
-        if (typeof(T) == typeof(Fp6E3M2)) return Unsafe.BitCast<byte, Fp6E3M2>((byte)(bits & SixBitMask));
-        if (typeof(T) == typeof(Fp8E4M3)) return Unsafe.BitCast<byte, Fp8E4M3>((byte)bits);
-        if (typeof(T) == typeof(Fp8E5M2)) return Unsafe.BitCast<byte, Fp8E5M2>((byte)bits);
-        if (typeof(T) == typeof(Fp8UE5M3)) return Unsafe.BitCast<byte, Fp8UE5M3>((byte)bits);
-        if (typeof(T) == typeof(Fp8E8M0)) return Unsafe.BitCast<byte, Fp8E8M0>((byte)bits);
-        return null;
+        if (typeof(T) == typeof(bool)) return As<bool, T>(bits != 0UL);
+        if (typeof(T) == typeof(byte)) return As<byte, T>(unchecked((byte)bits));
+        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)bits));
+        if (typeof(T) == typeof(ushort)) return As<ushort, T>(unchecked((ushort)bits));
+        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)bits));
+        if (typeof(T) == typeof(Half)) return As<Half, T>(BitConverter.UInt16BitsToHalf(unchecked((ushort)bits)));
+        if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(new BFloat16(unchecked((ushort)bits)));
+        if (typeof(T) == typeof(uint)) return As<uint, T>(unchecked((uint)bits));
+        if (typeof(T) == typeof(int)) return As<int, T>(unchecked((int)bits));
+        if (typeof(T) == typeof(float)) return As<float, T>(BitConverter.UInt32BitsToSingle(unchecked((uint)bits)));
+        if (typeof(T) == typeof(Tf32)) return As<Tf32, T>(Unsafe.BitCast<uint, Tf32>(unchecked((uint)bits)));
+        if (typeof(T) == typeof(ulong)) return As<ulong, T>(bits);
+        if (typeof(T) == typeof(long)) return As<long, T>(unchecked((long)bits));
+        if (typeof(T) == typeof(double)) return As<double, T>(BitConverter.UInt64BitsToDouble(bits));
+        if (typeof(T) == typeof(Fp4E2M1)) return Unsafe.BitCast<byte, T>((byte)(bits & NibbleMask));
+        if (typeof(T) == typeof(Fp6E2M3) || typeof(T) == typeof(Fp6E3M2)) return Unsafe.BitCast<byte, T>((byte)(bits & SixBitMask));
+        if (typeof(T) == typeof(Fp8E4M3) || typeof(T) == typeof(Fp8E5M2) || typeof(T) == typeof(Fp8UE5M3) || typeof(T) == typeof(Fp8E8M0))
+        {
+            return Unsafe.BitCast<byte, T>(unchecked((byte)bits));
+        }
+
+        throw new NotSupportedException($"Element type {typeof(T).Name} is not supported.");
     }
 
     private static bool IsSmallFloat<T>() =>
@@ -137,18 +233,28 @@ internal static class TileCast
             _ => cudaRoundMode.cudaRoundNearest,
         };
 
-    private static TDst ConvertToSmallFloat<TDst>(double value, cudaRoundMode mode, bool saturate)
+    // A number outside the range of these formats takes the nearest finite value, so the encoders always saturate.
+    private static TDst ConvertToSmallFloat<TSrc, TDst>(TSrc value, cudaRoundMode mode)
     {
-        if (typeof(TDst) == typeof(Fp8E4M3)) return Unsafe.BitCast<byte, TDst>(SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E4M3, value, saturate, mode));
-        if (typeof(TDst) == typeof(Fp8E5M2)) return Unsafe.BitCast<byte, TDst>(SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E5M2, value, saturate, mode));
-        if (typeof(TDst) == typeof(Fp8UE5M3)) return Unsafe.BitCast<byte, TDst>(SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.UE5M3, value, saturate, mode));
-        if (typeof(TDst) == typeof(Fp8E8M0)) return Unsafe.BitCast<byte, TDst>(SmallFloatEncoding.EncodeDoubleToE8M0(value, saturate, mode));
-        if (typeof(TDst) == typeof(Fp6E2M3)) return Unsafe.BitCast<byte, TDst>(SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E2M3, value, saturate, mode));
-        if (typeof(TDst) == typeof(Fp6E3M2)) return Unsafe.BitCast<byte, TDst>(SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E3M2, value, saturate, mode));
-        return Unsafe.BitCast<byte, TDst>(SmallFloatEncoding.EncodeDouble(SmallFloatEncoding.E2M1, value, saturate, mode));
+        if (typeof(TDst) == typeof(Fp8E8M0))
+        {
+            // A 64-bit integer would be rounded twice through a double.
+            var e8m0 = typeof(TSrc) == typeof(long) ? SmallFloatEncoding.EncodeInt64ToE8M0(As<TSrc, long>(value), true, mode)
+                : typeof(TSrc) == typeof(ulong) ? SmallFloatEncoding.EncodeUInt64ToE8M0(As<TSrc, ulong>(value), true, mode)
+                : SmallFloatEncoding.EncodeDoubleToE8M0(TileArithmetic.ToDouble(value), true, mode);
+            return Unsafe.BitCast<byte, TDst>(e8m0);
+        }
+
+        var format = typeof(TDst) == typeof(Fp8E4M3) ? SmallFloatEncoding.E4M3
+            : typeof(TDst) == typeof(Fp8E5M2) ? SmallFloatEncoding.E5M2
+            : typeof(TDst) == typeof(Fp8UE5M3) ? SmallFloatEncoding.UE5M3
+            : typeof(TDst) == typeof(Fp6E2M3) ? SmallFloatEncoding.E2M3
+            : typeof(TDst) == typeof(Fp6E3M2) ? SmallFloatEncoding.E3M2
+            : SmallFloatEncoding.E2M1;
+        return Unsafe.BitCast<byte, TDst>(SmallFloatEncoding.EncodeDouble(format, TileArithmetic.ToDouble(value), true, mode));
     }
 
-    private static TDst ConvertToBinaryFloat<TSrc, TDst>(TSrc value, rounding_mode mode, bool saturate)
+    private static TDst ConvertToBinaryFloat<TSrc, TDst>(TSrc value, rounding_mode mode)
     {
         var exact = default(TileExact);
         if (typeof(TSrc) == typeof(long))
@@ -166,11 +272,11 @@ internal static class TileCast
             exact.Add(TileArithmetic.ToDouble(value));
         }
 
-        if (typeof(TDst) == typeof(double)) return As<double, TDst>(exact.ToDouble(mode, saturate));
-        if (typeof(TDst) == typeof(float)) return As<float, TDst>(exact.ToSingle(mode, saturate));
-        if (typeof(TDst) == typeof(Half)) return As<Half, TDst>(exact.ToHalf(mode, saturate));
-        if (typeof(TDst) == typeof(BFloat16)) return As<BFloat16, TDst>(exact.ToBFloat16(mode, saturate));
-        return As<Tf32, TDst>(exact.ToTf32(mode, saturate));
+        if (typeof(TDst) == typeof(double)) return As<double, TDst>(exact.ToDouble(mode));
+        if (typeof(TDst) == typeof(float)) return As<float, TDst>(exact.ToSingle(mode));
+        if (typeof(TDst) == typeof(Half)) return As<Half, TDst>(exact.ToHalf(mode));
+        if (typeof(TDst) == typeof(BFloat16)) return As<BFloat16, TDst>(exact.ToBFloat16(mode));
+        return As<Tf32, TDst>(exact.ToTf32(mode));
     }
 
     private static TileExact ExactFromInt128(long value)
@@ -204,11 +310,18 @@ internal static class TileCast
         return exact;
     }
 
-    private static TDst ConvertToInteger<TSrc, TDst>(TSrc value, rounding_mode mode)
+    private static TDst ConvertToInteger<TSrc, TDst>(TSrc value)
     {
-        var v = TileArithmetic.IsFloatType<TSrc>()
-            ? RoundFloatToIntegral(TileArithmetic.ToDouble(value), mode)
-            : ToBigInteger(value);
+        if (!TileArithmetic.IsFloatType<TSrc>())
+        {
+            return WriteRawBits<TDst>((ulong)(ToBigInteger(value) & ulong.MaxValue));
+        }
+
+        var d = TileArithmetic.ToDouble(value);
+        var v = double.IsNaN(d) ? BigInteger.Zero
+            : double.IsPositiveInfinity(d) ? ulong.MaxValue
+            : double.IsNegativeInfinity(d) ? long.MinValue
+            : new BigInteger(Math.Truncate(d));
 
         if (typeof(TDst) == typeof(sbyte)) return As<sbyte, TDst>((sbyte)Clamp(v, sbyte.MinValue, sbyte.MaxValue));
         if (typeof(TDst) == typeof(byte)) return As<byte, TDst>((byte)Clamp(v, byte.MinValue, byte.MaxValue));
@@ -219,34 +332,6 @@ internal static class TileCast
         if (typeof(TDst) == typeof(long)) return As<long, TDst>((long)Clamp(v, long.MinValue, long.MaxValue));
         if (typeof(TDst) == typeof(ulong)) return As<ulong, TDst>((ulong)Clamp(v, ulong.MinValue, ulong.MaxValue));
         throw new NotSupportedException($"element_cast target type {typeof(TDst).Name} is not supported.");
-    }
-
-    private static BigInteger RoundFloatToIntegral(double value, rounding_mode mode)
-    {
-        if (double.IsNaN(value))
-        {
-            return BigInteger.Zero;
-        }
-
-        if (double.IsPositiveInfinity(value))
-        {
-            return (BigInteger)ulong.MaxValue;
-        }
-
-        if (double.IsNegativeInfinity(value))
-        {
-            return (BigInteger)long.MinValue;
-        }
-
-        var rounded = mode switch
-        {
-            rounding_mode.round_toward_zero => Math.Truncate(value),
-            rounding_mode.round_toward_negative => Math.Floor(value),
-            rounding_mode.round_toward_positive => Math.Ceiling(value),
-            rounding_mode.round_ties_to_away => Math.Round(value, MidpointRounding.AwayFromZero),
-            _ => Math.Round(value, MidpointRounding.ToEven),
-        };
-        return new BigInteger(rounded);
     }
 
     private static BigInteger ToBigInteger<TSrc>(TSrc value)
