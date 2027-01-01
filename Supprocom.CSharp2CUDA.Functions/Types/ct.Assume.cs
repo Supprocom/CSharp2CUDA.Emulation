@@ -9,6 +9,7 @@ public static partial class ct
     /// </remarks>
     [CudaName("cuda::tiles::assume_aligned")]
     public static ptr<T> assume_aligned<T>(ptr<T> address, int bytes)
+        where T : unmanaged
     {
         _ = bytes;
         return address;

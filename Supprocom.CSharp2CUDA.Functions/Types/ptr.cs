@@ -18,6 +18,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
     "CA2225:Operator overloads have named alternates",
     Justification = "CUDA represents pointer offsets with + and -; tile offsets use ct.add.")]
 public readonly struct ptr<T>
+    where T : unmanaged
 {
     internal ptr(Memory<T> memory, int offset)
     {

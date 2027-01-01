@@ -15,6 +15,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cuda::tiles::strided_view")]
 public readonly struct strided_view<T, TTile>
+    where T : unmanaged
     where TTile : struct, IShape
 {
     private readonly tensor_span<T> _span;

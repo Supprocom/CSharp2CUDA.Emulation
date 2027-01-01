@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-
 namespace Supprocom.CSharp2CUDA.Functions;
 
 internal static class TileAtomics
@@ -49,6 +47,7 @@ internal static class TileAtomics
 
     /// <summary>The one read-modify-write of the views and the free functions; returns the old value.</summary>
     internal static T Update<T>(ref T target, T value, TileViewOps.Op op)
+        where T : unmanaged
     {
         var integer = typeof(T) == typeof(int) || typeof(T) == typeof(uint) || typeof(T) == typeof(long) || typeof(T) == typeof(ulong);
         var floating = typeof(T) == typeof(float) || typeof(T) == typeof(double);
@@ -59,94 +58,39 @@ internal static class TileAtomics
             throw Unsupported<T>(Name(op));
         }
 
+        var atomic = new CudaAtomicRef<T>(ref target);
+
         // A floating subtraction adds the negated value, which also decides the sign of a NaN result.
-        if (op == TileViewOps.Op.Sub && typeof(T) == typeof(float))
+        if (floating && op == TileViewOps.Op.Sub)
         {
-            return Apply<T, float>(ref target, Unsafe.BitCast<float, T>(-Unsafe.BitCast<T, float>(value)), TileViewOps.Op.Add);
+            return atomic.fetch_add(TileArithmetic.Negate(value));
         }
 
-        if (op == TileViewOps.Op.Sub && typeof(T) == typeof(double))
+        return op switch
         {
-            return Apply<T, double>(ref target, Unsafe.BitCast<double, T>(-Unsafe.BitCast<T, double>(value)), TileViewOps.Op.Add);
-        }
-
-        if (typeof(T) == typeof(int))
-        {
-            return Apply<T, int>(ref target, value, op);
-        }
-
-        if (typeof(T) == typeof(uint))
-        {
-            return Apply<T, uint>(ref target, value, op);
-        }
-
-        if (typeof(T) == typeof(long))
-        {
-            return Apply<T, long>(ref target, value, op);
-        }
-
-        if (typeof(T) == typeof(ulong))
-        {
-            return Apply<T, ulong>(ref target, value, op);
-        }
-
-        if (typeof(T) == typeof(float))
-        {
-            return Apply<T, float>(ref target, value, op);
-        }
-
-        if (typeof(T) == typeof(double))
-        {
-            return Apply<T, double>(ref target, value, op);
-        }
-
-        return typeof(T) == typeof(Half)
-            ? Apply<T, Half>(ref target, value, op)
-            : Apply<T, BFloat16>(ref target, value, op);
+            TileViewOps.Op.Add => atomic.fetch_add(value),
+            TileViewOps.Op.Sub => atomic.fetch_sub(value),
+            TileViewOps.Op.And => atomic.fetch_and(value),
+            TileViewOps.Op.Or => atomic.fetch_or(value),
+            TileViewOps.Op.Xor => atomic.fetch_xor(value),
+            TileViewOps.Op.Min => atomic.fetch_min(value),
+            TileViewOps.Op.Max => atomic.fetch_max(value),
+            _ => atomic.exchange(value),
+        };
     }
 
     internal static T CompareExchange<T>(ref T target, T compare, T value)
+        where T : unmanaged
     {
-        if (typeof(T) == typeof(int) || typeof(T) == typeof(uint) || typeof(T) == typeof(float))
+        if (typeof(T) != typeof(int) && typeof(T) != typeof(uint) && typeof(T) != typeof(float)
+            && typeof(T) != typeof(long) && typeof(T) != typeof(ulong) && typeof(T) != typeof(double))
         {
-            return CompareBits<T, uint>(ref target, compare, value);
+            throw Unsupported<T>("atomic_compare_exchange");
         }
 
-        if (typeof(T) == typeof(long) || typeof(T) == typeof(ulong) || typeof(T) == typeof(double))
-        {
-            return CompareBits<T, ulong>(ref target, compare, value);
-        }
-
-        throw Unsupported<T>("atomic_compare_exchange");
-    }
-
-    private static T Apply<T, TElement>(ref T target, T value, TileViewOps.Op op)
-        where TElement : unmanaged
-    {
-        var atomic = new CudaAtomicRef<TElement>(ref Unsafe.As<T, TElement>(ref target));
-        var operand = Unsafe.BitCast<T, TElement>(value);
-        return Unsafe.BitCast<TElement, T>(op switch
-        {
-            TileViewOps.Op.Add => atomic.fetch_add(operand),
-            TileViewOps.Op.Sub => atomic.fetch_sub(operand),
-            TileViewOps.Op.And => atomic.fetch_and(operand),
-            TileViewOps.Op.Or => atomic.fetch_or(operand),
-            TileViewOps.Op.Xor => atomic.fetch_xor(operand),
-            TileViewOps.Op.Min => atomic.fetch_min(operand),
-            TileViewOps.Op.Max => atomic.fetch_max(operand),
-            _ => atomic.exchange(operand),
-        });
-    }
-
-    private static T CompareBits<T, TBits>(ref T target, T compare, T value)
-        where TBits : unmanaged
-    {
-        var expected = Unsafe.BitCast<T, TBits>(compare);
-        var atomic = new CudaAtomicRef<TBits>(ref Unsafe.As<T, TBits>(ref target));
-
-        // Succeeded or not, expected then holds the bits of the old value.
-        _ = atomic.compare_exchange_strong(ref expected, Unsafe.BitCast<T, TBits>(value));
-        return Unsafe.BitCast<TBits, T>(expected);
+        // The bits are compared. Succeeded or not, compare then holds the bits of the old value.
+        _ = new CudaAtomicRef<T>(ref target).compare_exchange_strong(ref compare, value);
+        return compare;
     }
 
     private static string Name(TileViewOps.Op op) => op switch
@@ -162,7 +106,9 @@ internal static class TileAtomics
     };
 
     internal static T AtomicRead<T>(ref T element, memory_order order)
+        where T : unmanaged
     {
+        CudaThread.ThrowIfStopped();
         if (order == memory_order.acquire)
         {
             Thread.MemoryBarrier();
@@ -172,6 +118,7 @@ internal static class TileAtomics
     }
 
     internal static void AtomicWrite<T>(ref T element, T value, memory_order order)
+        where T : unmanaged
     {
         AtomicBits.StoreVolatile(ref element, value);
         if (order == memory_order.release)

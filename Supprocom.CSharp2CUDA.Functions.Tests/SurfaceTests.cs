@@ -56,6 +56,29 @@ public sealed class SurfaceTests
     }
 
     [Fact]
+    public void AReadWithoutABoundaryModeTraps()
+    {
+        var (array, surf) = CreateFloat1DSurface([1f, 2f, 4f, 8f]);
+        try
+        {
+            Assert.Equal(2f, surf1Dread<float>(surf, 4));
+            Assert.Equal(2f, surf1Dread<float>(surf, 4, cudaSurfaceBoundaryMode.cudaBoundaryModeZero));
+            surf1Dread(out float without, surf, 4);
+            surf1Dread(out float clamped, surf, 4, cudaSurfaceBoundaryMode.cudaBoundaryModeClamp);
+            Assert.Equal(2f, without);
+            Assert.Equal(2f, clamped);
+            Assert.Throws<ArgumentOutOfRangeException>("x", () => surf1Dread<float>(surf, 16));
+            Assert.Throws<ArgumentOutOfRangeException>("x", () => surf1Dread(out float _, surf, 16));
+            Assert.Equal(8f, surf1Dread<float>(surf, 16, cudaSurfaceBoundaryMode.cudaBoundaryModeClamp));
+        }
+        finally
+        {
+            cudaDestroySurfaceObject(surf);
+            cudaFreeArray(array);
+        }
+    }
+
+    [Fact]
     public void Row06And07WriteZeroDropsAndClampWritesLastElement()
     {
         var (array, surf) = CreateFloat1DSurface([1f, 2f, 4f, 8f]);

@@ -23,17 +23,18 @@ internal static class AtomicBits
     /// <paramref name="singleWord"/>, is copied between full memory barriers.
     /// </summary>
     public static T LoadVolatile<T>(ref T address, bool singleWord = true)
+        where T : unmanaged
     {
         switch (singleWord ? Unsafe.SizeOf<T>() : 0)
         {
             case sizeof(byte):
-                return Unsafe.BitCast<byte, T>(Volatile.Read(ref Unsafe.As<T, byte>(ref address)));
+                return Unsafe.BitCast<byte, T>(Volatile.Read(ref As<T, byte>(ref address)));
             case sizeof(ushort):
-                return Unsafe.BitCast<ushort, T>(Volatile.Read(ref Unsafe.As<T, ushort>(ref address)));
+                return Unsafe.BitCast<ushort, T>(Volatile.Read(ref As<T, ushort>(ref address)));
             case sizeof(uint):
-                return Unsafe.BitCast<uint, T>(Volatile.Read(ref Unsafe.As<T, uint>(ref address)));
+                return Unsafe.BitCast<uint, T>(Volatile.Read(ref As<T, uint>(ref address)));
             case sizeof(ulong):
-                return Unsafe.BitCast<ulong, T>(Volatile.Read(ref Unsafe.As<T, ulong>(ref address)));
+                return Unsafe.BitCast<ulong, T>(Volatile.Read(ref As<T, ulong>(ref address)));
             default:
             {
                 Interlocked.MemoryBarrier();
@@ -46,20 +47,21 @@ internal static class AtomicBits
 
     /// <summary>Writes as <see cref="LoadVolatile{T}"/> reads.</summary>
     public static void StoreVolatile<T>(ref T address, T value, bool singleWord = true)
+        where T : unmanaged
     {
         switch (singleWord ? Unsafe.SizeOf<T>() : 0)
         {
             case sizeof(byte):
-                Volatile.Write(ref Unsafe.As<T, byte>(ref address), Unsafe.BitCast<T, byte>(value));
+                Volatile.Write(ref As<T, byte>(ref address), Unsafe.BitCast<T, byte>(value));
                 break;
             case sizeof(ushort):
-                Volatile.Write(ref Unsafe.As<T, ushort>(ref address), Unsafe.BitCast<T, ushort>(value));
+                Volatile.Write(ref As<T, ushort>(ref address), Unsafe.BitCast<T, ushort>(value));
                 break;
             case sizeof(uint):
-                Volatile.Write(ref Unsafe.As<T, uint>(ref address), Unsafe.BitCast<T, uint>(value));
+                Volatile.Write(ref As<T, uint>(ref address), Unsafe.BitCast<T, uint>(value));
                 break;
             case sizeof(ulong):
-                Volatile.Write(ref Unsafe.As<T, ulong>(ref address), Unsafe.BitCast<T, ulong>(value));
+                Volatile.Write(ref As<T, ulong>(ref address), Unsafe.BitCast<T, ulong>(value));
                 break;
             default:
                 Interlocked.MemoryBarrier();

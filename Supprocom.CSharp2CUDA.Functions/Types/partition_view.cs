@@ -15,6 +15,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cuda::tiles::partition_view")]
 public readonly struct partition_view<T, TTile>
+    where T : unmanaged
     where TTile : struct, IShape
 {
     private readonly tensor_span<T> _span;

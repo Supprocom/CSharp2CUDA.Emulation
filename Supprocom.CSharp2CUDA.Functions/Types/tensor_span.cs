@@ -8,6 +8,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// </remarks>
 [CudaName("cuda::tiles::tensor_span")]
 public readonly struct tensor_span<T>
+    where T : unmanaged
 {
     /// <summary>Creates a tensor span over <paramref name="data"/> with logical dimensions <paramref name="extents"/>.</summary>
     /// <param name="data">Backing memory containing at least the product of <paramref name="extents"/> elements.</param>
