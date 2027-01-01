@@ -7,6 +7,13 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — Collectives".</para>
 /// </remarks>
 [CudaName("cooperative_groups::bit_or")]
-public readonly struct bit_or<T>
+public readonly struct bit_or<T> : ICudaGroupOperator<T>
 {
+    string ICudaGroupOperator<T>.Symbol => "|";
+
+    CooperativeRuntime.AtomicOpKind ICudaGroupOperator<T>.AtomicKind => CooperativeRuntime.AtomicOpKind.BitOr;
+
+    T ICudaGroupOperator<T>.Combine(T left, T right) => CooperativeRuntime.BitOr(left, right);
+
+    T ICudaGroupOperator<T>.Identity() => CooperativeRuntime.Zero<T>();
 }
