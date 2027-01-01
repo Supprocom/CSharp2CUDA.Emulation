@@ -236,7 +236,9 @@ internal static class CooperativeRuntime
         var lowestRank = LowestPresentRank(exchange);
         var sharedBase = broadcast.Values[lowestRank];
         var localScan = ComputeScan(exchange, desc.Rank, combine, inclusive, identity);
-        return combine(sharedBase, localScan);
+
+        // The order of the Programming Guide's pseudocode; an operator that isn't commutative shows it.
+        return combine(localScan, sharedBase);
     }
 
     public static T ScanUpdateLambda<TGroup, T>(
