@@ -46,7 +46,6 @@ internal static class Float128Transcendental
         Pow2MaxExactShift = 14,
         Log10ExactMaxPower = 48,
         Log10OddFactor = 5,
-        Ten = 10,
         HypotExponentGapLimit = 300,
         TinyLinearExp = -60,
         TinyOneExp = -116,
@@ -61,18 +60,15 @@ internal static class Float128Transcendental
         Ln2AtanhDivisor = 3,
         Ln10AtanhDivisor = 9,
         Ln2ScaleForLn10 = 6,
-        Two = 2,
-        Three = 3,
-        QuadrantOne = 1,
         HalfPowerExponent = -1;
 
     private static readonly UInt128 NegativeOneBits = SignMask | OneBits;
 
     private static readonly BigFloat BigOne = new(BigInteger.One, 0);
     private static readonly BigFloat BigNegativeOne = new(BigInteger.MinusOne, 0);
-    private static readonly BigFloat BigTwo = new(new BigInteger(Two), 0);
-    private static readonly BigInteger BigTen = new(Ten);
-    private static readonly BigInteger BigFive = new(Log10OddFactor);
+    private static readonly BigFloat BigTwo = new(new BigInteger(2), 0);
+    private static readonly BigInteger BigTen = new(10);
+    private static readonly BigInteger BigLog10OddFactor = new(Log10OddFactor);
 
     private static CachedConstant _cachedPi = new(0, BigInteger.Zero);
     private static CachedConstant _cachedLn2 = new(0, BigInteger.Zero);
@@ -199,7 +195,7 @@ internal static class Float128Transcendental
         Logarithm(
             bits,
             static (mantissa, exponent) =>
-                exponent >= 0 && exponent <= Log10ExactMaxPower && mantissa == BigInteger.Pow(BigFive, exponent)
+                exponent >= 0 && exponent <= Log10ExactMaxPower && mantissa == BigInteger.Pow(BigLog10OddFactor, exponent)
                     ? FromInt64(exponent)
                     : null,
             static (input, work) => Divide(LnBigFloat(input, work), GetLn10(work), work),
@@ -453,7 +449,7 @@ internal static class Float128Transcendental
         // A half-integer: one where the odd mantissa is 1 modulo 4, minus one where it is 3.
         if (exponent == HalfPowerExponent)
         {
-            return IsNeg(bits) == ((mantissa & Two) != 0) ? OneBits : NegativeOneBits;
+            return IsNeg(bits) == ((mantissa & 2) != 0) ? OneBits : NegativeOneBits;
         }
 
         return ZivRound(IsNeg(bits), work => SinCosPiBigFloat(mantissa, exponent, work).Sin, toOdd);
@@ -595,7 +591,7 @@ internal static class Float128Transcendental
         var minExp = Math.Min(ex, ey);
         var sx = mx << (ex - minExp);
         var sy = my << (ey - minExp);
-        return SqrtBits((sx * sx) + (sy * sy), minExp * Two);
+        return SqrtBits((sx * sx) + (sy * sy), minExp * 2);
     }
 
     private static UInt128? PowSpecial(UInt128 absX, UInt128 absY, bool xNeg, bool yNeg, bool yIsInt, UInt128 sign)
@@ -744,7 +740,7 @@ internal static class Float128Transcendental
                 return rounded;
             }
 
-            precision *= Two;
+            precision *= 2;
         }
     }
 
@@ -794,7 +790,7 @@ internal static class Float128Transcendental
 
     private static BigFloat AsinhPositive(BigFloat xAbs, int top, int precision)
     {
-        if (top > (precision / Two) + HalfPrecisionOffset)
+        if (top > (precision / 2) + HalfPrecisionOffset)
         {
             return Add(LnBigFloat(xAbs, precision), GetLn2(precision), precision);
         }
@@ -807,7 +803,7 @@ internal static class Float128Transcendental
 
     private static BigFloat AcoshBigFloat(BigFloat xAbs, int top, int precision)
     {
-        if (top > (precision / Two) + HalfPrecisionOffset)
+        if (top > (precision / 2) + HalfPrecisionOffset)
         {
             return Add(LnBigFloat(xAbs, precision), GetLn2(precision), precision);
         }
@@ -890,7 +886,7 @@ internal static class Float128Transcendental
         var bitLen = (int)input.Mantissa.GetBitLength();
         var k = input.Exponent + bitLen - 1;
         BigInteger unit;
-        if (bitLen >= Two && input.Mantissa > (new BigInteger(Three) << (bitLen - Two)))
+        if (bitLen >= 2 && input.Mantissa > (new BigInteger(3) << (bitLen - 2)))
         {
             k++;
             unit = BigInteger.One << bitLen;
@@ -945,8 +941,8 @@ internal static class Float128Transcendental
         quadrant switch
         {
             0 => (sin, cos),
-            QuadrantOne => (cos, Negate(sin)),
-            Two => (Negate(sin), Negate(cos)),
+            1 => (cos, Negate(sin)),
+            2 => (Negate(sin), Negate(cos)),
             _ => (Negate(cos), sin),
         };
 
@@ -954,12 +950,12 @@ internal static class Float128Transcendental
     private static (BigFloat Sin, BigFloat Cos) SinCosPiBigFloat(BigInteger xMag, int xExp, int precision)
     {
         var halfShift = -xExp - 1;
-        var residue = xMag & ((BigInteger.One << (halfShift + Two)) - BigInteger.One);
+        var residue = xMag & ((BigInteger.One << (halfShift + 2)) - BigInteger.One);
         var halves = (residue + (BigInteger.One << (halfShift - 1))) >> halfShift;
         var offset = residue - (halves << halfShift);
         var angle = Normalize(new BigFloat(GetPi(precision) * BigInteger.Abs(offset), xExp - precision), precision);
         var (sin, cos) = SinCosReduced(angle, precision);
-        return Rotate((int)(halves & Three), offset.Sign < 0 ? Negate(sin) : sin, cos);
+        return Rotate((int)(halves & 3), offset.Sign < 0 ? Negate(sin) : sin, cos);
     }
 
     private static (int Quadrant, BigFloat ReducedAbs, bool Negative) ReduceHalfPi(BigInteger xMag, int xExp, int precision)
@@ -982,7 +978,7 @@ internal static class Float128Transcendental
             var remBits = (int)absRem.GetBitLength();
             if (!remainder.IsZero && remBits >= mag + precision + TrigMinRemainingBits)
             {
-                return ((int)(quotient & Three), Normalize(new BigFloat(absRem, -(piBits + 1)), precision), remainder.Sign < 0);
+                return ((int)(quotient & 3), Normalize(new BigFloat(absRem, -(piBits + 1)), precision), remainder.Sign < 0);
             }
 
             piBits += remainder.IsZero
@@ -1012,7 +1008,7 @@ internal static class Float128Transcendental
         var floor = TopBit(sum) - precision - SeriesStopMargin;
         while (!term.Mantissa.IsZero)
         {
-            var divisor = new BigInteger(order + 1) * new BigInteger(order + Two);
+            var divisor = new BigInteger(order + 1) * new BigInteger(order + 2);
             term = Divide(Multiply(term, squared, precision), new BigFloat(divisor, 0), precision);
             if (term.Mantissa.IsZero || TopBit(term) < floor)
             {
@@ -1020,7 +1016,7 @@ internal static class Float128Transcendental
             }
 
             term = Negate(term);
-            order += Two;
+            order += 2;
             sum = Add(sum, term, precision);
         }
 
@@ -1060,7 +1056,7 @@ internal static class Float128Transcendental
                 break;
             }
 
-            n += Two;
+            n += 2;
             negate = alternating && !negate;
             var term = Divide(power, new BigFloat(new BigInteger(n), 0), precision);
             sum = Add(sum, negate ? Negate(term) : term, precision);
@@ -1112,7 +1108,7 @@ internal static class Float128Transcendental
                 return rounded;
             }
 
-            precision *= Two;
+            precision *= 2;
         }
     }
 
@@ -1149,7 +1145,7 @@ internal static class Float128Transcendental
             return UInt128.Zero;
         }
 
-        var need = Math.Max(0, (Two * PrecisionBits) + SqrtGuardBits - (int)mantissa.GetBitLength());
+        var need = Math.Max(0, (2 * PrecisionBits) + SqrtGuardBits - (int)mantissa.GetBitLength());
         if (((exponent - need) & 1) != 0)
         {
             need++;
@@ -1182,12 +1178,12 @@ internal static class Float128Transcendental
 
     private static BigFloat GetLn2(int precision) =>
         new(Cached(ref _cachedLn2, precision, precision, static guarded =>
-            Two * InverseSeries(Ln2AtanhDivisor, guarded, alternating: false)), -precision);
+            2 * InverseSeries(Ln2AtanhDivisor, guarded, alternating: false)), -precision);
 
     private static BigFloat GetLn10(int precision) =>
         new(Cached(ref _cachedLn10, precision, precision, static guarded =>
             (Ln2ScaleForLn10 * InverseSeries(Ln2AtanhDivisor, guarded, alternating: false))
-            + (Two * InverseSeries(Ln10AtanhDivisor, guarded, alternating: false))), -precision);
+            + (2 * InverseSeries(Ln10AtanhDivisor, guarded, alternating: false))), -precision);
 
     // A constant in fixed point with at least the asked bits; a new one is computed to target bits plus guard bits.
     private static BigInteger Cached(ref CachedConstant cache, int bits, int target, Func<int, BigInteger> compute)
@@ -1214,7 +1210,7 @@ internal static class Float128Transcendental
         while (!term.IsZero)
         {
             term /= divisorSquared;
-            n += Two;
+            n += 2;
             negate = alternating && !negate;
             var step = term / n;
             sum = negate ? sum - step : sum + step;
@@ -1311,7 +1307,7 @@ internal static class Float128Transcendental
             return new BigFloat(BigInteger.Zero, 0);
         }
 
-        var need = Math.Max(0, (Two * precision) - (int)value.Mantissa.GetBitLength() + SqrtGuardBits);
+        var need = Math.Max(0, (2 * precision) - (int)value.Mantissa.GetBitLength() + SqrtGuardBits);
         if (((value.Exponent - need) & 1) != 0)
         {
             need++;
