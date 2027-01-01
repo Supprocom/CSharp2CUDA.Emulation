@@ -352,7 +352,7 @@ public static partial class CudaCalls
         attr = default;
         if (func is null)
         {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidDeviceFunction);
+            return DeviceRuntime.Fail(cudaError_t.cudaErrorInvalidDeviceFunction);
         }
 
         attr.maxThreadsPerBlock = DeviceRuntime.MaxThreadsPerBlock;
@@ -378,24 +378,10 @@ public static partial class CudaCalls
         cudaMemcpyKind kind,
         cudaStream_t stream = default)
     {
-        if (!DeviceRuntime.IsValidRuntimeStream(stream))
+        var direction = DeviceRuntime.IsSupportedDeviceCopyKind(kind) ? cudaError_t.cudaSuccess : cudaError_t.cudaErrorInvalidMemcpyDirection;
+        if (CheckTransfer(stream, direction, count == 0, dst, src) is { } result)
         {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidResourceHandle);
-        }
-
-        if (!DeviceRuntime.IsSupportedDeviceCopyKind(kind))
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidMemcpyDirection);
-        }
-
-        if (count == 0)
-        {
-            return (int)cudaError_t.cudaSuccess;
-        }
-
-        if (dst is null || src is null || DeviceRuntime.IsSharedPointer((nint)dst) || DeviceRuntime.IsSharedPointer((nint)src))
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidValue);
+            return result;
         }
 
         NativeMemory.Copy(src, dst, count);
@@ -427,29 +413,12 @@ public static partial class CudaCalls
         cudaMemcpyKind kind,
         cudaStream_t stream = default)
     {
-        if (!DeviceRuntime.IsValidRuntimeStream(stream))
+        var refusal = !DeviceRuntime.IsSupportedDeviceCopyKind(kind) ? cudaError_t.cudaErrorInvalidMemcpyDirection
+            : width > dpitch || width > spitch ? cudaError_t.cudaErrorInvalidPitchValue
+            : cudaError_t.cudaSuccess;
+        if (CheckTransfer(stream, refusal, width == 0 || height == 0, dst, src) is { } result)
         {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidResourceHandle);
-        }
-
-        if (!DeviceRuntime.IsSupportedDeviceCopyKind(kind))
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidMemcpyDirection);
-        }
-
-        if (width > dpitch || width > spitch)
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidPitchValue);
-        }
-
-        if (width == 0 || height == 0)
-        {
-            return (int)cudaError_t.cudaSuccess;
-        }
-
-        if (dst is null || src is null || DeviceRuntime.IsSharedPointer((nint)dst) || DeviceRuntime.IsSharedPointer((nint)src))
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidValue);
+            return result;
         }
 
         var dstRow = (byte*)dst;
@@ -477,19 +446,9 @@ public static partial class CudaCalls
     [CudaName("cudaMemsetAsync")]
     public static unsafe int cudaMemsetAsync(void* devPtr, int value, nuint count, cudaStream_t stream = default)
     {
-        if (!DeviceRuntime.IsValidRuntimeStream(stream))
+        if (CheckTransfer(stream, cudaError_t.cudaSuccess, count == 0, devPtr, devPtr) is { } result)
         {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidResourceHandle);
-        }
-
-        if (count == 0)
-        {
-            return (int)cudaError_t.cudaSuccess;
-        }
-
-        if (devPtr is null || DeviceRuntime.IsSharedPointer((nint)devPtr))
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidValue);
+            return result;
         }
 
         NativeMemory.Fill(devPtr, count, unchecked((byte)value));
@@ -517,34 +476,13 @@ public static partial class CudaCalls
         nuint height,
         cudaStream_t stream = default)
     {
-        if (!DeviceRuntime.IsValidRuntimeStream(stream))
+        var refusal = width > pitch ? cudaError_t.cudaErrorInvalidValue : cudaError_t.cudaSuccess;
+        if (CheckTransfer(stream, refusal, width == 0 || height == 0, devPtr, devPtr) is { } result)
         {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidResourceHandle);
+            return result;
         }
 
-        if (width > pitch)
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidValue);
-        }
-
-        if (width == 0 || height == 0)
-        {
-            return (int)cudaError_t.cudaSuccess;
-        }
-
-        if (devPtr is null || DeviceRuntime.IsSharedPointer((nint)devPtr))
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidValue);
-        }
-
-        var fillByte = unchecked((byte)value);
-        var rowPtr = (byte*)devPtr;
-        for (nuint row = 0; row < height; row++)
-        {
-            NativeMemory.Fill(rowPtr, width, fillByte);
-            rowPtr += pitch;
-        }
-
+        FillRows((byte*)devPtr, pitch, unchecked((byte)value), width, height);
         return (int)cudaError_t.cudaSuccess;
     }
 
@@ -565,38 +503,18 @@ public static partial class CudaCalls
         cudaExtent extent,
         cudaStream_t stream = default)
     {
-        if (!DeviceRuntime.IsValidRuntimeStream(stream))
+        var refusal = extent.width > pitchedDevPtr.pitch ? cudaError_t.cudaErrorInvalidValue : cudaError_t.cudaSuccess;
+        var empty = extent.width == 0 || extent.height == 0 || extent.depth == 0;
+        if (CheckTransfer(stream, refusal, empty, pitchedDevPtr.ptr, pitchedDevPtr.ptr) is { } result)
         {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidResourceHandle);
+            return result;
         }
 
-        if (extent.width > pitchedDevPtr.pitch)
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidValue);
-        }
-
-        if (extent.width == 0 || extent.height == 0 || extent.depth == 0)
-        {
-            return (int)cudaError_t.cudaSuccess;
-        }
-
-        if (pitchedDevPtr.ptr is null || DeviceRuntime.IsSharedPointer((nint)pitchedDevPtr.ptr))
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidValue);
-        }
-
-        var fillByte = unchecked((byte)value);
         var sliceStride = pitchedDevPtr.pitch * pitchedDevPtr.ysize;
         var slicePtr = (byte*)pitchedDevPtr.ptr;
         for (nuint slice = 0; slice < extent.depth; slice++)
         {
-            var rowPtr = slicePtr;
-            for (nuint row = 0; row < extent.height; row++)
-            {
-                NativeMemory.Fill(rowPtr, extent.width, fillByte);
-                rowPtr += pitchedDevPtr.pitch;
-            }
-
+            FillRows(slicePtr, pitchedDevPtr.pitch, unchecked((byte)value), extent.width, extent.height);
             slicePtr += sliceStride;
         }
 
@@ -632,7 +550,7 @@ public static partial class CudaCalls
         if (allocated == 0)
         {
             devPtr = null;
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorMemoryAllocation);
+            return DeviceRuntime.Fail(cudaError_t.cudaErrorMemoryAllocation);
         }
 
         devPtr = (void*)allocated;
@@ -659,12 +577,12 @@ public static partial class CudaCalls
         numBlocks = 0;
         if (kernelFunc is null)
         {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidDeviceFunction);
+            return DeviceRuntime.Fail(cudaError_t.cudaErrorInvalidDeviceFunction);
         }
 
         if (blockSize <= 0)
         {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidValue);
+            return DeviceRuntime.Fail(cudaError_t.cudaErrorInvalidValue);
         }
 
         numBlocks = DeviceRuntime.ComputeActiveBlocksPerMultiprocessor(blockSize, dynamicSMemSize);
@@ -714,24 +632,8 @@ public static partial class CudaCalls
         out int blockSize,
         Action? kernelFunc,
         nuint dynamicSMemSize,
-        int blockSizeLimit)
-    {
-        minGridSize = 0;
-        blockSize = 0;
-        if (kernelFunc is null)
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidDeviceFunction);
-        }
-
-        if (blockSizeLimit < 0)
-        {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidValue);
-        }
-
-        blockSize = DeviceRuntime.ComputePotentialBlockSize(blockSizeLimit);
-        minGridSize = DeviceRuntime.ComputeActiveBlocksPerMultiprocessor(blockSize, dynamicSMemSize);
-        return (int)cudaError_t.cudaSuccess;
-    }
+        int blockSizeLimit) =>
+        cudaOccupancyMaxPotentialBlockSizeVariableSMem(out minGridSize, out blockSize, kernelFunc, _ => dynamicSMemSize, blockSizeLimit);
 
     /// <summary>Computes a suggested minimum grid size and block size with block-size-dependent dynamic shared memory.</summary>
     /// <param name="minGridSize">Receives the active block count for one multiprocessor, or 0 on error.</param>
@@ -770,17 +672,50 @@ public static partial class CudaCalls
         blockSize = 0;
         if (kernelFunc is null)
         {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidDeviceFunction);
+            return DeviceRuntime.Fail(cudaError_t.cudaErrorInvalidDeviceFunction);
         }
 
         if (blockSizeToDynamicSMemSize is null || blockSizeLimit < 0)
         {
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorInvalidValue);
+            return DeviceRuntime.Fail(cudaError_t.cudaErrorInvalidValue);
         }
 
         blockSize = DeviceRuntime.ComputePotentialBlockSize(blockSizeLimit);
         var dynamicSMemSize = blockSizeToDynamicSMemSize(blockSize);
         minGridSize = DeviceRuntime.ComputeActiveBlocksPerMultiprocessor(blockSize, dynamicSMemSize);
         return (int)cudaError_t.cudaSuccess;
+    }
+
+    // The order every asynchronous copy and fill checks in: stream, arguments, nothing to do, pointers.
+    // A result ends the call; null means the bytes are to be moved.
+    private static unsafe int? CheckTransfer(cudaStream_t stream, cudaError_t refusal, bool empty, void* dst, void* src)
+    {
+        if (!DeviceRuntime.IsValidRuntimeStream(stream))
+        {
+            return DeviceRuntime.Fail(cudaError_t.cudaErrorInvalidResourceHandle);
+        }
+
+        if (refusal != cudaError_t.cudaSuccess)
+        {
+            return DeviceRuntime.Fail(refusal);
+        }
+
+        if (empty)
+        {
+            return (int)cudaError_t.cudaSuccess;
+        }
+
+        return dst is null || src is null || DeviceRuntime.IsSharedPointer((nint)dst) || DeviceRuntime.IsSharedPointer((nint)src)
+            ? DeviceRuntime.Fail(cudaError_t.cudaErrorInvalidValue)
+            : null;
+    }
+
+    private static unsafe void FillRows(byte* row, nuint pitch, byte value, nuint width, nuint height)
+    {
+        for (nuint i = 0; i < height; i++)
+        {
+            NativeMemory.Fill(row, width, value);
+            row += pitch;
+        }
     }
 }
