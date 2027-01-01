@@ -209,13 +209,8 @@ public sealed class CudaCountingSemaphore
 
         try
         {
-            if (milliseconds != Timeout.Infinite || !_releasedInsideOnly)
-            {
-                return launch.TryWait(thread, milliseconds, TryTake);
-            }
-
-            launch.WaitUntil(thread, "cuda::counting_semaphore::acquire", TryTake);
-            return true;
+            var endsBy = milliseconds == Timeout.Infinite && _releasedInsideOnly ? EndsBy.Launch : EndsBy.Outside;
+            return launch.Wait(thread, "cuda::counting_semaphore::acquire", TryTake, endsBy, milliseconds);
         }
         finally
         {

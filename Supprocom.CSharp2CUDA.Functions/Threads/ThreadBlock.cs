@@ -260,7 +260,7 @@ internal sealed class ThreadBlock
         if (_blockMeeting is { } meeting && meeting.Arrived.Count == _live)
         {
             _blockMeeting = null;
-            Runtime.CompleteWaiting(meeting.Arrived);
+            Runtime.CompleteWaiting(meeting);
         }
     }
 
@@ -289,7 +289,7 @@ internal sealed class ThreadBlock
             if (ready)
             {
                 _subGroupMeetings.RemoveAt(i);
-                Runtime.CompleteWaiting(meeting.Arrived);
+                Runtime.CompleteWaiting(meeting);
             }
         }
     }
@@ -370,7 +370,7 @@ internal sealed class ThreadBlock
         if (meeting.Lanes == (meeting.Mask & _liveLanes[warp]))
         {
             _warpMeetings[warp].Remove(meeting);
-            Runtime.CompleteWaiting(meeting.Arrived);
+            Runtime.CompleteWaiting(meeting);
         }
     }
 

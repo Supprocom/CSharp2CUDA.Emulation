@@ -128,7 +128,7 @@ internal sealed class BlockBarriers(ClusterRuntime runtime)
         var state = Find(ref bar);
         if (!IsPassed(state, token))
         {
-            runtime.WaitUntil(CudaThread.Current, call, () => state.Invalid || IsPassed(state, token));
+            _ = runtime.Wait(CudaThread.Current, call, () => state.Invalid || IsPassed(state, token));
             ThrowIfInvalid(state);
         }
     }
@@ -177,7 +177,7 @@ internal sealed class BlockBarriers(ClusterRuntime runtime)
     {
         var thread = CudaThread.Current;
         var milliseconds = (int)(maxSleepNanosec / NanosecondsPerMillisecond);
-        if (milliseconds > 0 && runtime.TryWait(thread, milliseconds, ready))
+        if (milliseconds > 0 && runtime.Wait(thread, "__mbarrier_try_wait", ready, EndsBy.Miss, milliseconds))
         {
             ThrowIfInvalid(state);
             return true;
@@ -194,7 +194,7 @@ internal sealed class BlockBarriers(ClusterRuntime runtime)
         TResult result;
         while (!TryChange(state, change, out result))
         {
-            runtime.WaitUntil(CudaThread.Current, call, () => !state.Completing);
+            _ = runtime.Wait(CudaThread.Current, call, () => !state.Completing);
         }
 
         return result;

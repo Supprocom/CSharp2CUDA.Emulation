@@ -180,6 +180,102 @@ public sealed class WaitTests
         Assert.Equal([0u, 1u], sizes);
     }
 
+    [Theory]
+    [InlineData(cuda_thread_scope.thread_scope_block)]
+    [InlineData(cuda_thread_scope.thread_scope_device)]
+    [InlineData(cuda_thread_scope.thread_scope_system)]
+    public async Task LanesThatCallCoalescedThreadsDontWaitForOneInAcquire(cuda_thread_scope scope)
+    {
+        var semaphore = new CudaCountingSemaphore(scope);
+        var size = 0u;
+        await Ends(2, () =>
+        {
+            if (CudaCalls.threadIdx.x == 0)
+            {
+                semaphore.acquire();
+            }
+            else
+            {
+                Thread.Sleep(50);
+                size = CudaCalls.coalesced_threads().size();
+                semaphore.release();
+            }
+        });
+
+        Assert.Equal(1u, size);
+    }
+
+    [Fact]
+    public async Task ATimedAcquireGetsWhatALaneReleasesAfterCoalescedThreads()
+    {
+        var semaphore = new CudaCountingSemaphore(cuda_thread_scope.thread_scope_block);
+        var acquired = false;
+        await Ends(2, () =>
+        {
+            if (CudaCalls.threadIdx.x == 0)
+            {
+                acquired = semaphore.try_acquire_for(TimeSpan.FromSeconds(50));
+            }
+            else
+            {
+                Thread.Sleep(50);
+                _ = CudaCalls.coalesced_threads();
+                semaphore.release();
+            }
+        });
+
+        Assert.True(acquired);
+    }
+
+    [Fact]
+    public async Task LanesThatCallCoalescedThreadsWaitNeitherForAcquireNorForASpin()
+    {
+        var semaphore = new CudaCountingSemaphore(cuda_thread_scope.thread_scope_device);
+        var size = 0u;
+        await Ends(3, () =>
+        {
+            ref var bar = ref Barrier(expected: 2);
+            switch (CudaCalls.threadIdx.x)
+            {
+                case 0:
+                    semaphore.acquire();
+                    break;
+                case 1:
+                    var token = bar.arrive()._token;
+                    while (!CudaCalls.__mbarrier_try_wait(ref CudaCalls.barrier_native_handle(ref bar), token, 0))
+                    {
+                    }
+
+                    break;
+                default:
+                    size = CudaCalls.coalesced_threads().size();
+                    _ = bar.arrive();
+                    semaphore.release();
+                    break;
+            }
+        });
+
+        Assert.Equal(1u, size);
+    }
+
+    [Fact]
+    public async Task ATimedAcquireThatNobodyAnswersEndsAndIsNoDeadlock()
+    {
+        var semaphore = new CudaCountingSemaphore(cuda_thread_scope.thread_scope_block);
+        var acquired = true;
+        await Ends(2, () =>
+        {
+            if (CudaCalls.threadIdx.x == 0)
+            {
+                acquired = semaphore.try_acquire_for(TimeSpan.FromMilliseconds(100));
+            }
+
+            CudaCalls.__syncthreads();
+        });
+
+        Assert.False(acquired);
+    }
+
     private static ref CudaBarrier Barrier(long expected)
     {
         ref var bar = ref CudaCalls.shared<CudaBarrier>("bar");

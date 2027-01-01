@@ -33,6 +33,7 @@ internal sealed class ClusterRuntime
     private Exception? _failure;
     private int _live;
     private int _waiting;
+    private int _waitingForOutside;
     private bool _finished;
     private long _missRound = 1;
     private int _missed;
@@ -135,26 +136,33 @@ internal sealed class ClusterRuntime
         thread.WaitsFor = meeting;
         thread.Block.SetWaitingLane(thread);
         meeting.Arrived.Add(thread);
-        _waiting++;
-        CountProgress();
+        CountWaiting(meeting.EndsBy, 1);
+    }
+
+    // A thread that is about to miss again is counted by CountMiss, and its wait is no progress.
+    private void CountWaiting(EndsBy endsBy, int threads)
+    {
+        if (endsBy != EndsBy.Miss)
+        {
+            _waiting += threads;
+            _waitingForOutside += endsBy == EndsBy.Outside ? threads : 0;
+            CountProgress();
+        }
     }
 
     public static void Wake(CudaThread thread)
     {
-        thread.WaitsFor = null;
-        thread.Block.ClearWaitingLane(thread);
+        thread.Leave();
         thread.Signal();
     }
 
-    public void CompleteWaiting(List<CudaThread> arrived)
+    public void CompleteWaiting(Meeting meeting)
     {
-        _waiting -= arrived.Count;
-        foreach (ref var thread in CollectionsMarshal.AsSpan(arrived))
+        CountWaiting(meeting.EndsBy, -meeting.Arrived.Count);
+        foreach (ref var thread in CollectionsMarshal.AsSpan(meeting.Arrived))
         {
             Wake(thread);
         }
-
-        CountProgress();
     }
 
     /// <summary>Joins a meeting and waits until it's complete.</summary>
@@ -180,33 +188,22 @@ internal sealed class ClusterRuntime
         return meeting;
     }
 
-    /// <summary>Waits until <paramref name="ready"/> holds. It's called again after every <see cref="Progress"/>.</summary>
-    public void WaitUntil(CudaThread thread, string call, Func<bool> ready) =>
-        _ = Meet(
-            thread,
-            () =>
-            {
-                var condition = new Condition(call, ready, limited: null);
-                _conditions.Add(condition);
-                return condition;
-            },
-            condition =>
-            {
-                if (ready())
-                {
-                    _ = _conditions.Remove(condition);
-                    CompleteWaiting(condition.Arrived);
-                }
-            });
-
-    /// <summary>The whole milliseconds that <see cref="TryWait"/> waits at most. A longer time than fits never ends.</summary>
+    /// <summary>The whole milliseconds that <see cref="Wait"/> waits at most. A longer time than fits never ends.</summary>
     public static int ToMilliseconds(TimeSpan time) =>
         time <= TimeSpan.Zero ? 0
         : time.TotalMilliseconds > int.MaxValue ? Timeout.Infinite
         : (int)Math.Ceiling(time.TotalMilliseconds);
 
-    /// <summary>Waits until <paramref name="ready"/> holds or the time is over, and returns whether it does.</summary>
-    public bool TryWait(CudaThread thread, int milliseconds, Func<bool> ready)
+    /// <summary>
+    /// Waits until <paramref name="ready"/> holds or the time is over, and returns whether it does.
+    /// It's called again after every <see cref="Progress"/>.
+    /// </summary>
+    public bool Wait(
+        CudaThread thread,
+        string call,
+        Func<bool> ready,
+        EndsBy endsBy = EndsBy.Launch,
+        int milliseconds = Timeout.Infinite)
     {
         Condition condition;
         lock (Gate)
@@ -217,13 +214,11 @@ internal sealed class ClusterRuntime
                 return true;
             }
 
-            if (milliseconds == 0)
-            {
-                return false;
-            }
-
-            condition = new Condition("a wait with a time limit", ready, thread);
+            condition = new Condition(call, ready, endsBy);
             _conditions.Add(condition);
+            Join(thread, condition);
+            CompleteCoalescedMeetings(thread.Block, thread.Warp);
+            StopIfDeadlocked();
         }
 
         if (!thread.Wait(milliseconds))
@@ -232,6 +227,8 @@ internal sealed class ClusterRuntime
             {
                 if (_conditions.Remove(condition))
                 {
+                    CountWaiting(endsBy, -1);
+                    thread.Leave();
                     return false;
                 }
             }
@@ -267,15 +264,7 @@ internal sealed class ClusterRuntime
                 return false;
             }
 
-            if (condition.Limited is { } thread)
-            {
-                thread.Signal();
-            }
-            else
-            {
-                CompleteWaiting(condition.Arrived);
-            }
-
+            CompleteWaiting(condition);
             return true;
         });
 
@@ -296,7 +285,7 @@ internal sealed class ClusterRuntime
                 {
                     _missRound++;
                     _missed = 0;
-                    if (++_roundsWithoutProgress == SpinLimit && !ReleaseCoalescedMeetings())
+                    if (++_roundsWithoutProgress == SpinLimit && !ReleaseCoalescedMeetings() && _waitingForOutside == 0)
                     {
                         Stop(BuildDeadlock($"every other thread spins on {call}, {SpinLimit} times without progress"));
                     }
@@ -337,7 +326,7 @@ internal sealed class ClusterRuntime
         foreach (ref var meeting in CollectionsMarshal.AsSpan(pending))
         {
             meeting.ResultMask = meeting.Lanes;
-            CompleteWaiting(meeting.Arrived);
+            CompleteWaiting(meeting);
         }
 
         var released = pending.Count > 0;
@@ -436,7 +425,7 @@ internal sealed class ClusterRuntime
             if (meeting.Arrived.Count == _live)
             {
                 _gridMeetings.RemoveAt(i);
-                CompleteWaiting(meeting.Arrived);
+                CompleteWaiting(meeting);
             }
         }
     }
@@ -529,14 +518,14 @@ internal sealed class ClusterRuntime
             if (waiter.TargetRound <= minArrival)
             {
                 waiters.RemoveAt(i);
-                CompleteWaiting(waiter.Arrived);
+                CompleteWaiting(waiter);
             }
         }
     }
 
     public void StopIfDeadlocked()
     {
-        if (_live <= 0 || _waiting != _live || _failure is not null)
+        if (_live <= 0 || _waiting != _live || _waitingForOutside != 0 || _failure is not null)
         {
             return;
         }
@@ -624,11 +613,6 @@ internal sealed class ClusterRuntime
                 {
                     Wake(thread);
                 }
-            }
-
-            foreach (ref var condition in CollectionsMarshal.AsSpan(_conditions))
-            {
-                condition.Limited?.Signal();
             }
 
             _conditions.Clear();
@@ -1000,7 +984,7 @@ internal sealed class ClusterRuntime
             _gridWaiters.Clear();
             _gridMeetings.Clear();
             _live = _allThreads.Length;
-            _waiting = 0;
+            (_waiting, _waitingForOutside) = (0, 0);
         }
 
         WakeAll(_nextWave);
@@ -1128,7 +1112,7 @@ internal sealed class ClusterRuntime
                 if (meeting.Arrived.Count == _live)
                 {
                     _meetings.RemoveAt(i);
-                    runtime.CompleteWaiting(meeting.Arrived);
+                    runtime.CompleteWaiting(meeting);
                 }
             }
         }

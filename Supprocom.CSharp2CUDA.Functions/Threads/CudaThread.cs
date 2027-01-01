@@ -77,6 +77,12 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, 
     public long MissRound { get; set; }
 
     /// <summary>Resets thread state when starting a new block or cluster wave.</summary>
+    public void Leave()
+    {
+        WaitsFor = null;
+        Block.ClearWaitingLane(this);
+    }
+
     public void ResetForWave()
     {
         IsLive = true;
