@@ -35,7 +35,7 @@ using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
-// CORE-MATH's dint64_t as log and log10 use it: (-1)^Sign * Mantissa / 2^127 * 2^Exponent.
+// CORE-MATH's dint64_t: (-1)^Sign * Mantissa / 2^127 * 2^Exponent.
 [StructLayout(LayoutKind.Auto)]
 internal readonly record struct Dint64(UInt128 Mantissa, long Exponent, ulong Sign)
 {
@@ -45,10 +45,6 @@ internal readonly record struct Dint64(UInt128 Mantissa, long Exponent, ulong Si
         MantissaBits = 128, // the bits of the mantissa
         ExponentFieldMask = 0x7ff, // the eleven exponent bits of a double
         SpareBits = 11; // the bits above a double's 53-bit mantissa in 64
-
-    // The entry i of a table of (hi, lo, ex, sgn).
-    internal static Dint64 Read(ReadOnlySpan<ulong> table, int i) =>
-        new(new UInt128(table[4 * i], table[(4 * i) + 1]), (long)table[(4 * i) + 2], table[(4 * i) + 3]);
 
     internal Dint64 Negate() => this with { Sign = Sign ^ 1 };
 

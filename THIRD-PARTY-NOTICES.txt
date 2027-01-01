@@ -249,8 +249,6 @@ C#: CoreMath/Double/DoubleDouble.cs
 Copyright (c) 2025 Alexei Sibidanov <sibid@uvic.ca>
 
 src/binary64/log/dint.h
-C#: CoreMath/Double/CoreMathTableDint.Tables.cs
-C#: CoreMath/Double/CoreMathTableDint.cs
 C#: CoreMath/Double/Dint64.cs
 Copyright (c) 2022 CERN.
 Author: Tom Hubrecht
@@ -258,15 +256,9 @@ Author: Tom Hubrecht
 src/binary64/log/log.c
 C#: CoreMath/Double/CoreMathLog.Tables.cs
 C#: CoreMath/Double/CoreMathLog.cs
-C#: CoreMath/Double/CoreMathTableDint.cs
 C#: CoreMath/Double/Dint64.cs
 Copyright (c) 2022-2026 INRIA and CERN.
 Authors: Paul Zimmermann and Tom Hubrecht.
-
-src/binary64/log10/dint.h
-C#: CoreMath/Double/CoreMathLog10.cs
-Copyright (c) 2022 CERN.
-Author: Tom Hubrecht
 
 src/binary64/log10/log10.c
 C#: CoreMath/Double/CoreMathLog10.Tables.cs

@@ -27,8 +27,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// ported to C# from src/binary64/log10/log10.c at commit 441f0ee.
-// ported to C# from src/binary64/log10/dint.h at commit 441f0ee.
+// ported to C# from src/binary64/log10/log10.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
@@ -74,7 +74,7 @@ internal static partial class CoreMathLog10
             return n;
         double h = Fast(e, u, out double l);
         double left = h + (l - FastError), right = h + (l + FastError);
-        return left == right ? left : Accurate(x);
+        return left == right ? left : Undecided(x);
     }
 
     private static double Fast(int e, ulong v, out double l)
@@ -107,10 +107,8 @@ internal static partial class CoreMathLog10
         return high;
     }
 
-    private static double Accurate(double x)
-    {
-        Dint64 y = CoreMathTableDint.Log(Dint64.FromDouble(x));
-        var inverseLn10 = new Dint64(new UInt128(0xde5bd8a937287195ul, 0x355baaafad33dc32ul), -2, 0);
-        return Dint64.Multiply(inverseLn10, y).ToDouble();
-    }
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.Log10(Dint64.FromDouble(x)), out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.Log10, x);
 }

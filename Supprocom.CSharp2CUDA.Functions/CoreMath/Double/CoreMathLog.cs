@@ -24,7 +24,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// ported to C# from src/binary64/log/log.c at commit 441f0ee.
+// ported to C# from src/binary64/log/log.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
 
@@ -72,7 +73,7 @@ internal static partial class CoreMathLog
         u = (0x3fful << 52) | (u & (~0UL >> 12));
         double h = Fast(e, u, out double l);
         double left = h + (l - FastError), right = h + (l + FastError);
-        return left == right ? left : Accurate(x);
+        return left == right ? left : Undecided(x);
     }
 
     // log of 2^e times the number with the bits v, in [1, 2)
@@ -100,8 +101,6 @@ internal static partial class CoreMathLog
         return h;
     }
 
-    private static double Accurate(double x) => CoreMathTableDint.Log(Dint64.FromDouble(x)).ToDouble();
-
     private static double NearOne(double x)
     {
         if (x == ZeroLogArgument)
@@ -114,6 +113,11 @@ internal static partial class CoreMathLog
         p2 = p2 + r2 * p4;
         double h = DoubleDouble.FastTwoSum(r, r2 * p2, out double l);
         double lb = h + (l - NearOneError * r), ub = h + (l + NearOneError * r);
-        return lb == ub ? lb : Accurate(x);
+        return lb == ub ? lb : Undecided(x);
     }
+
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.Log(Dint64.FromDouble(x)), out var result)
+            ? result
+            : ThirdPass.Of(Float128Transcendental.Log, x);
 }
