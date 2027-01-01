@@ -15,7 +15,7 @@ public sealed class CooperativeCollectiveTests
         {
             Exception? Call<T>(Func<thread_block_tile, T, T> call)
                 where T : unmanaged =>
-                Record.Exception(() => launch(1, size, () => call(tiled_partition(this_thread_block(), size), default)));
+                Record.Exception(() => launch(1, (uint)size, () => call(tiled_partition(this_thread_block(), size), default)));
 
             Exception?[] small =
             [
