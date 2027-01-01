@@ -24,11 +24,10 @@ internal sealed class ClusterRuntime
     private static readonly ConcurrentDictionary<MethodInfo, bool> NonPortableClusterAllowed = new();
 
     private readonly Meeting _nextWave = new("the next wave");
-    private readonly ClusterGroupState[] _clusterStates;
+    private readonly GroupMeetings[] _clusters;
+    private readonly GroupMeetings _grid;
     private readonly CudaThread[] _allThreads;
     private readonly Action _kernel;
-    private readonly List<ArrivalWaitMeeting> _gridWaiters = [];
-    private readonly List<SubGroupMeeting> _gridMeetings = [];
     private readonly List<Condition> _conditions = [];
     private Exception? _failure;
     private int _live;
@@ -64,7 +63,8 @@ internal sealed class ClusterRuntime
         var totalThreads = checked((int)((ulong)blockCount * (ulong)threadCount));
 
         Blocks = new ThreadBlock[blockCount];
-        _clusterStates = new ClusterGroupState[clusterCount];
+        _clusters = new GroupMeetings[clusterCount];
+        _grid = new GroupMeetings(this, "grid_group", GroupLevel.Grid);
         _allThreads = new CudaThread[totalThreads];
 
         BuildTopology(grid, cluster, sharedBytes, threadCount, clusterSize, isCooperative);
@@ -88,8 +88,6 @@ internal sealed class ClusterRuntime
     public ThreadBlock[] Blocks { get; }
 
     public int WaveId { get; private set; }
-
-    public int LiveCount => _live;
 
     public static void SetNonPortableClusterSizeAllowed(MethodInfo method, bool allowed) =>
         NonPortableClusterAllowed[method] = allowed;
@@ -349,175 +347,11 @@ internal sealed class ClusterRuntime
             },
             static _ => { }).ResultMask;
 
-    public long ArriveGrid(CudaThread thread)
-    {
-        lock (Gate)
-        {
-            ThrowIfStopped();
-            if (!IsCooperative)
-            {
-                throw new InvalidOperationException(
-                    "grid_group synchronization requires a launch via cudaLaunchCooperativeKernel.");
-            }
-
-            if (thread.HasPendingGridArrive)
-            {
-                throw new InvalidOperationException(
-                    "grid_group.barrier_arrive cannot be called again before waiting on the previous arrival token.");
-            }
-
-            thread.HasPendingGridArrive = true;
-            var round = ++thread.GridArriveCount;
-            CompleteGridWaiters();
-            return round;
-        }
-    }
-
-    public void WaitGrid(CudaThread thread, long round, int ownerId, int waveId, string call)
-    {
-        lock (Gate)
-        {
-            ThrowIfStopped();
-            if (!IsCooperative)
-            {
-                throw new InvalidOperationException(
-                    "grid_group synchronization requires a launch via cudaLaunchCooperativeKernel.");
-            }
-
-            if (round <= 0
-                || ownerId != thread.GlobalId
-                || waveId != WaveId
-                || !thread.HasPendingGridArrive
-                || thread.GridArriveCount != round)
-            {
-                throw new InvalidOperationException(
-                    $"Invalid or already consumed grid_group.arrival_token passed to {call}.");
-            }
-
-            thread.HasPendingGridArrive = false;
-        }
-
-        WaitArrival(thread, _gridWaiters, call, round, CompleteGridWaiters);
-    }
-
-    /// <summary>Waits until every live thread that <paramref name="complete"/> looks at has arrived that often.</summary>
-    public void WaitArrival(CudaThread thread, List<ArrivalWaitMeeting> waiters, string call, long round, Action complete) =>
-        _ = Meet(
-            thread,
-            () =>
-            {
-                var meeting = new ArrivalWaitMeeting(call, round, thread.Block);
-                waiters.Add(meeting);
-                return meeting;
-            },
-            _ => complete());
-
-    public void CompleteGridMeetings()
-    {
-        CompleteGridWaiters();
-        for (var i = _gridMeetings.Count - 1; i >= 0; i--)
-        {
-            var meeting = _gridMeetings[i];
-            if (meeting.Arrived.Count == _live)
-            {
-                _gridMeetings.RemoveAt(i);
-                CompleteWaiting(meeting.Arrived);
-            }
-        }
-    }
-
-    public SubGroupExchange<T> MeetGridExchange<T>(
-        CudaThread thread,
-        string call,
-        GroupKey key,
-        int rank,
-        int memberCount,
-        T value,
-        bool recordValue = true)
-    {
-        if (!IsCooperative)
-        {
-            throw new InvalidOperationException(
-                "grid_group collective operations require a launch via cudaLaunchCooperativeKernel.");
-        }
-
-        return MeetExchange(thread, _gridMeetings, call, key, rank, memberCount, value, recordValue, CompleteGridMeetings);
-    }
-
-    /// <summary>Brings a value to a meeting of a group of threads, and waits for the others.</summary>
-    public SubGroupExchange<T> MeetExchange<T>(
-        CudaThread thread,
-        List<SubGroupMeeting> pending,
-        string call,
-        GroupKey key,
-        int rank,
-        int memberCount,
-        T value,
-        bool recordValue,
-        Action complete) =>
-        Meet(
-            thread,
-            () =>
-            {
-                var exchange = GetOrCreateExchange<T>(pending, call, key, memberCount);
-                exchange.Lanes |= key.Kind == GroupKind.Coalesced ? 1u << thread.Lane : 0;
-                if (recordValue)
-                {
-                    exchange.Record(rank, value);
-                }
-
-                return exchange;
-            },
-            _ => complete());
-
-    /// <summary>Waits until every thread of the group has issued the same copy.</summary>
-    public void JoinMemcpy(CudaThread thread, MemcpyMeeting meeting, Action complete) =>
-        _ = Meet(
-            thread,
-            () =>
-            {
-                meeting.Lanes |= meeting.Key.Kind == GroupKind.Coalesced ? 1u << thread.Lane : 0;
-                return meeting;
-            },
-            _ => complete());
-
-    public (MemcpyMeeting Meeting, bool ShouldCopy) EnterGridMemcpy(
-        GroupKey key,
-        int memberCount,
-        nint dst,
-        nint src,
-        nuint bytes)
-    {
-        if (!IsCooperative)
-        {
-            throw new InvalidOperationException(
-                "grid_group.memcpy_async requires a launch via cudaLaunchCooperativeKernel.");
-        }
-
-        lock (Gate)
-        {
-            ThrowIfStopped();
-            var meeting = GetOrCreateMemcpy(_gridMeetings, "cooperative_groups::memcpy_async", key, memberCount);
-            var shouldCopy = bytes > 0 && meeting.Seen.Add((dst, src, bytes));
-            return (meeting, shouldCopy);
-        }
-    }
-
-    public void JoinGridMemcpy(CudaThread thread, MemcpyMeeting meeting) =>
-        JoinMemcpy(thread, meeting, CompleteGridMeetings);
-
-    public void CompleteArrivalList(List<ArrivalWaitMeeting> waiters, long minArrival)
-    {
-        for (var i = waiters.Count - 1; i >= 0; i--)
-        {
-            var waiter = waiters[i];
-            if (waiter.TargetRound <= minArrival)
-            {
-                waiters.RemoveAt(i);
-                CompleteWaiting(waiter.Arrived);
-            }
-        }
-    }
+    /// <summary>Gets the barrier and the collective calls of the grid, which only a cooperative launch has.</summary>
+    public GroupMeetings Grid(string use) =>
+        IsCooperative
+            ? _grid
+            : throw new InvalidOperationException($"{use} a launch via cudaLaunchCooperativeKernel.");
 
     public void StopIfDeadlocked()
     {
@@ -578,11 +412,10 @@ internal sealed class ClusterRuntime
     private List<string> CollectBlockWaits(ThreadBlock block)
     {
         var waits = block.DescribeWaits();
-        waits.AddRange(block.ClusterState.DescribeWaitsFor(block));
-        var gridWait = DescribeGridWaitsFor(block);
-        if (gridWait is not null)
+        foreach (var group in (GroupMeetings[])[block.Cluster, _grid])
         {
-            waits.Add(gridWait);
+            waits.AddRange(group.DescribeBarrier(block));
+            waits.AddRange(group.DescribeCollectives(block));
         }
 
         waits.AddRange(_conditions
@@ -633,14 +466,11 @@ internal sealed class ClusterRuntime
             _live--;
             CountProgress();
             block.MarkThreadExited(thread);
-            block.ClusterState.MarkThreadExited();
-
+            block.Group.RemoveThread();
             block.CompleteBlockMeeting();
             block.CompleteWarpMeetings(thread.Warp);
-            block.CompleteSubGroupMeetings();
-            block.CompleteArrivalWaiters();
-            block.ClusterState.CompleteMeetings();
-            CompleteGridMeetings();
+            block.Cluster.RemoveThread();
+            _grid.RemoveThread();
             CompleteCoalescedMeetings(block, thread.Warp);
 
             if (_live == 0)
@@ -656,48 +486,6 @@ internal sealed class ClusterRuntime
 
         thread.Wait();
         return Volatile.Read(ref _failure) is null && !Volatile.Read(ref _finished);
-    }
-
-    internal static SubGroupExchange<T> GetOrCreateExchange<T>(
-        List<SubGroupMeeting> pending,
-        string call,
-        GroupKey key,
-        int memberCount)
-    {
-        for (var i = 0; i < pending.Count; i++)
-        {
-            if (pending[i] is SubGroupExchange<T> exchange
-                && exchange.Key == key
-                && string.Equals(exchange.Call, call, StringComparison.Ordinal))
-            {
-                return exchange;
-            }
-        }
-
-        var created = new SubGroupExchange<T>(call, key, memberCount);
-        pending.Add(created);
-        return created;
-    }
-
-    internal static MemcpyMeeting GetOrCreateMemcpy(
-        List<SubGroupMeeting> pending,
-        string call,
-        GroupKey key,
-        int memberCount)
-    {
-        for (var i = 0; i < pending.Count; i++)
-        {
-            if (pending[i] is MemcpyMeeting meeting
-                && meeting.Key == key
-                && string.Equals(meeting.Call, call, StringComparison.Ordinal))
-            {
-                return meeting;
-            }
-        }
-
-        var created = new MemcpyMeeting(call, key, memberCount);
-        pending.Add(created);
-        return created;
     }
 
     // CUDA rejects a launch with a component of 0, which is what default(dim3) has.
@@ -790,12 +578,11 @@ internal sealed class ClusterRuntime
         int clusterSize,
         bool isCooperative)
     {
-        var clusterBlockArrays = new ThreadBlock[_clusterStates.Length][];
-        for (var c = 0; c < _clusterStates.Length; c++)
+        var clusterBlockArrays = new ThreadBlock[_clusters.Length][];
+        for (var c = 0; c < _clusters.Length; c++)
         {
-            var members = new ThreadBlock[clusterSize];
-            clusterBlockArrays[c] = members;
-            _clusterStates[c] = new ClusterGroupState(this, c, members, threadCount);
+            clusterBlockArrays[c] = new ThreadBlock[clusterSize];
+            _clusters[c] = new GroupMeetings(this, "cluster_group", GroupLevel.Cluster);
         }
 
         for (var i = 0; i < Blocks.Length; i++)
@@ -805,7 +592,7 @@ internal sealed class ClusterRuntime
             var globalOffset = i * threadCount;
             var block = new ThreadBlock(
                 this,
-                _clusterStates[clusterLinear],
+                _clusters[clusterLinear],
                 clusterBlockArrays[clusterLinear],
                 i,
                 rank,
@@ -816,8 +603,12 @@ internal sealed class ClusterRuntime
                 globalOffset);
             Blocks[i] = block;
             clusterBlockArrays[clusterLinear][rank] = block;
-            block.CopyThreadsTo(_allThreads, globalOffset);
+            block.Group.Members.CopyTo(_allThreads, globalOffset);
+            block.Cluster.Members.AddRange(block.Group.Members);
         }
+
+        _grid.Members.AddRange(_allThreads);
+        StartGroupWaves();
     }
 
     private (uint3 BlockIdx, int ClusterLinear, uint3 LocalOffset) ComputeBlockPlacement(
@@ -977,13 +768,7 @@ internal sealed class ClusterRuntime
                 });
             }
 
-            foreach (var state in _clusterStates)
-            {
-                state.ResetWave();
-            }
-
-            _gridWaiters.Clear();
-            _gridMeetings.Clear();
+            StartGroupWaves();
             _live = _allThreads.Length;
             _waiting = 0;
         }
@@ -1001,192 +786,14 @@ internal sealed class ClusterRuntime
         meeting.Arrived.Clear();
     }
 
-    private void CompleteGridWaiters() =>
-        CompleteArrivalList(_gridWaiters, MinLiveGridArrival());
-
-    private long MinLiveGridArrival()
+    private void StartGroupWaves()
     {
-        var min = long.MaxValue;
-        foreach (var thread in _allThreads)
+        foreach (var cluster in _clusters)
         {
-            if (thread.IsLive && thread.GridArriveCount < min)
-            {
-                min = thread.GridArriveCount;
-            }
+            cluster.StartWave();
         }
 
-        return min;
-    }
-
-    private string? DescribeGridWaitsFor(ThreadBlock block)
-    {
-        var parts = new List<string>();
-        foreach (ref var waiter in CollectionsMarshal.AsSpan(_gridWaiters))
-        {
-            if (waiter.Block == block)
-            {
-                parts.Add($"{waiter.Arrived.Count} thread(s) in {waiter.Call}");
-            }
-        }
-
-        foreach (ref var meeting in CollectionsMarshal.AsSpan(_gridMeetings))
-        {
-            var count = meeting.Arrived.Count(t => t.Block == block);
-            if (count > 0)
-            {
-                parts.Add($"{count} thread(s) in {meeting.Call}");
-            }
-        }
-
-        return parts.Count > 0 ? string.Join("; ", parts) : null;
-    }
-
-    /// <summary>Per-cluster barrier and collective meeting state, synchronized by the runtime lock.</summary>
-    internal sealed class ClusterGroupState(
-        ClusterRuntime runtime,
-        int clusterId,
-        ThreadBlock[] blocks,
-        int threadsPerBlock)
-    {
-        private readonly List<ArrivalWaitMeeting> _waiters = [];
-        private readonly List<SubGroupMeeting> _meetings = [];
-        private int _live = blocks.Length * threadsPerBlock;
-
-        public int ClusterId { get; } = clusterId;
-
-        public int LiveCount => _live;
-
-        public void MarkThreadExited() => _live--;
-
-        public void ResetWave()
-        {
-            _waiters.Clear();
-            _meetings.Clear();
-            _live = blocks.Length * threadsPerBlock;
-        }
-
-        public long Arrive(CudaThread thread)
-        {
-            lock (runtime.Gate)
-            {
-                runtime.ThrowIfStopped();
-                if (thread.HasPendingClusterArrive)
-                {
-                    throw new InvalidOperationException(
-                        "cluster_group.barrier_arrive cannot be called again before waiting on the previous arrival token.");
-                }
-
-                thread.HasPendingClusterArrive = true;
-                var round = ++thread.ClusterArriveCount;
-                CompleteWaiters();
-                return round;
-            }
-        }
-
-        public void Wait(CudaThread thread, long round, int ownerId, int waveId, string call)
-        {
-            lock (runtime.Gate)
-            {
-                runtime.ThrowIfStopped();
-                if (round <= 0
-                    || ownerId != thread.GlobalId
-                    || waveId != runtime.WaveId
-                    || !thread.HasPendingClusterArrive
-                    || thread.ClusterArriveCount != round)
-                {
-                    throw new InvalidOperationException(
-                        $"Invalid or already consumed cluster_group.arrival_token passed to {call}.");
-                }
-
-                thread.HasPendingClusterArrive = false;
-            }
-
-            runtime.WaitArrival(thread, _waiters, call, round, CompleteWaiters);
-        }
-
-        public void CompleteMeetings()
-        {
-            CompleteWaiters();
-            for (var i = _meetings.Count - 1; i >= 0; i--)
-            {
-                var meeting = _meetings[i];
-                if (meeting.Arrived.Count == _live)
-                {
-                    _meetings.RemoveAt(i);
-                    runtime.CompleteWaiting(meeting.Arrived);
-                }
-            }
-        }
-
-        public SubGroupExchange<T> MeetExchange<T>(
-            CudaThread thread,
-            string call,
-            GroupKey key,
-            int rank,
-            int memberCount,
-            T value,
-            bool recordValue = true) =>
-            runtime.MeetExchange(thread, _meetings, call, key, rank, memberCount, value, recordValue, CompleteMeetings);
-
-        public (MemcpyMeeting Meeting, bool ShouldCopy) EnterMemcpy(
-            GroupKey key,
-            int memberCount,
-            nint dst,
-            nint src,
-            nuint bytes)
-        {
-            lock (runtime.Gate)
-            {
-                runtime.ThrowIfStopped();
-                var meeting = GetOrCreateMemcpy(_meetings, "cooperative_groups::memcpy_async", key, memberCount);
-                var shouldCopy = bytes > 0 && meeting.Seen.Add((dst, src, bytes));
-                return (meeting, shouldCopy);
-            }
-        }
-
-        public void JoinMemcpy(CudaThread thread, MemcpyMeeting meeting) =>
-            runtime.JoinMemcpy(thread, meeting, CompleteMeetings);
-
-        public List<string> DescribeWaitsFor(ThreadBlock block)
-        {
-            var waits = new List<string>();
-            foreach (ref var waiter in CollectionsMarshal.AsSpan(_waiters))
-            {
-                if (waiter.Block == block)
-                {
-                    waits.Add($"{waiter.Arrived.Count} thread(s) in {waiter.Call}");
-                }
-            }
-
-            foreach (ref var meeting in CollectionsMarshal.AsSpan(_meetings))
-            {
-                var count = meeting.Arrived.Count(t => t.Block == block);
-                if (count > 0)
-                {
-                    waits.Add($"{count} thread(s) in {meeting.Call}");
-                }
-            }
-
-            return waits;
-        }
-
-        private void CompleteWaiters() =>
-            runtime.CompleteArrivalList(_waiters, MinLiveArrival());
-
-        private long MinLiveArrival()
-        {
-            var min = long.MaxValue;
-            foreach (var block in blocks)
-            {
-                var blockMin = block.MinLiveClusterArrival();
-                if (blockMin < min)
-                {
-                    min = blockMin;
-                }
-            }
-
-            return min;
-        }
+        _grid.StartWave();
     }
 
     internal sealed class ArrivalWaitMeeting(string call, long targetRound, ThreadBlock block) : Meeting(call)
@@ -1212,8 +819,6 @@ internal sealed class ClusterRuntime
         public GroupKey Key { get; } = key;
 
         public int MemberCount { get; } = memberCount;
-
-        public uint Lanes { get; set; }
     }
 
     internal sealed class SubGroupExchange<T>(string call, GroupKey key, int memberCount)

@@ -26,6 +26,8 @@ public readonly struct grid_group
     internal ThreadBlock Block => _block ?? throw new InvalidOperationException(
         "CUDA's built-in variables, barriers, warp calls and shared memory exist only inside CudaCalls.launch.");
 
+    private GroupMeetings Barrier => Block.Runtime.Grid("grid_group synchronization requires");
+
     /// <summary>Returns whether grid-wide synchronization is valid for this launch.</summary>
     /// <remarks>
     /// <para>Result: exact (<see langword="true"/> under <c>cudaLaunchCooperativeKernel</c>, <see langword="false"/> under <c>launch</c>).</para>
@@ -45,8 +47,8 @@ public readonly struct grid_group
     {
         var block = Block;
         var thread = CudaThread.Current;
-        var round = block.Runtime.ArriveGrid(thread);
-        block.Runtime.WaitGrid(thread, round, thread.GlobalId, block.Runtime.WaveId, "grid_group.sync");
+        var round = Barrier.Arrive(thread);
+        Barrier.Wait(thread, round, thread.GlobalId, block.Runtime.WaveId, "grid_group.sync");
     }
 
     /// <summary>Records this thread's arrival at the grid barrier without blocking.</summary>
@@ -61,7 +63,7 @@ public readonly struct grid_group
     {
         var block = Block;
         var thread = CudaThread.Current;
-        var round = block.Runtime.ArriveGrid(thread);
+        var round = Barrier.Arrive(thread);
         return new arrival_token(round, thread.GlobalId, block.Runtime.WaveId);
     }
 
@@ -74,7 +76,7 @@ public readonly struct grid_group
     /// </remarks>
     [CudaName("barrier_wait")]
     public void barrier_wait(arrival_token token) =>
-        Block.Runtime.WaitGrid(CudaThread.Current, token.Round, token.OwnerId, token.WaveId, "grid_group.barrier_wait");
+        Barrier.Wait(CudaThread.Current, token.Round, token.OwnerId, token.WaveId, "grid_group.barrier_wait");
 
     /// <summary>Returns the calling thread's zero-based linear rank within the grid (x fastest).</summary>
     /// <remarks>

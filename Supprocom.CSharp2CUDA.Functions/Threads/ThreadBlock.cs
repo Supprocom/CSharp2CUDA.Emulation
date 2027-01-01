@@ -1,5 +1,3 @@
-using System.Runtime.InteropServices;
-
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>
@@ -11,19 +9,15 @@ internal sealed class ThreadBlock
     // A warp has a thread for every bit of a mask.
     public const int WarpSize = sizeof(uint) * 8;
 
-    private readonly CudaThread[] _threads;
     private readonly List<WarpMeeting>[] _warpMeetings;
     private readonly List<ClusterRuntime.CoalescedMeeting>[] _coalescedMeetings;
-    private readonly List<ClusterRuntime.SubGroupMeeting> _subGroupMeetings = [];
-    private readonly List<ClusterRuntime.ArrivalWaitMeeting> _blockWaiters = [];
     private readonly uint[] _liveLanes;
     private readonly uint[] _waitingLanes;
     private BlockMeeting? _blockMeeting;
-    private int _live;
 
     public ThreadBlock(
         ClusterRuntime runtime,
-        ClusterRuntime.ClusterGroupState clusterState,
+        GroupMeetings cluster,
         ThreadBlock[] clusterBlocks,
         int localIndex,
         int blockRankInCluster,
@@ -34,7 +28,8 @@ internal sealed class ThreadBlock
         int globalThreadOffset)
     {
         Runtime = runtime;
-        ClusterState = clusterState;
+        Cluster = cluster;
+        Group = new GroupMeetings(runtime, "thread_block", GroupLevel.Block);
         ClusterBlocks = clusterBlocks;
         LocalIndex = localIndex;
         BlockRankInCluster = blockRankInCluster;
@@ -45,8 +40,7 @@ internal sealed class ThreadBlock
         ThreadCount = threadCount;
 
         var block = runtime.BlockDim;
-        _threads = new CudaThread[threadCount];
-        for (var i = 0; i < _threads.Length; i++)
+        for (var i = 0; i < threadCount; i++)
         {
             var index = (uint)i;
             var threadIdx = new uint3
@@ -55,10 +49,10 @@ internal sealed class ThreadBlock
                 y = index / block.x % block.y,
                 z = index / block.x / block.y,
             };
-            _threads[i] = new CudaThread(this, i, threadIdx, globalThreadOffset + i);
+            Group.Members.Add(new CudaThread(this, i, threadIdx, globalThreadOffset + i));
         }
 
-        var warps = (_threads.Length + WarpSize - 1) / WarpSize;
+        var warps = (threadCount + WarpSize - 1) / WarpSize;
         _liveLanes = new uint[warps];
         _waitingLanes = new uint[warps];
         _warpMeetings = [.. Enumerable.Range(0, warps).Select(_ => new List<WarpMeeting>())];
@@ -69,7 +63,11 @@ internal sealed class ThreadBlock
 
     public ClusterRuntime Runtime { get; }
 
-    public ClusterRuntime.ClusterGroupState ClusterState { get; }
+    /// <summary>Gets the barrier and the collective calls of the block and of the groups inside it.</summary>
+    public GroupMeetings Group { get; }
+
+    /// <summary>Gets the barrier and the collective calls of the cluster that the block belongs to.</summary>
+    public GroupMeetings Cluster { get; }
 
     public ThreadBlock[] ClusterBlocks { get; }
 
@@ -96,16 +94,11 @@ internal sealed class ThreadBlock
 
     public int ThreadCount { get; }
 
-    public int LiveCount => _live;
-
     public static int ComputeThreadCount(dim3 block) =>
         checked((int)((ulong)block.x * block.y * block.z));
 
     public static void Run(dim3 grid, dim3 block, int sharedBytes, Action kernel) =>
         ClusterRuntime.Run(grid, block, sharedBytes, kernel, cluster: null, isCooperative: false);
-
-    public void CopyThreadsTo(CudaThread[] destination, int offset) =>
-        _threads.CopyTo(destination, offset);
 
     /// <summary>Ends a thread's wait or spin when the launch has failed elsewhere.</summary>
     public void ThrowIfStopped() => Runtime.ThrowIfStopped();
@@ -174,79 +167,8 @@ internal sealed class ThreadBlock
             },
             exchange => CompleteWarpMeeting(thread.Warp, exchange));
 
-    public long ArriveBlock(CudaThread thread)
-    {
-        lock (Runtime.Gate)
-        {
-            ThrowIfStopped();
-            if (thread.HasPendingBlockArrive)
-            {
-                throw new InvalidOperationException(
-                    "thread_block.barrier_arrive cannot be called again before waiting on the previous arrival token.");
-            }
-
-            thread.HasPendingBlockArrive = true;
-            var round = ++thread.BlockArriveCount;
-            CompleteArrivalWaiters();
-            return round;
-        }
-    }
-
-    public void WaitBlock(CudaThread thread, long round, int ownerId, int waveId, string call)
-    {
-        lock (Runtime.Gate)
-        {
-            ThrowIfStopped();
-            if (round <= 0
-                || ownerId != thread.GlobalId
-                || waveId != Runtime.WaveId
-                || !thread.HasPendingBlockArrive
-                || thread.BlockArriveCount != round)
-            {
-                throw new InvalidOperationException(
-                    $"Invalid or already consumed thread_block.arrival_token passed to {call}.");
-            }
-
-            thread.HasPendingBlockArrive = false;
-        }
-
-        Runtime.WaitArrival(thread, _blockWaiters, call, round, CompleteArrivalWaiters);
-    }
-
-    public ClusterRuntime.SubGroupExchange<T> MeetSubGroup<T>(
-        CudaThread thread,
-        string call,
-        GroupKey key,
-        int rank,
-        int memberCount,
-        T value,
-        bool recordValue = true) =>
-        Runtime.MeetExchange(
-            thread, _subGroupMeetings, call, key, rank, memberCount, value, recordValue, CompleteSubGroupMeetings);
-
-    public (ClusterRuntime.MemcpyMeeting Meeting, bool ShouldCopy) EnterSubGroupMemcpy(
-        GroupKey key,
-        int memberCount,
-        nint dst,
-        nint src,
-        nuint bytes)
-    {
-        lock (Runtime.Gate)
-        {
-            ThrowIfStopped();
-            var meeting = ClusterRuntime.GetOrCreateMemcpy(
-                _subGroupMeetings, "cooperative_groups::memcpy_async", key, memberCount);
-            var shouldCopy = bytes > 0 && meeting.Seen.Add((dst, src, bytes));
-            return (meeting, shouldCopy);
-        }
-    }
-
-    public void JoinSubGroupMemcpy(CudaThread thread, ClusterRuntime.MemcpyMeeting meeting) =>
-        Runtime.JoinMemcpy(thread, meeting, CompleteSubGroupMeetings);
-
     public void MarkThreadExited(CudaThread thread)
     {
-        _live--;
         thread.IsLive = false;
         var bit = ~(1u << thread.Lane);
         _liveLanes[thread.Warp] &= bit;
@@ -255,7 +177,7 @@ internal sealed class ThreadBlock
 
     public void CompleteBlockMeeting()
     {
-        if (_blockMeeting is { } meeting && meeting.Arrived.Count == _live)
+        if (_blockMeeting is { } meeting && meeting.Arrived.Count == Group.Live)
         {
             _blockMeeting = null;
             Runtime.CompleteWaiting(meeting.Arrived);
@@ -271,44 +193,6 @@ internal sealed class ThreadBlock
         }
     }
 
-    public void CompleteSubGroupMeetings()
-    {
-        for (var i = _subGroupMeetings.Count - 1; i >= 0; i--)
-        {
-            var meeting = _subGroupMeetings[i];
-            var ready = meeting.Key.Kind switch
-            {
-                GroupKind.Block => meeting.Arrived.Count == _live,
-                GroupKind.Tile => meeting.Arrived.Count == CountLiveInRange(meeting.Key.Start, (int)meeting.Key.MaskOrSize),
-                GroupKind.Coalesced => meeting.Lanes == (meeting.Key.MaskOrSize & _liveLanes[meeting.Key.Warp]),
-                _ => false,
-            };
-
-            if (ready)
-            {
-                _subGroupMeetings.RemoveAt(i);
-                Runtime.CompleteWaiting(meeting.Arrived);
-            }
-        }
-    }
-
-    public void CompleteArrivalWaiters() =>
-        Runtime.CompleteArrivalList(_blockWaiters, MinLiveBlockArrival());
-
-    public long MinLiveClusterArrival()
-    {
-        var min = long.MaxValue;
-        foreach (var thread in _threads)
-        {
-            if (thread.IsLive && thread.ClusterArriveCount < min)
-            {
-                min = thread.ClusterArriveCount;
-            }
-        }
-
-        return min;
-    }
-
     public void ResetForWave(uint3 nextBlockIdx)
     {
         BlockIdx = nextBlockIdx;
@@ -316,8 +200,6 @@ internal sealed class ThreadBlock
         Barriers.Clear();
         Pipelines.Clear();
         _blockMeeting = null;
-        _subGroupMeetings.Clear();
-        _blockWaiters.Clear();
         foreach (var list in _warpMeetings)
         {
             list.Clear();
@@ -340,11 +222,7 @@ internal sealed class ThreadBlock
             waits.Add($"{block.Arrived.Count} thread(s) in {block.Call}");
         }
 
-        foreach (ref var waiter in CollectionsMarshal.AsSpan(_blockWaiters))
-        {
-            waits.Add($"{waiter.Arrived.Count} thread(s) in {waiter.Call}");
-        }
-
+        waits.AddRange(Group.DescribeBarrier(this));
         for (var warp = 0; warp < _warpMeetings.Length; warp++)
         {
             waits.AddRange(_warpMeetings[warp].Select(meeting =>
@@ -358,8 +236,7 @@ internal sealed class ThreadBlock
                 $"lanes 0x{meeting.Lanes:X8} of warp {warp} in coalesced_threads"));
         }
 
-        waits.AddRange(_subGroupMeetings.Select(meeting =>
-            $"{meeting.Arrived.Count} thread(s) in {meeting.Call}"));
+        waits.AddRange(Group.DescribeCollectives(this));
         return waits;
     }
 
@@ -374,39 +251,11 @@ internal sealed class ThreadBlock
 
     private void ReviveThreads()
     {
-        _live = _threads.Length;
-        foreach (var thread in _threads)
+        Group.StartWave();
+        foreach (var thread in Group.Members)
         {
             thread.ResetForWave();
             _liveLanes[thread.Warp] |= 1u << thread.Lane;
         }
-    }
-
-    private int CountLiveInRange(int start, int size)
-    {
-        var count = 0;
-        foreach (ref var thread in _threads.AsSpan(start, size))
-        {
-            if (thread.IsLive)
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
-    private long MinLiveBlockArrival()
-    {
-        var min = long.MaxValue;
-        foreach (var thread in _threads)
-        {
-            if (thread.IsLive && thread.BlockArriveCount < min)
-            {
-                min = thread.BlockArriveCount;
-            }
-        }
-
-        return min;
     }
 }

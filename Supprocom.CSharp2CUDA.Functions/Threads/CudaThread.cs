@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>What one CUDA thread of a running launch knows about itself.</summary>
@@ -7,6 +9,7 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, 
     private static CudaThread? _current;
 
     private readonly object _wake = new();
+    private readonly Arrival[] _arrivals = new Arrival[Enum.GetValues<GroupLevel>().Length];
     private int _signals;
 
     /// <summary>Gets or sets the CUDA thread that the calling thread runs, if it runs one.</summary>
@@ -55,38 +58,18 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, 
     /// <summary>Gets or sets what the thread waits for. Guarded by the runtime lock.</summary>
     public Meeting? WaitsFor { get; set; }
 
-    /// <summary>Gets or sets the count of <c>thread_block.barrier_arrive</c> calls in the current block wave.</summary>
-    public long BlockArriveCount { get; set; }
-
-    /// <summary>Gets or sets whether an unconsumed <c>thread_block</c> arrival token is pending.</summary>
-    public bool HasPendingBlockArrive { get; set; }
-
-    /// <summary>Gets or sets the count of <c>cluster_group.barrier_arrive</c> calls in the current cluster wave.</summary>
-    public long ClusterArriveCount { get; set; }
-
-    /// <summary>Gets or sets whether an unconsumed <c>cluster_group</c> arrival token is pending.</summary>
-    public bool HasPendingClusterArrive { get; set; }
-
-    /// <summary>Gets or sets the count of <c>grid_group.barrier_arrive</c> calls in the current cooperative launch.</summary>
-    public long GridArriveCount { get; set; }
-
-    /// <summary>Gets or sets whether an unconsumed <c>grid_group</c> arrival token is pending.</summary>
-    public bool HasPendingGridArrive { get; set; }
-
     /// <summary>Gets or sets the last round in which <see cref="ClusterRuntime.CountMiss"/> counted this thread.</summary>
     public long MissRound { get; set; }
+
+    /// <summary>The thread's last arrival at the barrier of its block, its cluster or the grid in the current wave.</summary>
+    public ref Arrival ArrivalAt(GroupLevel level) => ref _arrivals[(int)level];
 
     /// <summary>Resets thread state when starting a new block or cluster wave.</summary>
     public void ResetForWave()
     {
         IsLive = true;
         WaitsFor = null;
-        BlockArriveCount = 0;
-        HasPendingBlockArrive = false;
-        ClusterArriveCount = 0;
-        HasPendingClusterArrive = false;
-        GridArriveCount = 0;
-        HasPendingGridArrive = false;
+        Array.Clear(_arrivals);
     }
 
     /// <summary>Blocks until <see cref="Signal"/> has been called. The caller doesn't hold the runtime lock.</summary>
@@ -120,4 +103,8 @@ internal sealed class CudaThread(ThreadBlock block, int index, uint3 threadIdx, 
             Monitor.Pulse(_wake);
         }
     }
+
+    /// <summary>How often a thread has arrived at a barrier, and whether it still has to wait for the last time.</summary>
+    [StructLayout(LayoutKind.Auto)]
+    public readonly record struct Arrival(long Round, bool IsPending);
 }

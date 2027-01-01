@@ -30,8 +30,8 @@ public readonly struct thread_block : ICooperativeGroup
     {
         var block = Block;
         var thread = CudaThread.Current;
-        var round = block.ArriveBlock(thread);
-        block.WaitBlock(thread, round, thread.GlobalId, block.Runtime.WaveId, "thread_block.sync");
+        var round = block.Group.Arrive(thread);
+        block.Group.Wait(thread, round, thread.GlobalId, block.Runtime.WaveId, "thread_block.sync");
     }
 
     /// <summary>Records this thread's arrival at the block barrier without blocking.</summary>
@@ -46,7 +46,7 @@ public readonly struct thread_block : ICooperativeGroup
     {
         var block = Block;
         var thread = CudaThread.Current;
-        var round = block.ArriveBlock(thread);
+        var round = block.Group.Arrive(thread);
         return new arrival_token(round, thread.GlobalId, block.Runtime.WaveId);
     }
 
@@ -59,7 +59,7 @@ public readonly struct thread_block : ICooperativeGroup
     /// </remarks>
     [CudaName("barrier_wait")]
     public void barrier_wait(arrival_token token) =>
-        Block.WaitBlock(CudaThread.Current, token.Round, token.OwnerId, token.WaveId, "thread_block.barrier_wait");
+        Block.Group.Wait(CudaThread.Current, token.Round, token.OwnerId, token.WaveId, "thread_block.barrier_wait");
 
     /// <summary>Returns the calling thread's zero-based linear rank within the block.</summary>
     /// <remarks>

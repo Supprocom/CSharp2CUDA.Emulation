@@ -56,7 +56,7 @@ internal static class CooperativeRuntime
             cluster_group cg => new GroupDescriptor(
                 cg.Block,
                 thread,
-                new GroupKey(GroupKind.Cluster, cg.Block.ClusterState.ClusterId, 0, 0, cg.num_threads()),
+                new GroupKey(GroupKind.Cluster, 0, 0, 0, cg.num_threads()),
                 (int)cg.thread_rank(),
                 (int)cg.num_threads()),
             grid_group gg => new GroupDescriptor(
@@ -103,30 +103,15 @@ internal static class CooperativeRuntime
     }
 
     public static ClusterRuntime.SubGroupExchange<T> Exchange<T>(GroupDescriptor desc, string call, T value) =>
-        desc.Key.Kind switch
-        {
-            GroupKind.Cluster => desc.Block.ClusterState.MeetExchange(
-                desc.Thread, call, desc.Key, desc.Rank, desc.MemberCount, value),
-            GroupKind.Grid => desc.Block.Runtime.MeetGridExchange(
-                desc.Thread, call, desc.Key, desc.Rank, desc.MemberCount, value),
-            _ => desc.Block.MeetSubGroup(
-                desc.Thread, call, desc.Key, desc.Rank, desc.MemberCount, value),
-        };
+        desc.Meetings("grid_group collective operations require").Exchange(desc, call, value);
 
     private static ClusterRuntime.SubGroupExchange<T> ExchangeEmpty<T>(GroupDescriptor desc, string call)
     {
         // UGG override: UGG7001
         // Why: single-slot array yields default(T) without default! for non-winning broadcast lanes.
         var placeholder = (new T[1])[0];
-        return desc.Key.Kind switch
-        {
-            GroupKind.Cluster => desc.Block.ClusterState.MeetExchange(
-                desc.Thread, call, desc.Key, desc.Rank, desc.MemberCount, placeholder, recordValue: false),
-            GroupKind.Grid => desc.Block.Runtime.MeetGridExchange(
-                desc.Thread, call, desc.Key, desc.Rank, desc.MemberCount, placeholder, recordValue: false),
-            _ => desc.Block.MeetSubGroup(
-                desc.Thread, call, desc.Key, desc.Rank, desc.MemberCount, placeholder, recordValue: false),
-        };
+        return desc.Meetings("grid_group collective operations require")
+            .Exchange(desc, call, placeholder, recordValue: false);
     }
 
     public static T Reduce<TGroup, T>(TGroup group, string call, T value, Func<T, T, T> combine)
@@ -313,33 +298,14 @@ internal static class CooperativeRuntime
         nuint srcAddr,
         nuint byteCount)
     {
-        var (meeting, shouldCopy) = desc.Key.Kind switch
-        {
-            GroupKind.Cluster => desc.Block.ClusterState.EnterMemcpy(
-                desc.Key, desc.MemberCount, (nint)dstAddr, (nint)srcAddr, byteCount),
-            GroupKind.Grid => desc.Block.Runtime.EnterGridMemcpy(
-                desc.Key, desc.MemberCount, (nint)dstAddr, (nint)srcAddr, byteCount),
-            _ => desc.Block.EnterSubGroupMemcpy(
-                desc.Key, desc.MemberCount, (nint)dstAddr, (nint)srcAddr, byteCount),
-        };
-
+        var meetings = desc.Meetings("grid_group.memcpy_async requires");
+        var (meeting, shouldCopy) = meetings.EnterMemcpy(desc, (nint)dstAddr, (nint)srcAddr, byteCount);
         if (shouldCopy)
         {
             Buffer.MemoryCopy(srcPtr, dstPtr, byteCount, byteCount);
         }
 
-        switch (desc.Key.Kind)
-        {
-            case GroupKind.Cluster:
-                desc.Block.ClusterState.JoinMemcpy(desc.Thread, meeting);
-                break;
-            case GroupKind.Grid:
-                desc.Block.Runtime.JoinGridMemcpy(desc.Thread, meeting);
-                break;
-            default:
-                desc.Block.JoinSubGroupMemcpy(desc.Thread, meeting);
-                break;
-        }
+        meetings.JoinMemcpy(desc.Thread, meeting);
     }
 
     public static void Wait<TGroup>(TGroup group, string call)
@@ -774,7 +740,17 @@ internal static class CooperativeRuntime
         CudaThread Thread,
         GroupKey Key,
         int Rank,
-        int MemberCount);
+        int MemberCount)
+    {
+        /// <summary>Returns where the group meets.</summary>
+        /// <param name="gridUse">What a grid group needs a cooperative launch for, as the error's first words.</param>
+        public GroupMeetings Meetings(string gridUse) => Key.Kind switch
+        {
+            GroupKind.Cluster => Block.Cluster,
+            GroupKind.Grid => Block.Runtime.Grid(gridUse),
+            _ => Block.Group,
+        };
+    }
 
     private static class NumericOps<T>
     {

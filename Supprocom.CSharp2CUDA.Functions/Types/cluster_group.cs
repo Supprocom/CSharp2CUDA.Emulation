@@ -32,8 +32,8 @@ public readonly struct cluster_group
     {
         var block = Block;
         var thread = CudaThread.Current;
-        var round = block.ClusterState.Arrive(thread);
-        block.ClusterState.Wait(thread, round, thread.GlobalId, block.Runtime.WaveId, "cluster_group.sync");
+        var round = block.Cluster.Arrive(thread);
+        block.Cluster.Wait(thread, round, thread.GlobalId, block.Runtime.WaveId, "cluster_group.sync");
     }
 
     /// <summary>Records this thread's arrival at the cluster barrier without blocking.</summary>
@@ -48,7 +48,7 @@ public readonly struct cluster_group
     {
         var block = Block;
         var thread = CudaThread.Current;
-        var round = block.ClusterState.Arrive(thread);
+        var round = block.Cluster.Arrive(thread);
         return new arrival_token(round, thread.GlobalId, block.Runtime.WaveId);
     }
 
@@ -61,7 +61,7 @@ public readonly struct cluster_group
     /// </remarks>
     [CudaName("barrier_wait")]
     public void barrier_wait(arrival_token t) =>
-        Block.ClusterState.Wait(CudaThread.Current, t.Round, t.OwnerId, t.WaveId, "cluster_group.barrier_wait");
+        Block.Cluster.Wait(CudaThread.Current, t.Round, t.OwnerId, t.WaveId, "cluster_group.barrier_wait");
 
     /// <summary>Returns the calling thread's zero-based linear rank within the cluster (x fastest).</summary>
     /// <remarks>
