@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace Supprocom.CSharp2CUDA.Functions;
 
 internal static class ResourceViewValidation
@@ -14,102 +12,51 @@ internal static class ResourceViewValidation
         Bits16 = 16,
         Bits32 = 32;
 
-    public static void ValidateAndResolve(
-        cudaResourceType resType,
-        TextureArrayEntry? arrayEntry,
-        MipmappedArrayEntry? mipmappedEntry,
-        cudaResourceViewDesc viewDesc,
-        string paramName,
-        out cudaChannelFormatDesc effectiveDesc,
-        out nuint effectiveElementSize,
-        out int effectiveComponentCount,
-        out bool isBlockCompressedView)
+    /// <summary>The planes that a view makes of an array's mipmap levels; an array without mipmaps has one.</summary>
+    public static TexPlane[] Resolve(TextureArrayEntry[] levels, cudaResourceViewDesc viewDesc, string paramName)
     {
-        TextureValidation.ThrowIf(resType is not (cudaResourceType.cudaResourceTypeArray or cudaResourceType.cudaResourceTypeMipmappedArray),
-            "Resource view descriptors require an array or mipmapped array resource.", paramName);
-
-        GetResourceMetadata(
-            arrayEntry,
-            mipmappedEntry,
-            out var baseDesc,
-            out var baseElementSize,
-            out var baseComponentCount,
-            out var flags,
-            out var levelCount,
-            out var topExtent);
-
-        TextureValidation.ThrowIf(TextureValidation.IsBlockCompressed(baseDesc.f) || TextureValidation.IsMultiPlanar(baseDesc.f),
+        var original = levels[0];
+        TextureValidation.ThrowIf(original.IsBlockCompressed || original.IsMultiPlanar,
             "Resource views are not supported on block-compressed or planar arrays.", paramName);
 
-        ValidateRanges(topExtent, flags, levelCount, viewDesc, paramName);
-        var baseExtent = mipmappedEntry is not null
-            ? mipmappedEntry.LevelEntries[viewDesc.firstMipmapLevel].Extent
-            : topExtent;
-
-        if (viewDesc.format == cudaResourceViewFormat.cudaResViewFormatNone)
+        ValidateRanges(original, (uint)levels.Length, viewDesc, paramName);
+        var desc = original.Desc;
+        var elementSize = original.ElementSize;
+        var componentCount = original.ComponentCount;
+        var texelsPerElement = 1;
+        if (TryMapBlockCompressedFormat(viewDesc.format, out var compressed, out var requiredChannels))
         {
-            ValidateSameExtent(baseExtent, viewDesc, paramName);
-            effectiveDesc = baseDesc;
-            effectiveElementSize = baseElementSize;
-            effectiveComponentCount = baseComponentCount;
-            isBlockCompressedView = false;
-            return;
+            ValidateBcView(original.Desc, original.Extent, viewDesc, requiredChannels, paramName);
+            desc = compressed;
+            elementSize = TextureValidation.GetBlockBytes(compressed.f);
+            componentCount = Channels4;
+            texelsPerElement = BcTexelFactor;
+        }
+        else
+        {
+            if (viewDesc.format != cudaResourceViewFormat.cudaResViewFormatNone)
+            {
+                desc = MapElementFormat(viewDesc.format, paramName);
+                TextureValidation.ValidateChannelDesc(desc, paramName, out elementSize, out componentCount);
+                TextureValidation.ThrowIf(elementSize != original.ElementSize,
+                    "Resource view format element size must match the underlying array element size.", paramName);
+            }
+
+            ValidateSameExtent(original.Extent, viewDesc, paramName);
         }
 
-        if (TryMapBlockCompressedFormat(viewDesc.format, out effectiveDesc, out var requiredChannels))
+        var planes = new TexPlane[viewDesc.lastMipmapLevel - viewDesc.firstMipmapLevel + 1];
+        for (var i = 0; i < planes.Length; i++)
         {
-            ValidateBcView(baseDesc, baseExtent, viewDesc, requiredChannels, paramName);
-            effectiveElementSize = TextureValidation.GetBlockBytes(effectiveDesc.f);
-            effectiveComponentCount = Channels4;
-            isBlockCompressedView = true;
-            return;
+            var level = levels[viewDesc.firstMipmapLevel + i];
+            var slices = level.IsLayered ? viewDesc.lastLayer - viewDesc.firstLayer + 1 : level.Slices;
+            planes[i] = new TexPlane(level, desc, elementSize, componentCount, texelsPerElement, viewDesc.firstLayer, slices);
         }
 
-        effectiveDesc = MapElementFormat(viewDesc.format, paramName);
-        TextureValidation.ValidateChannelDesc(effectiveDesc, paramName, out effectiveElementSize, out effectiveComponentCount);
-        TextureValidation.ThrowIf(effectiveElementSize != baseElementSize,
-            "Resource view format element size must match the underlying array element size.", paramName);
-
-        ValidateSameExtent(baseExtent, viewDesc, paramName);
-        isBlockCompressedView = false;
+        return planes;
     }
 
-    private static void GetResourceMetadata(
-        TextureArrayEntry? arrayEntry,
-        MipmappedArrayEntry? mipmappedEntry,
-        out cudaChannelFormatDesc desc,
-        out nuint elementSize,
-        out int componentCount,
-        out uint flags,
-        out uint levelCount,
-        out cudaExtent extent)
-    {
-        if (mipmappedEntry is not null)
-        {
-            desc = mipmappedEntry.Desc;
-            elementSize = mipmappedEntry.ElementSize;
-            componentCount = mipmappedEntry.ComponentCount;
-            flags = mipmappedEntry.Flags;
-            levelCount = mipmappedEntry.LevelCount;
-            extent = mipmappedEntry.Extent;
-            return;
-        }
-
-        var entry = arrayEntry ?? throw new UnreachableException("Array resource must provide a non-null arrayEntry.");
-        desc = entry.Desc;
-        elementSize = entry.ElementSize;
-        componentCount = entry.ComponentCount;
-        flags = entry.Flags;
-        levelCount = 1u;
-        extent = entry.Extent;
-    }
-
-    private static void ValidateRanges(
-        cudaExtent extent,
-        uint flags,
-        uint levelCount,
-        cudaResourceViewDesc viewDesc,
-        string paramName)
+    private static void ValidateRanges(TextureArrayEntry original, uint levelCount, cudaResourceViewDesc viewDesc, string paramName)
     {
         // UGG override: UGG7001
         // Why: non-mipmapped resources have exactly 1 level (level 0).
@@ -123,16 +70,21 @@ internal static class ResourceViewValidation
             throw new ArgumentException("Resource view mipmap level range is out of bounds.", paramName);
         }
 
-        var hasLayers = (flags & (CudaCalls.cudaArrayLayered | CudaCalls.cudaArrayCubemap)) != 0;
-        if (!hasLayers)
+        if (!original.IsLayered)
         {
             TextureValidation.ThrowIf(viewDesc.firstLayer != 0 || viewDesc.lastLayer != 0,
                 "Layer range must be zero for non-layered resources.", paramName);
         }
-        else if (viewDesc.firstLayer > viewDesc.lastLayer || viewDesc.lastLayer >= (uint)extent.depth)
+        else if (viewDesc.firstLayer > viewDesc.lastLayer || viewDesc.lastLayer >= original.Slices)
         {
             throw new ArgumentException("Resource view layer range is out of bounds.", paramName);
         }
+
+        // A layered cubemap's layers are its faces; sampling needs whole cubes.
+        TextureValidation.ThrowIf(
+            original.IsCubemapLayered
+                && (viewDesc.firstLayer % TextureValidation.CubemapFaces != 0 || (viewDesc.lastLayer + 1) % TextureValidation.CubemapFaces != 0),
+            "The layer range of a layered cubemap must start and end with a whole cube.", paramName);
     }
 
     private static void ValidateSameExtent(cudaExtent baseExtent, cudaResourceViewDesc viewDesc, string paramName)

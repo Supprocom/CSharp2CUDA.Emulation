@@ -26,7 +26,7 @@ internal static class TextureValidation
 
     // UGG override: UGG7001
     // Why: a cubemap always has 6 faces.
-    private const nuint CubemapFaces = 6;
+    internal const nuint CubemapFaces = 6;
 
     // UGG override: UGG7001
     // Why: CUDA clamps maxAnisotropy to the range 1..16 on texture object creation.

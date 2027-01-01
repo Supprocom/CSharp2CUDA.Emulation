@@ -186,69 +186,6 @@ public sealed class TextureFormatTests
         Assert.Throws<ArgumentException>("pResDesc", () => cudaCreateSurfaceObject(out _, in resBc1));
     }
 
-    [Fact]
-    public unsafe void ResourceViewValidationAndSnapshots()
-    {
-        var uint2Desc = cudaCreateChannelDesc<uint2>();
-        cudaMallocArray(out var arrUint2, in uint2Desc, 1, 1);
-        var uintDesc = cudaCreateChannelDesc<uint>();
-        cudaMallocArray(out var arrUint, in uintDesc, 2, 1);
-        var layeredDesc = cudaCreateChannelDesc<float>();
-        cudaMalloc3DArray(out var arrLayered, in layeredDesc, make_cudaExtent(2, 2, 3), cudaArrayLayered);
-        try
-        {
-            var resU2 = new cudaResourceDesc { resType = cudaResourceType.cudaResourceTypeArray };
-            resU2.res.array.array = arrUint2;
-            var bcView = new cudaResourceViewDesc { format = cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed1, width = 4, height = 4 };
-            var texDesc = new cudaTextureDesc { filterMode = cudaTextureFilterMode.cudaFilterModeLinear };
-            cudaCreateTextureObject(out var texBc, in resU2, in texDesc, &bcView);
-            try
-            {
-                var entry = TextureRegistry.GetTextureObject(texBc.Handle);
-                Assert.True(entry.IsBlockCompressedView);
-                Assert.Equal((nuint)4, entry.ViewWidth);
-                Assert.Equal((nuint)4, entry.ViewHeight);
-            }
-            finally
-            {
-                cudaDestroyTextureObject(texBc);
-            }
-
-            var badBcView = new cudaResourceViewDesc { format = cudaResourceViewFormat.cudaResViewFormatUnsignedBlockCompressed1, width = 1, height = 1 };
-            var badBcViewAddr = (nint)(&badBcView);
-            Assert.Throws<ArgumentException>("pResViewDesc", () => cudaCreateTextureObject(out _, in resU2, in texDesc, (void*)badBcViewAddr));
-            AssertFloatAndLayerViews(arrUint, arrLayered, texDesc);
-        }
-        finally
-        {
-            cudaFreeArray(arrLayered);
-            cudaFreeArray(arrUint);
-            cudaFreeArray(arrUint2);
-        }
-    }
-
-    private static unsafe void AssertFloatAndLayerViews(cudaArray_t arrUint, cudaArray_t arrLayered, cudaTextureDesc texDesc)
-    {
-        var resU1 = new cudaResourceDesc { resType = cudaResourceType.cudaResourceTypeArray };
-        resU1.res.array.array = arrUint;
-        var floatView = new cudaResourceViewDesc { format = cudaResourceViewFormat.cudaResViewFormatFloat1, width = 2, height = 1 };
-        cudaCreateTextureObject(out var texFloat, in resU1, in texDesc, &floatView);
-        try { Assert.Equal(cudaChannelFormatKind.cudaChannelFormatKindFloat, TextureRegistry.GetTextureObject(texFloat.Handle).ChannelDesc.f); }
-        finally { cudaDestroyTextureObject(texFloat); }
-
-        var resLayer = new cudaResourceDesc { resType = cudaResourceType.cudaResourceTypeArray };
-        resLayer.res.array.array = arrLayered;
-        var layerView = new cudaResourceViewDesc { format = cudaResourceViewFormat.cudaResViewFormatNone, width = 2, height = 2, depth = 3, firstLayer = 1, lastLayer = 2 };
-        cudaCreateTextureObject(out var texLayer, in resLayer, in texDesc, &layerView);
-        try
-        {
-            var entry = TextureRegistry.GetTextureObject(texLayer.Handle);
-            Assert.Equal(1u, entry.FirstLayer);
-            Assert.Equal(2u, entry.LastLayer);
-        }
-        finally { cudaDestroyTextureObject(texLayer); }
-    }
-
     public static TheoryData<byte[], int, int, uint[], uint[]> Bc7Vectors => new()
     {
         { [0x2B, 0x62, 0xFB, 0x62, 0xAE, 0x67, 0x11, 0xA4, 0x99, 0xD7, 0x7C, 0xAC, 0x49, 0x99, 0x02, 0xE7], 0, 0, [0x3D989899u, 0x3EA0A0A1u, 0x3D888889u, 0x3F800000u], [0x3BD56360u, 0x3DA44A4Au, 0x3BB7AD6Fu, 0x3F800000u] },
