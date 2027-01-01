@@ -23,6 +23,7 @@ public sealed class CooperativeCollectiveTests
                 Call<double>((tile, value) => reduce(tile, value, (a, _) => a)),
                 Call<double>((tile, value) => inclusive_scan(tile, value, (a, _) => a)),
                 Call<double>((tile, value) => exclusive_scan(tile, value, (a, _) => a)),
+                Call<double>((tile, value) => invoke_one_broadcast(tile, () => value)),
             ];
             Exception?[] large =
             [
@@ -30,6 +31,7 @@ public sealed class CooperativeCollectiveTests
                 Call<float4>((tile, value) => reduce(tile, value, (a, _) => a)),
                 Call<double4>((tile, value) => inclusive_scan(tile, value, (a, _) => a)),
                 Call<double4>((tile, value) => exclusive_scan(tile, value, (a, _) => a)),
+                Call<double4>((tile, value) => invoke_one_broadcast(tile, () => value)),
             ];
             Exception?[] tooLarge =
             [
@@ -37,6 +39,7 @@ public sealed class CooperativeCollectiveTests
                 Call<Bytes33>((tile, value) => reduce(tile, value, (a, _) => a)),
                 Call<Bytes33>((tile, value) => inclusive_scan(tile, value, (a, _) => a)),
                 Call<Bytes33>((tile, value) => exclusive_scan(tile, value, (a, _) => a)),
+                Call<Bytes33>((tile, value) => invoke_one_broadcast(tile, () => value)),
             ];
 
             Assert.All(small, Assert.Null);
@@ -46,10 +49,11 @@ public sealed class CooperativeCollectiveTests
     }
 
     [Fact]
-    public void ReduceAndScanRefuseAWholeCluster()
+    public void ReduceScanAndBroadcastRefuseAWholeCluster()
     {
         _ = Assert.Throws<NotSupportedException>(() => launch(1, 2, () => _ = reduce(this_cluster(), 1, new plus<int>())));
         _ = Assert.Throws<NotSupportedException>(() => launch(1, 2, () => _ = inclusive_scan(this_cluster(), 1)));
+        _ = Assert.Throws<NotSupportedException>(() => launch(1, 2, () => _ = invoke_one_broadcast(this_cluster(), () => 1)));
 
         var calls = 0;
         launch(1, 2, () => invoke_one(this_cluster(), () => Interlocked.Increment(ref calls)));

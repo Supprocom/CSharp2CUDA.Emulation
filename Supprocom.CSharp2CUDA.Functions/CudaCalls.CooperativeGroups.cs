@@ -583,6 +583,7 @@ public static partial class CudaCalls
     /// <param name="fn">The function to run once.</param>
     /// <remarks>
     /// <para>Result: exact.</para>
+    /// <para>Takes a thread block, a tile or a coalesced group, and values of at most 32 bytes, or 8 in a group of more than 32 threads; anything else throws <see cref="NotSupportedException"/>.</para>
     /// <para>Source: CUDA C++ Programming Guide, "Cooperative Groups — invoke_one_broadcast".</para>
     /// </remarks>
     [CudaName("cooperative_groups::invoke_one_broadcast")]
