@@ -645,8 +645,8 @@ public static partial class ct
                     var sum = acc[idxC];
                     for (var p = 0; p < k; p++)
                     {
-                        var pa = TileCast.Convert<TIn, T>(a[baseA + (i * k) + p], rounding_mode.round_toward_zero, saturation_mode.saturate_none);
-                        var pb = TileCast.Convert<TIn, T>(b[baseB + (p * n) + j], rounding_mode.round_toward_zero, saturation_mode.saturate_none);
+                        var pa = TileCast.Convert<TIn, T>(a[baseA + (i * k) + p]);
+                        var pb = TileCast.Convert<TIn, T>(b[baseB + (p * n) + j]);
                         sum = TileArithmetic.Add(sum, TileArithmetic.Mul(pa, pb));
                     }
 

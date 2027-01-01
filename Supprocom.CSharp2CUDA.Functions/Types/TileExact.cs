@@ -144,7 +144,7 @@ internal struct TileExact
         AddScaled(negative, (UInt128)a.Significand * b.Significand, a.Exponent + b.Exponent);
     }
 
-    internal readonly double ToDouble(rounding_mode mode, bool saturate = false)
+    internal readonly double ToDouble(rounding_mode mode)
     {
         if (TrySpecial(out var special))
         {
@@ -165,12 +165,11 @@ internal struct TileExact
             DoubleFractionBits,
             DoubleInfBits,
             DoubleSignBit,
-            mode,
-            saturate);
+            mode);
         return BitConverter.UInt64BitsToDouble(bits);
     }
 
-    internal readonly float ToSingle(rounding_mode mode, bool saturate = false)
+    internal readonly float ToSingle(rounding_mode mode)
     {
         if (TrySpecial(out var special))
         {
@@ -191,12 +190,11 @@ internal struct TileExact
             FloatFractionBits,
             FloatInfBits,
             FloatSignBit,
-            mode,
-            saturate);
+            mode);
         return BitConverter.UInt32BitsToSingle((uint)bits);
     }
 
-    internal readonly Half ToHalf(rounding_mode mode, bool saturate = false)
+    internal readonly Half ToHalf(rounding_mode mode)
     {
         if (TrySpecial(out var special))
         {
@@ -222,12 +220,11 @@ internal struct TileExact
             HalfFractionBits,
             HalfInfBits,
             HalfSignBit,
-            mode,
-            saturate);
+            mode);
         return BitConverter.UInt16BitsToHalf((ushort)bits);
     }
 
-    internal readonly BFloat16 ToBFloat16(rounding_mode mode, bool saturate = false)
+    internal readonly BFloat16 ToBFloat16(rounding_mode mode)
     {
         if (TrySpecial(out var special))
         {
@@ -253,12 +250,11 @@ internal struct TileExact
             BFloat16FractionBits,
             BFloat16InfBits,
             BFloat16SignBit,
-            mode,
-            saturate);
+            mode);
         return new BFloat16((ushort)bits);
     }
 
-    internal readonly Tf32 ToTf32(rounding_mode mode, bool saturate = false)
+    internal readonly Tf32 ToTf32(rounding_mode mode)
     {
         if (TrySpecial(out var special))
         {
@@ -280,8 +276,7 @@ internal struct TileExact
             HalfFractionBits,
             FloatInfBits >> Tf32Shift,
             Tf32SignBit,
-            mode,
-            saturate);
+            mode);
         return Unsafe.BitCast<uint, Tf32>((uint)bits << Tf32Shift);
     }
 
@@ -294,8 +289,7 @@ internal struct TileExact
         int fractionBits,
         ulong infBits,
         ulong signBitMask,
-        rounding_mode mode,
-        bool saturate)
+        rounding_mode mode)
     {
         var signBit = negative ? signBitMask : 0UL;
         if (magnitude.IsZero)
@@ -334,11 +328,6 @@ internal struct TileExact
             {
                 return signBit | combined;
             }
-        }
-
-        if (saturate)
-        {
-            return signBit | (infBits - 1);
         }
 
         var toInf = mode is rounding_mode.round_ties_to_even

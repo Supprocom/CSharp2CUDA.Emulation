@@ -288,12 +288,8 @@ public sealed class TileTests
         Assert.Equal([0x1, 0x3, 0x2, 0x4], unpackedBits);
 
         var floats = new tile<float, shape<_2>>([1.5f, 1000.0f]);
-        var ints = ct.element_cast<int, float, shape<_2>>(floats, rounding_mode.round_ties_to_even);
-        Assert.Equal([2, 1000], ToArray(ints));
-        var down = ct.element_cast<int, float, shape<_2>>(floats, rounding_mode.round_toward_negative);
-        Assert.Equal([1, 1000], ToArray(down));
-        var sat = ct.element_cast<Fp8E4M3, float, shape<_2>>(floats, rounding_mode.round_ties_to_even, saturation_mode.saturate_finite);
-        Assert.Equal(0x7E, sat[1]._bits);
+        Assert.Equal([1, 1000], ToArray(ct.element_cast<int, float, shape<_2>>(floats)));
+        Assert.Equal(0x7E, ct.element_cast<Fp8E4M3, float, shape<_2>>(floats)[1]._bits);
 
         var bitcasted = ct.element_bitcast<uint, float, shape<_1>>(new tile<float, shape<_1>>([1.0f]));
         Assert.Equal(0x3F800000U, bitcasted[0]);
@@ -350,6 +346,55 @@ public sealed class TileTests
         Assert.Equal(2, (int)memory_order.release);
         Assert.Equal(3, (int)memory_order.acq_rel);
     }
+
+    [Fact]
+    public void ElementCastFollowsScalarConversion()
+    {
+        int[] truncated = [Cast<int, float>(1.5f), Cast<int, float>(2.7f), Cast<int, float>(-1.5f)];
+        Assert.Equal([1, 2, -1], truncated);
+        Assert.Equal(0x7E, Cast<Fp8E4M3, float>(1000f)._bits);
+        Assert.Equal(0x7B, Cast<Fp8E5M2, float>(1e6f)._bits);
+        Assert.Equal(0x81, Cast<Fp8E8M0, float>(2.5f)._bits);
+        Assert.Equal(0x07, Cast<Fp4E2M1, float>(float.NaN)._bits);
+        Assert.Equal(Half.PositiveInfinity, Cast<Half, float>(1e6f));
+
+        Assert.Equal(1, Cast<int, bool>(true));
+        Assert.Equal(1.0f, Cast<float, bool>(true));
+        Assert.Equal(0x38, Cast<Fp8E4M3, bool>(true)._bits);
+        Assert.True(Cast<bool, int>(5));
+        Assert.Equal((byte)44, Cast<byte, int>(300));
+        Assert.Equal(uint.MaxValue, Cast<uint, int>(-1));
+        Assert.Equal(16777216f, Cast<float, int>(16777217));
+        Assert.Equal(0x7E, Cast<Fp8E4M3, int>(1000)._bits);
+        Assert.Equal(0xB5, Cast<Fp8E8M0, long>((1L << 53) + 1)._bits);
+        Assert.True(Cast<bool, float>(0.5f));
+        Assert.False(Cast<bool, float>(-0.0f));
+        Assert.True(Cast<bool, float>(float.NaN));
+        Assert.True(Cast<bool, Fp8E4M3>(Cast<Fp8E4M3, float>(1000f)));
+        Assert.Equal(448, Cast<int, Fp8E4M3>(Cast<Fp8E4M3, float>(1000f)));
+        Assert.Equal(448f, Cast<float, Fp8E4M3>(Cast<Fp8E4M3, float>(1000f)));
+        Assert.Equal(0x7E, Cast<Fp8E4M3, Fp8E5M2>(Cast<Fp8E5M2, float>(1e6f))._bits);
+    }
+
+    [Fact]
+    public void ElementCastOffersOnlyTheListedModes()
+    {
+        var wide = new tile<double, shape<_1>>([1.0 + (5.0 / 67108864.0)]);
+        Assert.Equal(0x3F800001U, BitConverter.SingleToUInt32Bits(ct.element_cast<float, double, shape<_1>>(wide, rounding_mode.round_ties_to_even)[0]));
+        Assert.Equal(0x3F800000U, BitConverter.SingleToUInt32Bits(ct.element_cast<float, double, shape<_1>>(wide, rounding_mode.round_toward_zero)[0]));
+
+        var large = new tile<float, shape<_2>>([100000.0f, float.NaN]);
+        Assert.Equal([(short)32767, (short)0], ToArray(ct.element_cast<short, float, shape<_2>>(large, saturation_mode.saturate_finite)));
+
+        Assert.Throws<ArgumentException>(() => ct.element_cast<int, float, shape<_2>>(large, rounding_mode.round_toward_zero));
+        Assert.Throws<ArgumentException>(() => ct.element_cast<float, double, shape<_1>>(wide, rounding_mode.round_ties_to_away));
+        Assert.Throws<ArgumentException>(() => ct.element_cast<Fp8E4M3, float, shape<_2>>(large, rounding_mode.round_toward_zero));
+        Assert.Throws<ArgumentException>(() => ct.element_cast<Half, float, shape<_2>>(large, rounding_mode.round_toward_negative));
+        Assert.Throws<ArgumentException>(() => ct.element_cast<Half, float, shape<_2>>(large, saturation_mode.saturate_finite));
+    }
+
+    private static TDst Cast<TDst, TSrc>(TSrc value) =>
+        ct.element_cast<TDst, TSrc, shape<_1>>(new tile<TSrc, shape<_1>>([value]))[0];
 
     private static T[] ToArray<T, S>(tile<T, S> t)
         where S : struct, IShape

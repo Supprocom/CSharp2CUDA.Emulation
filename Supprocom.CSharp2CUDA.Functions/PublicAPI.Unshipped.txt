@@ -3841,7 +3841,8 @@ static Supprocom.CSharp2CUDA.Functions.ct.cos<T, S>(in Supprocom.CSharp2CUDA.Fun
 static Supprocom.CSharp2CUDA.Functions.ct.cosh<T, S>(in Supprocom.CSharp2CUDA.Functions.tile<T, S> x) -> Supprocom.CSharp2CUDA.Functions.tile<T, S>
 static Supprocom.CSharp2CUDA.Functions.ct.element_bitcast<TDst, TSrc, S>(in Supprocom.CSharp2CUDA.Functions.tile<TSrc, S> source) -> Supprocom.CSharp2CUDA.Functions.tile<TDst, S>
 static Supprocom.CSharp2CUDA.Functions.ct.element_cast<TDst, TSrc, S>(in Supprocom.CSharp2CUDA.Functions.tile<TSrc, S> source) -> Supprocom.CSharp2CUDA.Functions.tile<TDst, S>
-static Supprocom.CSharp2CUDA.Functions.ct.element_cast<TDst, TSrc, S>(in Supprocom.CSharp2CUDA.Functions.tile<TSrc, S> source, Supprocom.CSharp2CUDA.Functions.rounding_mode rounding, Supprocom.CSharp2CUDA.Functions.saturation_mode saturation = Supprocom.CSharp2CUDA.Functions.saturation_mode.saturate_none) -> Supprocom.CSharp2CUDA.Functions.tile<TDst, S>
+static Supprocom.CSharp2CUDA.Functions.ct.element_cast<TDst, TSrc, S>(in Supprocom.CSharp2CUDA.Functions.tile<TSrc, S> source, Supprocom.CSharp2CUDA.Functions.rounding_mode rounding) -> Supprocom.CSharp2CUDA.Functions.tile<TDst, S>
+static Supprocom.CSharp2CUDA.Functions.ct.element_cast<TDst, TSrc, S>(in Supprocom.CSharp2CUDA.Functions.tile<TSrc, S> source, Supprocom.CSharp2CUDA.Functions.saturation_mode saturation) -> Supprocom.CSharp2CUDA.Functions.tile<TDst, S>
 static Supprocom.CSharp2CUDA.Functions.ct.exp2<T, S>(in Supprocom.CSharp2CUDA.Functions.tile<T, S> x) -> Supprocom.CSharp2CUDA.Functions.tile<T, S>
 static Supprocom.CSharp2CUDA.Functions.ct.exp<T, S>(in Supprocom.CSharp2CUDA.Functions.tile<T, S> x) -> Supprocom.CSharp2CUDA.Functions.tile<T, S>
 static Supprocom.CSharp2CUDA.Functions.ct.floor<T, S>(in Supprocom.CSharp2CUDA.Functions.tile<T, S> x) -> Supprocom.CSharp2CUDA.Functions.tile<T, S>
