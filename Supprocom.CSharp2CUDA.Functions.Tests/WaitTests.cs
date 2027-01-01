@@ -129,6 +129,25 @@ public sealed class WaitTests
     }
 
     [Fact]
+    public async Task AThreadThatSpinsOnABuiltInAtomicLoadEndsWithTheLaunch()
+    {
+        var flag = new int[1];
+        var error = await Fails(2, () =>
+        {
+            if (CudaCalls.threadIdx.x == 1)
+            {
+                throw new InvalidOperationException("The other thread's error.");
+            }
+
+            while (CudaCalls.__nv_atomic_load_n(ref flag[0], CudaCalls.__NV_ATOMIC_RELAXED) == 0)
+            {
+            }
+        });
+
+        Assert.Equal("The other thread's error.", error.Message);
+    }
+
+    [Fact]
     public async Task AThreadThatMissesOftenIsNoDeadlockWhileAnotherStillWorks()
     {
         var arrived = 0;

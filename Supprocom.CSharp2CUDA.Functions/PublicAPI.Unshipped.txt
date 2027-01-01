@@ -3327,9 +3327,3 @@ static Supprocom.CSharp2CUDA.Functions.wmma.precision_tf32.implicit operator flo
 static Supprocom.CSharp2CUDA.Functions.wmma.precision_u4.implicit operator Supprocom.CSharp2CUDA.Functions.wmma.precision_u4(uint value) -> Supprocom.CSharp2CUDA.Functions.wmma.precision_u4
 static Supprocom.CSharp2CUDA.Functions.wmma.precision_u4.implicit operator uint(Supprocom.CSharp2CUDA.Functions.wmma.precision_u4 value) -> uint
 static Supprocom.CSharp2CUDA.Functions.wmma.store_matrix_sync<TShape, T>(ref T mptr, ref readonly Supprocom.CSharp2CUDA.Functions.wmma.fragment<Supprocom.CSharp2CUDA.Functions.wmma.accumulator, TShape, T, Supprocom.CSharp2CUDA.Functions.wmma.no_layout> a, uint ldm, Supprocom.CSharp2CUDA.Functions.wmma.layout_t layout) -> void
-~override Supprocom.CSharp2CUDA.Functions.BFloat16.Equals(object obj) -> bool
-~override Supprocom.CSharp2CUDA.Functions.BFloat16.ToString() -> string
-~override Supprocom.CSharp2CUDA.Functions.BFloat16x2.Equals(object obj) -> bool
-~override Supprocom.CSharp2CUDA.Functions.BFloat16x2.ToString() -> string
-~override Supprocom.CSharp2CUDA.Functions.Half2.Equals(object obj) -> bool
-~override Supprocom.CSharp2CUDA.Functions.Half2.ToString() -> string
