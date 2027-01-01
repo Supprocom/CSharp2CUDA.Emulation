@@ -19,7 +19,7 @@ public sealed class SecondPassPowTests
         var wrong = new List<double>();
         foreach (var (x, _) in Arguments())
         {
-            if (!Close(SecondPass.Log(Dint64.FromDouble(x)), NaturalLogarithm(x), -Precision, LogarithmBits))
+            if (!Close(SecondPass.Log(Dint64.FromDouble(x)), Logarithm(x), -Precision, LogarithmBits))
                 wrong.Add(x);
         }
 
@@ -32,7 +32,7 @@ public sealed class SecondPassPowTests
         var wrong = new List<(double, double)>();
         foreach (var (x, y) in Arguments())
         {
-            var (value, exponent) = Exponential(Fixed(y) * NaturalLogarithm(x) / One);
+            var (value, exponent) = Exponential(Fixed(y) * Logarithm(x) / One);
             var logarithm = SecondPass.Log(Dint64.FromDouble(x));
             var result = SecondPass.Exp(Dint64.Multiply(Dint64.FromDouble(y), logarithm));
             if (!Close(result, value, exponent - Precision, PowBits))
@@ -103,28 +103,5 @@ public sealed class SecondPassPowTests
         }
 
         return result;
-    }
-
-    // ln x = e ln 2 + 2 artanh((m - d) / (m + d)) for x = mantissa * 2^scale, d the power of two with m/d in
-    // [0.75, 1.5).
-    private static BigInteger NaturalLogarithm(double x)
-    {
-        var bits = BitConverter.DoubleToInt64Bits(x);
-        var exponent = (int)(bits >> 52);
-        var mantissa = new BigInteger((bits & 0xfffffffffffff) | (exponent == 0 ? 0 : 1L << 52));
-        var top = (int)mantissa.GetBitLength() - 1;
-        if (2 * mantissa >= 3 * (BigInteger.One << top))
-            top++;
-        var unit = BigInteger.One << top;
-        var power = (mantissa - unit) * One / (mantissa + unit);
-        var square = power * power / One;
-        var sum = BigInteger.Zero;
-        for (var n = 1; !power.IsZero; n += 2)
-        {
-            sum += power / n;
-            power = power * square / One;
-        }
-
-        return (2 * sum) + ((top + Math.Max(exponent, 1) - 1075) * Ln2);
     }
 }

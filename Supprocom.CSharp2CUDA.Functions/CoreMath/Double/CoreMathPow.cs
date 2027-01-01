@@ -281,8 +281,6 @@ internal static partial class CoreMathPow
         if (power.Exponent >= ExpRangeExponent)
             return s * (power.Sign == 0 ? double.PositiveInfinity : 0.0);
         var value = SecondPass.Exp(power) with { Sign = s < 0.0 ? 1UL : 0UL };
-        return SecondPass.TryRound(value, out var result)
-            ? result
-            : ThirdPass.Of(Float128Transcendental.Pow, x, y);
+        return SecondPass.Decide(value, Float128Transcendental.Pow, x, y);
     }
 }
