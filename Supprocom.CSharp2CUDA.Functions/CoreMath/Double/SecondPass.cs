@@ -299,4 +299,23 @@ internal static class SecondPass
             result[k] = Divide(One, FromDouble((2 * k) + 1));
         return result;
     }
+
+    // sinh, cosh, tanh: each for the magnitude of the argument.
+
+    // (m + m / (m + 1)) / 2 with m = e^x - 1, for 0 < x < 2^11.
+    internal static Dint64 Sinh(in Dint64 x)
+    {
+        var m = ExpM1(x);
+        return Add(m, Divide(m, Add(m, One))).Scale(-1);
+    }
+
+    // For |x| < 2^11.
+    internal static Dint64 Cosh(in Dint64 x) => Add(Exp(x), Exp(x.Negate())).Scale(-1);
+
+    // m / (m + 2) with m = e^(2x) - 1, for 0 < x < 2^10.
+    internal static Dint64 Tanh(in Dint64 x)
+    {
+        var m = ExpM1(x.Scale(1));
+        return Divide(m, Add(m, One.Scale(1)));
+    }
 }

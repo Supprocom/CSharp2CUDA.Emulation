@@ -23,7 +23,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// ported to C# from src/binary64/sinh/sinh.c at commit 441f0ee.
+// ported to C# from src/binary64/sinh/sinh.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 using static Supprocom.CSharp2CUDA.Functions.CoreMath.Double.CoreMathHyperbolic;
 
@@ -39,9 +40,7 @@ internal static partial class CoreMathSinh
         OverflowBits = 0x408633ce8fb9f87dul, // 710.47586: above it the result overflows
         NotFiniteBits = 0x7ff0000000000000ul, // infinity: it and every NaN is at or above it
         MiddleBits = 0x4014000000000000ul, // 5: above it exp(-x) needs fewer digits
-        NegligibleBits = 0x40425e4f7b2737faul, // 36.736801: above it exp(-x) is below the rounding of exp(x)
-        SmallPartBits = 0x403f666666666666ul, // 31.4: above it exp(-x) only counts in double precision
-        AmbiguousTailUlps = 16; // a low part this close to a rounding boundary needs the table of exceptions
+        NegligibleBits = 0x40425e4f7b2737faul; // 36.736801: above it exp(-x) is below the rounding of exp(x)
 
     // UGG override: UGG7001
     // Why: these are the reduction constants and error bounds of CORE-MATH's sinh; with other values, the result is no longer correctly rounded.
@@ -74,7 +73,7 @@ internal static partial class CoreMathSinh
         long il = (long)((jt << 14) >> 40), jl = -il;
         if (aix > NegligibleBits)
             return Large(x, ax, t, il);
-        return aix > MiddleBits ? Middle(x, ax, aix, t, il, jl) : Reduced(x, ax, t, il, jl);
+        return aix > MiddleBits ? Middle(x, ax, t, il, jl) : Reduced(x, ax, t, il, jl);
     }
 
     // |x| < 0.25
@@ -85,7 +84,7 @@ internal static partial class CoreMathSinh
         double x2 = x * x, x3 = x2 * x, x4 = x2 * x2,
             p = x3 * ((SmallCoefficients[0] + x2 * SmallCoefficients[1]) + x4 * ((SmallCoefficients[2] + x2 * SmallCoefficients[3]) + x4 * SmallCoefficients[4]));
         double e = x3 * SmallError, lb = x + (p - e), ub = x + (p + e);
-        return lb == ub ? lb : Zero(x);
+        return lb == ub ? lb : Undecided(x);
     }
 
     // 2^(i/4096) as th+tl, and 2^ie, for the integer i nearest to 4096 |x| / ln 2
@@ -115,21 +114,11 @@ internal static partial class CoreMathSinh
         rh *= Math.CopySign(1, x);
         rl *= Math.CopySign(1, x);
         double e = LargeError * th, lb = rh + (rl - e), ub = rh + (rl + e);
-        if (lb == ub)
-            return (lb * scale) * 2;
-        th = ExpAccurate(ax, t, th, tl, out tl);
-        th = DoubleDouble.FastTwoSum(th, tl, out tl);
-        th *= Math.CopySign(1, x);
-        tl *= Math.CopySign(1, x);
-        ulong ml = (B64.Bits(tl) + 8) & (~0UL >> 12);
-        th += tl;
-        th *= 2;
-        th *= scale;
-        return ml <= AmbiguousTailUlps ? Database(x, th) : th;
+        return lb == ub ? (lb * scale) * 2 : Undecided(x);
     }
 
     // 5 < |x| <= 36.7
-    private static double Middle(double x, double ax, ulong aix, double t, long il, long jl)
+    private static double Middle(double x, double ax, double t, long il, long jl)
     {
         double th = Power(il, out double tl, out long ie);
         double dx = (ax - Ln2High * t) + Ln2Low * t, dx2 = dx * dx, mx = -dx;
@@ -147,26 +136,7 @@ internal static partial class CoreMathSinh
         rh *= Math.CopySign(1, x);
         rl *= Math.CopySign(1, x);
         double e = MiddleError * rh, lb = rh + (rl - e), ub = rh + (rl + e);
-        if (lb == ub)
-            return lb;
-        th = ExpAccurate(ax, t, th, tl, out tl);
-        if (aix > SmallPartBits)
-        {
-            rh = th - qh;
-            rl = ((th - rh) - qh) + tl;
-        }
-        else
-        {
-            qh = q0h * q1h;
-            double q0l = T0[2 * j0], q1l = T1[2 * j1];
-            double ql = q0h * q1l + q1h * q0l + Math.FusedMultiplyAdd(q0h, q1h, -qh);
-            qh *= sm;
-            ql *= sm;
-            qh = ExpAccurate(-ax, -t, qh, ql, out ql);
-            rh = th - qh;
-            rl = (((th - rh) - qh) - ql) + tl;
-        }
-        return Round(x, rh, rl);
+        return lb == ub ? lb : Undecided(x);
     }
 
     // 0.25 <= |x| <= 5
@@ -188,39 +158,11 @@ internal static partial class CoreMathSinh
         rh *= Math.CopySign(1, x);
         rl *= Math.CopySign(1, x);
         double e = ReducedError * rh, lb = rh + (rl - e), ub = rh + (rl + e);
-        if (lb == ub)
-            return lb;
-        th = ExpAccurate(ax, t, th, tl, out tl);
-        qh = ExpAccurate(-ax, -t, qh, ql, out ql);
-        rh = th - qh;
-        rl = ((th - rh) - qh) - ql + tl;
-        return Round(x, rh, rl);
+        return lb == ub ? lb : Undecided(x);
     }
 
-    // The signed result from the accurate rh+rl of |x|.
-    private static double Round(double x, double rh, double rl)
-    {
-        rh = DoubleDouble.FastTwoSum(rh, rl, out rl);
-        ulong ml = (B64.Bits(rl) + 8) & (~0UL >> 12);
-        rh *= Math.CopySign(1, x);
-        rl *= Math.CopySign(1, x);
-        rh += rl;
-        return ml <= AmbiguousTailUlps ? Database(x, rh) : rh;
-    }
-
-    private static double Zero(double x)
-    {
-        double x2 = x * x, x2l = Math.FusedMultiplyAdd(x, x, -x2);
-        double y2 = x2 * (1.6059043837926057e-10 + x2 * (7.647161643548583e-13 + x2 * 2.8135131492069468e-15));
-        double y1 = Polynomial(x2, x2l, ZeroCoefficients, ref y2);
-        y1 = DoubleDouble.MultiplyDouble(x, y1, y2, out y2);
-        y1 = Multiply(y1, y2, x2, x2l, out y2);
-        double y0 = DoubleDouble.FastTwoSum(x, y1, out y1);
-        y1 = DoubleDouble.FastTwoSum(y1, y2, out y2);
-        y1 = B64.NudgePowerOfTwo(y1, y2);
-        return y0 + y1;
-    }
-
-    private static double Database(double x, double f) =>
-        B64.TryFind(Exceptions, Math.Abs(x), out double high, out double low) ? Math.CopySign(1, x) * high + Math.CopySign(1, x) * low : f;
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.Sinh(Dint64.FromDouble(Math.Abs(x))), out var result)
+            ? Math.CopySign(result, x)
+            : ThirdPass.Of(Float128Transcendental.Sinh, x);
 }

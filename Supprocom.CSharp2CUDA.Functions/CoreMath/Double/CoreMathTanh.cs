@@ -27,7 +27,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// ported to C# from src/binary64/tanh/tanh.c at commit 441f0ee.
+// ported to C# from src/binary64/tanh/tanh.c at commit 441f0ee: the first pass. What it can't decide goes to
+// SecondPass and ThirdPass, which are ours.
 
 using static Supprocom.CSharp2CUDA.Functions.CoreMath.Double.CoreMathHyperbolic;
 
@@ -42,8 +43,7 @@ internal static partial class CoreMathTanh
         NotFiniteBits = 0x7ff0000000000000ul, // infinity: larger magnitudes are NaN
         QuotientBits = 0x400d76c8b4395810ul, // 3.68: below it the quotient form is used
         SmallBits = 0x3fd0000000000000ul, // 0.25: below it a polynomial is used
-        TinyBits = 0x3e4d12ed0af1a27ful, // 1.35e-8: up to it tanh x rounds like x (1 - 2^-55)
-        AmbiguousTailUlps = 65; // a low part this close to a rounding boundary needs the table of exceptions
+        TinyBits = 0x3e4d12ed0af1a27ful; // 1.35e-8: up to it tanh x rounds like x (1 - 2^-55)
 
     // UGG override: UGG7001
     // Why: these are the reduction constants and error bounds of CORE-MATH's tanh; with other values, the result is no longer correctly rounded.
@@ -54,11 +54,7 @@ internal static partial class CoreMathTanh
         Ln2Double = -8.461269293944645e-05, // -ln 2/2^13 in one double
         SmallError = 3.885780586188048e-16, // the error bound of the polynomial near zero, times x^3
         QuotientError = 2.278518628114068e-19, // the error bound of the quotient form, times the numerator
-        DifferenceError = 1.887379141862766e-15, // the error bound of the difference from 1, times the difference
-        HardZeroArgument = 0.2090839974007307, // 0.209..: an argument near zero that needs the table
-        ExpLn2High = 0.00016922538588914904, // ln 2/2^12, high bits
-        ExpLn2Low = 1.0256140314162804e-14, // the next bits of ln 2/2^12
-        ExpLn2Lowest = 3.2042720746546034e-31; // the bits after those
+        DifferenceError = 1.887379141862766e-15; // the error bound of the difference from 1, times the difference
 
     /// <summary>The hyperbolic tangent of x, correctly rounded.</summary>
     internal static double Tanh(double x)
@@ -93,7 +89,7 @@ internal static partial class CoreMathTanh
         p0 *= x3;
         double rh = DoubleDouble.FastTwoSum(x, p0, out double rl);
         double e = x3 * SmallError, lb = rh + (rl - e), ub = rh + (rl + e);
-        return lb == ub ? lb : Zero(x);
+        return lb == ub ? lb : Undecided(x);
     }
 
     // 2^(i/4096) as th+tl times 2^ie, for the integer i in the bits of jt
@@ -136,7 +132,7 @@ internal static partial class CoreMathTanh
         rh *= Math.CopySign(2, x);
         rl *= Math.CopySign(2, x);
         double lb = rh + (rl - e), ub = rh + (rl + e);
-        return lb == ub ? lb : Accurate(x, ax, t, th, tl);
+        return lb == ub ? lb : Undecided(x);
     }
 
     // 3.68 <= |x| < 19.06: tanh x = 1 - 2 exp(-2x)/(1 + exp(-2x))
@@ -152,74 +148,11 @@ internal static partial class CoreMathTanh
         double one = Math.CopySign(1, x);
         rh = Math.CopySign(rh, x);
         double lb = one - (rh + e), ub = one - (rh - e);
-        if (lb == ub)
-            return lb;
-        double th = Power(jt, out double tl);
-        return Accurate(x, ax, t, th, tl);
+        return lb == ub ? lb : Undecided(x);
     }
 
-    private static double Accurate(double x, double ax, double t, double th, double tl)
-    {
-        double rh = ExpAccurately(-2 * ax, t, th, tl, out double rl);
-        double qh = DoubleDouble.FastTwoSum(1, rh, out double qd), ql = rl + qd;
-        qh = DoubleDouble.FastTwoSum(qh, ql, out ql);
-        double rqh = 1 / qh, rql = (ql * rqh + Math.FusedMultiplyAdd(rqh, qh, -1)) * -rqh;
-        double ph = DoubleDouble.MultiplyNormalized(rh, rl, rqh, rql, out double pl);
-        rh = DoubleDouble.FastTwoSubtract(0.5, ph, out rl);
-        rl -= pl;
-        rh = DoubleDouble.FastTwoSum(rh, rl, out rl);
-        double result = Math.CopySign(2, x) * rh + Math.CopySign(2, x) * rl;
-        return ((B64.Bits(rl) + 32) & (~0UL >> 12)) < AmbiguousTailUlps ? Database(x, result) : result;
-    }
-
-    // exp(x) / 2^ie in CORE-MATH's tanh: as for sinh and cosh, but every product is renormalized.
-    private static double ExpAccurately(double x, double t, double th, double tl, out double l)
-    {
-        double dx = x - ExpLn2High * t, dxl = ExpLn2Low * t, dxll = ExpLn2Lowest * t + Math.FusedMultiplyAdd(ExpLn2Low, t, -dxl);
-        double dxh = dx + dxl;
-        dxl = ((dx - dxh) + dxl) + dxll;
-        double fl = dxh * (0.041666666666666664 + dxh * (0.008333333338507347 + dxh * 0.0013888888882434365));
-        double fh = PolynomialAccurately(dxh, dxl, AccurateCoefficients, ref fl);
-        fh = DoubleDouble.MultiplyNormalized(dxh, dxl, fh, fl, out fl);
-        fh = DoubleDouble.MultiplyNormalized(th, tl, fh, fl, out fl);
-        double zh = th + fh, zl = (th - zh) + fh;
-        double uh = zh + tl, ul = ((zh - uh) + tl) + zl;
-        double vh = uh + fl, vl = ((uh - vh) + fl) + ul;
-        l = vl;
-        return vh;
-    }
-
-    private static double PolynomialAccurately(double xh, double xl, ReadOnlySpan<double> c, ref double l)
-    {
-        int i = (c.Length / 2) - 1;
-        double ch = DoubleDouble.FastTwoSum(c[2 * i], l, out double t);
-        double cl = t + c[(2 * i) + 1];
-        while (--i >= 0)
-        {
-            ch = DoubleDouble.MultiplyNormalized(xh, xl, ch, cl, out cl);
-            ch = DoubleDouble.FastTwoSum(c[2 * i], ch, out double tl);
-            cl = (cl + c[(2 * i) + 1]) + tl;
-        }
-        l = cl;
-        return ch;
-    }
-
-    private static double Zero(double x)
-    {
-        double x2 = x * x, x2l = Math.FusedMultiplyAdd(x, x, -x2);
-        double y2 = x2 * (ZeroTail[0] + x2 * (ZeroTail[1] + x2 * (ZeroTail[2] + x2 * (ZeroTail[3] + x2 * ZeroTail[4]))));
-        double y1 = PolynomialAccurately(x2, x2l, ZeroCoefficients, ref y2);
-        // y1 times x, renormalized
-        double low = y2 * x, high = y1 * x, rest = Math.FusedMultiplyAdd(y1, x, -high);
-        y1 = DoubleDouble.FastTwoSum(high, rest + low, out y2);
-        y1 = DoubleDouble.MultiplyNormalized(y1, y2, x2, x2l, out y2);
-        double y0 = DoubleDouble.FastTwoSum(x, y1, out y1);
-        y1 = DoubleDouble.FastTwoSum(y1, y2, out y2);
-        bool powerOfTwo = (B64.Bits(y1) & (~0UL >> 12)) == 0;
-        y1 = B64.NudgePowerOfTwo(y1, y2);
-        return powerOfTwo && Math.Abs(x) == HardZeroArgument ? Database(x, y0 + y1) : y0 + y1;
-    }
-
-    private static double Database(double x, double f) =>
-        B64.TryFind(Exceptions, Math.Abs(x), out double high, out double low) ? Math.CopySign(1, x) * high + Math.CopySign(1, x) * low : f;
+    private static double Undecided(double x) =>
+        SecondPass.TryRound(SecondPass.Tanh(Dint64.FromDouble(Math.Abs(x))), out var result)
+            ? Math.CopySign(result, x)
+            : ThirdPass.Of(Float128Transcendental.Tanh, x);
 }
