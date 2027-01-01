@@ -81,4 +81,67 @@ internal static class SecondPassReference
         var difference = BigInteger.Abs((got << (power - common)) - reference);
         return difference << bits < BigInteger.Abs(reference);
     }
+
+    // The hyperbolic functions and their inverses of y, with y and the result in fixed point.
+    internal static BigInteger Sinh(BigInteger y) => (Power(y) - Power(-y)) / 2;
+
+    internal static BigInteger Cosh(BigInteger y) => (Power(y) + Power(-y)) / 2;
+
+    internal static BigInteger Tanh(BigInteger y) => ((Power(y) - Power(-y)) << Precision) / (Power(y) + Power(-y));
+
+    internal static BigInteger Asinh(BigInteger y) => Logarithm(y + SquareRoot((y * y) + (One * One)));
+
+    // For y > 1.
+    internal static BigInteger Acosh(BigInteger y) => Logarithm(y + SquareRoot((y * y) - (One * One)));
+
+    // For |y| < 1.
+    internal static BigInteger Atanh(BigInteger y) => Logarithm(((One + y) << Precision) / (One - y)) / 2;
+
+    // log z = e ln 2 + 2 artanh((m - 1) / (m + 1)) with z = 2^e m and m in [1, 2), for z > 0 in fixed point.
+    internal static BigInteger Logarithm(BigInteger z)
+    {
+        var e = (int)z.GetBitLength() - 1 - Precision;
+        var m = e >= 0 ? z >> e : z << -e;
+        while (m >= 2 * One)
+        {
+            m >>= 1;
+            e++;
+        }
+
+        while (m < One)
+        {
+            m <<= 1;
+            e--;
+        }
+
+        var power = ((m - One) << Precision) / (m + One);
+        var square = (power * power) >> Precision;
+        var sum = BigInteger.Zero;
+        for (var n = 1; !power.IsZero; n += 2)
+        {
+            sum += power / n;
+            power = (power * square) >> Precision;
+        }
+
+        return (2 * sum) + ((e * GuardedLn2) >> Guard);
+    }
+
+    // The integer part of the square root of n > 0, by Newton's steps from above.
+    internal static BigInteger SquareRoot(BigInteger n)
+    {
+        var root = BigInteger.One << (int)((n.GetBitLength() / 2) + 1);
+        while (true)
+        {
+            var next = (root + (n / root)) >> 1;
+            if (next >= root)
+                return root;
+            root = next;
+        }
+    }
+
+    private static BigInteger Power(BigInteger y)
+    {
+        var (value, exponent) = Exponential(y);
+        return exponent >= 0 ? value << exponent : value >> -exponent;
+    }
 }
