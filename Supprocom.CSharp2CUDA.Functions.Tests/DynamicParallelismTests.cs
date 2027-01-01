@@ -4,14 +4,8 @@ using static Supprocom.CSharp2CUDA.Functions.CudaCalls;
 namespace Supprocom.CSharp2CUDA.Functions.Tests;
 
 [Collection("DeviceHeap")]
-public sealed class DynamicParallelismTests : IDisposable
+public sealed class DynamicParallelismTests
 {
-    public void Dispose()
-    {
-        Assert.True(DeviceHeap.ReleaseIfUnused());
-        Assert.Equal(0, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, (nuint)DeviceHeap.DefaultLimitBytes));
-    }
-
     [Fact]
     public void D1ParentWritesAreVisibleToChildKernel()
     {
@@ -158,10 +152,8 @@ public sealed class DynamicParallelismTests : IDisposable
     }
 
     [Fact]
-    public unsafe void D9CudaMallocAndFreeReuseSixtyFourByteHeap()
+    public unsafe void D9CudaMallocAndFreeInsideAKernel()
     {
-        Assert.True(DeviceHeap.ReleaseIfUnused());
-        Assert.Equal(0, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, 64));
         var err1 = -1;
         var freeErr = -1;
         var err2 = -1;

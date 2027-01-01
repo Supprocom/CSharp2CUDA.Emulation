@@ -496,9 +496,12 @@ public static partial class CudaCalls
         return 0;
     }
 
-    /// <summary>Frees a pointer allocated from the device heap.</summary>
+    /// <summary>Frees memory allocated by <see cref="cudaMalloc"/>.</summary>
     /// <remarks>
-    /// <para>Passing <see langword="null"/> returns 0 without effect; invalid or duplicate frees return 1 (<c>cudaErrorInvalidValue</c>).</para>
+    /// <para>
+    /// Passing <see langword="null"/> returns 0 without effect. A duplicate free, or a pointer that
+    /// <see cref="cudaMalloc"/> didn't return (one from <see cref="malloc"/> included), returns 1 (<c>cudaErrorInvalidValue</c>).
+    /// </para>
     /// <para>Result: exact return codes 0 (<c>cudaSuccess</c>) or 1 (<c>cudaErrorInvalidValue</c>).</para>
     /// <para>Source: CUDA Runtime API, "Memory Management", <c>cudaFree</c>.</para>
     /// </remarks>
@@ -510,15 +513,7 @@ public static partial class CudaCalls
             return 0;
         }
 
-        try
-        {
-            DeviceHeap.Free((nuint)devPtr);
-            return 0;
-        }
-        catch (InvalidOperationException)
-        {
-            return 1;
-        }
+        return DeviceRuntime.TryFreeHostMemory((nuint)devPtr) ? 0 : 1;
     }
 
     /// <summary>Constructs a <see cref="cudaExtent"/> from width, height, and depth.</summary>

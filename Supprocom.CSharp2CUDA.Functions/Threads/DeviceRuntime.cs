@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -54,11 +55,12 @@ internal static unsafe class DeviceRuntime
         WarpRoundGranularity = 32;
 
     // UGG override: UGG7001
-    // Why: CUDA's device heap aligns every allocation to at least 16 bytes, matching DeviceHeap.MinimumAlignment.
-    public const nuint HeapMinimumAlignment = 16;
+    // Why: the CUDA C++ Programming Guide says memory from the runtime API's allocation routines is always aligned to at least 256 bytes.
+    private const nuint HostAllocationAlignment = 256;
 
     private static readonly AsyncLocal<GridRuntimeState?> CurrentGrid = new();
     private static readonly ConcurrentDictionary<nuint, byte> ParameterBuffers = new();
+    private static readonly ConcurrentDictionary<nuint, byte> HostAllocations = new();
     private static readonly Lock DirectOutputGate = new();
     private static readonly Lock ErrorOutputGate = new();
 
@@ -148,6 +150,34 @@ internal static unsafe class DeviceRuntime
         }
 
         return (void*)address;
+    }
+
+    // cudaMalloc's memory, which is no part of the heap of the kernels' malloc.
+    public static void* AllocateHostMemory(nuint size)
+    {
+        void* pointer;
+        try
+        {
+            pointer = NativeMemory.AlignedAlloc(size, HostAllocationAlignment);
+        }
+        catch (OutOfMemoryException)
+        {
+            return null;
+        }
+
+        HostAllocations[(nuint)pointer] = 0;
+        return pointer;
+    }
+
+    public static bool TryFreeHostMemory(nuint address)
+    {
+        if (!HostAllocations.TryRemove(address, out _))
+        {
+            return false;
+        }
+
+        NativeMemory.AlignedFree((void*)address);
+        return true;
     }
 
     public static void WritePrintf(string text)

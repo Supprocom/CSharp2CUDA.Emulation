@@ -151,7 +151,7 @@ public static partial class CudaCalls
     /// <param name="device">Device ordinal; only 0 is valid.</param>
     /// <returns>0 on success, 101 for invalid device, or 1 for unsupported attribute.</returns>
     /// <remarks>
-    /// <para>Result: exact package device profile values matching <c>device-runtime.txt</c>.</para>
+    /// <para>Result: exact values of the compute capability 9.0 device limits in the CUDA C++ Programming Guide, "Compute Capabilities".</para>
     /// <para>Source: CUDA Runtime API 13.5, "Device Management", <c>cudaDeviceGetAttribute</c>.</para>
     /// </remarks>
     [CudaName("cudaDeviceGetAttribute")]
@@ -223,7 +223,7 @@ public static partial class CudaCalls
     /// <param name="error">Numeric <see cref="cudaError_t"/> value.</param>
     /// <returns><c>"no error"</c> for 0, the enum name for known codes, or <c>"unrecognized error code"</c>.</returns>
     /// <remarks>
-    /// <para>Result: exact strings defined by <c>device-runtime.txt</c>.</para>
+    /// <para>Result: exact strings as listed under the return value.</para>
     /// <para>Source: CUDA Runtime API 13.5, "Error Handling", <c>cudaGetErrorString</c>.</para>
     /// </remarks>
     [CudaName("cudaGetErrorString")]
@@ -343,7 +343,7 @@ public static partial class CudaCalls
     /// <param name="func">Kernel delegate to inspect.</param>
     /// <returns>0 on success, or 98 (<c>cudaErrorInvalidDeviceFunction</c>) if <paramref name="func"/> is <see langword="null"/>.</returns>
     /// <remarks>
-    /// <para>Result: fixed package attributes matching <c>device-runtime.txt</c>.</para>
+    /// <para>Result: fixed attributes from the compute capability 9.0 limits in the CUDA C++ Programming Guide, "Compute Capabilities".</para>
     /// <para>Source: CUDA Runtime API 13.5, "Execution Control", <c>cudaFuncGetAttributes</c>.</para>
     /// </remarks>
     [CudaName("cudaFuncGetAttributes")]
@@ -617,26 +617,22 @@ public static partial class CudaCalls
         return (int)cudaError_t.cudaSuccess;
     }
 
-    /// <summary>Allocates <paramref name="size"/> bytes from the process-wide device heap.</summary>
-    /// <param name="devPtr">Receives a 16-byte-aligned pointer, or <see langword="null"/> on exhaustion.</param>
-    /// <param name="size">Requested byte count (0 allocates a unique freeable slot).</param>
-    /// <returns>0 on success, or 2 (<c>cudaErrorMemoryAllocation</c>) when the device heap is exhausted.</returns>
+    /// <summary>Allocates <paramref name="size"/> bytes of memory of its own, outside the heap of <see cref="malloc"/>.</summary>
+    /// <param name="devPtr">Receives a 256-byte-aligned pointer, or <see langword="null"/> on failure.</param>
+    /// <param name="size">Requested byte count (0 allocates a unique freeable pointer).</param>
+    /// <returns>0 on success, or 2 (<c>cudaErrorMemoryAllocation</c>) when the memory can't be allocated.</returns>
     /// <remarks>
-    /// <para>Result: exact device heap allocation matching <see cref="malloc"/>.</para>
-    /// <para>Source: CUDA Runtime API 13.5, "Memory Management"; CUDA Programming Guide 13.5, "Dynamic Parallelism".</para>
+    /// <para>The size isn't bound by <see cref="cudaLimit.cudaLimitMallocHeapSize"/>. Free the memory with <see cref="cudaFree"/>.</para>
+    /// <para>Result: exact alignment and return codes.</para>
+    /// <para>Source: CUDA Runtime API 13.5, "Memory Management", <c>cudaMalloc</c>; CUDA C++ Programming Guide, "Device Memory Accesses".</para>
     /// </remarks>
     [CudaName("cudaMalloc")]
     public static unsafe int cudaMalloc(out void* devPtr, nuint size)
     {
-        var allocated = DeviceHeap.Allocate(size, DeviceRuntime.HeapMinimumAlignment);
-        if (allocated == 0)
-        {
-            devPtr = null;
-            return DeviceRuntime.RecordError((int)cudaError_t.cudaErrorMemoryAllocation);
-        }
-
-        devPtr = (void*)allocated;
-        return (int)cudaError_t.cudaSuccess;
+        devPtr = DeviceRuntime.AllocateHostMemory(size);
+        return devPtr is null
+            ? DeviceRuntime.RecordError((int)cudaError_t.cudaErrorMemoryAllocation)
+            : (int)cudaError_t.cudaSuccess;
     }
 
     /// <summary>Computes active blocks per multiprocessor for the package's compute capability 9.0 device profile.</summary>
@@ -646,7 +642,7 @@ public static partial class CudaCalls
     /// <param name="dynamicSMemSize">Dynamic shared memory per block in bytes.</param>
     /// <returns>0 on success, 98 for null delegate, or 1 for non-positive <paramref name="blockSize"/>.</returns>
     /// <remarks>
-    /// <para>Result: deterministic calculation defined by <c>device-runtime.txt</c>.</para>
+    /// <para>Result: deterministic calculation from the compute capability 9.0 limits in the CUDA C++ Programming Guide, "Compute Capabilities".</para>
     /// <para>Source: CUDA Runtime API 13.5, "Occupancy"; CUDA Programming Guide 13.5, "Compute Capabilities".</para>
     /// </remarks>
     [CudaName("cudaOccupancyMaxActiveBlocksPerMultiprocessor")]
@@ -678,7 +674,7 @@ public static partial class CudaCalls
     /// <returns>0 on success or 98 for null delegate.</returns>
     /// <remarks>
     /// <para>Parameter order places <paramref name="minGridSize"/> before <paramref name="blockSize"/> per CUDA Runtime API.</para>
-    /// <para>Result: deterministic calculation defined by <c>device-runtime.txt</c>.</para>
+    /// <para>Result: deterministic calculation from the compute capability 9.0 limits in the CUDA C++ Programming Guide, "Compute Capabilities".</para>
     /// <para>Source: CUDA Runtime API 13.5, "High Level C++ APIs", <c>cudaOccupancyMaxPotentialBlockSize</c>.</para>
     /// </remarks>
     [CudaName("cudaOccupancyMaxPotentialBlockSize")]
@@ -691,7 +687,7 @@ public static partial class CudaCalls
     /// <summary>Computes a suggested minimum grid size and block size for <paramref name="kernelFunc"/> with dynamic shared memory.</summary>
     /// <remarks>
     /// <para>Parameter order places <paramref name="minGridSize"/> before <paramref name="blockSize"/> per CUDA Runtime API.</para>
-    /// <para>Result: deterministic calculation defined by <c>device-runtime.txt</c>.</para>
+    /// <para>Result: deterministic calculation from the compute capability 9.0 limits in the CUDA C++ Programming Guide, "Compute Capabilities".</para>
     /// <para>Source: CUDA Runtime API 13.5, "High Level C++ APIs", <c>cudaOccupancyMaxPotentialBlockSize</c>.</para>
     /// </remarks>
     [CudaName("cudaOccupancyMaxPotentialBlockSize")]
@@ -705,7 +701,7 @@ public static partial class CudaCalls
     /// <summary>Computes a suggested minimum grid size and block size for <paramref name="kernelFunc"/> with dynamic shared memory and block-size limit.</summary>
     /// <remarks>
     /// <para>Parameter order places <paramref name="minGridSize"/> before <paramref name="blockSize"/> per CUDA Runtime API.</para>
-    /// <para>Result: deterministic calculation defined by <c>device-runtime.txt</c>.</para>
+    /// <para>Result: deterministic calculation from the compute capability 9.0 limits in the CUDA C++ Programming Guide, "Compute Capabilities".</para>
     /// <para>Source: CUDA Runtime API 13.5, "High Level C++ APIs", <c>cudaOccupancyMaxPotentialBlockSize</c>.</para>
     /// </remarks>
     [CudaName("cudaOccupancyMaxPotentialBlockSize")]
@@ -741,7 +737,7 @@ public static partial class CudaCalls
     /// <returns>0 on success, 98 for null kernel delegate, or 1 for null sizing delegate.</returns>
     /// <remarks>
     /// <para>Parameter order places <paramref name="minGridSize"/> before <paramref name="blockSize"/> per CUDA Runtime API.</para>
-    /// <para>Result: deterministic calculation defined by <c>device-runtime.txt</c>.</para>
+    /// <para>Result: deterministic calculation from the compute capability 9.0 limits in the CUDA C++ Programming Guide, "Compute Capabilities".</para>
     /// <para>Source: CUDA Runtime API 13.5, "High Level C++ APIs", <c>cudaOccupancyMaxPotentialBlockSizeVariableSMem</c>.</para>
     /// </remarks>
     [CudaName("cudaOccupancyMaxPotentialBlockSizeVariableSMem")]
@@ -755,7 +751,7 @@ public static partial class CudaCalls
     /// <summary>Computes a suggested minimum grid size and block size with block-size-dependent dynamic shared memory and block-size limit.</summary>
     /// <remarks>
     /// <para>Parameter order places <paramref name="minGridSize"/> before <paramref name="blockSize"/> per CUDA Runtime API.</para>
-    /// <para>Result: deterministic calculation defined by <c>device-runtime.txt</c>.</para>
+    /// <para>Result: deterministic calculation from the compute capability 9.0 limits in the CUDA C++ Programming Guide, "Compute Capabilities".</para>
     /// <para>Source: CUDA Runtime API 13.5, "High Level C++ APIs", <c>cudaOccupancyMaxPotentialBlockSizeVariableSMem</c>.</para>
     /// </remarks>
     [CudaName("cudaOccupancyMaxPotentialBlockSizeVariableSMem")]

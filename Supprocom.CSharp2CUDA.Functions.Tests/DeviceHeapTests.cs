@@ -24,6 +24,27 @@ public sealed class DeviceHeapTests : IDisposable
     }
 
     [Fact]
+    public unsafe void CudaMallocIsNotBoundByTheDeviceHeap()
+    {
+        Assert.Equal(0, cudaMalloc(out var p, 16777216));
+        Assert.True(p is not null);
+        Assert.Equal((nuint)0, (nuint)p % 256);
+        Assert.Equal(0, cudaFree(p));
+        Assert.Equal(1, cudaFree(p));
+        Assert.Equal(2, cudaMalloc(out var tooLarge, nuint.MaxValue));
+        Assert.True(tooLarge is null);
+        _ = cudaGetLastError();
+    }
+
+    [Fact]
+    public unsafe void CudaFreeRefusesADeviceMallocPointer()
+    {
+        var p = malloc(16);
+        Assert.Equal(1, cudaFree(p));
+        free(p);
+    }
+
+    [Fact]
     public unsafe void H1MallocReturnsSixteenByteAlignedPointers()
     {
         var p1 = malloc(1);
