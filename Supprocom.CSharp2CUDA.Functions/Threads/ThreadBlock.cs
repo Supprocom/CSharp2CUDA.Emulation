@@ -139,7 +139,7 @@ internal sealed class ThreadBlock
 
     /// <summary>Waits until every lane of the mask whose thread hasn't finished is in the same call.</summary>
     public WarpExchange<T> MeetWarp<T>(CudaThread thread, string call, uint mask, T value)
-        where T : unmanaged =>
+        where T : struct =>
         Runtime.Meet(
             thread,
             () =>
