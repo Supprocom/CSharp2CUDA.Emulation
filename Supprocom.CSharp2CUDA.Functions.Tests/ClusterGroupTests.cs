@@ -275,6 +275,33 @@ public sealed class ClusterGroupTests
         Assert.Equal(77, observed);
     }
 
+    [Fact]
+    public unsafe void ASharedPointerOfTheNeighbouringBlockIsRejectedByMemcpyAsync()
+    {
+        var errors = new int[2];
+        var dst = new byte[16];
+        fixed (byte* pDst = dst)
+        {
+            var dest = pDst;
+            launchCluster(2, 1, new dim3(2), () =>
+            {
+                var shared = sharedArray<byte>("s", 8);
+                var c = this_cluster();
+                c.sync();
+                var peer = c.map_shared_rank(shared, (int)((c.block_rank() + 1) % c.num_blocks()));
+                fixed (byte* pPeer = peer)
+                {
+                    errors[blockIdx.x] = cudaMemcpyAsync(
+                        dest + (8 * blockIdx.x), pPeer, 8, cudaMemcpyKind.cudaMemcpyDeviceToDevice);
+                }
+
+                c.sync();
+            });
+        }
+
+        Assert.Equal([1, 1], errors);
+    }
+
     private static int[] RunNeighbourKernel(uint clusterSize, bool useDynamic)
     {
         var output = new int[16];

@@ -94,13 +94,21 @@ internal sealed class PipelineSharedRuntime
     internal void WaitForConsumer(string call, long tail, int keepInFlight) =>
         _ = _launch.Wait(CudaThread.Current, call, () => CanConsume(tail, keepInFlight));
 
-    internal bool TryWaitForConsumer(long tail, TimeSpan time) =>
-        _launch.Wait(
-            CudaThread.Current,
-            "cuda::pipeline::consumer_wait_for",
-            () => CanConsume(tail, keepInFlight: 0),
-            EndsBy.Outside,
-            ClusterRuntime.ToMilliseconds(time));
+    internal bool TryWaitForConsumer(long tail, TimeSpan time)
+    {
+        const string call = "cuda::pipeline::consumer_wait_for";
+        var thread = CudaThread.Current;
+        var milliseconds = ClusterRuntime.ToMilliseconds(time);
+        var endsBy = milliseconds == Timeout.Infinite ? EndsBy.Outside : EndsBy.Miss;
+        if (_launch.Wait(thread, call, () => CanConsume(tail, keepInFlight: 0), endsBy, milliseconds))
+        {
+            return true;
+        }
+
+        // A loop on this call may give up by itself after any number of tries.
+        _launch.CountMiss(thread, call, EndsBy.Outside);
+        return false;
+    }
 
     internal void ConsumerRelease(long tail)
     {
@@ -112,13 +120,37 @@ internal sealed class PipelineSharedRuntime
     }
 
     /// <summary>
-    /// Decrements the reference count and destroys stage barriers on the last caller only.
-    /// Does not invoke <c>arrive_and_drop()</c> on the stage barriers.
+    /// Drops the caller from the stage barriers of its sides, as <c>arrive_and_drop()</c> does, so that nobody waits
+    /// for it. Then decrements the reference count and destroys stage barriers on the last caller only.
     /// </summary>
-    internal bool Quit()
+    /// <param name="role">The side of a partitioned caller.</param>
+    /// <param name="isUnified">Whether the caller is on both sides.</param>
+    /// <param name="head">How often the caller has committed.</param>
+    /// <param name="tail">How often the caller has released.</param>
+    internal bool Quit(pipeline_role role, bool isUnified, long head, long tail)
     {
         lock (_launch.Gate)
         {
+            if (isUnified || role == pipeline_role.producer)
+            {
+                for (var stage = 0; stage < Stages; stage++)
+                {
+                    if (_produced[stage].Drop(Arrivals(head, stage)))
+                    {
+                        _committedCount++;
+                    }
+                }
+            }
+
+            if (isUnified || role == pipeline_role.consumer)
+            {
+                for (var stage = 0; stage < Stages; stage++)
+                {
+                    _ = _consumed[stage].Drop(Arrivals(tail, stage));
+                }
+            }
+
+            _launch.Progress();
             if (_refCount <= 0 || --_refCount > 0)
             {
                 return false;
@@ -133,6 +165,9 @@ internal sealed class PipelineSharedRuntime
     private bool CanConsume(long tail, int keepInFlight) =>
         _produced[tail % Stages].Phase > tail / Stages
         && (keepInFlight == 0 || _committedCount - tail > keepInFlight);
+
+    // How many of a thread's first count commits or releases were at this stage.
+    private long Arrivals(long count, int stage) => (count / Stages) + (stage < count % Stages ? 1 : 0);
 
     private void InitBarriers()
     {
@@ -156,9 +191,38 @@ internal sealed class PipelineSharedRuntime
                 return false;
             }
 
+            Complete();
+            return true;
+        }
+
+        /// <summary>
+        /// Leaves the barrier after <paramref name="arrivals"/> arrivals and returns whether that completed the phase.
+        /// A phase that nobody has arrived at stays open, because there is nothing in its stage to read.
+        /// </summary>
+        public bool Drop(long arrivals)
+        {
+            var hasArrived = arrivals > Phase;
+            var someoneArrived = Pending < Expected;
+            Expected--;
+            if (hasArrived)
+            {
+                return false;
+            }
+
+            Pending--;
+            if (Pending != 0 || !someoneArrived)
+            {
+                return false;
+            }
+
+            Complete();
+            return true;
+        }
+
+        private void Complete()
+        {
             Phase++;
             Pending = Expected;
-            return true;
         }
     }
 }
