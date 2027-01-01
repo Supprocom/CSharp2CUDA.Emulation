@@ -98,12 +98,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_add")]
-    public static int __nv_atomic_fetch_add(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicAdd(ref address, val);
-    }
+    public static int __nv_atomic_fetch_add(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicAdd(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically adds val to the value, wrapping, without returning the old value.</summary>
     /// <remarks>
@@ -120,12 +116,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_add")]
-    public static uint __nv_atomic_fetch_add(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicAdd(ref address, val);
-    }
+    public static uint __nv_atomic_fetch_add(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicAdd(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically adds val to the value, wrapping, without returning the old value.</summary>
     /// <remarks>
@@ -142,12 +134,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_add")]
-    public static ulong __nv_atomic_fetch_add(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicAdd(ref address, val);
-    }
+    public static ulong __nv_atomic_fetch_add(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicAdd(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically adds val to the value, wrapping, without returning the old value.</summary>
     /// <remarks>
@@ -166,12 +154,8 @@ public static partial class CudaCalls
     /// NaN bit patterns are unspecified.
     /// </remarks>
     [CudaName("__nv_atomic_fetch_add")]
-    public static float __nv_atomic_fetch_add(ref float address, float val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicAdd(ref address, val);
-    }
+    public static float __nv_atomic_fetch_add(ref float address, float val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicAdd(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically adds val to the value without returning the old value.</summary>
     /// <remarks>
@@ -190,12 +174,8 @@ public static partial class CudaCalls
     /// NaN bit patterns are unspecified.
     /// </remarks>
     [CudaName("__nv_atomic_fetch_add")]
-    public static double __nv_atomic_fetch_add(ref double address, double val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicAdd(ref address, val);
-    }
+    public static double __nv_atomic_fetch_add(ref double address, double val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicAdd(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically adds val to the value without returning the old value.</summary>
     /// <remarks>
@@ -212,12 +192,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_sub")]
-    public static int __nv_atomic_fetch_sub(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicSub(ref address, val);
-    }
+    public static int __nv_atomic_fetch_sub(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicSub(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically subtracts val from the value, wrapping, without returning the old value.</summary>
     /// <remarks>
@@ -234,12 +210,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_sub")]
-    public static uint __nv_atomic_fetch_sub(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicSub(ref address, val);
-    }
+    public static uint __nv_atomic_fetch_sub(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicSub(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically subtracts val from the value, wrapping, without returning the old value.</summary>
     /// <remarks>
@@ -256,12 +228,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_sub")]
-    public static ulong __nv_atomic_fetch_sub(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return Interlocked.Add(ref CudaThread.Live(ref address), 0UL - val) + val;
-    }
+    public static ulong __nv_atomic_fetch_sub(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        Interlocked.Add(ref CudaThread.Live(ref Checked(ref address, order, scope)), 0UL - val) + val;
 
     /// <summary>Atomically subtracts val from the value, wrapping, without returning the old value.</summary>
     /// <remarks>
@@ -280,12 +248,8 @@ public static partial class CudaCalls
     /// NaN bit patterns are unspecified.
     /// </remarks>
     [CudaName("__nv_atomic_fetch_sub")]
-    public static float __nv_atomic_fetch_sub(ref float address, float val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return AtomicSubFloat(ref address, val);
-    }
+    public static float __nv_atomic_fetch_sub(ref float address, float val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        AtomicSubFloat(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically subtracts val from the value without returning the old value.</summary>
     /// <remarks>
@@ -304,12 +268,8 @@ public static partial class CudaCalls
     /// NaN bit patterns are unspecified.
     /// </remarks>
     [CudaName("__nv_atomic_fetch_sub")]
-    public static double __nv_atomic_fetch_sub(ref double address, double val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return AtomicSubDouble(ref address, val);
-    }
+    public static double __nv_atomic_fetch_sub(ref double address, double val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        AtomicSubDouble(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically subtracts val from the value without returning the old value.</summary>
     /// <remarks>
@@ -326,12 +286,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_and")]
-    public static int __nv_atomic_fetch_and(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicAnd(ref address, val);
-    }
+    public static int __nv_atomic_fetch_and(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicAnd(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the value AND val without returning the old value.</summary>
     /// <remarks>
@@ -348,12 +304,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_and")]
-    public static uint __nv_atomic_fetch_and(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicAnd(ref address, val);
-    }
+    public static uint __nv_atomic_fetch_and(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicAnd(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the value AND val without returning the old value.</summary>
     /// <remarks>
@@ -370,12 +322,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_and")]
-    public static long __nv_atomic_fetch_and(ref long address, long val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return Interlocked.And(ref CudaThread.Live(ref address), val);
-    }
+    public static long __nv_atomic_fetch_and(ref long address, long val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        Interlocked.And(ref CudaThread.Live(ref Checked(ref address, order, scope)), val);
 
     /// <summary>Atomically stores the value AND val without returning the old value.</summary>
     /// <remarks>
@@ -392,12 +340,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_and")]
-    public static ulong __nv_atomic_fetch_and(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicAnd(ref address, val);
-    }
+    public static ulong __nv_atomic_fetch_and(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicAnd(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the value AND val without returning the old value.</summary>
     /// <remarks>
@@ -414,12 +358,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_or")]
-    public static int __nv_atomic_fetch_or(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicOr(ref address, val);
-    }
+    public static int __nv_atomic_fetch_or(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicOr(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the value OR val without returning the old value.</summary>
     /// <remarks>
@@ -436,12 +376,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_or")]
-    public static uint __nv_atomic_fetch_or(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicOr(ref address, val);
-    }
+    public static uint __nv_atomic_fetch_or(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicOr(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the value OR val without returning the old value.</summary>
     /// <remarks>
@@ -458,12 +394,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_or")]
-    public static long __nv_atomic_fetch_or(ref long address, long val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return Interlocked.Or(ref CudaThread.Live(ref address), val);
-    }
+    public static long __nv_atomic_fetch_or(ref long address, long val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        Interlocked.Or(ref CudaThread.Live(ref Checked(ref address, order, scope)), val);
 
     /// <summary>Atomically stores the value OR val without returning the old value.</summary>
     /// <remarks>
@@ -480,12 +412,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_or")]
-    public static ulong __nv_atomic_fetch_or(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicOr(ref address, val);
-    }
+    public static ulong __nv_atomic_fetch_or(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicOr(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the value OR val without returning the old value.</summary>
     /// <remarks>
@@ -502,12 +430,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_xor")]
-    public static int __nv_atomic_fetch_xor(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicXor(ref address, val);
-    }
+    public static int __nv_atomic_fetch_xor(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicXor(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the value XOR val without returning the old value.</summary>
     /// <remarks>
@@ -524,12 +448,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_xor")]
-    public static uint __nv_atomic_fetch_xor(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicXor(ref address, val);
-    }
+    public static uint __nv_atomic_fetch_xor(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicXor(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the value XOR val without returning the old value.</summary>
     /// <remarks>
@@ -546,12 +466,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_xor")]
-    public static long __nv_atomic_fetch_xor(ref long address, long val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return Update(ref CudaThread.Live(ref address), val, static (old, val) => old ^ val);
-    }
+    public static long __nv_atomic_fetch_xor(ref long address, long val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        Update(ref CudaThread.Live(ref Checked(ref address, order, scope)), val, static (old, val) => old ^ val);
 
     /// <summary>Atomically stores the value XOR val without returning the old value.</summary>
     /// <remarks>
@@ -568,12 +484,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_xor")]
-    public static ulong __nv_atomic_fetch_xor(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicXor(ref address, val);
-    }
+    public static ulong __nv_atomic_fetch_xor(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicXor(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the value XOR val without returning the old value.</summary>
     /// <remarks>
@@ -590,12 +502,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_min")]
-    public static int __nv_atomic_fetch_min(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicMin(ref address, val);
-    }
+    public static int __nv_atomic_fetch_min(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicMin(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the smaller of the value and val without returning the old value.</summary>
     /// <remarks>
@@ -612,12 +520,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_min")]
-    public static uint __nv_atomic_fetch_min(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicMin(ref address, val);
-    }
+    public static uint __nv_atomic_fetch_min(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicMin(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the smaller of the value and val without returning the old value.</summary>
     /// <remarks>
@@ -634,12 +538,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_min")]
-    public static long __nv_atomic_fetch_min(ref long address, long val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicMin(ref address, val);
-    }
+    public static long __nv_atomic_fetch_min(ref long address, long val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicMin(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the smaller of the value and val without returning the old value.</summary>
     /// <remarks>
@@ -656,12 +556,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_min")]
-    public static ulong __nv_atomic_fetch_min(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicMin(ref address, val);
-    }
+    public static ulong __nv_atomic_fetch_min(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicMin(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the smaller of the value and val without returning the old value.</summary>
     /// <remarks>
@@ -678,12 +574,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_max")]
-    public static int __nv_atomic_fetch_max(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicMax(ref address, val);
-    }
+    public static int __nv_atomic_fetch_max(ref int address, int val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicMax(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the larger of the value and val without returning the old value.</summary>
     /// <remarks>
@@ -700,12 +592,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_max")]
-    public static uint __nv_atomic_fetch_max(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicMax(ref address, val);
-    }
+    public static uint __nv_atomic_fetch_max(ref uint address, uint val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicMax(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the larger of the value and val without returning the old value.</summary>
     /// <remarks>
@@ -722,12 +610,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_max")]
-    public static long __nv_atomic_fetch_max(ref long address, long val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicMax(ref address, val);
-    }
+    public static long __nv_atomic_fetch_max(ref long address, long val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicMax(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the larger of the value and val without returning the old value.</summary>
     /// <remarks>
@@ -744,12 +628,8 @@ public static partial class CudaCalls
     /// Source: CUDA C++ Programming Guide, 5.4.5.2 "Built-in Atomic Functions".
     /// </remarks>
     [CudaName("__nv_atomic_fetch_max")]
-    public static ulong __nv_atomic_fetch_max(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM)
-    {
-        ValidateOrder(order);
-        ValidateScope(scope);
-        return atomicMax(ref address, val);
-    }
+    public static ulong __nv_atomic_fetch_max(ref ulong address, ulong val, int order, int scope = __NV_THREAD_SCOPE_SYSTEM) =>
+        atomicMax(ref Checked(ref address, order, scope), val);
 
     /// <summary>Atomically stores the larger of the value and val without returning the old value.</summary>
     /// <remarks>
@@ -1009,67 +889,49 @@ public static partial class CudaCalls
 
     internal static void ValidateOrder(int order)
     {
-        switch (order)
+        if (order is < __NV_ATOMIC_RELAXED or > __NV_ATOMIC_SEQ_CST)
         {
-            case __NV_ATOMIC_RELAXED:
-            case __NV_ATOMIC_CONSUME:
-            case __NV_ATOMIC_ACQUIRE:
-            case __NV_ATOMIC_RELEASE:
-            case __NV_ATOMIC_ACQ_REL:
-            case __NV_ATOMIC_SEQ_CST:
-                return;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(order), order, "Unknown atomic memory order.");
+            throw new ArgumentOutOfRangeException(nameof(order), order, "Unknown atomic memory order.");
         }
     }
 
     internal static void ValidateScope(int scope)
     {
-        switch (scope)
+        if (scope is < __NV_THREAD_SCOPE_THREAD or > __NV_THREAD_SCOPE_SYSTEM)
         {
-            case __NV_THREAD_SCOPE_THREAD:
-            case __NV_THREAD_SCOPE_BLOCK:
-            case __NV_THREAD_SCOPE_CLUSTER:
-            case __NV_THREAD_SCOPE_DEVICE:
-            case __NV_THREAD_SCOPE_SYSTEM:
-                return;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(scope), scope, "Unknown atomic thread scope.");
+            throw new ArgumentOutOfRangeException(nameof(scope), scope, "Unknown atomic thread scope.");
         }
+    }
+
+    // The address, once the order and the scope are known to be valid.
+    private static ref T Checked<T>(ref T address, int order, int scope)
+    {
+        ValidateOrder(order);
+        ValidateScope(scope);
+        return ref address;
     }
 
     private static void ValidateLoadOrder(int order)
     {
         ValidateOrder(order);
-        switch (order)
+        if (order is __NV_ATOMIC_RELEASE or __NV_ATOMIC_ACQ_REL)
         {
-            case __NV_ATOMIC_RELAXED:
-            case __NV_ATOMIC_CONSUME:
-            case __NV_ATOMIC_ACQUIRE:
-            case __NV_ATOMIC_SEQ_CST:
-                return;
-            default:
-                throw new ArgumentOutOfRangeException(
-                    nameof(order),
-                    order,
-                    "Atomic load order cannot be __NV_ATOMIC_RELEASE or __NV_ATOMIC_ACQ_REL.");
+            throw new ArgumentOutOfRangeException(
+                nameof(order),
+                order,
+                "Atomic load order cannot be __NV_ATOMIC_RELEASE or __NV_ATOMIC_ACQ_REL.");
         }
     }
 
     private static void ValidateStoreOrder(int order)
     {
         ValidateOrder(order);
-        switch (order)
+        if (order is __NV_ATOMIC_CONSUME or __NV_ATOMIC_ACQUIRE or __NV_ATOMIC_ACQ_REL)
         {
-            case __NV_ATOMIC_RELAXED:
-            case __NV_ATOMIC_RELEASE:
-            case __NV_ATOMIC_SEQ_CST:
-                return;
-            default:
-                throw new ArgumentOutOfRangeException(
-                    nameof(order),
-                    order,
-                    "Atomic store order cannot be __NV_ATOMIC_CONSUME, __NV_ATOMIC_ACQUIRE, or __NV_ATOMIC_ACQ_REL.");
+            throw new ArgumentOutOfRangeException(
+                nameof(order),
+                order,
+                "Atomic store order cannot be __NV_ATOMIC_CONSUME, __NV_ATOMIC_ACQUIRE, or __NV_ATOMIC_ACQ_REL.");
         }
     }
 

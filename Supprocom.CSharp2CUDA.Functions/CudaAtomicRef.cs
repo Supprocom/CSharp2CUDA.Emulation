@@ -188,52 +188,11 @@ public readonly ref struct CudaAtomicRef<T>
     /// throws <see cref="NotSupportedException"/> for other types. NaN bit patterns are unspecified.
     /// </remarks>
     [CudaName("fetch_add")]
-    public T fetch_add(T val, int order)
-    {
-        CudaCalls.ValidateOrder(order);
-        if (typeof(T) == typeof(int))
-        {
-            return Unsafe.BitCast<int, T>(CudaCalls.__nv_atomic_fetch_add(ref AtomicBits.As<T, int>(ref _target), Unsafe.BitCast<T, int>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(uint))
-        {
-            return Unsafe.BitCast<uint, T>(CudaCalls.__nv_atomic_fetch_add(ref AtomicBits.As<T, uint>(ref _target), Unsafe.BitCast<T, uint>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(long))
-        {
-            var delta = Unsafe.BitCast<T, long>(val);
-            return Unsafe.BitCast<long, T>(unchecked(Interlocked.Add(ref CudaThread.Live(ref AtomicBits.As<T, long>(ref _target)), delta) - delta));
-        }
-
-        if (typeof(T) == typeof(ulong))
-        {
-            return Unsafe.BitCast<ulong, T>(CudaCalls.__nv_atomic_fetch_add(ref AtomicBits.As<T, ulong>(ref _target), Unsafe.BitCast<T, ulong>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(float))
-        {
-            return Unsafe.BitCast<float, T>(CudaCalls.__nv_atomic_fetch_add(ref AtomicBits.As<T, float>(ref _target), Unsafe.BitCast<T, float>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(double))
-        {
-            return Unsafe.BitCast<double, T>(CudaCalls.__nv_atomic_fetch_add(ref AtomicBits.As<T, double>(ref _target), Unsafe.BitCast<T, double>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(Half))
-        {
-            return Unsafe.BitCast<Half, T>(CudaCalls.atomicAdd(ref AtomicBits.As<T, Half>(ref _target), Unsafe.BitCast<T, Half>(val)));
-        }
-
-        if (typeof(T) == typeof(BFloat16))
-        {
-            return Unsafe.BitCast<BFloat16, T>(CudaCalls.atomicAdd(ref AtomicBits.As<T, BFloat16>(ref _target), Unsafe.BitCast<T, BFloat16>(val)));
-        }
-
-        throw new NotSupportedException($"fetch_add is not supported for {typeof(T)}.");
-    }
+    public unsafe T fetch_add(T val, int order) =>
+        Fetch(
+            val, order, "fetch_add",
+            &CudaCalls.__nv_atomic_fetch_add, &CudaCalls.__nv_atomic_fetch_add, &Add, &CudaCalls.__nv_atomic_fetch_add,
+            &CudaCalls.__nv_atomic_fetch_add, &CudaCalls.__nv_atomic_fetch_add, &Add, &Add);
 
     /// <summary>Atomically subtracts val from the referenced value and returns the old value.</summary>
     /// <remarks>
@@ -254,53 +213,11 @@ public readonly ref struct CudaAtomicRef<T>
     /// throws <see cref="NotSupportedException"/> for other types. NaN bit patterns are unspecified.
     /// </remarks>
     [CudaName("fetch_sub")]
-    public T fetch_sub(T val, int order)
-    {
-        CudaCalls.ValidateOrder(order);
-        if (typeof(T) == typeof(int))
-        {
-            return Unsafe.BitCast<int, T>(CudaCalls.__nv_atomic_fetch_sub(ref AtomicBits.As<T, int>(ref _target), Unsafe.BitCast<T, int>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(uint))
-        {
-            return Unsafe.BitCast<uint, T>(CudaCalls.__nv_atomic_fetch_sub(ref AtomicBits.As<T, uint>(ref _target), Unsafe.BitCast<T, uint>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(long))
-        {
-            var delta = Unsafe.BitCast<T, long>(val);
-            return Unsafe.BitCast<long, T>(unchecked(Interlocked.Add(ref CudaThread.Live(ref AtomicBits.As<T, long>(ref _target)), -delta) + delta));
-        }
-
-        if (typeof(T) == typeof(ulong))
-        {
-            return Unsafe.BitCast<ulong, T>(CudaCalls.__nv_atomic_fetch_sub(ref AtomicBits.As<T, ulong>(ref _target), Unsafe.BitCast<T, ulong>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(float))
-        {
-            return Unsafe.BitCast<float, T>(CudaCalls.__nv_atomic_fetch_sub(ref AtomicBits.As<T, float>(ref _target), Unsafe.BitCast<T, float>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(double))
-        {
-            return Unsafe.BitCast<double, T>(CudaCalls.__nv_atomic_fetch_sub(ref AtomicBits.As<T, double>(ref _target), Unsafe.BitCast<T, double>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(Half))
-        {
-            return Unsafe.BitCast<Half, T>(CudaCalls.atomicAdd(ref AtomicBits.As<T, Half>(ref _target), -Unsafe.BitCast<T, Half>(val)));
-        }
-
-        if (typeof(T) == typeof(BFloat16))
-        {
-            var negated = new BFloat16((ushort)(Unsafe.BitCast<T, BFloat16>(val).Bits ^ BFloat16SignBit));
-            return Unsafe.BitCast<BFloat16, T>(CudaCalls.atomicAdd(ref AtomicBits.As<T, BFloat16>(ref _target), negated));
-        }
-
-        throw new NotSupportedException($"fetch_sub is not supported for {typeof(T)}.");
-    }
+    public unsafe T fetch_sub(T val, int order) =>
+        Fetch(
+            val, order, "fetch_sub",
+            &CudaCalls.__nv_atomic_fetch_sub, &CudaCalls.__nv_atomic_fetch_sub, &Subtract, &CudaCalls.__nv_atomic_fetch_sub,
+            &CudaCalls.__nv_atomic_fetch_sub, &CudaCalls.__nv_atomic_fetch_sub, &Subtract, &Subtract);
 
     /// <summary>Atomically computes the bitwise AND with val and returns the old value.</summary>
     /// <remarks>
@@ -320,7 +237,7 @@ public readonly ref struct CudaAtomicRef<T>
     /// </remarks>
     [CudaName("fetch_and")]
     public unsafe T fetch_and(T val, int order) =>
-        FetchInteger(val, order, "fetch_and", &CudaCalls.__nv_atomic_fetch_and, &CudaCalls.__nv_atomic_fetch_and, &CudaCalls.__nv_atomic_fetch_and, &CudaCalls.__nv_atomic_fetch_and);
+        Fetch(val, order, "fetch_and", &CudaCalls.__nv_atomic_fetch_and, &CudaCalls.__nv_atomic_fetch_and, &CudaCalls.__nv_atomic_fetch_and, &CudaCalls.__nv_atomic_fetch_and);
 
     /// <summary>Atomically computes the bitwise OR with val and returns the old value.</summary>
     /// <remarks>
@@ -340,7 +257,7 @@ public readonly ref struct CudaAtomicRef<T>
     /// </remarks>
     [CudaName("fetch_or")]
     public unsafe T fetch_or(T val, int order) =>
-        FetchInteger(val, order, "fetch_or", &CudaCalls.__nv_atomic_fetch_or, &CudaCalls.__nv_atomic_fetch_or, &CudaCalls.__nv_atomic_fetch_or, &CudaCalls.__nv_atomic_fetch_or);
+        Fetch(val, order, "fetch_or", &CudaCalls.__nv_atomic_fetch_or, &CudaCalls.__nv_atomic_fetch_or, &CudaCalls.__nv_atomic_fetch_or, &CudaCalls.__nv_atomic_fetch_or);
 
     /// <summary>Atomically computes the bitwise XOR with val and returns the old value.</summary>
     /// <remarks>
@@ -360,7 +277,7 @@ public readonly ref struct CudaAtomicRef<T>
     /// </remarks>
     [CudaName("fetch_xor")]
     public unsafe T fetch_xor(T val, int order) =>
-        FetchInteger(val, order, "fetch_xor", &CudaCalls.__nv_atomic_fetch_xor, &CudaCalls.__nv_atomic_fetch_xor, &CudaCalls.__nv_atomic_fetch_xor, &CudaCalls.__nv_atomic_fetch_xor);
+        Fetch(val, order, "fetch_xor", &CudaCalls.__nv_atomic_fetch_xor, &CudaCalls.__nv_atomic_fetch_xor, &CudaCalls.__nv_atomic_fetch_xor, &CudaCalls.__nv_atomic_fetch_xor);
 
     /// <summary>Atomically stores the smaller of the referenced value and val and returns the old value.</summary>
     /// <remarks>
@@ -380,7 +297,7 @@ public readonly ref struct CudaAtomicRef<T>
     /// </remarks>
     [CudaName("fetch_min")]
     public unsafe T fetch_min(T val, int order) =>
-        FetchInteger(val, order, "fetch_min", &CudaCalls.__nv_atomic_fetch_min, &CudaCalls.__nv_atomic_fetch_min, &CudaCalls.__nv_atomic_fetch_min, &CudaCalls.__nv_atomic_fetch_min);
+        Fetch(val, order, "fetch_min", &CudaCalls.__nv_atomic_fetch_min, &CudaCalls.__nv_atomic_fetch_min, &CudaCalls.__nv_atomic_fetch_min, &CudaCalls.__nv_atomic_fetch_min);
 
     /// <summary>Atomically stores the larger of the referenced value and val and returns the old value.</summary>
     /// <remarks>
@@ -400,41 +317,54 @@ public readonly ref struct CudaAtomicRef<T>
     /// </remarks>
     [CudaName("fetch_max")]
     public unsafe T fetch_max(T val, int order) =>
-        FetchInteger(val, order, "fetch_max", &CudaCalls.__nv_atomic_fetch_max, &CudaCalls.__nv_atomic_fetch_max, &CudaCalls.__nv_atomic_fetch_max, &CudaCalls.__nv_atomic_fetch_max);
+        Fetch(val, order, "fetch_max", &CudaCalls.__nv_atomic_fetch_max, &CudaCalls.__nv_atomic_fetch_max, &CudaCalls.__nv_atomic_fetch_max, &CudaCalls.__nv_atomic_fetch_max);
 
-    // The 32- and 64-bit integer types; the caller passes CUDA's builtin for each.
-    private unsafe T FetchInteger(
+    // The caller passes what does the operation for each type; without one, the type isn't supported.
+    private unsafe T Fetch(
         T val,
         int order,
         string name,
         delegate*<ref int, int, int, int, int> forInt,
         delegate*<ref uint, uint, int, int, uint> forUInt,
         delegate*<ref long, long, int, int, long> forLong,
-        delegate*<ref ulong, ulong, int, int, ulong> forULong)
+        delegate*<ref ulong, ulong, int, int, ulong> forULong,
+        delegate*<ref float, float, int, int, float> forFloat = null,
+        delegate*<ref double, double, int, int, double> forDouble = null,
+        delegate*<ref Half, Half, int, int, Half> forHalf = null,
+        delegate*<ref BFloat16, BFloat16, int, int, BFloat16> forBFloat16 = null)
     {
         CudaCalls.ValidateOrder(order);
-        if (typeof(T) == typeof(int))
-        {
-            return Unsafe.BitCast<int, T>(forInt(ref AtomicBits.As<T, int>(ref _target), Unsafe.BitCast<T, int>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(uint))
-        {
-            return Unsafe.BitCast<uint, T>(forUInt(ref AtomicBits.As<T, uint>(ref _target), Unsafe.BitCast<T, uint>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(long))
-        {
-            return Unsafe.BitCast<long, T>(forLong(ref AtomicBits.As<T, long>(ref _target), Unsafe.BitCast<T, long>(val), order, _scope));
-        }
-
-        if (typeof(T) == typeof(ulong))
-        {
-            return Unsafe.BitCast<ulong, T>(forULong(ref AtomicBits.As<T, ulong>(ref _target), Unsafe.BitCast<T, ulong>(val), order, _scope));
-        }
-
-        throw new NotSupportedException($"{name} is not supported for {typeof(T)}.");
+        return typeof(T) == typeof(int) ? Call(forInt, val, order)
+            : typeof(T) == typeof(uint) ? Call(forUInt, val, order)
+            : typeof(T) == typeof(long) ? Call(forLong, val, order)
+            : typeof(T) == typeof(ulong) ? Call(forULong, val, order)
+            : typeof(T) == typeof(float) && forFloat != null ? Call(forFloat, val, order)
+            : typeof(T) == typeof(double) && forDouble != null ? Call(forDouble, val, order)
+            : typeof(T) == typeof(Half) && forHalf != null ? Call(forHalf, val, order)
+            : typeof(T) == typeof(BFloat16) && forBFloat16 != null ? Call(forBFloat16, val, order)
+            : throw new NotSupportedException($"{name} is not supported for {typeof(T)}.");
     }
+
+    private unsafe T Call<TValue>(delegate*<ref TValue, TValue, int, int, TValue> operation, T val, int order)
+        where TValue : unmanaged =>
+        Unsafe.BitCast<TValue, T>(operation(ref AtomicBits.As<T, TValue>(ref _target), Unsafe.BitCast<T, TValue>(val), order, _scope));
+
+    // CUDA has no __nv_atomic_fetch_add or _sub for these types; Fetch has checked the order.
+    private static long Add(ref long address, long val, int order, int scope) =>
+        unchecked(Interlocked.Add(ref CudaThread.Live(ref address), val) - val);
+
+    private static long Subtract(ref long address, long val, int order, int scope) =>
+        unchecked(Interlocked.Add(ref CudaThread.Live(ref address), -val) + val);
+
+    private static Half Add(ref Half address, Half val, int order, int scope) => CudaCalls.atomicAdd(ref address, val);
+
+    private static Half Subtract(ref Half address, Half val, int order, int scope) => CudaCalls.atomicAdd(ref address, -val);
+
+    private static BFloat16 Add(ref BFloat16 address, BFloat16 val, int order, int scope) =>
+        CudaCalls.atomicAdd(ref address, val);
+
+    private static BFloat16 Subtract(ref BFloat16 address, BFloat16 val, int order, int scope) =>
+        CudaCalls.atomicAdd(ref address, new BFloat16((ushort)(val.Bits ^ BFloat16SignBit)));
 
     private static int FailureOrder(int order) =>
         order switch
