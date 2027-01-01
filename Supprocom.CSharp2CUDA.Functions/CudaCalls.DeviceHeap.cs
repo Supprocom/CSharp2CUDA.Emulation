@@ -20,7 +20,7 @@ public static partial class CudaCalls
     public static unsafe void* malloc(nuint size)
     {
         CudaThread.ThrowIfStopped();
-        return (void*)DeviceHeap.Allocate(size, 16);
+        return (void*)DeviceHeap.Shared.Allocate(size, 16);
     }
 
     /// <summary>Frees a pointer previously returned by a device heap allocation.</summary>
@@ -36,7 +36,7 @@ public static partial class CudaCalls
     public static unsafe void free(void* address)
     {
         CudaThread.ThrowIfStopped();
-        DeviceHeap.Free((nuint)address);
+        DeviceHeap.Shared.Free((nuint)address);
     }
 
     /// <summary>Allocates at least <paramref name="size"/> bytes from the process-wide device heap.</summary>
@@ -49,7 +49,7 @@ public static partial class CudaCalls
     public static unsafe void* cuda_std_malloc(nuint size)
     {
         CudaThread.ThrowIfStopped();
-        return (void*)DeviceHeap.Allocate(size, 16);
+        return (void*)DeviceHeap.Shared.Allocate(size, 16);
     }
 
     /// <summary>Allocates zero-initialized storage for <paramref name="num"/> elements of <paramref name="size"/> bytes each.</summary>
@@ -65,7 +65,7 @@ public static partial class CudaCalls
     public static unsafe void* cuda_std_calloc(nuint num, nuint size)
     {
         CudaThread.ThrowIfStopped();
-        return (void*)DeviceHeap.Calloc(num, size);
+        return (void*)DeviceHeap.Shared.Calloc(num, size);
     }
 
     /// <summary>Allocates at least <paramref name="size"/> bytes aligned to <paramref name="align"/> bytes from the device heap.</summary>
@@ -81,7 +81,7 @@ public static partial class CudaCalls
     public static unsafe void* cuda_std_aligned_alloc(nuint align, nuint size)
     {
         CudaThread.ThrowIfStopped();
-        return (void*)DeviceHeap.Allocate(size, align);
+        return (void*)DeviceHeap.Shared.Allocate(size, align);
     }
 
     /// <summary>Frees a pointer previously returned by a device heap allocation.</summary>
@@ -94,7 +94,7 @@ public static partial class CudaCalls
     public static unsafe void cuda_std_free(void* address)
     {
         CudaThread.ThrowIfStopped();
-        DeviceHeap.Free((nuint)address);
+        DeviceHeap.Shared.Free((nuint)address);
     }
 
     /// <summary>Allocates at least <paramref name="size"/> bytes aligned to <paramref name="align"/> bytes from the device heap.</summary>
@@ -110,7 +110,7 @@ public static partial class CudaCalls
     public static unsafe void* __nv_aligned_device_malloc(nuint size, nuint align)
     {
         CudaThread.ThrowIfStopped();
-        return (void*)DeviceHeap.Allocate(size, align);
+        return (void*)DeviceHeap.Shared.Allocate(size, align);
     }
 
     /// <summary>Copies <paramref name="size"/> bytes from <paramref name="src"/> to <paramref name="dest"/> and returns <paramref name="dest"/>.</summary>
@@ -163,7 +163,7 @@ public static partial class CudaCalls
     public static unsafe void* alloca(nuint size)
     {
         CudaThread.ThrowIfStopped();
-        return (void*)DeviceHeap.Alloca(size);
+        return (void*)ThreadAlloca.Alloca(size);
     }
 
     /// <summary>Allocates an array of <paramref name="n"/> elements of <typeparamref name="T"/> from the device heap.</summary>
@@ -190,7 +190,7 @@ public static partial class CudaCalls
             throw new InvalidOperationException("The requested device array size overflows.");
         }
 
-        var address = DeviceHeap.Allocate(count * elementSize, 16);
+        var address = DeviceHeap.Shared.Allocate(count * elementSize, 16);
         if (address == 0)
         {
             throw new InvalidOperationException("The device heap does not have enough free bytes.");
@@ -216,13 +216,13 @@ public static partial class CudaCalls
         CudaThread.ThrowIfStopped();
         if (block.IsEmpty)
         {
-            DeviceHeap.Free((nuint)Unsafe.AsPointer(ref MemoryMarshal.GetReference(block)));
+            DeviceHeap.Shared.Free((nuint)Unsafe.AsPointer(ref MemoryMarshal.GetReference(block)));
             return;
         }
 
         fixed (T* address = block)
         {
-            DeviceHeap.Free((nuint)address);
+            DeviceHeap.Shared.Free((nuint)address);
         }
     }
 }

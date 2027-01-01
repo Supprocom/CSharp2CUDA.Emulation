@@ -142,7 +142,7 @@ internal static unsafe class DeviceRuntime
 
     public static void* AllocateParameterBuffer(nuint size)
     {
-        var address = DeviceHeap.Allocate(size, ParameterBufferAlignment);
+        var address = DeviceHeap.Shared.Allocate(size, ParameterBufferAlignment);
         if (address != 0)
         {
             ParameterBuffers[address] = 0;
@@ -332,7 +332,7 @@ internal static unsafe class DeviceRuntime
                 value = PrintfFifoSize;
                 return (int)cudaError_t.cudaSuccess;
             case cudaLimit.cudaLimitMallocHeapSize:
-                value = (nuint)DeviceHeap.LimitBytes;
+                value = (nuint)DeviceHeap.Shared.LimitBytes;
                 return (int)cudaError_t.cudaSuccess;
             case cudaLimit.cudaLimitDevRuntimePendingLaunchCount:
                 value = PendingLaunchLimit;
@@ -355,7 +355,7 @@ internal static unsafe class DeviceRuntime
             return RecordError((int)cudaError_t.cudaErrorInvalidValue);
         }
 
-        return DeviceHeap.TrySetLimit((long)value)
+        return DeviceHeap.Shared.TrySetLimit((long)value)
             ? (int)cudaError_t.cudaSuccess
             : RecordError((int)cudaError_t.cudaErrorInvalidValue);
     }
@@ -607,7 +607,7 @@ internal static unsafe class DeviceRuntime
     {
         if (ParameterBuffers.TryRemove(address, out _))
         {
-            DeviceHeap.Free(address);
+            DeviceHeap.Shared.Free(address);
         }
     }
 

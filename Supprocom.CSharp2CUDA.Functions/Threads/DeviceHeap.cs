@@ -4,10 +4,9 @@ using System.Runtime.InteropServices;
 namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>
-/// Process-wide native device heap shared across all threads, blocks, and launches, plus per-thread
-/// <c>alloca</c> tracking freed when each thread's kernel call ends.
+/// Native device heap. <see cref="Shared"/> is the process-wide one, used by all threads, blocks, and launches.
 /// </summary>
-internal static unsafe class DeviceHeap
+internal sealed unsafe class DeviceHeap
 {
     // UGG override: UGG7001
     // Why: 8 MiB (8388608 bytes) is CUDA's default device malloc heap size, and callers can override it via CudaCalls.cudaDeviceSetLimit.
@@ -15,26 +14,24 @@ internal static unsafe class DeviceHeap
 
     // UGG override: UGG7001
     // Why: the device heap specification requires every allocated pointer to be aligned to at least 16 bytes and rounded up to multiples of 16.
-    private const nuint MinimumAlignment = 16;
+    internal const nuint MinimumAlignment = 16;
     private const nuint BaseAlignment = 4096;
 
-    private static readonly Lock Gate = new();
-    private static readonly Dictionary<nuint, (nuint Offset, nuint Size)> Allocations = [];
-    private static readonly List<(nuint Start, nuint Length)> FreeBlocks = [];
+    private readonly Lock _gate = new();
+    private readonly Dictionary<nuint, (nuint Offset, nuint Size)> _allocations = [];
+    private readonly List<(nuint Start, nuint Length)> _freeBlocks = [];
 
-    private static byte* _base;
-    private static nuint _capacity;
-    private static long _limit = DefaultLimitBytes;
-    private static long _liveAllocaBytes;
+    private byte* _base;
+    private nuint _capacity;
+    private long _limit = DefaultLimitBytes;
 
-    [ThreadStatic]
-    private static List<(nint Pointer, nuint Bytes)>? _threadAlloca;
+    public static DeviceHeap Shared { get; } = new();
 
-    public static long LimitBytes
+    public long LimitBytes
     {
         get
         {
-            lock (Gate)
+            lock (_gate)
             {
                 return _limit;
             }
@@ -42,9 +39,9 @@ internal static unsafe class DeviceHeap
     }
 
     // The size is fixed once the heap has been reserved.
-    public static bool TrySetLimit(long value)
+    public bool TrySetLimit(long value)
     {
-        lock (Gate)
+        lock (_gate)
         {
             if (_base is not null)
             {
@@ -56,31 +53,7 @@ internal static unsafe class DeviceHeap
         }
     }
 
-    // Gives a reserved heap back, only when nothing in it is allocated, so that a test can set another size.
-    public static bool ReleaseIfUnused()
-    {
-        lock (Gate)
-        {
-            if (Allocations.Count != 0)
-            {
-                return false;
-            }
-
-            if (_base is not null)
-            {
-                NativeMemory.AlignedFree(_base);
-                _base = null;
-            }
-
-            _capacity = 0;
-            FreeBlocks.Clear();
-            return true;
-        }
-    }
-
-    public static long LiveAllocaBytes => Volatile.Read(ref _liveAllocaBytes);
-
-    public static nuint Allocate(nuint size, nuint align)
+    public nuint Allocate(nuint size, nuint align)
     {
         if (align == 0 || !BitOperations.IsPow2(align))
         {
@@ -93,7 +66,7 @@ internal static unsafe class DeviceHeap
         }
 
         var effectiveAlign = align < MinimumAlignment ? MinimumAlignment : align;
-        lock (Gate)
+        lock (_gate)
         {
             if ((ulong)roundedSize > (ulong)_limit)
             {
@@ -105,7 +78,7 @@ internal static unsafe class DeviceHeap
         }
     }
 
-    public static nuint Calloc(nuint num, nuint size)
+    public nuint Calloc(nuint num, nuint size)
     {
         if (num != 0 && size > nuint.MaxValue / num)
         {
@@ -122,13 +95,13 @@ internal static unsafe class DeviceHeap
         return result;
     }
 
-    public static void Free(nuint address)
+    public void Free(nuint address)
     {
         if (address != 0)
         {
-            lock (Gate)
+            lock (_gate)
             {
-                if (!Allocations.Remove(address, out var allocation))
+                if (!_allocations.Remove(address, out var allocation))
                 {
                     throw new InvalidOperationException("Pointer is not a live allocation from the device heap.");
                 }
@@ -138,52 +111,7 @@ internal static unsafe class DeviceHeap
         }
     }
 
-    public static nuint Alloca(nuint size)
-    {
-        if (!TryRoundUp16(size, out var roundedSize))
-        {
-            throw new InvalidOperationException("The requested alloca size overflows.");
-        }
-
-        var pointer = NativeMemory.AlignedAlloc(roundedSize, MinimumAlignment);
-        (_threadAlloca ??= []).Add(((nint)pointer, roundedSize));
-        Interlocked.Add(ref _liveAllocaBytes, checked((long)roundedSize));
-        return (nuint)pointer;
-    }
-
-    public static void FreeAlloca()
-    {
-        var list = _threadAlloca;
-        if (list is null || list.Count == 0)
-        {
-            return;
-        }
-
-        var freed = 0L;
-        foreach (var (pointer, bytes) in list)
-        {
-            NativeMemory.AlignedFree((void*)pointer);
-            freed += (long)bytes;
-        }
-
-        list.Clear();
-        Interlocked.Add(ref _liveAllocaBytes, -freed);
-    }
-
-    internal static List<(nint Pointer, nuint Bytes)>? PushAllocaFrame()
-    {
-        var previous = _threadAlloca;
-        _threadAlloca = null;
-        return previous;
-    }
-
-    internal static void PopAllocaFrame(List<(nint Pointer, nuint Bytes)>? previous)
-    {
-        FreeAlloca();
-        _threadAlloca = previous;
-    }
-
-    private static bool TryRoundUp16(nuint size, out nuint rounded)
+    internal static bool TryRoundUp16(nuint size, out nuint rounded)
     {
         if (size == 0)
         {
@@ -195,7 +123,7 @@ internal static unsafe class DeviceHeap
         return rounded >= size;
     }
 
-    private static void EnsureReserved()
+    private void EnsureReserved()
     {
         if (_base is not null)
         {
@@ -204,16 +132,16 @@ internal static unsafe class DeviceHeap
 
         _capacity = checked((nuint)_limit);
         _base = (byte*)NativeMemory.AlignedAlloc(_capacity, BaseAlignment);
-        FreeBlocks.Add((0, _capacity));
+        _freeBlocks.Add((0, _capacity));
     }
 
-    private static nuint TryReserveLocked(nuint roundedSize, nuint effectiveAlign)
+    private nuint TryReserveLocked(nuint roundedSize, nuint effectiveAlign)
     {
         var baseAddress = (nuint)_base;
         var mask = effectiveAlign - 1;
-        for (var i = 0; i < FreeBlocks.Count; i++)
+        for (var i = 0; i < _freeBlocks.Count; i++)
         {
-            var (start, length) = FreeBlocks[i];
+            var (start, length) = _freeBlocks[i];
             var absoluteStart = baseAddress + start;
             var remainder = absoluteStart & mask;
             var padding = remainder == 0 ? 0 : effectiveAlign - remainder;
@@ -227,68 +155,68 @@ internal static unsafe class DeviceHeap
             ReplaceFreeRange(i, start, allocStart, allocEnd, start + length);
 
             var pointer = baseAddress + allocStart;
-            Allocations.Add(pointer, (allocStart, roundedSize));
+            _allocations.Add(pointer, (allocStart, roundedSize));
             return pointer;
         }
 
         return 0;
     }
 
-    private static void ReplaceFreeRange(int index, nuint start, nuint allocStart, nuint allocEnd, nuint rangeEnd)
+    private void ReplaceFreeRange(int index, nuint start, nuint allocStart, nuint allocEnd, nuint rangeEnd)
     {
         var hasBefore = allocStart > start;
         var hasAfter = allocEnd < rangeEnd;
         if (hasBefore && hasAfter)
         {
-            FreeBlocks[index] = (start, allocStart - start);
-            FreeBlocks.Insert(index + 1, (allocEnd, rangeEnd - allocEnd));
+            _freeBlocks[index] = (start, allocStart - start);
+            _freeBlocks.Insert(index + 1, (allocEnd, rangeEnd - allocEnd));
         }
         else if (hasBefore)
         {
-            FreeBlocks[index] = (start, allocStart - start);
+            _freeBlocks[index] = (start, allocStart - start);
         }
         else if (hasAfter)
         {
-            FreeBlocks[index] = (allocEnd, rangeEnd - allocEnd);
+            _freeBlocks[index] = (allocEnd, rangeEnd - allocEnd);
         }
         else
         {
-            FreeBlocks.RemoveAt(index);
+            _freeBlocks.RemoveAt(index);
         }
     }
 
-    private static void InsertAndCoalesce(nuint offset, nuint size)
+    private void InsertAndCoalesce(nuint offset, nuint size)
     {
         var index = 0;
-        while (index < FreeBlocks.Count && FreeBlocks[index].Start < offset)
+        while (index < _freeBlocks.Count && _freeBlocks[index].Start < offset)
         {
             index++;
         }
 
         var end = offset + size;
-        var mergePrev = index > 0 && FreeBlocks[index - 1].Start + FreeBlocks[index - 1].Length == offset;
-        var mergeNext = index < FreeBlocks.Count && end == FreeBlocks[index].Start;
+        var mergePrev = index > 0 && _freeBlocks[index - 1].Start + _freeBlocks[index - 1].Length == offset;
+        var mergeNext = index < _freeBlocks.Count && end == _freeBlocks[index].Start;
 
         if (mergePrev && mergeNext)
         {
-            var prev = FreeBlocks[index - 1];
-            var next = FreeBlocks[index];
-            FreeBlocks[index - 1] = (prev.Start, prev.Length + size + next.Length);
-            FreeBlocks.RemoveAt(index);
+            var prev = _freeBlocks[index - 1];
+            var next = _freeBlocks[index];
+            _freeBlocks[index - 1] = (prev.Start, prev.Length + size + next.Length);
+            _freeBlocks.RemoveAt(index);
         }
         else if (mergePrev)
         {
-            var prev = FreeBlocks[index - 1];
-            FreeBlocks[index - 1] = (prev.Start, prev.Length + size);
+            var prev = _freeBlocks[index - 1];
+            _freeBlocks[index - 1] = (prev.Start, prev.Length + size);
         }
         else if (mergeNext)
         {
-            var next = FreeBlocks[index];
-            FreeBlocks[index] = (offset, size + next.Length);
+            var next = _freeBlocks[index];
+            _freeBlocks[index] = (offset, size + next.Length);
         }
         else
         {
-            FreeBlocks.Insert(index, (offset, size));
+            _freeBlocks.Insert(index, (offset, size));
         }
     }
 }

@@ -6,14 +6,14 @@ namespace Supprocom.CSharp2CUDA.Functions.Tests;
 
 [CollectionDefinition("DeviceHeap", DisableParallelization = true)]
 [Collection("DeviceHeap")]
-public sealed class DeviceHeapTests : IDisposable
+public sealed class DeviceHeapTests
 {
-    public void Dispose() => ResetHeap((nuint)DeviceHeap.DefaultLimitBytes);
-
-    private static void ResetHeap(nuint limit)
+    // A heap of the test's own size. Its block stays reserved until the process ends.
+    private static DeviceHeap NewHeap(long limit)
     {
-        Assert.True(DeviceHeap.ReleaseIfUnused());
-        Assert.Equal(0, cudaDeviceSetLimit(cudaLimit.cudaLimitMallocHeapSize, limit));
+        var heap = new DeviceHeap();
+        Assert.True(heap.TrySetLimit(limit));
+        return heap;
     }
 
     [Fact]
@@ -65,47 +65,44 @@ public sealed class DeviceHeapTests : IDisposable
     }
 
     [Fact]
-    public unsafe void H2RoundedUpSizesExhaustSixtyFourByteHeap()
+    public void H2RoundedUpSizesExhaustSixtyFourByteHeap()
     {
-        ResetHeap(64);
-        var p1 = malloc(17);
-        var p2 = malloc(32);
-        var p3 = malloc(1);
+        var heap = NewHeap(64);
+        var p1 = heap.Allocate(17, 16);
+        var p2 = heap.Allocate(32, 16);
+        var p3 = heap.Allocate(1, 16);
         try
         {
-            Assert.True(p1 is not null);
-            Assert.True(p2 is not null);
-            Assert.True(p3 is null);
+            Assert.NotEqual((nuint)0, p1);
+            Assert.NotEqual((nuint)0, p2);
+            Assert.Equal((nuint)0, p3);
         }
         finally
         {
-            free(p1);
-            free(p2);
+            heap.Free(p1);
+            heap.Free(p2);
         }
     }
 
     [Fact]
-    public unsafe void H3AllocationLargerThanHeapReturnsNull()
-    {
-        ResetHeap(64);
-        Assert.True(malloc(65) is null);
-    }
+    public void H3AllocationLargerThanHeapReturnsNull() =>
+        Assert.Equal((nuint)0, NewHeap(64).Allocate(65, 16));
 
     [Fact]
-    public unsafe void H4FreeReclaimsEntireHeapForReuse()
+    public void H4FreeReclaimsEntireHeapForReuse()
     {
-        ResetHeap(64);
-        var p1 = malloc(64);
-        Assert.True(p1 is not null);
-        free(p1);
-        var p2 = malloc(64);
+        var heap = NewHeap(64);
+        var p1 = heap.Allocate(64, 16);
+        Assert.NotEqual((nuint)0, p1);
+        heap.Free(p1);
+        var p2 = heap.Allocate(64, 16);
         try
         {
-            Assert.True(p2 is not null);
+            Assert.NotEqual((nuint)0, p2);
         }
         finally
         {
-            free(p2);
+            heap.Free(p2);
         }
     }
 
@@ -310,34 +307,28 @@ public sealed class DeviceHeapTests : IDisposable
     [Fact]
     public unsafe void H14AllocaReturnsDistinctSixteenAlignedBlocksOutsideHeapLimit()
     {
-        ResetHeap(16);
-        var filler = malloc(16);
+        Assert.Equal(0, cudaDeviceGetLimit(out var limit, cudaLimit.cudaLimitMallocHeapSize));
+        Assert.True(malloc(limit + 16) is null);
         nuint first = 0;
         nuint second = 0;
-        try
-        {
-            Assert.True(filler is not null);
-            Assert.True(malloc(1) is null);
+        nuint overLimit = 0;
 
-            launch(1, 1, () =>
-            {
-                var p1 = alloca(3);
-                var p2 = alloca(3);
-                first = (nuint)p1;
-                second = (nuint)p2;
-            });
-
-            Assert.NotEqual((nuint)0, first);
-            Assert.NotEqual((nuint)0, second);
-            Assert.NotEqual(first, second);
-            Assert.Equal((nuint)0, first % 16);
-            Assert.Equal((nuint)0, second % 16);
-            Assert.Equal(0L, DeviceHeap.LiveAllocaBytes);
-        }
-        finally
+        launch(1, 1, () =>
         {
-            free(filler);
-        }
+            var p1 = alloca(3);
+            var p2 = alloca(3);
+            first = (nuint)p1;
+            second = (nuint)p2;
+            overLimit = (nuint)alloca(limit + 16);
+        });
+
+        Assert.NotEqual((nuint)0, first);
+        Assert.NotEqual((nuint)0, second);
+        Assert.NotEqual((nuint)0, overLimit);
+        Assert.NotEqual(first, second);
+        Assert.Equal((nuint)0, first % 16);
+        Assert.Equal((nuint)0, second % 16);
+        Assert.Equal(0L, ThreadAlloca.LiveAllocaBytes);
     }
 
     [Fact]
@@ -352,11 +343,11 @@ public sealed class DeviceHeapTests : IDisposable
                 p[0] = 0x5A;
                 if (i == 0)
                 {
-                    observedInside = DeviceHeap.LiveAllocaBytes;
+                    observedInside = ThreadAlloca.LiveAllocaBytes;
                 }
             });
 
-            Assert.Equal(0L, DeviceHeap.LiveAllocaBytes);
+            Assert.Equal(0L, ThreadAlloca.LiveAllocaBytes);
         }
 
         Assert.Equal(1024L, observedInside);
@@ -372,7 +363,7 @@ public sealed class DeviceHeapTests : IDisposable
                 throw new InvalidOperationException("boom");
             }));
 
-        Assert.Equal(0L, DeviceHeap.LiveAllocaBytes);
+        Assert.Equal(0L, ThreadAlloca.LiveAllocaBytes);
     }
 
     [Fact]
@@ -421,7 +412,6 @@ public sealed class DeviceHeapTests : IDisposable
     [Fact]
     public unsafe void CudaStdFunctionsAndMemcpyWorkAndMallocDoesNotZero()
     {
-        ResetHeap(1024);
         var p = (byte*)cuda_std_malloc(32);
         Assert.True(p is not null);
         _ = memset(p, 0xA5, 32);
@@ -454,16 +444,17 @@ public sealed class DeviceHeapTests : IDisposable
     }
 
     [Fact]
-    public void NewArrayAndDeleteArrayAllocateReadWriteAndReclaim()
+    public unsafe void NewArrayAndDeleteArrayAllocateReadWriteAndReclaim()
     {
-        ResetHeap(64);
+        Assert.Equal(0, cudaDeviceGetLimit(out var limit, cudaLimit.cudaLimitMallocHeapSize));
+        var wholeHeap = (int)(limit / sizeof(int));
         var first = new_array<int>(16);
         for (var i = 0; i < first.Length; i++)
         {
             first[i] = i * 3;
         }
 
-        Assert.Throws<InvalidOperationException>(() => new_array<int>(1));
+        Assert.Throws<InvalidOperationException>(() => new_array<int>(wholeHeap));
         Assert.Throws<ArgumentOutOfRangeException>(() => new_array<int>(-1));
 
         for (var i = 0; i < first.Length; i++)
@@ -471,9 +462,21 @@ public sealed class DeviceHeapTests : IDisposable
             Assert.Equal(i * 3, first[i]);
         }
 
+        nuint firstAddress;
+        fixed (int* address = first)
+        {
+            firstAddress = (nuint)address;
+        }
+
         delete_array(first);
 
+        // The heap gives out the first free range that fits, so freed space is handed out again.
         var second = new_array<int>(16);
+        fixed (int* address = second)
+        {
+            Assert.Equal(firstAddress, (nuint)address);
+        }
+
         delete_array(second);
 
         var empty = new_array<int>(0);
