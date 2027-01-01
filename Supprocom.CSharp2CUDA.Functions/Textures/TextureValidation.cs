@@ -40,6 +40,62 @@ internal static class TextureValidation
         | CudaCalls.cudaArrayTextureGather
         | CudaCalls.cudaArraySparse;
 
+    // The types a channel descriptor can be made from.
+    private static readonly (Type Type, cudaChannelFormatKind Kind, int Bits, int Channels)[] ElementTypes =
+    [
+        (typeof(sbyte), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits8, 1),
+        (typeof(char1), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits8, 1),
+        (typeof(char2), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits8, 2),
+        (typeof(char4), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits8, PackedComponents),
+        (typeof(byte), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits8, 1),
+        (typeof(uchar1), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits8, 1),
+        (typeof(uchar2), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits8, 2),
+        (typeof(uchar4), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits8, PackedComponents),
+        (typeof(short), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits16, 1),
+        (typeof(short1), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits16, 1),
+        (typeof(short2), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits16, 2),
+        (typeof(short4), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits16, PackedComponents),
+        (typeof(ushort), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits16, 1),
+        (typeof(ushort1), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits16, 1),
+        (typeof(ushort2), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits16, 2),
+        (typeof(ushort4), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits16, PackedComponents),
+        (typeof(int), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits32, 1),
+        (typeof(int1), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits32, 1),
+        (typeof(int2), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits32, 2),
+        (typeof(int4), cudaChannelFormatKind.cudaChannelFormatKindSigned, ChannelBits32, PackedComponents),
+        (typeof(uint), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits32, 1),
+        (typeof(uint1), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits32, 1),
+        (typeof(uint2), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits32, 2),
+        (typeof(uint4), cudaChannelFormatKind.cudaChannelFormatKindUnsigned, ChannelBits32, PackedComponents),
+        (typeof(float), cudaChannelFormatKind.cudaChannelFormatKindFloat, ChannelBits32, 1),
+        (typeof(float1), cudaChannelFormatKind.cudaChannelFormatKindFloat, ChannelBits32, 1),
+        (typeof(float2), cudaChannelFormatKind.cudaChannelFormatKindFloat, ChannelBits32, 2),
+        (typeof(float4), cudaChannelFormatKind.cudaChannelFormatKindFloat, ChannelBits32, PackedComponents),
+        (typeof(Half), cudaChannelFormatKind.cudaChannelFormatKindFloat, ChannelBits16, 1),
+        (typeof(Half2), cudaChannelFormatKind.cudaChannelFormatKindFloat, ChannelBits16, 2),
+    ];
+
+    // The descriptor of T, looked up once per type; all zero when T isn't a channel element type.
+    internal static class ChannelElement<T>
+    {
+        public static readonly cudaChannelFormatDesc Desc = Find(typeof(T));
+    }
+
+    private static cudaChannelFormatDesc Find(Type type)
+    {
+        foreach (var (candidate, kind, bits, channels) in ElementTypes)
+        {
+            if (candidate == type)
+            {
+                var second = channels >= 2 ? bits : 0;
+                var rest = channels == PackedComponents ? bits : 0;
+                return new() { x = bits, y = second, z = rest, w = rest, f = kind };
+            }
+        }
+
+        return default;
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     internal readonly record struct PlaneSpec(
         nuint OffsetBytes,
@@ -92,15 +148,7 @@ internal static class TextureValidation
         _ => 0,
     };
 
-    public static bool IsChannelElementType<T>() =>
-        typeof(T) == typeof(sbyte) || typeof(T) == typeof(char1) || typeof(T) == typeof(char2) || typeof(T) == typeof(char4)
-        || typeof(T) == typeof(byte) || typeof(T) == typeof(uchar1) || typeof(T) == typeof(uchar2) || typeof(T) == typeof(uchar4)
-        || typeof(T) == typeof(short) || typeof(T) == typeof(short1) || typeof(T) == typeof(short2) || typeof(T) == typeof(short4)
-        || typeof(T) == typeof(ushort) || typeof(T) == typeof(ushort1) || typeof(T) == typeof(ushort2) || typeof(T) == typeof(ushort4)
-        || typeof(T) == typeof(int) || typeof(T) == typeof(int1) || typeof(T) == typeof(int2) || typeof(T) == typeof(int4)
-        || typeof(T) == typeof(uint) || typeof(T) == typeof(uint1) || typeof(T) == typeof(uint2) || typeof(T) == typeof(uint4)
-        || typeof(T) == typeof(float) || typeof(T) == typeof(float1) || typeof(T) == typeof(float2) || typeof(T) == typeof(float4)
-        || typeof(T) == typeof(Half) || typeof(T) == typeof(Half2);
+    public static bool IsChannelElementType<T>() => ChannelElement<T>.Desc.x != 0;
 
     public static void ValidateChannelDesc(
         cudaChannelFormatDesc desc,

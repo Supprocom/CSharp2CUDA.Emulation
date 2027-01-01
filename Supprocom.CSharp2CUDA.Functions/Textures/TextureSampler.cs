@@ -123,6 +123,11 @@ internal static unsafe class TextureSampler
         public readonly cudaChannelFormatDesc ChannelDesc = channelDesc;
     }
 
+    private static class ReturnShape<T>
+    {
+        public static readonly (TexResultKind Kind, int Components) Value = ShapeOf(TextureValidation.ChannelElement<T>.Desc);
+    }
+
     [StructLayout(LayoutKind.Auto)]
     private readonly struct AxisSample(int index0, int index1, ulong weight0, ulong weight1)
     {
@@ -1322,7 +1327,7 @@ internal static unsafe class TextureSampler
         where T : unmanaged
     {
         var kind = GetResultKind(entry.ChannelDesc, entry.TextureDesc.readMode);
-        if (!IsValidReturnType<T>(kind, entry.ComponentCount))
+        if (ReturnShape<T>.Value != (kind, entry.ComponentCount))
         {
             throw new ArgumentException("Generic return type does not match the texture channel format and read mode.", paramName);
         }
@@ -1334,12 +1339,25 @@ internal static unsafe class TextureSampler
         where T : unmanaged
     {
         var kind = GetResultKind(entry.ChannelDesc, entry.TextureDesc.readMode);
-        if (!IsValidGatherReturnType<T>(kind))
+        if (ReturnShape<T>.Value != (kind, QuadComponents))
         {
             throw new ArgumentException("Generic return type does not match the texture gather return type.", paramName);
         }
 
         return kind;
+    }
+
+    // A fetch returns the element type that its own descriptor reads as, except that half isn't a fetch result.
+    // Zero components match no texture.
+    private static (TexResultKind Kind, int Components) ShapeOf(cudaChannelFormatDesc desc)
+    {
+        if (desc.x == 0 || (desc.f == cudaChannelFormatKind.cudaChannelFormatKindFloat && desc.x == Bits16))
+        {
+            return default;
+        }
+
+        var components = desc.y == 0 ? ScalarComponents : desc.z == 0 ? PairComponents : QuadComponents;
+        return (GetResultKind(desc, cudaTextureReadMode.cudaReadModeElementType), components);
     }
 
     private static TexResultKind GetResultKind(cudaChannelFormatDesc desc, cudaTextureReadMode readMode) =>
@@ -1370,52 +1388,6 @@ internal static unsafe class TextureSampler
                 desc.x == Bits8 && readMode == cudaTextureReadMode.cudaReadModeNormalizedFloat,
             _ => false,
         };
-
-    private static bool IsValidReturnType<T>(TexResultKind kind, int componentCount)
-        where T : unmanaged
-    {
-        return (kind, componentCount) switch
-        {
-            (TexResultKind.Float, ScalarComponents) => typeof(T) == typeof(float) || typeof(T) == typeof(float1),
-            (TexResultKind.Float, PairComponents) => typeof(T) == typeof(float2),
-            (TexResultKind.Float, QuadComponents) => typeof(T) == typeof(float4),
-            (TexResultKind.SByte, ScalarComponents) => typeof(T) == typeof(sbyte) || typeof(T) == typeof(char1),
-            (TexResultKind.SByte, PairComponents) => typeof(T) == typeof(char2),
-            (TexResultKind.SByte, QuadComponents) => typeof(T) == typeof(char4),
-            (TexResultKind.Byte, ScalarComponents) => typeof(T) == typeof(byte) || typeof(T) == typeof(uchar1),
-            (TexResultKind.Byte, PairComponents) => typeof(T) == typeof(uchar2),
-            (TexResultKind.Byte, QuadComponents) => typeof(T) == typeof(uchar4),
-            (TexResultKind.Short, ScalarComponents) => typeof(T) == typeof(short) || typeof(T) == typeof(short1),
-            (TexResultKind.Short, PairComponents) => typeof(T) == typeof(short2),
-            (TexResultKind.Short, QuadComponents) => typeof(T) == typeof(short4),
-            (TexResultKind.UShort, ScalarComponents) => typeof(T) == typeof(ushort) || typeof(T) == typeof(ushort1),
-            (TexResultKind.UShort, PairComponents) => typeof(T) == typeof(ushort2),
-            (TexResultKind.UShort, QuadComponents) => typeof(T) == typeof(ushort4),
-            (TexResultKind.Int, ScalarComponents) => typeof(T) == typeof(int) || typeof(T) == typeof(int1),
-            (TexResultKind.Int, PairComponents) => typeof(T) == typeof(int2),
-            (TexResultKind.Int, QuadComponents) => typeof(T) == typeof(int4),
-            (TexResultKind.UInt, ScalarComponents) => typeof(T) == typeof(uint) || typeof(T) == typeof(uint1),
-            (TexResultKind.UInt, PairComponents) => typeof(T) == typeof(uint2),
-            (TexResultKind.UInt, QuadComponents) => typeof(T) == typeof(uint4),
-            _ => false,
-        };
-    }
-
-    private static bool IsValidGatherReturnType<T>(TexResultKind kind)
-        where T : unmanaged
-    {
-        return kind switch
-        {
-            TexResultKind.Float => typeof(T) == typeof(float4),
-            TexResultKind.SByte => typeof(T) == typeof(char4),
-            TexResultKind.Byte => typeof(T) == typeof(uchar4),
-            TexResultKind.Short => typeof(T) == typeof(short4),
-            TexResultKind.UShort => typeof(T) == typeof(ushort4),
-            TexResultKind.Int => typeof(T) == typeof(int4),
-            TexResultKind.UInt => typeof(T) == typeof(uint4),
-            _ => false,
-        };
-    }
 
     // float, floatN and the integer vectors are their components side by side, so T is read straight from them.
     private static T PackFloat<T>(ReadOnlySpan<float> c, int count)

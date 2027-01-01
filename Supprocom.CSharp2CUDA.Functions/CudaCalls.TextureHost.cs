@@ -82,37 +82,8 @@ public static partial class CudaCalls
     [CudaName("cudaCreateChannelDesc")]
     public static cudaChannelFormatDesc cudaCreateChannelDesc<T>()
     {
-        if (typeof(T) == typeof(sbyte) || typeof(T) == typeof(char1))
-        {
-            return cudaCreateChannelDesc(8, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(char2))
-        {
-            return cudaCreateChannelDesc(8, 8, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(char4))
-        {
-            return cudaCreateChannelDesc(8, 8, 8, 8, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(byte) || typeof(T) == typeof(uchar1))
-        {
-            return cudaCreateChannelDesc(8, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        if (typeof(T) == typeof(uchar2))
-        {
-            return cudaCreateChannelDesc(8, 8, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        if (typeof(T) == typeof(uchar4))
-        {
-            return cudaCreateChannelDesc(8, 8, 8, 8, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        return CreateWideChannelDesc<T>();
+        var desc = TextureValidation.ChannelElement<T>.Desc;
+        return desc.x != 0 ? desc : throw new NotSupportedException($"Unsupported channel descriptor type '{typeof(T).Name}'.");
     }
 
     /// <summary>Constructs a channel format descriptor for a single 16-bit floating-point channel.</summary>
@@ -855,106 +826,6 @@ public static partial class CudaCalls
         nuint[] StorageRows,
         nuint[] BlockBytes,
         nuint TotalBytes);
-
-    private static cudaChannelFormatDesc CreateWideChannelDesc<T>()
-    {
-        if (typeof(T) == typeof(short) || typeof(T) == typeof(short1))
-        {
-            return cudaCreateChannelDesc(16, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(short2))
-        {
-            return cudaCreateChannelDesc(16, 16, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(short4))
-        {
-            return cudaCreateChannelDesc(16, 16, 16, 16, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(ushort) || typeof(T) == typeof(ushort1))
-        {
-            return cudaCreateChannelDesc(16, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        if (typeof(T) == typeof(ushort2))
-        {
-            return cudaCreateChannelDesc(16, 16, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        if (typeof(T) == typeof(ushort4))
-        {
-            return cudaCreateChannelDesc(16, 16, 16, 16, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        return CreateWordAndFloatChannelDesc<T>();
-    }
-
-    private static cudaChannelFormatDesc CreateWordAndFloatChannelDesc<T>()
-    {
-        if (typeof(T) == typeof(int) || typeof(T) == typeof(int1))
-        {
-            return cudaCreateChannelDesc(32, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(int2))
-        {
-            return cudaCreateChannelDesc(32, 32, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(int4))
-        {
-            return cudaCreateChannelDesc(32, 32, 32, 32, cudaChannelFormatKind.cudaChannelFormatKindSigned);
-        }
-
-        if (typeof(T) == typeof(uint) || typeof(T) == typeof(uint1))
-        {
-            return cudaCreateChannelDesc(32, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        if (typeof(T) == typeof(uint2))
-        {
-            return cudaCreateChannelDesc(32, 32, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        if (typeof(T) == typeof(uint4))
-        {
-            return cudaCreateChannelDesc(32, 32, 32, 32, cudaChannelFormatKind.cudaChannelFormatKindUnsigned);
-        }
-
-        return CreateFloatChannelDesc<T>();
-    }
-
-    private static cudaChannelFormatDesc CreateFloatChannelDesc<T>()
-    {
-        if (typeof(T) == typeof(float) || typeof(T) == typeof(float1))
-        {
-            return cudaCreateChannelDesc(32, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindFloat);
-        }
-
-        if (typeof(T) == typeof(float2))
-        {
-            return cudaCreateChannelDesc(32, 32, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindFloat);
-        }
-
-        if (typeof(T) == typeof(float4))
-        {
-            return cudaCreateChannelDesc(32, 32, 32, 32, cudaChannelFormatKind.cudaChannelFormatKindFloat);
-        }
-
-        if (typeof(T) == typeof(Half))
-        {
-            return cudaCreateChannelDesc(16, 0, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindFloat);
-        }
-
-        if (typeof(T) == typeof(Half2))
-        {
-            return cudaCreateChannelDesc(16, 16, 0, 0, cudaChannelFormatKind.cudaChannelFormatKindFloat);
-        }
-
-        throw new NotSupportedException($"Unsupported channel descriptor type '{typeof(T).Name}'.");
-    }
 
     private static unsafe void ResolveTextureResource(
         cudaResourceDesc pResDesc,
