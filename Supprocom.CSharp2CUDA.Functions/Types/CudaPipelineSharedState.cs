@@ -15,7 +15,6 @@ namespace Supprocom.CSharp2CUDA.Functions;
 [StructLayout(LayoutKind.Sequential, Size = 8)]
 public readonly struct CudaPipelineSharedState
 {
-    internal readonly int _stages;
     internal readonly int _runtimeId;
 
     /// <summary>Creates shared state for a pipeline with <paramref name="count"/> stages.</summary>
@@ -30,7 +29,6 @@ public readonly struct CudaPipelineSharedState
             throw new ArgumentOutOfRangeException(nameof(count), count, "Pipeline stage count must be at least 1.");
         }
 
-        _stages = count;
         _runtimeId = PipelineSharedRuntime.Create(count);
     }
 }

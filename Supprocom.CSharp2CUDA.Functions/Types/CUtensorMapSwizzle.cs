@@ -36,8 +36,4 @@ public enum CUtensorMapSwizzle
     /// <summary>128-byte swizzle, 64-byte atomicity: <c>c ^ ((r &amp; 1) &lt;&lt; 2)</c>.</summary>
     [CudaName("CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B")]
     CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B = 6,
-
-    /// <summary>96-byte swizzle: <c>c ^ (r &amp; 1)</c> on 16-byte chunks (im2col wide W / PTX 8.8+).</summary>
-    [CudaName("CU_TENSOR_MAP_SWIZZLE_96B")]
-    CU_TENSOR_MAP_SWIZZLE_96B = 7,
 }

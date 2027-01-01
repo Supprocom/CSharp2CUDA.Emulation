@@ -29,9 +29,9 @@ public struct cudaResourceViewDesc
     /// <summary>Last mipmap level visible through the view (0 for non-mipmapped resources).</summary>
     public uint lastMipmapLevel;
 
-    /// <summary>First layer visible through the view (0 for non-layered resources).</summary>
+    /// <summary>First layer visible through the view (0 for non-layered resources). CUDA doesn't say how a layered cubemap's layers count; here each face is one, so this is a multiple of 6.</summary>
     public uint firstLayer;
 
-    /// <summary>Last layer visible through the view (0 for non-layered resources).</summary>
+    /// <summary>Last layer visible through the view (0 for non-layered resources). In a layered cubemap it is the last face of a cube, as in <see cref="firstLayer"/>.</summary>
     public uint lastLayer;
 }

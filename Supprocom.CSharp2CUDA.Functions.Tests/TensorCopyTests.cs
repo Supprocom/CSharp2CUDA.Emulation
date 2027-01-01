@@ -554,14 +554,6 @@ public sealed class TensorCopyTests
             CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B);
         Refused(
             "swizzle",
-            CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_INT32,
-            [8, 4],
-            [32],
-            [4, 2],
-            [1, 1],
-            swizzle: CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_96B);
-        Refused(
-            "swizzle",
             CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B,
             [128],
             [],

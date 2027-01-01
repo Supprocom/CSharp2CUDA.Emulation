@@ -211,8 +211,7 @@ internal static unsafe class TensorMapOps
             throw new ArgumentException($"tensorRank must be at least {MinInterleaveRank} with {interleave}, got {tensorRank}.", nameof(tensorRank));
         }
 
-        if (swizzle == CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_96B
-            || (interleave == CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B && swizzle != CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_32B)
+        if ((interleave == CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B && swizzle != CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_32B)
             || (IsPadded(tensorDataType) && !IsPaddedTypeSwizzle(tensorDataType, swizzle)))
         {
             throw new ArgumentException($"{swizzle} is not allowed for {tensorDataType} with {interleave}.", nameof(swizzle));
@@ -364,7 +363,6 @@ internal static unsafe class TensorMapOps
             CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_32B => (Swizzle32B, Atomicity16B),
             CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_64B => (Swizzle64B, Atomicity16B),
             CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B => (Swizzle128B, Atomicity16B),
-            CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_96B => (Swizzle96B, Atomicity16B),
             CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_32B => (Swizzle128B, Atomicity32B),
             CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_32B_FLIP_8B => (Swizzle128B, Atomicity32BFlip8B),
             CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B => (Swizzle128B, Atomicity64B),
