@@ -249,12 +249,7 @@ internal static class Float128Transcendental
         var (yIsInt, yIsOdd) = ClassifyInteger(absY);
         var negResult = xNeg && yIsOdd;
         var sign = negResult ? SignMask : UInt128.Zero;
-        if (TryHandlePowSpecial(absX, absY, xNeg, yNeg, yIsInt, sign, out var special))
-        {
-            return special;
-        }
-
-        return PowFiniteNonZero(absX, absY, yNeg, negResult, sign);
+        return PowSpecial(absX, absY, xNeg, yNeg, yIsInt, sign) ?? PowFiniteNonZero(absX, absY, yNeg, negResult, sign);
     }
 
     internal static UInt128 Sin(UInt128 bits) =>
@@ -380,7 +375,7 @@ internal static class Float128Transcendental
     internal static UInt128 Asinh(UInt128 bits) =>
         (bits & MagnitudeMask) == InfBits
             ? bits
-            : Odd(bits, static (x, work) => AsinhPositive(x, TopBit(x.Mantissa, x.Exponent), work));
+            : Odd(bits, static (x, work) => AsinhPositive(x, TopBit(x), work));
 
     internal static UInt128 Acosh(UInt128 bits)
     {
@@ -401,7 +396,7 @@ internal static class Float128Transcendental
         }
 
         var xAbs = SplitStripped(magnitude);
-        var top = TopBit(xAbs.Mantissa, xAbs.Exponent);
+        var top = TopBit(xAbs);
         return ZivRound(false, work => AcoshBigFloat(xAbs, top, work));
     }
 
@@ -499,7 +494,7 @@ internal static class Float128Transcendental
 
         var (mx, ex) = SplitStripped(absX);
         var (my, ey) = SplitStripped(absY);
-        var topDiff = TopBit(mx, ex) - TopBit(my, ey);
+        var topDiff = TopBit(new BigFloat(mx, ex)) - TopBit(new BigFloat(my, ey));
         if (topDiff > HypotExponentGapLimit)
         {
             return absX;
@@ -516,53 +511,29 @@ internal static class Float128Transcendental
         return SqrtBits((sx * sx) + (sy * sy), minExp * Two);
     }
 
-    private static bool TryHandlePowSpecial(
-        UInt128 absX, UInt128 absY, bool xNeg, bool yNeg, bool yIsInt, UInt128 sign, out UInt128 result)
+    private static UInt128? PowSpecial(UInt128 absX, UInt128 absY, bool xNeg, bool yNeg, bool yIsInt, UInt128 sign)
     {
         if (absY == InfBits)
         {
             if (absX == OneBits)
             {
-                result = OneBits;
-                return true;
+                return OneBits;
             }
 
-            if (absX == InfBits)
-            {
-                result = yNeg ? UInt128.Zero : InfBits;
-                return true;
-            }
-
-            result = (absX > OneBits) != yNeg ? InfBits : UInt128.Zero;
-            return true;
+            return (absX > OneBits) != yNeg ? InfBits : UInt128.Zero;
         }
 
-        if (absX == InfBits)
+        if (absX == InfBits || absX == UInt128.Zero)
         {
-            result = sign | (yNeg ? UInt128.Zero : InfBits);
-            return true;
-        }
-
-        if (absX == UInt128.Zero)
-        {
-            result = sign | (yNeg ? InfBits : UInt128.Zero);
-            return true;
+            return sign | ((absX == InfBits) != yNeg ? InfBits : UInt128.Zero);
         }
 
         if (xNeg && !yIsInt)
         {
-            result = QuietNanBits;
-            return true;
+            return QuietNanBits;
         }
 
-        if (absX == OneBits)
-        {
-            result = sign | OneBits;
-            return true;
-        }
-
-        result = UInt128.Zero;
-        return false;
+        return absX == OneBits ? sign | OneBits : null;
     }
 
     private static UInt128 PowFiniteNonZero(UInt128 absX, UInt128 absY, bool yNeg, bool negResult, UInt128 sign)
@@ -629,15 +600,8 @@ internal static class Float128Transcendental
         return false;
     }
 
-    private static UInt128 Pow2FromBigInteger(BigInteger exponent)
-    {
-        if (exponent >= Exp2MaxInt)
-        {
-            return InfBits;
-        }
-
-        return exponent <= HalfMinSubnormalExp ? UInt128.Zero : Pow2Exact((int)exponent);
-    }
+    private static UInt128 Pow2FromBigInteger(BigInteger exponent) =>
+        Pow2Exact((int)BigInteger.Clamp(exponent, HalfMinSubnormalExp, Exp2MaxInt));
 
     private static UInt128 PowExactInt(BigInteger mx, int ex, int count, bool yNeg, bool negResult, UInt128 sign)
     {
@@ -677,7 +641,7 @@ internal static class Float128Transcendental
         {
             var work = precision + PowExtraGuardBits;
             var product = Multiply(yVal, LnBigFloat(xVal, work), work);
-            var top = TopBit(BigInteger.Abs(product.Mantissa), product.Exponent);
+            var top = TopBit(product);
             if (top > ExpOverflowTop)
             {
                 return product.Mantissa.Sign < 0 ? sign : sign | InfBits;
@@ -699,8 +663,7 @@ internal static class Float128Transcendental
 
     private static BigFloat AsinPositive(BigFloat xAbs, int precision)
     {
-        var oneMinusX2 = Multiply(AddExact(BigOne, Negate(xAbs)), AddExact(BigOne, xAbs), precision);
-        var arg = Divide(xAbs, SqrtBigFloat(oneMinusX2, precision), precision);
+        var arg = Divide(xAbs, SqrtOneMinusSquare(xAbs, precision), precision);
         return AtanPositive(arg, precision);
     }
 
@@ -711,14 +674,16 @@ internal static class Float128Transcendental
             return Add(GetHalfPi(precision), AsinPositive(xAbs, precision), precision);
         }
 
-        var oneMinusX2 = Multiply(AddExact(BigOne, Negate(xAbs)), AddExact(BigOne, xAbs), precision);
-        var arg = Divide(SqrtBigFloat(oneMinusX2, precision), xAbs, precision);
+        var arg = Divide(SqrtOneMinusSquare(xAbs, precision), xAbs, precision);
         return AtanPositive(arg, precision);
     }
 
+    private static BigFloat SqrtOneMinusSquare(BigFloat x, int precision) =>
+        SqrtBigFloat(Multiply(AddExact(BigOne, Negate(x)), AddExact(BigOne, x), precision), precision);
+
     private static BigFloat SinhPositive(BigFloat xAbs, int precision)
     {
-        if (CompareWithInt(xAbs, precision) >= 0)
+        if (AddExact(xAbs, new BigFloat(-precision, 0)).Mantissa.Sign >= 0)
         {
             return ExpBigFloat(Add(xAbs, Negate(GetLn2(precision)), precision), precision);
         }
@@ -730,7 +695,7 @@ internal static class Float128Transcendental
 
     private static BigFloat CoshPositive(BigFloat xAbs, int precision)
     {
-        if (CompareWithInt(xAbs, precision) >= 0)
+        if (AddExact(xAbs, new BigFloat(-precision, 0)).Mantissa.Sign >= 0)
         {
             return ExpBigFloat(Add(xAbs, Negate(GetLn2(precision)), precision), precision);
         }
@@ -896,7 +861,7 @@ internal static class Float128Transcendental
 
     private static (int Quadrant, BigFloat ReducedAbs, bool Negative) ReduceHalfPi(BigInteger xMag, int xExp, int precision)
     {
-        var mag = Math.Max(0, TopBit(xMag, xExp));
+        var mag = Math.Max(0, TopBit(new BigFloat(xMag, xExp)));
         var piBits = precision + mag + TrigReductionGuardBits;
         while (true)
         {
@@ -1171,8 +1136,8 @@ internal static class Float128Transcendental
             return Normalize(left, precision);
         }
 
-        var leftTop = left.Exponent + (int)BigInteger.Abs(left.Mantissa).GetBitLength();
-        var rightTop = right.Exponent + (int)BigInteger.Abs(right.Mantissa).GetBitLength();
+        var leftTop = TopBit(left);
+        var rightTop = TopBit(right);
         if (leftTop - rightTop > precision + AddDropMargin)
         {
             return Normalize(left, precision);
@@ -1235,7 +1200,7 @@ internal static class Float128Transcendental
         }
 
         var magnitude = BigInteger.Abs(value.Mantissa);
-        var top = TopBit(magnitude, value.Exponent);
+        var top = TopBit(value);
         if (top != power)
         {
             return top > power ? 1 : -1;
@@ -1244,41 +1209,14 @@ internal static class Float128Transcendental
         return magnitude.CompareTo(BigInteger.One << (power - value.Exponent));
     }
 
-    private static int CompareWithInt(BigFloat value, int target)
-    {
-        var right = new BigFloat(new BigInteger(target), 0);
-        return AddExact(value, Negate(right)).Mantissa.Sign;
-    }
-
+    // Nearest integer, halves away from zero.
     private static int RoundToInt(BigFloat value)
     {
-        if (value.Mantissa.IsZero)
-        {
-            return 0;
-        }
-
-        var negative = value.Mantissa.Sign < 0;
         var magnitude = BigInteger.Abs(value.Mantissa);
-        if (value.Exponent >= 0)
-        {
-            var shifted = (int)(magnitude << value.Exponent);
-            return negative ? -shifted : shifted;
-        }
-
-        var shift = -value.Exponent;
-        var bitLen = (int)magnitude.GetBitLength();
-        if (shift > bitLen)
-        {
-            return 0;
-        }
-
-        var rounded = shift == bitLen ? 0 : (int)(magnitude >> shift);
-        if ((magnitude & (BigInteger.One << (shift - 1))) != 0)
-        {
-            rounded++;
-        }
-
-        return negative ? -rounded : rounded;
+        var rounded = (int)(value.Exponent >= 0
+            ? magnitude << value.Exponent
+            : (magnitude + (BigInteger.One << (-value.Exponent - 1))) >> -value.Exponent);
+        return value.Mantissa.Sign < 0 ? -rounded : rounded;
     }
 
     private static BigFloat SignedValue(UInt128 bits)
@@ -1328,8 +1266,8 @@ internal static class Float128Transcendental
         return new BigFloat(significand >> trailingZeros, exponent + trailingZeros);
     }
 
-    private static int TopBit(BigInteger magnitude, int exponent) =>
-        exponent + (int)magnitude.GetBitLength() - 1;
+    private static int TopBit(BigFloat value) =>
+        value.Exponent + (int)BigInteger.Abs(value.Mantissa).GetBitLength() - 1;
 
     private readonly record struct BigFloat(BigInteger Mantissa, int Exponent);
 
