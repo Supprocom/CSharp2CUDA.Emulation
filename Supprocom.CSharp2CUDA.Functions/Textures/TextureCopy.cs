@@ -294,17 +294,13 @@ internal static unsafe class TextureCopy
         nuint widthBytes,
         cudaExtent extent)
     {
-        var srcSliceBytes = src.RowPitchBytes * src.SliceRows;
-        var dstSliceBytes = dst.RowPitchBytes * dst.SliceRows;
         for (nuint z = 0; z < extent.depth; z++)
         {
-            var srcSlice = src.BasePointer + ((srcPos.z + z) * srcSliceBytes);
-            var dstSlice = dst.BasePointer + ((dstPos.z + z) * dstSliceBytes);
             for (nuint y = 0; y < extent.height; y++)
             {
                 NativeMemory.Copy(
-                    srcSlice + ((srcPos.y + y) * src.RowPitchBytes) + srcXBytes,
-                    dstSlice + ((dstPos.y + y) * dst.RowPitchBytes) + dstXBytes,
+                    src.Address(srcXBytes, srcPos.y + y, srcPos.z + z),
+                    dst.Address(dstXBytes, dstPos.y + y, dstPos.z + z),
                     widthBytes);
             }
         }
@@ -326,8 +322,6 @@ internal static unsafe class TextureCopy
         var boxBuf = (byte*)NativeMemory.Alloc(totalBytes);
         try
         {
-            var srcSliceBytes = src.RowPitchBytes * src.SliceRows;
-            var dstSliceBytes = dst.RowPitchBytes * dst.SliceRows;
             for (nuint z = 0; z < extent.depth; z++)
             {
                 for (nuint y = 0; y < extent.height; y++)
@@ -339,7 +333,7 @@ internal static unsafe class TextureCopy
                     }
                     else
                     {
-                        NativeMemory.Copy(src.BasePointer + ((srcPos.z + z) * srcSliceBytes) + ((srcPos.y + y) * src.RowPitchBytes) + srcXBytes, dstBuf, widthBytes);
+                        NativeMemory.Copy(src.Address(srcXBytes, srcPos.y + y, srcPos.z + z), dstBuf, widthBytes);
                     }
                 }
             }
@@ -355,7 +349,7 @@ internal static unsafe class TextureCopy
                     }
                     else
                     {
-                        NativeMemory.Copy(srcBuf, dst.BasePointer + ((dstPos.z + z) * dstSliceBytes) + ((dstPos.y + y) * dst.RowPitchBytes) + dstXBytes, widthBytes);
+                        NativeMemory.Copy(srcBuf, dst.Address(dstXBytes, dstPos.y + y, dstPos.z + z), widthBytes);
                     }
                 }
             }
@@ -376,25 +370,14 @@ internal static unsafe class TextureCopy
         return left * right;
     }
 
-    private readonly struct CopyEndpoint
+    private readonly struct CopyEndpoint(TextureArrayEntry? array, byte* basePointer, nuint rowPitchBytes, nuint sliceRows, nuint depth)
     {
-        public CopyEndpoint(TextureArrayEntry? array, byte* basePointer, nuint rowPitchBytes, nuint sliceRows, nuint depth)
-        {
-            Array = array;
-            BasePointer = basePointer;
-            RowPitchBytes = rowPitchBytes;
-            SliceRows = sliceRows;
-            Depth = depth;
-        }
+        public readonly TextureArrayEntry? Array = array;
+        public readonly byte* BasePointer = basePointer;
+        public readonly nuint RowPitchBytes = rowPitchBytes;
+        public readonly nuint SliceRows = sliceRows;
+        public readonly nuint Depth = depth;
 
-        public TextureArrayEntry? Array { get; }
-
-        public byte* BasePointer { get; }
-
-        public nuint RowPitchBytes { get; }
-
-        public nuint SliceRows { get; }
-
-        public nuint Depth { get; }
+        public byte* Address(nuint xBytes, nuint y, nuint z) => BasePointer + (z * (RowPitchBytes * SliceRows)) + (y * RowPitchBytes) + xBytes;
     }
 }
