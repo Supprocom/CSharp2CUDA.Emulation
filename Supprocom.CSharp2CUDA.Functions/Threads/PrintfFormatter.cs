@@ -16,7 +16,7 @@ internal static class PrintfFormatter
     public const int MaxArguments = 32;
 
     // UGG override: UGG7001
-    // Why: these are fixed IEEE 754 binary64 layout parameters, ISO C printf defaults/radices, and the integer log10(2) rational estimate (1233/4096).
+    // Why: these are fixed IEEE 754 binary64 layout parameters and ISO C printf defaults/radices.
     private const int
         DoubleExponentBias = 1023,
         DoubleMaxExponentBits = 0x7FF,
@@ -28,19 +28,15 @@ internal static class PrintfFormatter
         DecimalOddFactor = 5,
         OctalBase = 8,
         HexBitsPerDigit = 4,
-        MinExponentDigits = 2,
         LongBits = 64,
         IntBits = 32,
         ShortBits = 16,
         CharBits = 8,
-        DoubleSignShift = 63,
-        Log10Of2Numerator = 1233,
-        Log10Of2Denominator = 4096;
+        DoubleSignShift = 63;
 
     private const ulong DoubleImplicitBit = 1UL << DoubleFractionBits;
     private const ulong DoubleFractionMask = DoubleImplicitBit - 1UL;
     private const ulong DoubleSignMask = 1UL << DoubleSignShift;
-    private const ulong HexNibbleMask = 0xFUL;
 
     // UGG override: UGG7001
     // Why: C printf length modifiers j, z, t, and L are fixed by ISO C / CUDA C++.
@@ -462,91 +458,92 @@ internal static class PrintfFormatter
             return;
         }
 
-        var body = spec.Conversion switch
-        {
-            'f' or 'F' => FormatFixed(expBits, fracBits, spec),
-            'e' or 'E' => FormatScientific(expBits, fracBits, spec, upper),
-            _ => FormatGeneral(expBits, fracBits, spec, upper),
-        };
-
-        AppendPadded(dst, prefix, body, spec, zeroPadAllowed: true);
+        var (mantissa, exp2) = expBits == 0
+            ? (fracBits, 1 - DoubleExponentBias - DoubleFractionBits)
+            : (DoubleImplicitBit | fracBits, expBits - DoubleExponentBias - DoubleFractionBits);
+        AppendPadded(dst, prefix, FormatDecimal(mantissa, exp2, spec, upper), spec, zeroPadAllowed: true);
     }
 
-    private static string FormatFixed(int expBits, ulong fracBits, FormatSpec spec)
+    // %f, %e and %g of mantissa * 2^exp2.
+    private static string FormatDecimal(ulong mantissa, int exp2, FormatSpec spec, bool upper)
     {
         var precision = spec.HasPrecision ? spec.Precision : DefaultFloatPrecision;
-        if (expBits == 0 && fracBits == 0)
+
+        // All the exact digits of the value, the last `scale` of them behind the point.
+        var shift = mantissa == 0 ? 0 : exp2;
+        var exact = shift >= 0 ? (BigInteger)mantissa << shift : mantissa * BigInteger.Pow(DecimalOddFactor, -shift);
+        var scale = shift >= 0 ? 0 : -shift;
+        var digits = exact.ToString(CultureInfo.InvariantCulture);
+        if (spec.Conversion is 'f' or 'F')
         {
-            return FormatZeroDecimal(precision, spec.AltForm);
+            return BuildFixedFromDigits(RoundDigits(digits, scale - precision), precision, spec.AltForm);
         }
 
-        var (mantissa, exp2) = DecodeFiniteNonZero(expBits, fracBits);
-        var rounded = RoundScaled(mantissa, exp2, precision);
-        var digits = rounded.ToString(CultureInfo.InvariantCulture);
-        return BuildFixedFromDigits(digits, precision, spec.AltForm);
+        // %g's precision counts significant digits, at least one.
+        var general = spec.Conversion is 'g' or 'G';
+        var fraction = general ? Math.Max(precision - 1, 0) : precision;
+        var exponent = digits.Length - 1 - scale;
+        var rounded = RoundDigits(digits, digits.Length - 1 - fraction);
+        if (rounded.Length - 1 > fraction)
+        {
+            exponent++;
+            rounded = rounded[..^1];
+        }
+
+        var trim = general && !spec.AltForm;
+        if (general && exponent >= GeneralFixedMinExp && exponent <= fraction)
+        {
+            var text = BuildFixedFromDigits(rounded, fraction - exponent, spec.AltForm);
+            return trim && text.Contains('.', StringComparison.Ordinal) ? text.TrimEnd('0').TrimEnd('.') : text;
+        }
+
+        var tail = trim ? rounded[1..].TrimEnd('0') : rounded[1..];
+        var dot = tail.Length > 0 || spec.AltForm ? "." : string.Empty;
+        var expChar = upper ? 'E' : 'e';
+        return string.Create(CultureInfo.InvariantCulture, $"{rounded[0]}{dot}{tail}{expChar}{exponent:+00;-00}");
     }
 
-    private static string FormatScientific(int expBits, ulong fracBits, FormatSpec spec, bool upper)
+    // digits / 10^drop, rounded half to even; a negative drop appends zeros.
+    private static string RoundDigits(string digits, int drop)
     {
-        var precision = spec.HasPrecision ? spec.Precision : DefaultFloatPrecision;
-        if (expBits == 0 && fracBits == 0)
+        if (drop <= 0)
         {
-            return FormatZeroDecimal(precision, spec.AltForm) + (upper ? "E+00" : "e+00");
+            return digits + new string('0', -drop);
         }
 
-        var (mantissa, exp2) = DecodeFiniteNonZero(expBits, fracBits);
-        var (digits, exponent) = RoundScientificDigits(mantissa, exp2, precision);
-        return BuildScientificFromDigits(digits, precision, exponent, spec.AltForm, upper, trimZeros: false);
+        var keep = digits.Length - drop;
+        if (keep < 0)
+        {
+            return "0";
+        }
+
+        var next = digits[keep];
+        var up = next > '5'
+            || (next == '5' && (digits.AsSpan(keep + 1).IndexOfAnyExcept('0') >= 0 || (keep > 0 && (digits[keep - 1] & 1) != 0)));
+        if (!up)
+        {
+            return keep == 0 ? "0" : digits[..keep];
+        }
+
+        var last = digits.AsSpan(0, keep).LastIndexOfAnyExcept('9');
+        return last < 0
+            ? "1" + new string('0', keep)
+            : digits[..last] + (char)(digits[last] + 1) + new string('0', keep - last - 1);
     }
 
-    private static string FormatGeneral(int expBits, ulong fracBits, FormatSpec spec, bool upper)
+    private static string BuildFixedFromDigits(string digits, int precision, bool altForm)
     {
-        var rawPrecision = spec.HasPrecision ? spec.Precision : DefaultFloatPrecision;
-        var sig = rawPrecision == 0 ? 1 : rawPrecision;
-        if (expBits == 0 && fracBits == 0)
-        {
-            var zeroDigits = spec.AltForm ? sig - 1 : 0;
-            return FormatZeroDecimal(zeroDigits, spec.AltForm);
-        }
-
-        var (mantissa, exp2) = DecodeFiniteNonZero(expBits, fracBits);
-        var (digits, exponent) = RoundScientificDigits(mantissa, exp2, sig - 1);
-        if (exponent < GeneralFixedMinExp || exponent >= sig)
-        {
-            return BuildScientificFromDigits(digits, sig - 1, exponent, spec.AltForm, upper, trimZeros: !spec.AltForm);
-        }
-
-        var fixedPrecision = sig - 1 - exponent;
-        var fixedRounded = RoundScaled(mantissa, exp2, fixedPrecision);
-        var fixedDigits = fixedRounded.ToString(CultureInfo.InvariantCulture);
-        var result = BuildFixedFromDigits(fixedDigits, fixedPrecision, spec.AltForm);
-        return spec.AltForm ? result : TrimTrailingFractionZeros(result);
+        var padded = digits.Length > precision ? digits : new string('0', precision - digits.Length + 1) + digits;
+        var split = padded.Length - precision;
+        return precision == 0 && !altForm ? padded : $"{padded[..split]}.{padded[split..]}";
     }
 
     private static string FormatHexFloat(int expBits, ulong fracBits, FormatSpec spec, bool upper)
     {
-        var expChar = upper ? 'P' : 'p';
-        var hexDigits = upper ? "0123456789ABCDEF" : "0123456789abcdef";
-
-        if (expBits == 0 && fracBits == 0)
-        {
-            var zeroFrac = spec.HasPrecision && spec.Precision > 0
-                ? "." + new string('0', spec.Precision)
-                : (spec.AltForm ? "." : string.Empty);
-            return $"0{zeroFrac}{expChar}+0";
-        }
-
         var lead = expBits == 0 ? 0 : 1;
-        var exponent = expBits == 0 ? 1 - DoubleExponentBias : expBits - DoubleExponentBias;
-        var fracText = FormatHexFraction(ref lead, ref exponent, fracBits, spec, hexDigits);
-        var dot = fracText.Length > 0 || spec.AltForm ? "." : string.Empty;
-        var expSign = exponent < 0 ? '-' : '+';
-        var expAbs = exponent < 0 ? -exponent : exponent;
-        return $"{lead}{dot}{fracText}{expChar}{expSign}{FormatUInt64Base((ulong)expAbs, DecimalBase, upper: false)}";
-    }
-
-    private static string FormatHexFraction(ref int lead, ref int exponent, ulong fracBits, FormatSpec spec, string hexDigits)
-    {
+        var exponent = expBits == 0 ? (fracBits == 0 ? 0 : 1 - DoubleExponentBias) : expBits - DoubleExponentBias;
+        var hex = upper ? "X" : "x";
+        string fraction;
         if (spec.HasPrecision && spec.Precision < DoubleHexFractionDigits)
         {
             var dropBits = (DoubleHexFractionDigits - spec.Precision) * HexBitsPerDigit;
@@ -558,253 +555,30 @@ internal static class PrintfFormatter
                 kept++;
             }
 
-            if (spec.Precision == 0)
+            var keptBits = spec.Precision * HexBitsPerDigit;
+            lead += (int)(kept >> keptBits);
+
+            // UGG override: UGG7001
+            // Why: hexadecimal floating-point normalization clamps the leading digit carry from 2 back to 1.
+            if (lead > 1)
             {
-                lead += (int)kept;
-                NormalizeHexLead(ref lead, ref exponent);
-                return string.Empty;
+                lead = 1;
+                exponent++;
             }
 
-            var carryLimit = 1UL << (spec.Precision * HexBitsPerDigit);
-            if (kept >= carryLimit)
-            {
-                kept = 0;
-                lead++;
-                NormalizeHexLead(ref lead, ref exponent);
-            }
-
-            return BuildHexNibbleString(kept, spec.Precision, hexDigits);
-        }
-
-        var full = BuildHexNibbleString(fracBits, DoubleHexFractionDigits, hexDigits);
-        if (!spec.HasPrecision)
-        {
-            var end = full.Length;
-            while (end > 0 && full[end - 1] == '0')
-            {
-                end--;
-            }
-
-            return full[..end];
-        }
-
-        return spec.Precision > DoubleHexFractionDigits
-            ? full + new string('0', spec.Precision - DoubleHexFractionDigits)
-            : full;
-    }
-
-    private static void NormalizeHexLead(ref int lead, ref int exponent)
-    {
-        // UGG override: UGG7001
-        // Why: hexadecimal floating-point normalization clamps the leading digit carry from 2 back to 1.
-        if (lead > 1)
-        {
-            lead = 1;
-            exponent++;
-        }
-    }
-
-    private static string BuildHexNibbleString(ulong value, int count, string hexDigits)
-    {
-        var chars = new char[count];
-        for (var i = count - 1; i >= 0; i--)
-        {
-            chars[i] = hexDigits[(int)(value & HexNibbleMask)];
-            value >>= HexBitsPerDigit;
-        }
-
-        return new string(chars);
-    }
-
-    private static (ulong Mantissa, int Exp2) DecodeFiniteNonZero(int expBits, ulong fracBits) =>
-        expBits == 0
-            ? (fracBits, 1 - DoubleExponentBias - DoubleFractionBits)
-            : (DoubleImplicitBit | fracBits, expBits - DoubleExponentBias - DoubleFractionBits);
-
-    private static (string Digits, int Exponent) RoundScientificDigits(ulong mantissa, int exp2, int fracPrecision)
-    {
-        var exponent = ComputeBase10Exponent(mantissa, exp2);
-        var rounded = RoundScaled(mantissa, exp2, fracPrecision - exponent);
-        var digits = rounded.ToString(CultureInfo.InvariantCulture);
-        if (digits.Length > fracPrecision + 1)
-        {
-            exponent++;
-            digits = "1" + new string('0', fracPrecision);
-        }
-
-        return (digits, exponent);
-    }
-
-    private static int ComputeBase10Exponent(ulong mantissa, int exp2)
-    {
-        var topBit = exp2 + BitOperations.Log2(mantissa);
-        var scaled = topBit * (long)Log10Of2Numerator;
-        var exponent = (int)(scaled >= 0
-            ? scaled / Log10Of2Denominator
-            : (scaled - (Log10Of2Denominator - 1)) / Log10Of2Denominator);
-
-        while (CompareToPow10(mantissa, exp2, exponent + 1) >= 0)
-        {
-            exponent++;
-        }
-
-        while (CompareToPow10(mantissa, exp2, exponent) < 0)
-        {
-            exponent--;
-        }
-
-        return exponent;
-    }
-
-    private static int CompareToPow10(ulong mantissa, int exp2, int power)
-    {
-        BigInteger lhs;
-        BigInteger rhs;
-        var shift = exp2 - power;
-        if (power >= 0)
-        {
-            lhs = mantissa;
-            rhs = BigInteger.Pow(DecimalOddFactor, power);
+            fraction = spec.Precision == 0
+                ? string.Empty
+                : (kept & ((1UL << keptBits) - 1UL)).ToString(hex + spec.Precision.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
         }
         else
         {
-            lhs = (BigInteger)mantissa * BigInteger.Pow(DecimalOddFactor, -power);
-            rhs = BigInteger.One;
+            var full = fracBits.ToString(hex + DoubleHexFractionDigits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            fraction = spec.HasPrecision ? full + new string('0', spec.Precision - DoubleHexFractionDigits) : full.TrimEnd('0');
         }
 
-        if (shift >= 0)
-        {
-            lhs <<= shift;
-        }
-        else
-        {
-            rhs <<= -shift;
-        }
-
-        return lhs.CompareTo(rhs);
-    }
-
-    private static BigInteger RoundScaled(ulong mantissa, int exp2, int scalePow10)
-    {
-        BigInteger numerator = mantissa;
-        var shift = exp2 + scalePow10;
-        if (scalePow10 >= 0)
-        {
-            numerator *= BigInteger.Pow(DecimalOddFactor, scalePow10);
-            return shift >= 0 ? numerator << shift : ShiftRightRoundEven(numerator, -shift);
-        }
-
-        var denominator = BigInteger.Pow(DecimalOddFactor, -scalePow10);
-        if (shift >= 0)
-        {
-            numerator <<= shift;
-        }
-        else
-        {
-            denominator <<= -shift;
-        }
-
-        return DivideRoundEven(numerator, denominator);
-    }
-
-    private static BigInteger ShiftRightRoundEven(BigInteger numerator, int shift)
-    {
-        var quotient = numerator >> shift;
-        var remainder = numerator - (quotient << shift);
-        var half = BigInteger.One << (shift - 1);
-        var cmp = remainder.CompareTo(half);
-        if (cmp > 0 || (cmp == 0 && !quotient.IsEven))
-        {
-            quotient += BigInteger.One;
-        }
-
-        return quotient;
-    }
-
-    private static BigInteger DivideRoundEven(BigInteger numerator, BigInteger denominator)
-    {
-        var quotient = BigInteger.DivRem(numerator, denominator, out var remainder);
-        var twiceRem = remainder << 1;
-        var cmp = twiceRem.CompareTo(denominator);
-        if (cmp > 0 || (cmp == 0 && !quotient.IsEven))
-        {
-            quotient += BigInteger.One;
-        }
-
-        return quotient;
-    }
-
-    private static string BuildFixedFromDigits(string digits, int precision, bool altForm)
-    {
-        if (precision == 0)
-        {
-            return altForm ? digits + "." : digits;
-        }
-
-        if (digits.Length <= precision)
-        {
-            return "0." + new string('0', precision - digits.Length) + digits;
-        }
-
-        var split = digits.Length - precision;
-        return digits[..split] + "." + digits[split..];
-    }
-
-    private static string BuildScientificFromDigits(
-        string digits, int fracPrecision, int exponent, bool altForm, bool upper, bool trimZeros)
-    {
-        var lead = digits[0];
-        var frac = fracPrecision > 0 ? digits[1..] : string.Empty;
-        if (trimZeros)
-        {
-            var end = frac.Length;
-            while (end > 0 && frac[end - 1] == '0')
-            {
-                end--;
-            }
-
-            frac = frac[..end];
-        }
-
-        var dot = frac.Length > 0 || altForm ? "." : string.Empty;
-        var expChar = upper ? 'E' : 'e';
-        var expSign = exponent < 0 ? '-' : '+';
-        var expAbs = exponent < 0 ? -exponent : exponent;
-        var expText = FormatUInt64Base((ulong)expAbs, DecimalBase, upper: false);
-        if (expText.Length < MinExponentDigits)
-        {
-            expText = "0" + expText;
-        }
-
-        return $"{lead}{dot}{frac}{expChar}{expSign}{expText}";
-    }
-
-    private static string TrimTrailingFractionZeros(string text)
-    {
-        var dot = text.IndexOf('.', StringComparison.Ordinal);
-        if (dot < 0)
-        {
-            return text;
-        }
-
-        var firstFractionDigit = dot + 1;
-        var end = text.Length;
-        while (end > firstFractionDigit && text[end - 1] == '0')
-        {
-            end--;
-        }
-
-        return end == firstFractionDigit ? text[..dot] : text[..end];
-    }
-
-    private static string FormatZeroDecimal(int precision, bool altForm)
-    {
-        if (precision > 0)
-        {
-            return "0." + new string('0', precision);
-        }
-
-        return altForm ? "0." : "0";
+        var dot = fraction.Length > 0 || spec.AltForm ? "." : string.Empty;
+        var expChar = upper ? 'P' : 'p';
+        return string.Create(CultureInfo.InvariantCulture, $"{lead}{dot}{fraction}{expChar}{exponent:+0;-0}");
     }
 
     private static void AppendPadded(StringBuilder dst, string prefix, string body, FormatSpec spec, bool zeroPadAllowed)
@@ -823,26 +597,6 @@ internal static class PrintfFormatter
         {
             dst.Append(' ', pad).Append(prefix).Append(body);
         }
-    }
-
-    private static string FormatUInt64Base(ulong value, uint radix, bool upper)
-    {
-        if (value == 0)
-        {
-            return "0";
-        }
-
-        var digits = upper ? "0123456789ABCDEF" : "0123456789abcdef";
-        Span<char> buffer = stackalloc char[MaxIntegerFormatChars];
-        var index = buffer.Length;
-        while (value != 0)
-        {
-            index--;
-            buffer[index] = digits[(int)(value % radix)];
-            value /= radix;
-        }
-
-        return new string(buffer[index..]);
     }
 
     // The argument as 64 bits, extended from its own type, if the length modifier takes that type.
