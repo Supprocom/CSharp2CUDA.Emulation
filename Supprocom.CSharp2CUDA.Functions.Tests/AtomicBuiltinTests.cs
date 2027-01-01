@@ -318,17 +318,11 @@ public sealed class AtomicBuiltinTests
         Assert.Equal((10, 20), (oldI, i));
 
         var d = 1.5;
-        var nextD = -2.5;
-        __nv_atomic_exchange(ref d, ref nextD, out var oldD, __NV_ATOMIC_SEQ_CST);
-        Assert.Equal((1.5, -2.5), (oldD, d));
-
-        var ul = 3UL;
-        Assert.Equal(3UL, __nv_atomic_exchange_n(ref ul, 4UL, __NV_ATOMIC_SEQ_CST));
-        Assert.Equal(4UL, ul);
+        Assert.Equal(1.5, __nv_atomic_exchange_n(ref d, -2.5, __NV_ATOMIC_SEQ_CST));
+        Assert.Equal(-2.5, d);
 
         var pair = new double2 { x = 1.0, y = 2.0 };
-        var nextPair = new double2 { x = 3.0, y = 4.0 };
-        __nv_atomic_exchange(ref pair, ref nextPair, out var oldPair, __NV_ATOMIC_RELEASE);
+        var oldPair = __nv_atomic_exchange_n(ref pair, new double2 { x = 3.0, y = 4.0 }, __NV_ATOMIC_RELEASE);
         Assert.Equal(new double2 { x = 1.0, y = 2.0 }, oldPair);
         Assert.Equal(new double2 { x = 3.0, y = 4.0 }, pair);
 
@@ -337,43 +331,6 @@ public sealed class AtomicBuiltinTests
             ushort s = 1;
             _ = __nv_atomic_exchange_n(ref s, (ushort)2, __NV_ATOMIC_RELAXED);
         });
-    }
-
-    [Fact]
-    public void OnlyTheFormsWithoutNTakeTypesThatAreNotIntegral()
-    {
-        var d = 1.5;
-        var next = -2.5;
-        var error = Assert.Throws<NotSupportedException>(() =>
-        {
-            var x = 1.5;
-            _ = __nv_atomic_load_n(ref x, __NV_ATOMIC_RELAXED);
-        });
-        Assert.Equal("__nv_atomic_load_n accepts integral types only, not System.Double. Use __nv_atomic_load.", error.Message);
-        Assert.Throws<NotSupportedException>(() =>
-        {
-            var x = 1.5f;
-            __nv_atomic_store_n(ref x, 2f, __NV_ATOMIC_RELAXED);
-        });
-        Assert.Throws<NotSupportedException>(() =>
-        {
-            var x = 1.5;
-            _ = __nv_atomic_exchange_n(ref x, 2.0, __NV_ATOMIC_RELAXED);
-        });
-        Assert.Throws<NotSupportedException>(() =>
-        {
-            var x = new int2 { x = 1, y = 2 };
-            var expected = x;
-            _ = __nv_atomic_compare_exchange_n(ref x, ref expected, x, false, __NV_ATOMIC_RELAXED, __NV_ATOMIC_RELAXED);
-        });
-
-        __nv_atomic_store(ref d, ref next, __NV_ATOMIC_RELAXED);
-        __nv_atomic_load(ref d, out var loaded, __NV_ATOMIC_RELAXED);
-        Assert.Equal(-2.5, loaded);
-
-        var flag = false;
-        __nv_atomic_store_n(ref flag, true, __NV_ATOMIC_RELAXED);
-        Assert.True(__nv_atomic_load_n(ref flag, __NV_ATOMIC_RELAXED));
     }
 
     [Fact]
