@@ -232,7 +232,7 @@ public sealed class BulkCopyTests
     public unsafe void TensormapReplaceAllFieldsAndFencesWork()
     {
         var global = (ushort*)NativeMemory.AlignedAlloc(16 * 2 * 2 * sizeof(ushort), 32);
-        var globalCopy = (CUtensorMap*)NativeMemory.AlignedAlloc(128, 64);
+        var globalCopy = (CUtensorMap*)NativeMemory.AlignedAlloc(2 * 128, 64);
         try
         {
             var map = EncodeInterleaved3D(global, 16, 2, 2, CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_16B);
@@ -255,12 +255,14 @@ public sealed class BulkCopyTests
                     CudaCalls.tensormap_replace_swizzle_atomicity(CudaCalls.space_global, (CUtensorMap*)mapAddr, 2);
 
                     CudaCalls.tensormap_cp_fenceproxy(CudaCalls.sem_release, CudaCalls.scope_sys, globalCopy, (CUtensorMap*)mapAddr, 128);
+                    CudaCalls.tensormap_copy_fenceproxy(CudaCalls.sem_release, CudaCalls.scope_sys, globalCopy + 1, (CUtensorMap*)mapAddr, 128);
                     CudaCalls.fence_proxy_tensormap_generic(CudaCalls.sem_acquire, CudaCalls.scope_sys);
                     CudaCalls.fence_proxy_async(CudaCalls.sem_acq_rel, CudaCalls.scope_cta, CudaCalls.space_shared);
                     CudaCalls.fence_proxy_async_generic_sync_restrict(CudaCalls.sem_release, CudaCalls.space_shared, CudaCalls.scope_cluster);
                 });
             }
 
+            Assert.True(new ReadOnlySpan<byte>(globalCopy, 128).SequenceEqual(new ReadOnlySpan<byte>(globalCopy + 1, 128)));
             Assert.Equal((byte)3, globalCopy->Rank);
             Assert.Equal(2u, globalCopy->GetElementStride(1));
             Assert.Equal((byte)2, globalCopy->SwizzleAtomicity);
