@@ -410,6 +410,7 @@ public sealed class TileTests
     }
 
     private static TDst Cast<TDst, TSrc>(TSrc value)
+        where TDst : struct
         where TSrc : struct =>
         ct.element_cast<TDst, TSrc, shape<_1>>(new tile<TSrc, shape<_1>>([value]))[0];
 
