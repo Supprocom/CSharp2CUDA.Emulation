@@ -54,6 +54,18 @@ internal struct ExactSum
         }
     }
 
+    /// <summary>The exact a * b + c * d of finite numbers, as a sign, an integer and its power of two.</summary>
+    internal static (bool Negative, BigInteger Magnitude, int Exponent) OfProducts(double a, double b, double c, double d)
+    {
+        var sum = default(ExactSum);
+        sum.AddProduct(a, b);
+        sum.AddProduct(c, d);
+
+        // A zero is negative only when both products are -0.
+        var negative = sum._hasValue ? sum._sum.Sign < 0 : sum._hasNegZero && !sum._hasPosZero;
+        return (negative, BigInteger.Abs(sum._sum), sum._exponent);
+    }
+
     /// <summary>The bits of the sum, rounded once to the format. Saturation clamps a finite overflow, not an infinite term.</summary>
     internal readonly ulong ToBits(in BinaryFormat format, rounding_mode rounding, bool saturate)
     {

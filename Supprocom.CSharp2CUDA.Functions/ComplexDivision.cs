@@ -15,9 +15,9 @@ internal static class ComplexDivision
             return FallbackSingle(x, y);
         }
 
-        var (denSig, denExp) = SplitDenominator(y.x, y.y);
-        var (reNeg, reSig, reExp, reSticky) = DivideComponent(x.x, x.y, y.x, y.y, denSig, denExp, imaginary: false);
-        var (imNeg, imSig, imExp, imSticky) = DivideComponent(x.x, x.y, y.x, y.y, denSig, denExp, imaginary: true);
+        var (_, denSig, denExp) = ExactSum.OfProducts(y.x, y.x, y.y, y.y);
+        var (reNeg, reSig, reExp, reSticky) = DivideComponent(ExactSum.OfProducts(x.x, y.x, x.y, y.y), denSig, denExp);
+        var (imNeg, imSig, imExp, imSticky) = DivideComponent(ExactSum.OfProducts(x.y, y.x, -x.x, y.y), denSig, denExp);
         return new float2
         {
             x = ExactRounding.ToSingle(reNeg, reSig, reExp, reSticky, ExactRounding.Mode.NearestEven),
@@ -33,9 +33,9 @@ internal static class ComplexDivision
             return FallbackDouble(x, y);
         }
 
-        var (denSig, denExp) = SplitDenominator(y.x, y.y);
-        var (reNeg, reSig, reExp, reSticky) = DivideComponent(x.x, x.y, y.x, y.y, denSig, denExp, imaginary: false);
-        var (imNeg, imSig, imExp, imSticky) = DivideComponent(x.x, x.y, y.x, y.y, denSig, denExp, imaginary: true);
+        var (_, denSig, denExp) = ExactSum.OfProducts(y.x, y.x, y.y, y.y);
+        var (reNeg, reSig, reExp, reSticky) = DivideComponent(ExactSum.OfProducts(x.x, y.x, x.y, y.y), denSig, denExp);
+        var (imNeg, imSig, imExp, imSticky) = DivideComponent(ExactSum.OfProducts(x.y, y.x, -x.x, y.y), denSig, denExp);
         return new double2
         {
             x = ExactRounding.ToDouble(reNeg, reSig, reExp, reSticky, ExactRounding.Mode.NearestEven),
@@ -77,49 +77,13 @@ internal static class ComplexDivision
         return new double2 { x = real, y = imag };
     }
 
-    private static (BigInteger Sig, int Exp) SplitDenominator(double c, double d)
-    {
-        var (_, mc, ec) = ExactRounding.Split(c);
-        var (_, md, ed) = ExactRounding.Split(d);
-        var cc = (BigInteger)mc * mc;
-        var dd = (BigInteger)md * md;
-        var expC = ec * 2;
-        var expD = ed * 2;
-        if (mc == 0)
-        {
-            return (dd, expD);
-        }
-
-        if (md == 0)
-        {
-            return (cc, expC);
-        }
-
-        var minExp = Math.Min(expC, expD);
-        return ((cc << (expC - minExp)) + (dd << (expD - minExp)), minExp);
-    }
-
     private static (bool Negative, UInt128 Significand, int Exponent, bool Sticky) DivideComponent(
-        double a, double b, double c, double d, BigInteger denSig, int denExp, bool imaginary)
+        (bool Negative, BigInteger Magnitude, int Exponent) numerator, BigInteger denSig, int denExp)
     {
-        var (sa, ma, ea) = ExactRounding.Split(a);
-        var (sb, mb, eb) = ExactRounding.Split(b);
-        var (sc, mc, ec) = ExactRounding.Split(c);
-        var (sd, md, ed) = ExactRounding.Split(d);
-
-        var (s1, m1, e1, s2, m2, e2) = imaginary
-            ? (sb ^ sc, (BigInteger)mb * mc, eb + ec, !(sa ^ sd), (BigInteger)ma * md, ea + ed)
-            : (sa ^ sc, (BigInteger)ma * mc, ea + ec, sb ^ sd, (BigInteger)mb * md, eb + ed);
-
-        if (m1.IsZero && m2.IsZero)
-        {
-            return (s1 && s2, UInt128.Zero, 0, false);
-        }
-
-        var (numNeg, numAbs, numExp) = CombineTerms(s1, m1, e1, s2, m2, e2);
+        var (numNeg, numAbs, numExp) = numerator;
         if (numAbs.IsZero)
         {
-            return (false, UInt128.Zero, 0, false);
+            return (numNeg, UInt128.Zero, 0, false);
         }
 
         var shift = TargetQuotientBits - ((int)numAbs.GetBitLength() - (int)denSig.GetBitLength());
@@ -127,25 +91,5 @@ internal static class ComplexDivision
             ? BigInteger.DivRem(numAbs << shift, denSig)
             : BigInteger.DivRem(numAbs, denSig << -shift);
         return (numNeg, (UInt128)quotient, numExp - denExp - shift, !remainder.IsZero);
-    }
-
-    private static (bool Negative, BigInteger Magnitude, int Exponent) CombineTerms(
-        bool s1, BigInteger m1, int e1, bool s2, BigInteger m2, int e2)
-    {
-        if (m1.IsZero)
-        {
-            return (s2, m2, e2);
-        }
-
-        if (m2.IsZero)
-        {
-            return (s1, m1, e1);
-        }
-
-        var minExp = Math.Min(e1, e2);
-        var t1 = m1 << (e1 - minExp);
-        var t2 = m2 << (e2 - minExp);
-        var sum = (s1 ? -t1 : t1) + (s2 ? -t2 : t2);
-        return (sum.Sign < 0, BigInteger.Abs(sum), minExp);
     }
 }
