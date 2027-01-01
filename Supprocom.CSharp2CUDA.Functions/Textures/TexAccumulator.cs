@@ -120,7 +120,7 @@ internal struct TexAccumulator
             return;
         }
 
-        var (negative, mantissa, exponent) = ExactRounding.Split(value);
+        var (negative, mantissa, exponent) = ExactRounding.SplitSingle(value);
         if (mantissa != 0 || !negative)
         {
             _allNegZero = false;

@@ -1024,7 +1024,7 @@ internal static unsafe class TextureSampler
 
     private static (BigInteger Mantissa, int Exponent) SplitSigned(float value)
     {
-        var (negative, significand, exponent) = ExactRounding.Split(value);
+        var (negative, significand, exponent) = ExactRounding.SplitSingle(value);
         return (negative ? -new BigInteger(significand) : new BigInteger(significand), exponent);
     }
 

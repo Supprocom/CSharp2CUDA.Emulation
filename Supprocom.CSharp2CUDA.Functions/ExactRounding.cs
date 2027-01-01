@@ -36,7 +36,7 @@ internal static class ExactRounding
         Split(BinaryFormat.Double, BitConverter.DoubleToUInt64Bits(x));
 
     /// <summary>Splits a finite float like a double; the significand has at most 24 bits.</summary>
-    public static (bool Negative, ulong Significand, int Exponent) Split(float x) =>
+    public static (bool Negative, ulong Significand, int Exponent) SplitSingle(float x) =>
         Split(BinaryFormat.Single, BitConverter.SingleToUInt32Bits(x));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

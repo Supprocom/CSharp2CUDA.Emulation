@@ -9,7 +9,6 @@ internal static class ResourceViewValidation
         Channels3 = 3,
         Channels4 = 4;
 
-
     /// <summary>The planes that a view makes of an array's mipmap levels; an array without mipmaps has one.</summary>
     public static TexPlane[] Resolve(TextureArrayEntry[] levels, cudaResourceViewDesc viewDesc, string paramName)
     {
