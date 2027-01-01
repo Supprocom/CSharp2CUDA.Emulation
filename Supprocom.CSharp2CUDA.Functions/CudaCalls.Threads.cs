@@ -191,7 +191,7 @@ public static partial class CudaCalls
     /// <remarks>
     /// <para>
     /// Inside <c>launch</c>, this stops the other threads at their next barrier, warp call, atomic, fence,
-    /// volatile or cache-hint load, or <c>__nanosleep</c>, prevents further blocks from running, and throws
+    /// cache-hint load, or <c>__nanosleep</c>, prevents further blocks from running, and throws
     /// <see cref="InvalidOperationException"/> from <c>launch</c>. Unlike a CUDA device context, subsequent
     /// launches in the same process still run. Outside <c>launch</c>, it throws <see cref="InvalidOperationException"/>.
     /// </para>
