@@ -49,80 +49,120 @@ public readonly struct gather_scatter_view<T, TTile>
     }
 
     /// <summary>Loads elements using gather indices along the view axis and scalar starts along all other axes.</summary>
+    /// <remarks>
+    /// <para>Result: exact; an index or element outside the extents throws <see cref="ArgumentOutOfRangeException"/>.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>load</c>.</para>
+    /// </remarks>
     [CudaName("load")]
     public tile<T, TTile> load<TG>(in tile<int, TG> gatherIndices, params int[] scalarIndices)
         where TG : struct, IShape =>
         LoadCore(gatherIndices, scalarIndices, masked: false, atomic: false, memory_order.relaxed, thread_scope.device);
 
     /// <summary>Loads elements with masking: <c>g(j) &gt;= e_dim</c> yields the padding value.</summary>
+    /// <remarks>
+    /// <para>Result: exact; an element past the extents gives the padding value; a negative index or a scalar index outside its extent throws <see cref="ArgumentOutOfRangeException"/>.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>load_masked</c>.</para>
+    /// </remarks>
     [CudaName("load_masked")]
     public tile<T, TTile> load_masked<TG>(in tile<int, TG> gatherIndices, params int[] scalarIndices)
         where TG : struct, IShape =>
         LoadCore(gatherIndices, scalarIndices, masked: true, atomic: false, memory_order.relaxed, thread_scope.device);
 
     /// <summary>Stores elements using scatter indices along the view axis and scalar starts along all other axes.</summary>
+    /// <remarks>
+    /// <para>Result: exact; an index or element outside the extents throws <see cref="ArgumentOutOfRangeException"/>.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>store</c>.</para>
+    /// </remarks>
     [CudaName("store")]
     public void store<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, params int[] scalarIndices)
         where TG : struct, IShape =>
         StoreCore(value, gatherIndices, scalarIndices, masked: false, atomic: false, memory_order.relaxed, thread_scope.device);
 
     /// <summary>Stores elements with masking: <c>g(j) &gt;= e_dim</c> is skipped.</summary>
+    /// <remarks>
+    /// <para>Result: exact; an element past the extents is skipped; a negative index or a scalar index outside its extent throws <see cref="ArgumentOutOfRangeException"/>.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>store_masked</c>.</para>
+    /// </remarks>
     [CudaName("store_masked")]
     public void store_masked<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, params int[] scalarIndices)
         where TG : struct, IShape =>
         StoreCore(value, gatherIndices, scalarIndices, masked: true, atomic: false, memory_order.relaxed, thread_scope.device);
 
     /// <summary>Atomically loads elements. The thread scope is the default one, system.</summary>
-    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load</c>.</para></remarks>
+    /// <remarks>
+    /// <para>Result: exact; an index or element outside the extents throws <see cref="ArgumentOutOfRangeException"/>. Each element is one atomic operation, the tile as a whole is not. <paramref name="order"/> is relaxed or acquire.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load</c>.</para>
+    /// </remarks>
     [CudaName("atomic_load")]
     public tile<T, TTile> atomic_load<TG>(in tile<int, TG> gatherIndices, memory_order order, params int[] scalarIndices)
         where TG : struct, IShape =>
         LoadCore(gatherIndices, scalarIndices, masked: false, atomic: true, order, thread_scope.system);
 
     /// <summary>Atomically loads elements.</summary>
-    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load</c>.</para></remarks>
+    /// <remarks>
+    /// <para>Result: exact; an index or element outside the extents throws <see cref="ArgumentOutOfRangeException"/>. Each element is one atomic operation, the tile as a whole is not. <paramref name="order"/> is relaxed or acquire.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load</c>.</para>
+    /// </remarks>
     [CudaName("atomic_load")]
     public tile<T, TTile> atomic_load<TG>(in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>
         LoadCore(gatherIndices, scalarIndices, masked: false, atomic: true, order, scope);
 
     /// <summary>Atomically loads elements with masking. The thread scope is the default one, system.</summary>
-    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load_masked</c>.</para></remarks>
+    /// <remarks>
+    /// <para>Result: exact; an element past the extents gives the padding value; a negative index or a scalar index outside its extent throws <see cref="ArgumentOutOfRangeException"/>. Each element is one atomic operation, the tile as a whole is not. <paramref name="order"/> is relaxed or acquire.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load_masked</c>.</para>
+    /// </remarks>
     [CudaName("atomic_load_masked")]
     public tile<T, TTile> atomic_load_masked<TG>(in tile<int, TG> gatherIndices, memory_order order, params int[] scalarIndices)
         where TG : struct, IShape =>
         LoadCore(gatherIndices, scalarIndices, masked: true, atomic: true, order, thread_scope.system);
 
     /// <summary>Atomically loads elements with masking.</summary>
-    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load_masked</c>.</para></remarks>
+    /// <remarks>
+    /// <para>Result: exact; an element past the extents gives the padding value; a negative index or a scalar index outside its extent throws <see cref="ArgumentOutOfRangeException"/>. Each element is one atomic operation, the tile as a whole is not. <paramref name="order"/> is relaxed or acquire.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_load_masked</c>.</para>
+    /// </remarks>
     [CudaName("atomic_load_masked")]
     public tile<T, TTile> atomic_load_masked<TG>(in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>
         LoadCore(gatherIndices, scalarIndices, masked: true, atomic: true, order, scope);
 
     /// <summary>Atomically stores elements. The thread scope is the default one, system.</summary>
-    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store</c>.</para></remarks>
+    /// <remarks>
+    /// <para>Result: exact; an index or element outside the extents throws <see cref="ArgumentOutOfRangeException"/>. Each element is one atomic operation, the tile as a whole is not. <paramref name="order"/> is relaxed or release.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store</c>.</para>
+    /// </remarks>
     [CudaName("atomic_store")]
     public void atomic_store<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, params int[] scalarIndices)
         where TG : struct, IShape =>
         StoreCore(value, gatherIndices, scalarIndices, masked: false, atomic: true, order, thread_scope.system);
 
     /// <summary>Atomically stores elements.</summary>
-    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store</c>.</para></remarks>
+    /// <remarks>
+    /// <para>Result: exact; an index or element outside the extents throws <see cref="ArgumentOutOfRangeException"/>. Each element is one atomic operation, the tile as a whole is not. <paramref name="order"/> is relaxed or release.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store</c>.</para>
+    /// </remarks>
     [CudaName("atomic_store")]
     public void atomic_store<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>
         StoreCore(value, gatherIndices, scalarIndices, masked: false, atomic: true, order, scope);
 
     /// <summary>Atomically stores elements with masking. The thread scope is the default one, system.</summary>
-    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store_masked</c>.</para></remarks>
+    /// <remarks>
+    /// <para>Result: exact; an element past the extents is skipped; a negative index or a scalar index outside its extent throws <see cref="ArgumentOutOfRangeException"/>. Each element is one atomic operation, the tile as a whole is not. <paramref name="order"/> is relaxed or release.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store_masked</c>.</para>
+    /// </remarks>
     [CudaName("atomic_store_masked")]
     public void atomic_store_masked<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, params int[] scalarIndices)
         where TG : struct, IShape =>
         StoreCore(value, gatherIndices, scalarIndices, masked: true, atomic: true, order, thread_scope.system);
 
     /// <summary>Atomically stores elements with masking.</summary>
-    /// <remarks><para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store_masked</c>.</para></remarks>
+    /// <remarks>
+    /// <para>Result: exact; an element past the extents is skipped; a negative index or a scalar index outside its extent throws <see cref="ArgumentOutOfRangeException"/>. Each element is one atomic operation, the tile as a whole is not. <paramref name="order"/> is relaxed or release.</para>
+    /// <para>Source: CUDA Tile C++ API Reference v13.5, <c>cuda::tiles::gather_scatter_view</c>, <c>atomic_store_masked</c>.</para>
+    /// </remarks>
     [CudaName("atomic_store_masked")]
     public void atomic_store_masked<TG>(in tile<T, TTile> value, in tile<int, TG> gatherIndices, memory_order order, thread_scope scope, params int[] scalarIndices)
         where TG : struct, IShape =>
