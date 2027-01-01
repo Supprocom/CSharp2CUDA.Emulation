@@ -276,8 +276,8 @@ public sealed class LibcuDeviceTests
         Assert.All(submaskMatch, item => Assert.True(item));
         Assert.All(threeByteEqual, item => Assert.True(item));
         Assert.All(threeByteDiff, item => Assert.False(item));
-        Assert.Equal(AllLanes, (uint)default(lane_mask));
-        Assert.Equal(AllLanes, (uint)new lane_mask());
+        Assert.Equal(0u, (uint)default(lane_mask));
+        Assert.Equal(0u, (uint)new lane_mask());
         Assert.Equal(AllLanes, (uint)lane_mask.all());
         Assert.Equal(0x0000FFFFu, (uint)new lane_mask(0x0000FFFFu));
         Assert.Throws<InvalidOperationException>(() => launch(1, 32, () =>

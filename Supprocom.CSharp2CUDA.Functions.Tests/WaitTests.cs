@@ -70,6 +70,23 @@ public sealed class WaitTests
     }
 
     [Fact]
+    public async Task AFailedTryAcquireBeforeTheSpinDoesNotHideTheDeadlock()
+    {
+        var semaphore = new CudaCountingSemaphore(cuda_thread_scope.thread_scope_block);
+        var error = await Fails(1, () =>
+        {
+            ref var bar = ref Barrier(expected: 2);
+            var token = bar.arrive()._token;
+            _ = semaphore.try_acquire();
+            while (!CudaCalls.__mbarrier_try_wait(ref CudaCalls.barrier_native_handle(ref bar), token, 0))
+            {
+            }
+        });
+
+        Assert.Contains("__mbarrier_try_wait", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task AThreadThatSpinsOnTestWaitEndsWithTheLaunch()
     {
         var error = await Fails(2, () =>

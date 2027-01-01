@@ -150,8 +150,9 @@ public static partial class CudaCalls
         return new CudaPipeline(state._runtimeId, role, isUnified: false);
     }
 
-    /// <summary>Waits until all but at most <paramref name="n"/> committed stages of <paramref name="pipeline"/> have completed.</summary>
+    /// <summary>Waits for the stage <paramref name="n"/> before the last committed one, and releases all stages before it.</summary>
     /// <remarks>
+    /// <para>Only for a pipeline of <c>thread_scope_thread</c>, as in CUDA; another one throws <see cref="InvalidOperationException"/>.</para>
     /// <para>Result: exact.</para>
     /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline_consumer_wait_prior</c>.</para>
     /// </remarks>
