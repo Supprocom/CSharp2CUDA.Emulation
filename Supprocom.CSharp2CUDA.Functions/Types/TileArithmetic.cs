@@ -19,10 +19,8 @@ internal static class TileArithmetic
         LongBits = 64;
 
     // UGG override: UGG7001
-    // Why: two's-complement signed division and remainder overflow only when dividing MinValue by -1, and a single-slot array yields default(T) without default!.
-    private const int
-        SignedOverflowDivisor = -1,
-        SingleSlot = 1;
+    // Why: a single-slot array yields default(T) without default!.
+    private const int SingleSlot = 1;
 
     internal static T ZeroUnchecked<T>() => (new T[SingleSlot])[0];
 
@@ -31,42 +29,9 @@ internal static class TileArithmetic
             ? throw new InvalidOperationException("Fp8E8M0 has no zero representation; supply an explicit padding value.")
             : ZeroUnchecked<T>();
 
-    internal static T One<T>()
-    {
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(1);
-        if (typeof(T) == typeof(byte)) return As<byte, T>(1);
-        if (typeof(T) == typeof(short)) return As<short, T>(1);
-        if (typeof(T) == typeof(ushort)) return As<ushort, T>(1);
-        if (typeof(T) == typeof(int)) return As<int, T>(1);
-        if (typeof(T) == typeof(uint)) return As<uint, T>(1U);
-        if (typeof(T) == typeof(long)) return As<long, T>(1L);
-        if (typeof(T) == typeof(ulong)) return As<ulong, T>(1UL);
-        if (typeof(T) == typeof(float)) return As<float, T>(1.0f);
-        if (typeof(T) == typeof(double)) return As<double, T>(1.0);
-        if (typeof(T) == typeof(Half)) return As<Half, T>(Half.One);
-        if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(BFloat16.FromSingle(1.0f));
-        if (typeof(T) == typeof(Tf32)) return As<Tf32, T>(new Tf32(1.0f));
-        if (typeof(T) == typeof(bool)) return As<bool, T>(true);
-        return FromDouble<T>(1.0);
-    }
+    internal static T One<T>() => Numbers<T>.Of.One();
 
-    internal static T FromIndex<T>(int index)
-    {
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)index));
-        if (typeof(T) == typeof(byte)) return As<byte, T>(unchecked((byte)index));
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)index));
-        if (typeof(T) == typeof(ushort)) return As<ushort, T>(unchecked((ushort)index));
-        if (typeof(T) == typeof(int)) return As<int, T>(index);
-        if (typeof(T) == typeof(uint)) return As<uint, T>(unchecked((uint)index));
-        if (typeof(T) == typeof(long)) return As<long, T>(index);
-        if (typeof(T) == typeof(ulong)) return As<ulong, T>(unchecked((ulong)index));
-        if (typeof(T) == typeof(float)) return As<float, T>(index);
-        if (typeof(T) == typeof(double)) return As<double, T>(index);
-        if (typeof(T) == typeof(Half)) return As<Half, T>((Half)index);
-        if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(BFloat16.FromSingle(index));
-        if (typeof(T) == typeof(Tf32)) return As<Tf32, T>(new Tf32(index));
-        return FromDouble<T>(index);
-    }
+    internal static T FromIndex<T>(int index) => Numbers<T>.Of.FromIndex(index);
 
     internal static bool IsFloatType<T>() =>
         typeof(T) == typeof(float)
@@ -126,109 +91,19 @@ internal static class TileArithmetic
         throw new NotSupportedException($"Type {typeof(T).Name} is not supported for floating-point tile operations.");
     }
 
-    internal static T Add<T>(T a, T b)
-    {
-        if (typeof(T) == typeof(int)) return As<int, T>(unchecked(As<T, int>(a) + As<T, int>(b)));
-        if (typeof(T) == typeof(uint)) return As<uint, T>(unchecked(As<T, uint>(a) + As<T, uint>(b)));
-        if (typeof(T) == typeof(long)) return As<long, T>(unchecked(As<T, long>(a) + As<T, long>(b)));
-        if (typeof(T) == typeof(ulong)) return As<ulong, T>(unchecked(As<T, ulong>(a) + As<T, ulong>(b)));
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)(As<T, short>(a) + As<T, short>(b))));
-        if (typeof(T) == typeof(ushort)) return As<ushort, T>(unchecked((ushort)(As<T, ushort>(a) + As<T, ushort>(b))));
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)(As<T, sbyte>(a) + As<T, sbyte>(b))));
-        if (typeof(T) == typeof(byte)) return As<byte, T>(unchecked((byte)(As<T, byte>(a) + As<T, byte>(b))));
-        if (typeof(T) == typeof(float)) return As<float, T>(As<T, float>(a) + As<T, float>(b));
-        if (typeof(T) == typeof(double)) return As<double, T>(As<T, double>(a) + As<T, double>(b));
-        if (typeof(T) == typeof(Half)) return As<Half, T>(As<T, Half>(a) + As<T, Half>(b));
-        if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(As<T, BFloat16>(a) + As<T, BFloat16>(b));
-        return FromDouble<T>(ToDouble(a) + ToDouble(b));
-    }
+    internal static T Add<T>(T a, T b) => Numbers<T>.Of.Add(a, b);
 
-    internal static T Sub<T>(T a, T b)
-    {
-        if (typeof(T) == typeof(int)) return As<int, T>(unchecked(As<T, int>(a) - As<T, int>(b)));
-        if (typeof(T) == typeof(uint)) return As<uint, T>(unchecked(As<T, uint>(a) - As<T, uint>(b)));
-        if (typeof(T) == typeof(long)) return As<long, T>(unchecked(As<T, long>(a) - As<T, long>(b)));
-        if (typeof(T) == typeof(ulong)) return As<ulong, T>(unchecked(As<T, ulong>(a) - As<T, ulong>(b)));
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)(As<T, short>(a) - As<T, short>(b))));
-        if (typeof(T) == typeof(ushort)) return As<ushort, T>(unchecked((ushort)(As<T, ushort>(a) - As<T, ushort>(b))));
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)(As<T, sbyte>(a) - As<T, sbyte>(b))));
-        if (typeof(T) == typeof(byte)) return As<byte, T>(unchecked((byte)(As<T, byte>(a) - As<T, byte>(b))));
-        if (typeof(T) == typeof(float)) return As<float, T>(As<T, float>(a) - As<T, float>(b));
-        if (typeof(T) == typeof(double)) return As<double, T>(As<T, double>(a) - As<T, double>(b));
-        if (typeof(T) == typeof(Half)) return As<Half, T>(As<T, Half>(a) - As<T, Half>(b));
-        if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(As<T, BFloat16>(a) - As<T, BFloat16>(b));
-        return FromDouble<T>(ToDouble(a) - ToDouble(b));
-    }
+    internal static T Sub<T>(T a, T b) => Numbers<T>.Of.Sub(a, b);
 
-    internal static T Mul<T>(T a, T b)
-    {
-        if (typeof(T) == typeof(int)) return As<int, T>(unchecked(As<T, int>(a) * As<T, int>(b)));
-        if (typeof(T) == typeof(uint)) return As<uint, T>(unchecked(As<T, uint>(a) * As<T, uint>(b)));
-        if (typeof(T) == typeof(long)) return As<long, T>(unchecked(As<T, long>(a) * As<T, long>(b)));
-        if (typeof(T) == typeof(ulong)) return As<ulong, T>(unchecked(As<T, ulong>(a) * As<T, ulong>(b)));
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)(As<T, short>(a) * As<T, short>(b))));
-        if (typeof(T) == typeof(ushort)) return As<ushort, T>(unchecked((ushort)(As<T, ushort>(a) * As<T, ushort>(b))));
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)(As<T, sbyte>(a) * As<T, sbyte>(b))));
-        if (typeof(T) == typeof(byte)) return As<byte, T>(unchecked((byte)(As<T, byte>(a) * As<T, byte>(b))));
-        if (typeof(T) == typeof(float)) return As<float, T>(As<T, float>(a) * As<T, float>(b));
-        if (typeof(T) == typeof(double)) return As<double, T>(As<T, double>(a) * As<T, double>(b));
-        if (typeof(T) == typeof(Half)) return As<Half, T>(As<T, Half>(a) * As<T, Half>(b));
-        if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(As<T, BFloat16>(a) * As<T, BFloat16>(b));
-        return FromDouble<T>(ToDouble(a) * ToDouble(b));
-    }
+    internal static T Mul<T>(T a, T b) => Numbers<T>.Of.Mul(a, b);
 
-    internal static T Div<T>(T a, T b)
-    {
-        if (typeof(T) == typeof(int)) return As<int, T>(DivSigned(As<T, int>(a), As<T, int>(b), int.MinValue));
-        if (typeof(T) == typeof(uint)) return As<uint, T>(As<T, uint>(a) / As<T, uint>(b));
-        if (typeof(T) == typeof(long)) return As<long, T>(DivSigned64(As<T, long>(a), As<T, long>(b)));
-        if (typeof(T) == typeof(ulong)) return As<ulong, T>(As<T, ulong>(a) / As<T, ulong>(b));
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)DivSigned(As<T, short>(a), As<T, short>(b), short.MinValue)));
-        if (typeof(T) == typeof(ushort)) return As<ushort, T>((ushort)(As<T, ushort>(a) / As<T, ushort>(b)));
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)DivSigned(As<T, sbyte>(a), As<T, sbyte>(b), sbyte.MinValue)));
-        if (typeof(T) == typeof(byte)) return As<byte, T>((byte)(As<T, byte>(a) / As<T, byte>(b)));
-        if (typeof(T) == typeof(float)) return As<float, T>(As<T, float>(a) / As<T, float>(b));
-        if (typeof(T) == typeof(double)) return As<double, T>(As<T, double>(a) / As<T, double>(b));
-        if (typeof(T) == typeof(Half)) return As<Half, T>(As<T, Half>(a) / As<T, Half>(b));
-        if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(As<T, BFloat16>(a) / As<T, BFloat16>(b));
-        return FromDouble<T>(ToDouble(a) / ToDouble(b));
-    }
+    internal static T Div<T>(T a, T b) => Numbers<T>.Of.Div(a, b);
 
-    internal static T FloorDiv<T>(T a, T b)
-    {
-        if (typeof(T) == typeof(int)) return As<int, T>((int)FloorDiv64(As<T, int>(a), As<T, int>(b), int.MinValue));
-        if (typeof(T) == typeof(long)) return As<long, T>(FloorDiv64(As<T, long>(a), As<T, long>(b), long.MinValue));
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)FloorDiv64(As<T, short>(a), As<T, short>(b), short.MinValue)));
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)FloorDiv64(As<T, sbyte>(a), As<T, sbyte>(b), sbyte.MinValue)));
-        if (typeof(T) == typeof(uint) || typeof(T) == typeof(ulong) || typeof(T) == typeof(ushort) || typeof(T) == typeof(byte)) return Div(a, b);
-        return FromDouble<T>(Math.Floor(ToDouble(a) / ToDouble(b)));
-    }
+    internal static T FloorDiv<T>(T a, T b) => Numbers<T>.Of.FloorDiv(a, b);
 
-    internal static T CeilDiv<T>(T a, T b)
-    {
-        if (typeof(T) == typeof(int)) return As<int, T>((int)CeilDiv64(As<T, int>(a), As<T, int>(b), int.MinValue));
-        if (typeof(T) == typeof(long)) return As<long, T>(CeilDiv64(As<T, long>(a), As<T, long>(b), long.MinValue));
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)CeilDiv64(As<T, short>(a), As<T, short>(b), short.MinValue)));
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)CeilDiv64(As<T, sbyte>(a), As<T, sbyte>(b), sbyte.MinValue)));
-        if (typeof(T) == typeof(uint)) return As<uint, T>((uint)CeilDivU64(As<T, uint>(a), As<T, uint>(b)));
-        if (typeof(T) == typeof(ulong)) return As<ulong, T>(CeilDivU64(As<T, ulong>(a), As<T, ulong>(b)));
-        if (typeof(T) == typeof(ushort)) return As<ushort, T>((ushort)CeilDivU64(As<T, ushort>(a), As<T, ushort>(b)));
-        if (typeof(T) == typeof(byte)) return As<byte, T>((byte)CeilDivU64(As<T, byte>(a), As<T, byte>(b)));
-        return FromDouble<T>(Math.Ceiling(ToDouble(a) / ToDouble(b)));
-    }
+    internal static T CeilDiv<T>(T a, T b) => Numbers<T>.Of.CeilDiv(a, b);
 
-    internal static T Mod<T>(T a, T b)
-    {
-        if (typeof(T) == typeof(int)) return As<int, T>(ModSigned(As<T, int>(a), As<T, int>(b), int.MinValue));
-        if (typeof(T) == typeof(uint)) return As<uint, T>(As<T, uint>(a) % As<T, uint>(b));
-        if (typeof(T) == typeof(long)) return As<long, T>(ModSigned64(As<T, long>(a), As<T, long>(b)));
-        if (typeof(T) == typeof(ulong)) return As<ulong, T>(As<T, ulong>(a) % As<T, ulong>(b));
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)ModSigned(As<T, short>(a), As<T, short>(b), short.MinValue)));
-        if (typeof(T) == typeof(ushort)) return As<ushort, T>((ushort)(As<T, ushort>(a) % As<T, ushort>(b)));
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)ModSigned(As<T, sbyte>(a), As<T, sbyte>(b), sbyte.MinValue)));
-        if (typeof(T) == typeof(byte)) return As<byte, T>((byte)(As<T, byte>(a) % As<T, byte>(b)));
-        return FromDouble<T>(ToDouble(a) % ToDouble(b));
-    }
+    internal static T Mod<T>(T a, T b) => Numbers<T>.Of.Mod(a, b);
 
     internal static T MulHi<T>(T a, T b)
     {
@@ -243,18 +118,7 @@ internal static class TileArithmetic
         throw new NotSupportedException($"mulhi is only supported on integer types, not {typeof(T).Name}.");
     }
 
-    internal static T Negate<T>(T a)
-    {
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)-As<T, sbyte>(a)));
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)-As<T, short>(a)));
-        if (typeof(T) == typeof(int)) return As<int, T>(unchecked(-As<T, int>(a)));
-        if (typeof(T) == typeof(long)) return As<long, T>(unchecked(-As<T, long>(a)));
-        if (typeof(T) == typeof(float)) return As<float, T>(-As<T, float>(a));
-        if (typeof(T) == typeof(double)) return As<double, T>(-As<T, double>(a));
-        if (typeof(T) == typeof(Half)) return As<Half, T>(-As<T, Half>(a));
-        if (typeof(T) == typeof(BFloat16)) return As<BFloat16, T>(-As<T, BFloat16>(a));
-        return FromDouble<T>(-ToDouble(a));
-    }
+    internal static T Negate<T>(T a) => Numbers<T>.Of.Negate(a);
 
     internal static T PowI<T>(T value, int exponent)
     {
@@ -386,19 +250,7 @@ internal static class TileArithmetic
         return IsFloatType<T>() && double.IsNaN(ToDouble(value));
     }
 
-    internal static T BitOp<T>(T a, T b, BitOpKind kind)
-    {
-        if (typeof(T) == typeof(byte)) return As<byte, T>((byte)ApplyBit(As<T, byte>(a), As<T, byte>(b), kind));
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)ApplyBit((ulong)(byte)As<T, sbyte>(a), (ulong)(byte)As<T, sbyte>(b), kind)));
-        if (typeof(T) == typeof(ushort)) return As<ushort, T>((ushort)ApplyBit(As<T, ushort>(a), As<T, ushort>(b), kind));
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)ApplyBit((ulong)(ushort)As<T, short>(a), (ulong)(ushort)As<T, short>(b), kind)));
-        if (typeof(T) == typeof(uint)) return As<uint, T>((uint)ApplyBit(As<T, uint>(a), As<T, uint>(b), kind));
-        if (typeof(T) == typeof(int)) return As<int, T>(unchecked((int)ApplyBit((ulong)(uint)As<T, int>(a), (ulong)(uint)As<T, int>(b), kind)));
-        if (typeof(T) == typeof(ulong)) return As<ulong, T>(ApplyBit(As<T, ulong>(a), As<T, ulong>(b), kind));
-        if (typeof(T) == typeof(long)) return As<long, T>(unchecked((long)ApplyBit((ulong)As<T, long>(a), (ulong)As<T, long>(b), kind)));
-        if (typeof(T) == typeof(bool)) return As<bool, T>(ApplyBit(As<T, bool>(a) ? 1UL : 0UL, As<T, bool>(b) ? 1UL : 0UL, kind) != 0UL);
-        throw new NotSupportedException($"Bitwise reduction is only supported on integer or bool types, not {typeof(T).Name}.");
-    }
+    internal static T BitOp<T>(T a, T b, BitOpKind kind) => Numbers<T>.Of.Bits(a, b, kind);
 
     internal static T RoundExactSum<T>(TileExact exact, rounding_mode mode)
     {
@@ -464,61 +316,4 @@ internal static class TileArithmetic
 
     private static TTo As<TFrom, TTo>(TFrom value) =>
         value is TTo result ? result : throw new UnreachableException($"Expected {typeof(TTo).Name}.");
-
-    private static int DivSigned(int a, int b, int minValue) =>
-        b == 0 ? throw new DivideByZeroException() : a == minValue && b == SignedOverflowDivisor ? minValue : a / b;
-
-    private static long DivSigned64(long a, long b) =>
-        b == 0 ? throw new DivideByZeroException() : a == long.MinValue && b == SignedOverflowDivisor ? long.MinValue : a / b;
-
-    private static int ModSigned(int a, int b, int minValue) =>
-        b == 0 ? throw new DivideByZeroException() : a == minValue && b == SignedOverflowDivisor ? 0 : a % b;
-
-    private static long ModSigned64(long a, long b) =>
-        b == 0 ? throw new DivideByZeroException() : a == long.MinValue && b == SignedOverflowDivisor ? 0 : a % b;
-
-    private static long FloorDiv64(long a, long b, long minValue)
-    {
-        if (b == 0)
-        {
-            throw new DivideByZeroException();
-        }
-
-        if (a == minValue && b == SignedOverflowDivisor)
-        {
-            return minValue;
-        }
-
-        var q = a / b;
-        var r = a % b;
-        return r != 0 && (a > 0) != (b > 0) ? q - 1 : q;
-    }
-
-    private static long CeilDiv64(long a, long b, long minValue)
-    {
-        if (b == 0)
-        {
-            throw new DivideByZeroException();
-        }
-
-        if (a == minValue && b == SignedOverflowDivisor)
-        {
-            return minValue;
-        }
-
-        var q = a / b;
-        var r = a % b;
-        return r != 0 && (a > 0) == (b > 0) ? q + 1 : q;
-    }
-
-    private static ulong CeilDivU64(ulong a, ulong b) =>
-        b == 0 ? throw new DivideByZeroException() : a == 0 ? 0UL : 1UL + ((a - 1UL) / b);
-
-    private static ulong ApplyBit(ulong a, ulong b, BitOpKind kind) =>
-        kind switch
-        {
-            BitOpKind.And => a & b,
-            BitOpKind.Or => a | b,
-            _ => a ^ b,
-        };
 }
