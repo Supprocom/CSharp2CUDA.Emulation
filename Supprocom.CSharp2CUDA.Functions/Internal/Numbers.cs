@@ -48,6 +48,9 @@ internal static class Numbers
 
         internal override TInteger Mul(TInteger a, TInteger b) => a * b;
 
+        internal override TInteger MulHi(TInteger a, TInteger b) =>
+            TInteger.CreateTruncating((Unsigned(a) * Unsigned(b)) >> BitWidth);
+
         internal override TInteger Div(TInteger a, TInteger b) => Overflows(a, b) ? a : a / b;
 
         internal override TInteger Mod(TInteger a, TInteger b) => Overflows(a, b) ? TInteger.Zero : a % b;
@@ -95,6 +98,8 @@ internal static class Numbers
         internal override TInteger MaxValue() => TInteger.MaxValue;
 
         internal override TInteger MinValue() => TInteger.MinValue;
+
+        private UInt128 Unsigned(TInteger value) => UInt128.CreateTruncating(value) & ((UInt128.One << BitWidth) - UInt128.One);
 
         // The minimum value of a signed type divided by -1 does not fit the type.
         private static bool Overflows(TInteger a, TInteger b) =>
@@ -361,6 +366,10 @@ internal class Numbers<T>
     internal virtual T Sub(T a, T b) => FromDouble(ToDouble(a) - ToDouble(b));
 
     internal virtual T Mul(T a, T b) => FromDouble(ToDouble(a) * ToDouble(b));
+
+    // The upper half of the product of both as unsigned numbers.
+    internal virtual T MulHi(T a, T b) =>
+        throw new NotSupportedException($"mulhi is only supported on integer types, not {typeof(T).Name}.");
 
     internal virtual T Div(T a, T b) => FromDouble(ToDouble(a) / ToDouble(b));
 

@@ -148,6 +148,21 @@ public sealed class TileTests
     }
 
     [Fact]
+    public void MulhiTakesEveryIntegerTypeAsUnsigned()
+    {
+        Assert.Equal((byte)2, MulHi<byte>(200, 3));
+        Assert.Equal((sbyte)1, MulHi<sbyte>(-1, 2));
+        Assert.Equal((ushort)0xFFFE, MulHi<ushort>(ushort.MaxValue, ushort.MaxValue));
+        Assert.Equal((short)-2, MulHi<short>(-1, -1));
+        Assert.Equal(-2, MulHi(-1, -1));
+        Assert.Equal(ulong.MaxValue - 1UL, MulHi(ulong.MaxValue, ulong.MaxValue));
+        Assert.Equal(-2L, MulHi(-1L, -1L));
+        Assert.Throws<NotSupportedException>(() => MulHi(1.0f, 1.0f));
+
+        static T MulHi<T>(T x, T y) => ToArray(ct.mulhi(new tile<T, shape<_1>>([x]), new tile<T, shape<_1>>([y])))[0];
+    }
+
+    [Fact]
     public void ZerosAndOnesAndMulhiAndPowi()
     {
         Assert.Equal([0, 0], ToArray(ct.zeros<int, shape<_2>>()));

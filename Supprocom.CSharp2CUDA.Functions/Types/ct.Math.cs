@@ -162,7 +162,7 @@ public static partial class ct
     [CudaName("cuda::tiles::mulhi")]
     public static tile<T, S> mulhi<T, S>(in tile<T, S> x, in tile<T, S> y)
         where S : struct, IShape =>
-        MapBinary(x, y, static (a, b) => TileArithmetic.MulHi(a, b));
+        MapBinary(x, y, static (a, b) => Numbers<T>.Of.MulHi(a, b));
 
     /// <summary>Raises <paramref name="x"/> to the power <paramref name="y"/> element-wise using CORE-MATH.</summary>
     /// <remarks>

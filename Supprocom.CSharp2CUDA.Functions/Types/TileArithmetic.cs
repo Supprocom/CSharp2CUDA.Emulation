@@ -11,12 +11,6 @@ internal static class TileArithmetic
         Xor,
     }
 
-    private const int
-        ByteBits = 8,
-        ShortBits = 16,
-        IntBits = 32,
-        LongBits = 64;
-
     // UGG override: UGG7001
     // Why: a single-slot array yields default(T) without default!.
     private const int SingleSlot = 1;
@@ -27,19 +21,6 @@ internal static class TileArithmetic
         typeof(T) == typeof(Fp8E8M0)
             ? throw new InvalidOperationException("Fp8E8M0 has no zero representation; supply an explicit padding value.")
             : ZeroUnchecked<T>();
-
-    internal static T MulHi<T>(T a, T b)
-    {
-        if (typeof(T) == typeof(byte)) return As<byte, T>((byte)(((uint)As<T, byte>(a) * As<T, byte>(b)) >> ByteBits));
-        if (typeof(T) == typeof(sbyte)) return As<sbyte, T>(unchecked((sbyte)(((uint)(byte)As<T, sbyte>(a) * (byte)As<T, sbyte>(b)) >> ByteBits)));
-        if (typeof(T) == typeof(ushort)) return As<ushort, T>((ushort)(((uint)As<T, ushort>(a) * As<T, ushort>(b)) >> ShortBits));
-        if (typeof(T) == typeof(short)) return As<short, T>(unchecked((short)(((uint)(ushort)As<T, short>(a) * (ushort)As<T, short>(b)) >> ShortBits)));
-        if (typeof(T) == typeof(uint)) return As<uint, T>((uint)(((ulong)As<T, uint>(a) * As<T, uint>(b)) >> IntBits));
-        if (typeof(T) == typeof(int)) return As<int, T>(unchecked((int)(((ulong)(uint)As<T, int>(a) * (uint)As<T, int>(b)) >> IntBits)));
-        if (typeof(T) == typeof(ulong)) return As<ulong, T>((ulong)(((UInt128)As<T, ulong>(a) * As<T, ulong>(b)) >> LongBits));
-        if (typeof(T) == typeof(long)) return As<long, T>(unchecked((long)(((UInt128)(ulong)As<T, long>(a) * (ulong)As<T, long>(b)) >> LongBits)));
-        throw new NotSupportedException($"mulhi is only supported on integer types, not {typeof(T).Name}.");
-    }
 
     internal static T PowI<T>(T value, int exponent)
     {
