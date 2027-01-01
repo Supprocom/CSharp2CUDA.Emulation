@@ -271,6 +271,47 @@ public sealed class StdComplexTests
         Assert.True(double.IsFinite(sqrtHuge.real()) && double.IsFinite(sqrtHuge.imag()));
     }
 
+    // u = sqrt((|x| + r) / 2) and v = |y| / (2u), r = sqrt(x^2 + y^2), taken with 60 decimal digits from the exact
+    // binary value of the inputs and rounded once. Each part has to be within 4 units in the last place of these.
+    [Theory]
+    [InlineData(1e308, 1e308, 1.09868411346781e+154, 4.5508986056222734e+153)]
+    [InlineData(1e-310, 1e-310, 1.0986841134678082e-155, 4.5508986056222663e-156)]
+    [InlineData(1e308, 1e-300, 1e+154, 0.0)]
+    [InlineData(4e-320, 3e-320, 2.12130853539085e-160, 7.0710284513028335e-161)]
+    [InlineData(3.0, 4.0, 2.0, 1.0)]
+    public void SqrtOfDoubleComplexHoldsAtEveryMagnitude(double x, double y, double u, double v)
+    {
+        foreach (var signedX in new[] { x, -x })
+        {
+            foreach (var signedY in new[] { y, -y })
+            {
+                var root = CudaCalls.sqrt(new CudaComplexDouble(signedX, signedY));
+
+                AssertWithinFourUlp(signedX >= 0.0 ? u : v, root.real());
+                AssertWithinFourUlp(Math.CopySign(signedX >= 0.0 ? v : u, signedY), root.imag());
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(3e38f, 3e38f, 1.9029766711407542e+19f, 7.882387864409866e+18f)]
+    [InlineData(1e-40f, 2e-40f, 1.2720187166003692e-20f, 7.861532619639644e-21f)]
+    [InlineData(3e38f, 1e-40f, 1.7320507716308828e+19f, 0.0f)]
+    [InlineData(3.0f, 4.0f, 2.0f, 1.0f)]
+    public void SqrtOfFloatComplexHoldsAtEveryMagnitude(float x, float y, float u, float v)
+    {
+        foreach (var signedX in new[] { x, -x })
+        {
+            foreach (var signedY in new[] { y, -y })
+            {
+                var root = CudaCalls.sqrt(new CudaComplexFloat(signedX, signedY));
+
+                AssertWithinFourUlp(signedX >= 0.0f ? u : v, root.real());
+                AssertWithinFourUlp(MathF.CopySign(signedX >= 0.0f ? v : u, signedY), root.imag());
+            }
+        }
+    }
+
     [Fact]
     public void TrigAndHyperbolicMatchC23SpecialValues()
     {
@@ -438,6 +479,20 @@ public sealed class StdComplexTests
 
     private static void AssertNegZero(double value) =>
         Assert.Equal(0x8000000000000000UL, BitConverter.DoubleToUInt64Bits(value));
+
+    private static void AssertWithinFourUlp(double expected, double actual)
+    {
+        var ulp = Math.BitIncrement(Math.Abs(expected)) - Math.Abs(expected);
+        Assert.Equal(double.IsNegative(expected), double.IsNegative(actual));
+        AssertClose(expected, actual, 4.0 * ulp);
+    }
+
+    private static void AssertWithinFourUlp(float expected, float actual)
+    {
+        var ulp = MathF.BitIncrement(MathF.Abs(expected)) - MathF.Abs(expected);
+        Assert.Equal(float.IsNegative(expected), float.IsNegative(actual));
+        AssertClose(expected, actual, 4.0f * ulp);
+    }
 
     private static void AssertClose(double expected, double actual, double tolerance) =>
         Assert.True(Math.Abs(expected - actual) <= tolerance, $"Expected {expected} ± {tolerance}, got {actual}");

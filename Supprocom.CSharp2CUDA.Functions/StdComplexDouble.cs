@@ -606,8 +606,10 @@ internal static class StdComplexDouble
         }
 
         var r = CudaCalls.hypot(absX, absY);
-        var u = CudaCalls.scalbn(Math.Sqrt((absX * Half) + (r * Half)), upScale);
-        var v = CudaCalls.scalbn(absY, upScale) / (2.0 * u);
+        var u = Math.Sqrt((absX * Half) + (r * Half));
+        var v = absY / (2.0 * u);
+        u = CudaCalls.scalbn(u, upScale);
+        v = CudaCalls.scalbn(v, upScale);
         return x >= 0.0
             ? new CudaComplexDouble(u, Math.CopySign(v, y))
             : new CudaComplexDouble(v, Math.CopySign(u, y));

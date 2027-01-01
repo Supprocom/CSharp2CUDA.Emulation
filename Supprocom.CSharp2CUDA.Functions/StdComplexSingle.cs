@@ -606,8 +606,10 @@ internal static class StdComplexSingle
         }
 
         var r = CudaFloat.hypotf(absX, absY);
-        var u = CudaCalls.scalbnf(MathF.Sqrt((absX * Half) + (r * Half)), upScale);
-        var v = CudaCalls.scalbnf(absY, upScale) / (2.0f * u);
+        var u = MathF.Sqrt((absX * Half) + (r * Half));
+        var v = absY / (2.0f * u);
+        u = CudaCalls.scalbnf(u, upScale);
+        v = CudaCalls.scalbnf(v, upScale);
         return x >= 0.0f
             ? new CudaComplexFloat(u, MathF.CopySign(v, y))
             : new CudaComplexFloat(v, MathF.CopySign(u, y));
