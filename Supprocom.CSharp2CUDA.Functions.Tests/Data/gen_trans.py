@@ -2,7 +2,7 @@
 Usage: python3 gen_trans.py <output folder> <core-math folder> [inputs per function] [hard cases per ported function]
 Writes fp128_explog.txt, fp128_trig.txt, fp128_hyp.txt. Line: name, the arguments and the correctly rounded
 result, each as 32 hex digits. Seed 1, and the order of the calls
-decides the inputs. With ref128.py a whole run takes about an hour."""
+decides the inputs. The hard cases come from the .wc files of CORE-MATH 441f0ee (MIT, see THIRD-PARTY-NOTICES.txt). With ref128.py a whole run takes about an hour."""
 import pathlib, random, re, sys
 from fractions import Fraction as F
 import ref128 as r
