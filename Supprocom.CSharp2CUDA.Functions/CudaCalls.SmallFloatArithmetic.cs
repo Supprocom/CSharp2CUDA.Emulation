@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-
 namespace Supprocom.CSharp2CUDA.Functions;
 
 public static partial class CudaCalls
@@ -13,26 +11,10 @@ public static partial class CudaCalls
         HalfCanonicalNan = 0x7E00;
 
     // UGG override: UGG7001
-    // Why: these are the fixed IEEE 754 binary16 precision and exponent bounds; with other values, fused multiply-add rounding no longer matches CUDA's __half.
-    private const int
-        HalfPrecision = 11,
-        HalfFractionBits = 10,
-        HalfMinQuantum = -24,
-        HalfMaxField = 30;
-
-    // UGG override: UGG7001
     // Why: these are the fixed bfloat16 bit-format constants (1 sign, 8 exponent, 7 fraction bits); with other values, bfloat16 arithmetic no longer matches CUDA's __nv_bfloat16.
     private const ushort
         BFloat16InfBits = 0x7F80,
         BFloat16MagnitudeMask = 0x7FFF;
-
-    // UGG override: UGG7001
-    // Why: these are the fixed bfloat16 precision and exponent bounds; with other values, fused multiply-add rounding no longer matches CUDA's __nv_bfloat16.
-    private const int
-        BFloat16Precision = 8,
-        BFloat16FractionBits = 7,
-        BFloat16MinQuantum = -133,
-        BFloat16MaxField = 254;
 
     private static readonly BFloat16 BFloat16Zero = new(0);
     private static readonly BFloat16 BFloat16One = new(SmallFloatConversion.BFloat16OneBits);
@@ -561,84 +543,22 @@ public static partial class CudaCalls
     private static BFloat16 ReluBFloat16(BFloat16 value) =>
         IsBFloat16Nan(value) ? new BFloat16(SmallFloatConversion.BFloat16CanonicalNan) : !(value > BFloat16Zero) ? BFloat16Zero : value;
 
-    private static Half FmaHalf(Half a, Half b, Half c)
+    private static Half FmaHalf(Half a, Half b, Half c) =>
+        BitConverter.UInt16BitsToHalf(Fma16Bit(BinaryFormat.Half, (double)a, (double)b, (double)c));
+
+    private static BFloat16 FmaBFloat16(BFloat16 a, BFloat16 b, BFloat16 c) =>
+        new(Fma16Bit(BinaryFormat.BFloat16, a.ToSingle(), b.ToSingle(), c.ToSingle()));
+
+    private static ushort Fma16Bit(in BinaryFormat format, double a, double b, double c)
     {
-        var ad = (double)a;
-        var bd = (double)b;
-        var cd = (double)c;
-        if (!double.IsFinite(ad) || !double.IsFinite(bd) || !double.IsFinite(cd))
+        if (!double.IsFinite(a) || !double.IsFinite(b) || !double.IsFinite(c))
         {
-            var special = (ad * bd) + cd;
-            return double.IsNaN(special) ? BitConverter.UInt16BitsToHalf(HalfCanonicalNan) : (Half)special;
+            return (ushort)format.Encode((a * b) + c, ExactRounding.Mode.NearestEven);
         }
 
-        var sum = ExactValue.Sum(ExactValue.Product(ad, bd), ExactValue.Of(cd), ExactRounding.Mode.NearestEven);
-        return BitConverter.UInt16BitsToHalf(
-            RoundExactTo16Bit(sum, HalfPrecision, HalfMinQuantum, HalfMaxField, HalfFractionBits, HalfInfBits));
-    }
-
-    private static BFloat16 FmaBFloat16(BFloat16 a, BFloat16 b, BFloat16 c)
-    {
-        var ad = (double)a.ToSingle();
-        var bd = (double)b.ToSingle();
-        var cd = (double)c.ToSingle();
-        if (!double.IsFinite(ad) || !double.IsFinite(bd) || !double.IsFinite(cd))
-        {
-            var special = (ad * bd) + cd;
-            return double.IsNaN(special)
-                ? new BFloat16(SmallFloatConversion.BFloat16CanonicalNan)
-                : SmallFloatConversion.DoubleToBFloat16(special);
-        }
-
-        var sum = ExactValue.Sum(ExactValue.Product(ad, bd), ExactValue.Of(cd), ExactRounding.Mode.NearestEven);
-        return new BFloat16(
-            RoundExactTo16Bit(sum, BFloat16Precision, BFloat16MinQuantum, BFloat16MaxField, BFloat16FractionBits, BFloat16InfBits));
-    }
-
-    private static ushort RoundExactTo16Bit(
-        ExactValue value, int precision, int minQuantum, int maxField, int fractionBits, ushort infBits)
-    {
-        var sign = value.Negative ? HalfSignMask : (ushort)0;
-        if (value.Significand == 0 && !value.Sticky)
-        {
-            return sign;
-        }
-
-        var uint128Bits = Unsafe.SizeOf<UInt128>() * 8;
-        var length = uint128Bits - (int)UInt128.LeadingZeroCount(value.Significand);
-        var quantum = Math.Max(value.Exponent + length - precision, minQuantum);
-        var field = quantum - minQuantum;
-        if (field >= maxField)
-        {
-            return (ushort)(sign | infBits);
-        }
-
-        var shift = quantum - value.Exponent;
-        ulong kept;
-        bool half;
-        bool rest;
-        if (shift <= 0)
-        {
-            (kept, half, rest) = ((ulong)(value.Significand << -shift), false, value.Sticky);
-        }
-        else if (shift <= uint128Bits)
-        {
-            var guard = value.Significand >> (shift - 1);
-            kept = (ulong)(guard >> 1);
-            half = ((ulong)guard & 1UL) != 0;
-            rest = value.Sticky || (value.Significand & ((UInt128.One << (shift - 1)) - 1)) != 0;
-        }
-        else
-        {
-            (kept, half, rest) = (0, false, true);
-        }
-
-        if (half && (rest || (kept & 1UL) != 0))
-        {
-            kept++;
-        }
-
-        var bits = (field << fractionBits) + (int)kept;
-        return (ushort)(sign | (bits >= infBits ? infBits : bits));
+        var sum = ExactValue.Sum(ExactValue.Product(a, b), ExactValue.Of(c), ExactRounding.Mode.NearestEven);
+        var magnitude = ExactRounding.Round(
+            format, sum.Negative, sum.Significand, sum.Exponent, sum.Sticky, ExactRounding.Mode.NearestEven);
+        return (ushort)(magnitude | (sum.Negative ? format.SignBit : 0UL));
     }
 }
