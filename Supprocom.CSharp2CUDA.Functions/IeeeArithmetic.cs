@@ -3,7 +3,7 @@ using System.Numerics;
 namespace Supprocom.CSharp2CUDA.Functions;
 
 internal readonly struct IeeeArithmetic<T> : IComplexArithmetic<T>
-    where T : struct, IBinaryFloatingPointIeee754<T>
+    where T : struct, IBinaryFloatingPointIeee754<T>, IMinMaxValue<T>
 {
     public static T Zero => T.Zero;
 

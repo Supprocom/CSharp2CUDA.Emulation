@@ -5,7 +5,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 // Formulas follow C23 Annex G.5.2 and G.6.1-G.6.5, NVIDIA/cccl complex.h (Apache-2.0 WITH LLVM-exception),
 // LLVM libc++ libcxx/include/complex (Apache-2.0 WITH LLVM-exception), and Hull-Fairgrieve-Tang (1994).
 internal static class StdComplex<T, TComplex, TReal>
-    where T : struct, IBinaryFloatingPointIeee754<T>
+    where T : struct, IBinaryFloatingPointIeee754<T>, IMinMaxValue<T>
     where TComplex : struct
     where TReal : struct, IComplexReal<T, TComplex>
 {
