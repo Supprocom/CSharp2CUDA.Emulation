@@ -94,13 +94,21 @@ internal sealed class PipelineSharedRuntime
     internal void WaitForConsumer(string call, long tail, int keepInFlight) =>
         _ = _launch.Wait(CudaThread.Current, call, () => CanConsume(tail, keepInFlight));
 
-    internal bool TryWaitForConsumer(long tail, TimeSpan time) =>
-        _launch.Wait(
-            CudaThread.Current,
-            "cuda::pipeline::consumer_wait_for",
-            () => CanConsume(tail, keepInFlight: 0),
-            EndsBy.Outside,
-            ClusterRuntime.ToMilliseconds(time));
+    internal bool TryWaitForConsumer(long tail, TimeSpan time)
+    {
+        const string call = "cuda::pipeline::consumer_wait_for";
+        var thread = CudaThread.Current;
+        var milliseconds = ClusterRuntime.ToMilliseconds(time);
+        var endsBy = milliseconds == Timeout.Infinite ? EndsBy.Outside : EndsBy.Miss;
+        if (_launch.Wait(thread, call, () => CanConsume(tail, keepInFlight: 0), endsBy, milliseconds))
+        {
+            return true;
+        }
+
+        // A loop on this call may give up by itself after any number of tries.
+        _launch.CountMiss(thread, call, EndsBy.Outside);
+        return false;
+    }
 
     internal void ConsumerRelease(long tail)
     {
