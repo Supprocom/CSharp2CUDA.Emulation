@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
-/// <summary>Rounds an exactly known number to float or double, as IEEE 754 defines the four rounding directions.</summary>
+/// <summary>Rounds an exactly known number to a binary format, as IEEE 754 defines the four rounding directions.</summary>
 /// <remarks>
 /// The number is (significand + t) * 2^exponent, negated when <c>negative</c> is set. t is 0 when <c>sticky</c> is
 /// clear, and some value strictly between 0 and 1 when it is set. A caller that sets <c>sticky</c> passes a

@@ -98,7 +98,7 @@ internal struct ExactSum
         var negative = _sum.Sign < 0;
         var magnitude = BigInteger.Abs(_sum);
         var dropped = Math.Max((int)magnitude.GetBitLength() - (Unsafe.SizeOf<UInt128>() * 8), 0);
-        var sticky = dropped > 0 && BigInteger.TrailingZeroCount(magnitude) < dropped;
+        var sticky = BigInteger.TrailingZeroCount(magnitude) < dropped;
         var bits = ExactRounding.Round(
             format,
             negative,
