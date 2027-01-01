@@ -433,40 +433,43 @@ public sealed class StdComplexTests
     // points are exact in all four types.
     //
     // double and float: the library rounds after each of a few correctly rounded steps, so each part may be off by up to
-    // eight units in the last place. Half and bfloat16: rounded once from float, and no result here lies that close to the
-    // middle of two values, so the result is the nearest one.
+    // eight units in the last place. log and log10 round |z| first, so close to |z| = 1 the error of their real part is as
+    // large as elsewhere, but the part itself is almost zero: theirs are units of the larger part.
+    //
+    // Half and bfloat16: rounded once from float, and no result here lies that close to the middle of two values, so the
+    // result is the nearest one.
     [Fact]
     public void ElementaryFunctionsOfDoubleMatchMpfr() =>
         AssertMatchesMpfr(
             (x, y) => new CudaComplexDouble(x, y),
             z => (z.real(), z.imag()),
-            (expected, actual) => Math.Abs(expected - actual) <= 8.0 * (Math.BitIncrement(Math.Abs(expected)) - Math.Abs(expected)));
+            (expected, actual, scale) => Math.Abs(expected - actual) <= 8.0 * (Math.BitIncrement(scale) - scale));
 
     [Fact]
     public void ElementaryFunctionsOfFloatMatchMpfr() =>
         AssertMatchesMpfr(
             (x, y) => new CudaComplexFloat((float)x, (float)y),
             z => (z.real(), z.imag()),
-            (expected, actual) => Math.Abs(expected - actual) <= 8.0 * (MathF.BitIncrement(MathF.Abs((float)expected)) - MathF.Abs((float)expected)));
+            (expected, actual, scale) => Math.Abs(expected - actual) <= 8.0 * (MathF.BitIncrement((float)scale) - (float)scale));
 
     [Fact]
     public void ElementaryFunctionsOfHalfMatchMpfr() =>
         AssertMatchesMpfr(
             (x, y) => new CudaComplexHalf((Half)x, (Half)y),
             z => ((double)z.real(), (double)z.imag()),
-            (expected, actual) => (double)(Half)expected == actual);
+            (expected, actual, _) => (double)(Half)expected == actual);
 
     [Fact]
     public void ElementaryFunctionsOfBFloat16MatchMpfr() =>
         AssertMatchesMpfr(
             (x, y) => new CudaComplexBFloat16((BFloat16)x, (BFloat16)y),
             z => (z.real().ToSingle(), z.imag().ToSingle()),
-            (expected, actual) => ((BFloat16)expected).ToSingle() == actual);
+            (expected, actual, _) => ((BFloat16)expected).ToSingle() == actual);
 
     private static void AssertMatchesMpfr<TComplex>(
         Func<double, double, TComplex> create,
         Func<TComplex, (double Real, double Imag)> parts,
-        Func<double, double, bool> matches)
+        Func<double, double, double, bool> matches)
     {
         var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Data", "std_complex.txt"));
         Assert.Equal(147, lines.Length);
@@ -477,7 +480,13 @@ public sealed class StdComplexTests
             var numbers = fields.Skip(1).Select(text => double.Parse(text, CultureInfo.InvariantCulture)).ToArray();
             var function = typeof(CudaCalls).GetMethod(fields[0], [typeof(TComplex)])!.CreateDelegate<Func<TComplex, TComplex>>();
             var (real, imag) = parts(function(create(numbers[0], numbers[1])));
-            if (!matches(numbers[2], real) || !matches(numbers[3], imag))
+            var (realScale, imagScale) = (Math.Abs(numbers[2]), Math.Abs(numbers[3]));
+            if (fields[0] is "log" or "log10")
+            {
+                realScale = imagScale = Math.Max(realScale, imagScale);
+            }
+
+            if (!matches(numbers[2], real, realScale) || !matches(numbers[3], imag, imagScale))
             {
                 wrong.Add($"{line}, got {real:R} {imag:R}");
             }

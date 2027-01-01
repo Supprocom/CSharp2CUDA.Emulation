@@ -172,8 +172,15 @@ public struct CudaPipeline
     /// remaining participants proceed without it. Then decrements the shared state reference count (warp-coalesced
     /// in CUDA) and destroys stage barriers only on the last caller.
     /// </para>
+    /// <para>
+    /// A device may differ: the guide says that the remaining threads proceed normally, but <c>quit()</c> in NVIDIA/cccl
+    /// <c>c84e972</c> only decrements the count. There, threads that go on using the stages can wait for ever.
+    /// </para>
     /// <para>Result: exact reference-count destruction semantics.</para>
-    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
+    /// <para>
+    /// Source: CUDA Programming Guide, 4.12.5, "Early Exit"; the reference count from NVIDIA/cccl
+    /// <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.
+    /// </para>
     /// </remarks>
     [CudaName("quit")]
     public bool quit()
