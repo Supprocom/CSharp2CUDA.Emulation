@@ -71,8 +71,7 @@ internal struct ExactSum
     {
         if (_hasNan || (_hasPosInf && _hasNegInf))
         {
-            // A tile operation gives .NET's half NaN, which has the sign bit; conversions to half give a positive one.
-            return format == BinaryFormat.Half ? format.NanBits | format.SignBit : format.NanBits;
+            return format.NanBits;
         }
 
         if (_hasPosInf || _hasNegInf)
@@ -108,12 +107,6 @@ internal struct ExactSum
             sticky,
             mode,
             rounding == rounding_mode.round_ties_to_away);
-
-        // An undefined rounding value saturates on overflow, as it always has.
-        if (bits == format.OverflowBits && !Enum.IsDefined(rounding))
-        {
-            bits = format.LargestBits;
-        }
 
         return bits | (negative ? format.SignBit : 0UL);
     }

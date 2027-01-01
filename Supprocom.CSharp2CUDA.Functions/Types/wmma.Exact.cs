@@ -20,15 +20,11 @@ public static partial class wmma
 
             var bits = sum.ToBits(format, rounding_mode.round_ties_to_even);
 
-            // Unlike a tile sum, NaN is positive here, and satf turns NaN into 0 and infinity into the largest number.
+            // satf turns NaN into 0 and infinity into the largest number.
             var magnitude = bits & ~format.SignBit;
-            if (magnitude > format.OverflowBits)
+            if (satf && magnitude >= format.OverflowBits)
             {
-                bits = satf ? 0UL : magnitude;
-            }
-            else if (satf && magnitude == format.OverflowBits)
-            {
-                bits--;
+                bits = magnitude == format.OverflowBits ? bits - 1 : 0UL;
             }
 
             return Numbers<T>.Of.WriteRawBits(bits);
