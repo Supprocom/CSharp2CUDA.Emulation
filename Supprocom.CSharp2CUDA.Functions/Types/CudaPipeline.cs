@@ -4,9 +4,9 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// <remarks>
 /// <para>
 /// Initial stage barrier parities follow <c>consumed = true</c> and <c>produced = false</c> so the first
-/// <c>Stages</c> producer acquires proceed without blocking. Calling <see cref="quit"/> decrements the
-/// shared reference count (coalesced per warp in CUDA) and destroys stage barriers only on the last caller
-/// returning <see langword="true"/>; it does NOT call <c>arrive_and_drop()</c> on stage barriers.
+/// <c>Stages</c> producer acquires proceed without blocking. Calling <see cref="quit"/> drops the thread from the
+/// stage barriers of its side, so the others go on without it. It also decrements the shared reference count
+/// (coalesced per warp in CUDA) and destroys stage barriers only on the last caller returning <see langword="true"/>.
 /// For <c>thread_scope_thread</c>, <see cref="quit"/> always returns <see langword="true"/> and timed waits ignore timeout.
 /// </para>
 /// <para>Result: exact stage ordering, parity, commit/release checking, and deadlock detection.</para>
@@ -163,8 +163,9 @@ public struct CudaPipeline
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Decrements the shared state reference count (warp-coalesced in CUDA) and destroys stage barriers only on
-    /// the last caller. It does NOT call <c>arrive_and_drop()</c> on the stage barriers.
+    /// Drops the calling thread from the stage barriers of its side, as <c>arrive_and_drop()</c> does, so the
+    /// remaining participants proceed without it. Then decrements the shared state reference count (warp-coalesced
+    /// in CUDA) and destroys stage barriers only on the last caller.
     /// </para>
     /// <para>Result: exact reference-count destruction semantics.</para>
     /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
@@ -183,7 +184,7 @@ public struct CudaPipeline
             return true;
         }
 
-        return PipelineSharedRuntime.Get(_runtimeId).Quit();
+        return PipelineSharedRuntime.Get(_runtimeId).Quit(_role, _isUnified, _head, _tail);
     }
 
     internal void WaitPrior(int keepInFlight)
