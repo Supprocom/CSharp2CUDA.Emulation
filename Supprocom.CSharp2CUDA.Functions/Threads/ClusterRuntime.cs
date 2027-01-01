@@ -296,7 +296,7 @@ internal sealed class ClusterRuntime
                 {
                     _missRound++;
                     _missed = 0;
-                    if (++_roundsWithoutProgress == SpinLimit)
+                    if (++_roundsWithoutProgress == SpinLimit && !ReleaseCoalescedMeetings())
                     {
                         Stop(BuildDeadlock($"every other thread spins on {call}, {SpinLimit} times without progress"));
                     }
@@ -309,25 +309,40 @@ internal sealed class ClusterRuntime
 
     public void CompleteCoalescedMeetings(ThreadBlock block, int warp)
     {
-        var pending = block.CoalescedMeetings(warp);
-        if (pending.Count == 0)
-        {
-            return;
-        }
-
         var live = block.LiveLanes(warp);
-        if ((block.WaitingLanes(warp) & live) != live)
+        if ((block.WaitingLanes(warp) & live) == live)
         {
-            return;
+            _ = ReleaseCoalescedMeetings(block.CoalescedMeetings(warp));
+        }
+    }
+
+    // coalesced_threads gives the lanes that run together. When the other lanes only spin, those are the lanes that
+    // have called it.
+    private bool ReleaseCoalescedMeetings()
+    {
+        var released = false;
+        foreach (var block in Blocks)
+        {
+            for (var warp = 0; warp < block.WarpCount; warp++)
+            {
+                released |= ReleaseCoalescedMeetings(block.CoalescedMeetings(warp));
+            }
         }
 
+        return released;
+    }
+
+    private bool ReleaseCoalescedMeetings(List<CoalescedMeeting> pending)
+    {
         foreach (ref var meeting in CollectionsMarshal.AsSpan(pending))
         {
             meeting.ResultMask = meeting.Lanes;
             CompleteWaiting(meeting.Arrived);
         }
 
+        var released = pending.Count > 0;
         pending.Clear();
+        return released;
     }
 
     public uint MeetCoalesced(CudaThread thread, string file, int line) =>

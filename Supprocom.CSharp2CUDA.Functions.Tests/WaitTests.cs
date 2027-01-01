@@ -134,6 +134,52 @@ public sealed class WaitTests
         Assert.False(semaphore.try_acquire());
     }
 
+    [Theory]
+    [InlineData(cuda_thread_scope.thread_scope_system)]
+    [InlineData(cuda_thread_scope.thread_scope_device)]
+    public async Task ALaunchWaitsForASemaphoreThatTheHostReleases(cuda_thread_scope scope)
+    {
+        var semaphore = new CudaCountingSemaphore(scope);
+        var passed = 0;
+        var launch = Ends(2, () =>
+        {
+            semaphore.acquire();
+            CudaCalls.__syncthreads();
+            _ = Interlocked.Increment(ref passed);
+        });
+        await Task.Delay(100);
+        Assert.False(launch.IsCompleted);
+
+        semaphore.release(2);
+        await launch;
+        Assert.Equal(2, passed);
+    }
+
+    [Fact]
+    public async Task LanesThatCallCoalescedThreadsDontWaitForOneThatSpins()
+    {
+        var sizes = new uint[2];
+        await Ends(2, () =>
+        {
+            ref var bar = ref Barrier(expected: 2);
+            var lane = CudaCalls.threadIdx.x;
+            if (lane == 0)
+            {
+                var token = bar.arrive()._token;
+                while (!CudaCalls.__mbarrier_try_wait(ref CudaCalls.barrier_native_handle(ref bar), token, 0))
+                {
+                }
+            }
+            else
+            {
+                sizes[lane] = CudaCalls.coalesced_threads().size();
+                _ = bar.arrive();
+            }
+        });
+
+        Assert.Equal([0u, 1u], sizes);
+    }
+
     private static ref CudaBarrier Barrier(long expected)
     {
         ref var bar = ref CudaCalls.shared<CudaBarrier>("bar");

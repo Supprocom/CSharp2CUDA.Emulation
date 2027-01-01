@@ -116,6 +116,8 @@ internal sealed class ThreadBlock
     /// <summary>The lanes of a warp whose threads haven't finished.</summary>
     public uint LiveLanes(int warp) => Volatile.Read(ref _liveLanes[warp]);
 
+    public int WarpCount => _liveLanes.Length;
+
     public uint WaitingLanes(int warp) => _waitingLanes[warp];
 
     public void SetWaitingLane(CudaThread thread) => _waitingLanes[thread.Warp] |= 1u << thread.Lane;

@@ -19,6 +19,7 @@ public sealed class CudaCountingSemaphore
     private readonly object _gate = new();
     private readonly List<ClusterRuntime> _waiting = [];
     private readonly nint _max;
+    private readonly bool _releasedInsideOnly;
     private nint _count;
 
     /// <summary>Creates a counting semaphore with the given scope and initial count 0.</summary>
@@ -68,6 +69,9 @@ public sealed class CudaCountingSemaphore
         }
 
         _count = desired;
+
+        // The host or another launch may release a semaphore of a wider scope.
+        _releasedInsideOnly = scope is cuda_thread_scope.thread_scope_block or cuda_thread_scope.thread_scope_thread;
     }
 
     /// <summary>Returns the maximum counter value supported by this semaphore.</summary>
@@ -125,7 +129,10 @@ public sealed class CudaCountingSemaphore
 
     /// <summary>Decrements the counter by 1, blocking while it is 0.</summary>
     /// <remarks>
-    /// <para>Result: exact; checks <see cref="CudaThread.ThrowIfStopped"/> and detects launch-wide deadlock.</para>
+    /// <para>
+    /// Result: exact. With block or thread scope, a launch whose threads can all never go on stops with an error.
+    /// With device or system scope the host or another launch may still release the semaphore, so the thread waits.
+    /// </para>
     /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #48).</para>
     /// </remarks>
     [CudaName("acquire")]
@@ -202,7 +209,7 @@ public sealed class CudaCountingSemaphore
 
         try
         {
-            if (milliseconds != Timeout.Infinite)
+            if (milliseconds != Timeout.Infinite || !_releasedInsideOnly)
             {
                 return launch.TryWait(thread, milliseconds, TryTake);
             }
