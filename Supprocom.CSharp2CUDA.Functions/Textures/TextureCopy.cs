@@ -22,10 +22,8 @@ internal static unsafe class TextureCopy
     {
         TextureValidation.ValidateMemcpyKind(kind, kindParamName);
         var arrayEntry = TextureRegistry.GetArray(dst.Handle);
-        if (!arrayEntry.IsParentCopyAllowed)
-        {
-            throw new ArgumentException("Copy to this multi-planar parent array must be performed through cudaArrayGetPlane.", dstParamName);
-        }
+        TextureValidation.ThrowIf(!arrayEntry.IsParentCopyAllowed,
+            "Copy to this multi-planar parent array must be performed through cudaArrayGetPlane.", dstParamName);
 
         Validate2DBounds(
             arrayEntry,
@@ -69,10 +67,8 @@ internal static unsafe class TextureCopy
     {
         TextureValidation.ValidateMemcpyKind(kind, kindParamName);
         var arrayEntry = TextureRegistry.GetArray(src.Handle);
-        if (!arrayEntry.IsParentCopyAllowed)
-        {
-            throw new ArgumentException("Copy from this multi-planar parent array must be performed through cudaArrayGetPlane.", srcArrayParamName);
-        }
+        TextureValidation.ThrowIf(!arrayEntry.IsParentCopyAllowed,
+            "Copy from this multi-planar parent array must be performed through cudaArrayGetPlane.", srcArrayParamName);
 
         Validate2DBounds(
             arrayEntry,
@@ -104,10 +100,8 @@ internal static unsafe class TextureCopy
         var src = ResolveEndpoint(p.srcArray, p.srcPtr, paramName);
         var dst = ResolveEndpoint(p.dstArray, p.dstPtr, paramName);
         var hasArray = src.Array is not null || dst.Array is not null;
-        if (src.Array is not null && dst.Array is not null && src.Array.ElementSize != dst.Array.ElementSize)
-        {
-            throw new ArgumentException("Source and destination arrays must have the same element size.", paramName);
-        }
+        TextureValidation.ThrowIf(src.Array is not null && dst.Array is not null && src.Array.ElementSize != dst.Array.ElementSize,
+            "Source and destination arrays must have the same element size.", paramName);
 
         // UGG override: UGG7001
         // Why: pointer-to-pointer 3D copies measure width in bytes (element size of 1 byte).
@@ -171,15 +165,11 @@ internal static unsafe class TextureCopy
         string widthParamName,
         string heightParamName)
     {
-        if (wOffset > arrayEntry.RowPitchBytes || width > arrayEntry.RowPitchBytes - wOffset)
-        {
-            throw new ArgumentException("Copy width exceeds the array row bounds.", widthParamName);
-        }
+        TextureValidation.ThrowIf(wOffset > arrayEntry.RowPitchBytes || width > arrayEntry.RowPitchBytes - wOffset,
+            "Copy width exceeds the array row bounds.", widthParamName);
 
-        if (hOffset > arrayEntry.StorageRows || height > arrayEntry.StorageRows - hOffset)
-        {
-            throw new ArgumentException("Copy height exceeds the array height bounds.", heightParamName);
-        }
+        TextureValidation.ThrowIf(hOffset > arrayEntry.StorageRows || height > arrayEntry.StorageRows - hOffset,
+            "Copy height exceeds the array height bounds.", heightParamName);
     }
 
     private static void Validate2DBounds(
@@ -198,15 +188,9 @@ internal static unsafe class TextureCopy
         Validate2DArrayBounds(arrayEntry, wOffset, hOffset, width, height, widthParamName, heightParamName);
         if (width != 0 && height != 0)
         {
-            if ((nuint)buffer == 0)
-            {
-                throw new ArgumentException("Host or device buffer pointer cannot be null.", bufferParamName);
-            }
+            TextureValidation.ThrowIf((nuint)buffer == 0, "Host or device buffer pointer cannot be null.", bufferParamName);
 
-            if (width > pitch)
-            {
-                throw new ArgumentException("Buffer pitch is smaller than the copy width in bytes.", pitchParamName);
-            }
+            TextureValidation.ThrowIf(width > pitch, "Buffer pitch is smaller than the copy width in bytes.", pitchParamName);
         }
     }
 
@@ -214,18 +198,13 @@ internal static unsafe class TextureCopy
     {
         var hasArray = array.Handle != 0;
         var hasPtr = pitchedPtr.ptr is not null;
-        if (hasArray == hasPtr)
-        {
-            throw new ArgumentException("Specify exactly one of array or pitched pointer for each copy endpoint.", paramName);
-        }
+        TextureValidation.ThrowIf(hasArray == hasPtr, "Specify exactly one of array or pitched pointer for each copy endpoint.", paramName);
 
         if (hasArray)
         {
             var entry = TextureRegistry.GetArray(array.Handle);
-            if (!entry.IsParentCopyAllowed)
-            {
-                throw new ArgumentException("Copy on this multi-planar parent array must be performed through cudaArrayGetPlane.", paramName);
-            }
+            TextureValidation.ThrowIf(!entry.IsParentCopyAllowed,
+                "Copy on this multi-planar parent array must be performed through cudaArrayGetPlane.", paramName);
 
             return new CopyEndpoint(entry, entry.Data, entry.RowPitchBytes, entry.StorageRows, entry.Slices);
         }
@@ -243,20 +222,13 @@ internal static unsafe class TextureCopy
         nuint depth,
         string paramName)
     {
-        if (xBytes > endpoint.RowPitchBytes || widthBytes > endpoint.RowPitchBytes - xBytes)
-        {
-            throw new ArgumentException("Copy width exceeds endpoint row bounds.", paramName);
-        }
+        TextureValidation.ThrowIf(xBytes > endpoint.RowPitchBytes || widthBytes > endpoint.RowPitchBytes - xBytes,
+            "Copy width exceeds endpoint row bounds.", paramName);
 
-        if (y > endpoint.SliceRows || height > endpoint.SliceRows - y)
-        {
-            throw new ArgumentException("Copy height exceeds endpoint slice bounds.", paramName);
-        }
+        TextureValidation.ThrowIf(y > endpoint.SliceRows || height > endpoint.SliceRows - y, "Copy height exceeds endpoint slice bounds.", paramName);
 
-        if (endpoint.Array is not null && (z > endpoint.Depth || depth > endpoint.Depth - z))
-        {
-            throw new ArgumentException("Copy depth exceeds array depth bounds.", paramName);
-        }
+        TextureValidation.ThrowIf(endpoint.Array is not null && (z > endpoint.Depth || depth > endpoint.Depth - z),
+            "Copy depth exceeds array depth bounds.", paramName);
 
         _ = MultiplyChecked(endpoint.RowPitchBytes, endpoint.SliceRows, paramName);
     }
@@ -362,10 +334,7 @@ internal static unsafe class TextureCopy
 
     private static nuint MultiplyChecked(nuint left, nuint right, string paramName)
     {
-        if (left != 0 && right > nuint.MaxValue / left)
-        {
-            throw new ArgumentException("Copy dimensions overflow addressable memory.", paramName);
-        }
+        TextureValidation.ThrowIf(left != 0 && right > nuint.MaxValue / left, "Copy dimensions overflow addressable memory.", paramName);
 
         return left * right;
     }
