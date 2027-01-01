@@ -125,7 +125,7 @@ internal static class SmallFloatConversion
             : (ushort)(sign | (ushort)bits);
     }
 
-    private static (ulong Kept, bool Half, bool Sticky) Shift(ulong significand, int shift)
+    internal static (ulong Kept, bool Half, bool Sticky) Shift(ulong significand, int shift)
     {
         if (shift <= 0)
         {

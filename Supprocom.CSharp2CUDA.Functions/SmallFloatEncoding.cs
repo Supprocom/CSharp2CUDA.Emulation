@@ -186,7 +186,7 @@ internal static class SmallFloatEncoding
         var msbExp = exponent + bitLength - 1;
         var k = Math.Max(msbExp, format.MinNormalExp);
         var shift = k - format.FractionBits - exponent;
-        var (kept, half, rest) = ShiftSignificand(significand, bitLength, shift);
+        var (kept, half, rest) = SmallFloatConversion.Shift(significand, shift);
         var roundUp = mode switch
         {
             cudaRoundMode.cudaRoundZero => false,
@@ -211,25 +211,6 @@ internal static class SmallFloatEncoding
         }
 
         return (byte)(sign | (byte)code);
-    }
-
-    private static (ulong Kept, bool Half, bool Sticky) ShiftSignificand(ulong significand, int bitLength, int shift)
-    {
-        if (shift <= 0)
-        {
-            return (significand << -shift, false, false);
-        }
-
-        if (shift > bitLength)
-        {
-            return (0UL, false, true);
-        }
-
-        var halfMask = 1UL << (shift - 1);
-        var kept = shift == sizeof(ulong) * 8 ? 0UL : significand >> shift;
-        var half = (significand & halfMask) != 0UL;
-        var rest = (significand & (halfMask - 1UL)) != 0UL;
-        return (kept, half, rest);
     }
 
     private static int ComputeCode(Format format, int k, ulong kept)
