@@ -123,7 +123,7 @@ public readonly struct Fp8E8M0
     /// <para>Source: CUDA Math API 13.5 §15.17 (<c>operator __nv_bfloat16()</c>).</para>
     /// </remarks>
     [CudaName("operator __nv_bfloat16")]
-    public static explicit operator BFloat16(Fp8E8M0 v) => SmallFloatRounding.DoubleToBFloat16(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
+    public static explicit operator BFloat16(Fp8E8M0 v) => SmallFloatConversion.DoubleToBFloat16(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
 
     /// <summary>Converts an E8M0 value to <see cref="bool"/> (always <c>true</c>, because E8M0 has no zero encoding).</summary>
     /// <remarks>
@@ -139,7 +139,7 @@ public readonly struct Fp8E8M0
     /// <para>Source: CUDA Math API 13.5 §15.17 (<c>operator char()</c>, <c>operator signed char()</c>).</para>
     /// </remarks>
     [CudaName("operator signed char")]
-    public static explicit operator sbyte(Fp8E8M0 v) => SmallFloatRounding.ToSByteRz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
+    public static explicit operator sbyte(Fp8E8M0 v) => SmallFloatConversion.ToSByte(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts an E8M0 value to <see cref="byte"/>.</summary>
     /// <remarks>
@@ -147,7 +147,7 @@ public readonly struct Fp8E8M0
     /// <para>Source: CUDA Math API 13.5 §15.17 (<c>operator unsigned char()</c>).</para>
     /// </remarks>
     [CudaName("operator unsigned char")]
-    public static explicit operator byte(Fp8E8M0 v) => SmallFloatRounding.ToByteRz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
+    public static explicit operator byte(Fp8E8M0 v) => SmallFloatConversion.ToByte(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts an E8M0 value to <see cref="short"/>.</summary>
     /// <remarks>
@@ -155,7 +155,7 @@ public readonly struct Fp8E8M0
     /// <para>Source: CUDA Math API 13.5 §15.17 (<c>operator short int()</c>).</para>
     /// </remarks>
     [CudaName("operator short")]
-    public static explicit operator short(Fp8E8M0 v) => SmallFloatRounding.ToInt16Rz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
+    public static explicit operator short(Fp8E8M0 v) => SmallFloatConversion.ToInt16(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts an E8M0 value to <see cref="ushort"/>.</summary>
     /// <remarks>
@@ -163,7 +163,7 @@ public readonly struct Fp8E8M0
     /// <para>Source: CUDA Math API 13.5 §15.17 (<c>operator unsigned short int()</c>).</para>
     /// </remarks>
     [CudaName("operator unsigned short")]
-    public static explicit operator ushort(Fp8E8M0 v) => SmallFloatRounding.ToUInt16Rz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
+    public static explicit operator ushort(Fp8E8M0 v) => SmallFloatConversion.ToUInt16(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts an E8M0 value to <see cref="int"/>.</summary>
     /// <remarks>
@@ -171,7 +171,7 @@ public readonly struct Fp8E8M0
     /// <para>Source: CUDA Math API 13.5 §15.17 (<c>operator int()</c>).</para>
     /// </remarks>
     [CudaName("operator int")]
-    public static explicit operator int(Fp8E8M0 v) => SmallFloatRounding.ToInt32Rz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
+    public static explicit operator int(Fp8E8M0 v) => SmallFloatConversion.ToInt32(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts an E8M0 value to <see cref="uint"/>.</summary>
     /// <remarks>
@@ -179,7 +179,7 @@ public readonly struct Fp8E8M0
     /// <para>Source: CUDA Math API 13.5 §15.17 (<c>operator unsigned int()</c>).</para>
     /// </remarks>
     [CudaName("operator unsigned int")]
-    public static explicit operator uint(Fp8E8M0 v) => SmallFloatRounding.ToUInt32Rz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
+    public static explicit operator uint(Fp8E8M0 v) => SmallFloatConversion.ToUInt32(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits), ExactRounding.Mode.TowardZero);
 
     /// <summary>Converts an E8M0 value to C <c>long</c> (<see cref="CLong"/>).</summary>
     /// <remarks>
@@ -187,7 +187,7 @@ public readonly struct Fp8E8M0
     /// <para>Source: CUDA Math API 13.5 §15.17 (<c>operator long int()</c>).</para>
     /// </remarks>
     [CudaName("operator long")]
-    public static explicit operator CLong(Fp8E8M0 v) => SmallFloatRounding.ToCLongRz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
+    public static explicit operator CLong(Fp8E8M0 v) => SmallFloatConversion.ToCLongRz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
 
     /// <summary>Converts an E8M0 value to C <c>unsigned long</c> (<see cref="CULong"/>).</summary>
     /// <remarks>
@@ -195,7 +195,7 @@ public readonly struct Fp8E8M0
     /// <para>Source: CUDA Math API 13.5 §15.17 (<c>operator unsigned long int()</c>).</para>
     /// </remarks>
     [CudaName("operator unsigned long")]
-    public static explicit operator CULong(Fp8E8M0 v) => SmallFloatRounding.ToCULongRz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
+    public static explicit operator CULong(Fp8E8M0 v) => SmallFloatConversion.ToCULongRz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
 
     /// <summary>Converts an E8M0 value to <see cref="long"/>.</summary>
     /// <remarks>
@@ -203,7 +203,7 @@ public readonly struct Fp8E8M0
     /// <para>Source: CUDA Math API 13.5 §15.17 (<c>operator long long int()</c>).</para>
     /// </remarks>
     [CudaName("operator long long")]
-    public static explicit operator long(Fp8E8M0 v) => SmallFloatRounding.ToInt64Rz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
+    public static explicit operator long(Fp8E8M0 v) => CudaCalls.__double2ll_rz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
 
     /// <summary>Converts an E8M0 value to <see cref="ulong"/>.</summary>
     /// <remarks>
@@ -211,7 +211,7 @@ public readonly struct Fp8E8M0
     /// <para>Source: CUDA Math API 13.5 §15.17 (<c>operator unsigned long long int()</c>).</para>
     /// </remarks>
     [CudaName("operator unsigned long long")]
-    public static explicit operator ulong(Fp8E8M0 v) => SmallFloatRounding.ToUInt64Rz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
+    public static explicit operator ulong(Fp8E8M0 v) => CudaCalls.__double2ull_rz(SmallFloatEncoding.DecodeE8M0ToDouble(v._bits));
 
     /// <summary>Converts an E8M0 value to <see cref="float"/> exactly.</summary>
     /// <remarks>

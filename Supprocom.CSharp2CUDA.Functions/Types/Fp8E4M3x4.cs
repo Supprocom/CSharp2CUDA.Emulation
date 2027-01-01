@@ -81,9 +81,9 @@ public readonly struct Fp8E4M3x4
     [CudaName("operator float4")]
     public static explicit operator float4(Fp8E4M3x4 v) => new()
     {
-        x = (float)SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, SmallFloatEncoding.UnpackByte(v._bits, 0)),
-        y = (float)SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, SmallFloatEncoding.UnpackByte(v._bits, 1)),
-        z = (float)SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, SmallFloatEncoding.UnpackByte(v._bits, 2)),
-        w = (float)SmallFloatEncoding.DecodeToDouble(SmallFloatEncoding.E4M3, SmallFloatEncoding.UnpackByte(v._bits, 3)),
+        x = (float)BinaryFormat.E4M3.Decode(SmallFloatEncoding.UnpackByte(v._bits, 0)),
+        y = (float)BinaryFormat.E4M3.Decode(SmallFloatEncoding.UnpackByte(v._bits, 1)),
+        z = (float)BinaryFormat.E4M3.Decode(SmallFloatEncoding.UnpackByte(v._bits, 2)),
+        w = (float)BinaryFormat.E4M3.Decode(SmallFloatEncoding.UnpackByte(v._bits, 3)),
     };
 }

@@ -19,18 +19,6 @@ internal static class Float128Operations
         HalfMinSubnormalExp = MinSubnormalExp - 1,
         ExponentMask = (1 << ExponentBits) - 1;
 
-    // UGG override: UGG7001
-    // Why: these are the fixed binary16 and bfloat16 format bounds used for single-step narrowing conversions without intermediate float/double rounding.
-    private const int
-        HalfFractionBits = 10,
-        HalfExponentBits = 5,
-        HalfMinNormalExp = -14,
-        HalfMaxNormalExp = 15,
-        BFloat16FractionBits = 7,
-        BFloat16ExponentBits = 8,
-        BFloat16MinNormalExp = -126,
-        BFloat16MaxNormalExp = 127;
-
     private const int BitsPerUInt64 = sizeof(ulong) * 8;
 
     // UGG override: UGG7001
@@ -259,7 +247,7 @@ internal static class Float128Operations
             return Half.NaN;
         }
 
-        var rounded = RoundToSmallFloat(bits, HalfFractionBits, HalfExponentBits, HalfMinNormalExp, HalfMaxNormalExp);
+        var rounded = RoundToSmallFloat(bits, BinaryFormat.Half);
         return BitConverter.UInt16BitsToHalf(rounded);
     }
 
@@ -267,10 +255,10 @@ internal static class Float128Operations
     {
         if (IsNan(bits))
         {
-            return new BFloat16(SmallFloatRounding.BFloat16CanonicalNan);
+            return new BFloat16(SmallFloatConversion.BFloat16CanonicalNan);
         }
 
-        var rounded = RoundToSmallFloat(bits, BFloat16FractionBits, BFloat16ExponentBits, BFloat16MinNormalExp, BFloat16MaxNormalExp);
+        var rounded = RoundToSmallFloat(bits, BinaryFormat.BFloat16);
         return new BFloat16(rounded);
     }
 
@@ -824,51 +812,15 @@ internal static class Float128Operations
         return sign | ((UInt128)field << FractionBits) | mantissa;
     }
 
-    private static ushort RoundToSmallFloat(UInt128 bits, int fractionBits, int exponentBits, int minNormalExp, int maxNormalExp)
+    private static ushort RoundToSmallFloat(UInt128 bits, in BinaryFormat format)
     {
-        var sign = IsNeg(bits) ? (ushort)(1 << (fractionBits + exponentBits)) : (ushort)0;
-        var infBits = (ushort)(((1 << exponentBits) - 1) << fractionBits);
         if (IsInf(bits))
         {
-            return (ushort)(sign | infBits);
+            return (ushort)format.Overflowed(IsNeg(bits));
         }
 
         var (_, sig, exp) = UnpackFinite(bits);
-        if (sig == UInt128.Zero)
-        {
-            return sign;
-        }
-
-        var bitLen = BitsPerUInt128 - (int)UInt128.LeadingZeroCount(sig);
-        var msbExp = exp + bitLen - 1;
-        if (msbExp > maxNormalExp)
-        {
-            return (ushort)(sign | infBits);
-        }
-
-        var minSubnormalExp = minNormalExp - fractionBits;
-        var quantum = Math.Max(msbExp - fractionBits, minSubnormalExp);
-        var shift = quantum - exp;
-        if (shift > bitLen)
-        {
-            return sign;
-        }
-
-        var kept = (int)(sig >> shift);
-        var half = ((sig >> (shift - 1)) & UInt128.One) != UInt128.Zero;
-        var rest = (sig & ((UInt128.One << (shift - 1)) - UInt128.One)) != UInt128.Zero;
-        if (half && (rest || (kept & 1) != 0))
-        {
-            kept++;
-        }
-
-        var result = ((quantum - minSubnormalExp) << fractionBits) + kept;
-        if (result >= infBits)
-        {
-            return (ushort)(sign | infBits);
-        }
-
-        return (ushort)(sign | result);
+        return (ushort)format.Encode(IsNeg(bits), sig, exp, ExactRounding.Mode.NearestEven);
     }
 
     internal static UInt128 Round(bool negative, BigInteger significand, long exponent, bool sticky)

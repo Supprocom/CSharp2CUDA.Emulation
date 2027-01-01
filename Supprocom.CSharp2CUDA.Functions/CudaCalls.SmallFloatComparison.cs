@@ -1041,12 +1041,12 @@ public static partial class CudaCalls
         {
             if (aNan || bNan)
             {
-                return new BFloat16(SmallFloatRounding.BFloat16CanonicalNan);
+                return new BFloat16(SmallFloatConversion.BFloat16CanonicalNan);
             }
         }
         else if (aNan)
         {
-            return bNan ? new BFloat16(SmallFloatRounding.BFloat16CanonicalNan) : b;
+            return bNan ? new BFloat16(SmallFloatConversion.BFloat16CanonicalNan) : b;
         }
         else if (bNan)
         {
@@ -1055,7 +1055,7 @@ public static partial class CudaCalls
 
         if (a == b)
         {
-            return (a.Bits & SmallFloatRounding.BFloat16SignMask) != 0 ? b : a;
+            return (a.Bits & SmallFloatConversion.BFloat16SignMask) != 0 ? b : a;
         }
 
         return a > b ? a : b;
@@ -1069,12 +1069,12 @@ public static partial class CudaCalls
         {
             if (aNan || bNan)
             {
-                return new BFloat16(SmallFloatRounding.BFloat16CanonicalNan);
+                return new BFloat16(SmallFloatConversion.BFloat16CanonicalNan);
             }
         }
         else if (aNan)
         {
-            return bNan ? new BFloat16(SmallFloatRounding.BFloat16CanonicalNan) : b;
+            return bNan ? new BFloat16(SmallFloatConversion.BFloat16CanonicalNan) : b;
         }
         else if (bNan)
         {
@@ -1083,7 +1083,7 @@ public static partial class CudaCalls
 
         if (a == b)
         {
-            return (a.Bits & SmallFloatRounding.BFloat16SignMask) != 0 ? a : b;
+            return (a.Bits & SmallFloatConversion.BFloat16SignMask) != 0 ? a : b;
         }
 
         return a < b ? a : b;
