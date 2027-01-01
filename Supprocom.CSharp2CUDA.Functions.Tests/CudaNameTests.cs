@@ -101,6 +101,7 @@ public sealed class CudaNameTests
         "sync=cooperative_groups::sync",
         "tan=cuda::std::tan",
         "tanh=cuda::std::tanh",
+        "tensormap_copy_fenceproxy=cuda::ptx::tensormap_copy_fenceproxy",
         "tensormap_cp_fenceproxy=cuda::ptx::tensormap_cp_fenceproxy",
         "tensormap_replace_box_dim=cuda::ptx::tensormap_replace_box_dim",
         "tensormap_replace_element_size=cuda::ptx::tensormap_replace_element_size",
