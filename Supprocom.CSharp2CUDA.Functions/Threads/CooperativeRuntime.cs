@@ -126,12 +126,6 @@ internal static class CooperativeRuntime
         }
     }
 
-    public static ClusterRuntime.SubGroupExchange<T> Exchange<TGroup, T>(TGroup group, string call, T value)
-    {
-        var desc = Describe(group);
-        return Exchange(desc, call, value);
-    }
-
     public static ClusterRuntime.SubGroupExchange<T> Exchange<T>(GroupDescriptor desc, string call, T value, bool recordValue = true) =>
         desc.Meetings("grid_group collective operations require").Exchange(desc, call, value, recordValue);
 

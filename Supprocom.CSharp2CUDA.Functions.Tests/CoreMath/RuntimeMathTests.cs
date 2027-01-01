@@ -28,11 +28,11 @@ public sealed class RuntimeMathTests
             var member = metadata.GetMemberReference(handle);
             var name = metadata.GetString(member.Name);
 
-            // A type specification is a call through a generic interface, such as IExponentialFunctions<T>.
+            // A type specification is a call on a generic type, such as .NET's IExponentialFunctions<T>.
             var type = member.Parent.Kind switch
             {
                 HandleKind.TypeReference => metadata.GetString(metadata.GetTypeReference((TypeReferenceHandle)member.Parent).Name),
-                HandleKind.TypeSpecification => "a generic type",
+                HandleKind.TypeSpecification when IsFromAnotherAssembly(metadata, (TypeSpecificationHandle)member.Parent) => "a generic type",
                 _ => null,
             };
             if (Functions.Contains(name) && (type == "a generic type" || (type is not null && Types.Contains(type))))
@@ -40,5 +40,13 @@ public sealed class RuntimeMathTests
         }
 
         Assert.Empty(calls);
+    }
+
+    private static bool IsFromAnotherAssembly(MetadataReader metadata, TypeSpecificationHandle type)
+    {
+        var signature = metadata.GetBlobReader(metadata.GetTypeSpecification(type).Signature);
+        return signature.ReadSignatureTypeCode() == SignatureTypeCode.GenericTypeInstance
+            && signature.ReadSignatureTypeCode() == SignatureTypeCode.TypeHandle
+            && signature.ReadTypeHandle().Kind == HandleKind.TypeReference;
     }
 }

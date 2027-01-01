@@ -80,7 +80,8 @@ internal static partial class CoreMathLog
     internal static double Estimate(double x)
     {
         ulong bits = B64.Bits(x);
-        return Fast((int)(bits >> 52) - 0x3ff, (0x3fful << 52) | (bits & (~0UL >> 12)), out _);
+        double h = Fast((int)(bits >> 52) - 0x3ff, (0x3fful << 52) | (bits & (~0UL >> 12)), out double l);
+        return h + l; // l holds the polynomial: without it, this is right to 17 bits only
     }
 
     // log of 2^e times the number with the bits v, in [1, 2)
