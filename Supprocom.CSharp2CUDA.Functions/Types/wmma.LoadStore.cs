@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
@@ -72,7 +73,7 @@ public static partial class wmma
         ref readonly float mptr,
         uint ldm)
         where TLayout : struct =>
-        LoadTf32MatrixCore(ref a, in mptr, ldm);
+        LoadMatrixCore(ref a, in mptr, ldm);
 
     /// <summary>Cooperatively loads a TF32 <see cref="matrix_b"/> fragment (<c>m16n16k8</c>) from <see cref="float"/> memory across all 32 lanes.</summary>
     /// <remarks>
@@ -91,7 +92,7 @@ public static partial class wmma
         ref readonly float mptr,
         uint ldm)
         where TLayout : struct =>
-        LoadTf32MatrixCore(ref a, in mptr, ldm);
+        LoadMatrixCore(ref a, in mptr, ldm);
 
     /// <summary>Cooperatively loads a row-major packed unsigned 4-bit <see cref="matrix_a"/> fragment (<c>m8n8k32</c>) across all 32 lanes.</summary>
     /// <remarks>
@@ -108,7 +109,7 @@ public static partial class wmma
         ref fragment<matrix_a, m8n8k32, precision_u4, row_major> a,
         ref readonly uint mptr,
         uint ldm) =>
-        LoadPackedU4Core(ref a, in mptr, ldm, NibblesPerWord);
+        LoadPackedCore(ref a, in mptr, ldm);
 
     /// <summary>Cooperatively loads a column-major packed unsigned 4-bit <see cref="matrix_b"/> fragment (<c>m8n8k32</c>) across all 32 lanes.</summary>
     /// <remarks>
@@ -125,7 +126,7 @@ public static partial class wmma
         ref fragment<matrix_b, m8n8k32, precision_u4, col_major> a,
         ref readonly uint mptr,
         uint ldm) =>
-        LoadPackedU4Core(ref a, in mptr, ldm, NibblesPerWord);
+        LoadPackedCore(ref a, in mptr, ldm);
 
     /// <summary>Cooperatively loads a row-major packed signed 4-bit <see cref="matrix_a"/> fragment (<c>m8n8k32</c>) across all 32 lanes.</summary>
     /// <remarks>
@@ -142,7 +143,7 @@ public static partial class wmma
         ref fragment<matrix_a, m8n8k32, precision_s4, row_major> a,
         ref readonly int mptr,
         uint ldm) =>
-        LoadPackedIntCore(ref a, in mptr, ldm, NibblesPerWord);
+        LoadPackedCore(ref a, in mptr, ldm);
 
     /// <summary>Cooperatively loads a column-major packed signed 4-bit <see cref="matrix_b"/> fragment (<c>m8n8k32</c>) across all 32 lanes.</summary>
     /// <remarks>
@@ -159,7 +160,7 @@ public static partial class wmma
         ref fragment<matrix_b, m8n8k32, precision_s4, col_major> a,
         ref readonly int mptr,
         uint ldm) =>
-        LoadPackedIntCore(ref a, in mptr, ldm, NibblesPerWord);
+        LoadPackedCore(ref a, in mptr, ldm);
 
     /// <summary>Cooperatively loads a row-major packed 1-bit binary <see cref="matrix_a"/> fragment (<c>m8n8k128</c>) across all 32 lanes.</summary>
     /// <remarks>
@@ -176,7 +177,7 @@ public static partial class wmma
         ref fragment<matrix_a, m8n8k128, precision_b1, row_major> a,
         ref readonly uint mptr,
         uint ldm) =>
-        LoadPackedB1Core(ref a, in mptr, ldm, BitsPerWord);
+        LoadPackedCore(ref a, in mptr, ldm);
 
     /// <summary>Cooperatively loads a column-major packed 1-bit binary <see cref="matrix_b"/> fragment (<c>m8n8k128</c>) across all 32 lanes.</summary>
     /// <remarks>
@@ -193,7 +194,7 @@ public static partial class wmma
         ref fragment<matrix_b, m8n8k128, precision_b1, col_major> a,
         ref readonly uint mptr,
         uint ldm) =>
-        LoadPackedB1Core(ref a, in mptr, ldm, BitsPerWord);
+        LoadPackedCore(ref a, in mptr, ldm);
 
     /// <summary>Cooperatively loads an <see cref="accumulator"/> fragment across all 32 lanes of the warp.</summary>
     /// <remarks>
@@ -219,7 +220,7 @@ public static partial class wmma
         var ldmMultiple = FragmentInfo.GetLdmMultiple<T>();
         ValidateLdm(ldm, ldmMultiple);
         var rowMajor = IsRowMajorLayout(layout);
-        var kind = FragmentInfo.FragmentKind<accumulator, TShape, T>();
+        var kind = typeof(fragment<accumulator, TShape, T, no_layout>);
         var result = LoadElements(in mptr, count, rows, cols, ldm, rowMajor, layout, kind);
         a.WriteStorage(result);
     }
@@ -249,7 +250,7 @@ public static partial class wmma
         var ldmMultiple = FragmentInfo.GetLdmMultiple<T>();
         ValidateLdm(ldm, ldmMultiple);
         var rowMajor = IsRowMajorLayout(layout);
-        var kind = FragmentInfo.FragmentKind<accumulator, TShape, T>();
+        var kind = typeof(fragment<accumulator, TShape, T, no_layout>);
         var storage = a.CopyStorage();
         StoreElements(ref mptr, storage, count, rows, cols, ldm, rowMajor, layout, kind);
     }
@@ -321,14 +322,16 @@ public static partial class wmma
         where TLayout : struct =>
         FillStorage(ref a, new precision_b1(v));
 
-    private static void LoadMatrixCore<TUse, TShape, T, TLayout>(
+    // TMemory is T, except that TF32 fragments are loaded from float memory, which their element type wraps.
+    private static void LoadMatrixCore<TUse, TShape, T, TLayout, TMemory>(
         ref fragment<TUse, TShape, T, TLayout> a,
-        ref readonly T mptr,
+        ref readonly TMemory mptr,
         uint ldm)
         where TUse : struct
         where TShape : struct
         where T : unmanaged
         where TLayout : struct
+        where TMemory : unmanaged
     {
         var count = FragmentInfo.GetNumStorageElements<TUse, TShape, T>();
         var (rows, cols) = FragmentInfo.GetMatrixDims<TUse, TShape>();
@@ -336,93 +339,31 @@ public static partial class wmma
         var ldmMultiple = FragmentInfo.GetLdmMultiple<T>();
         ValidateLdm(ldm, ldmMultiple);
         var layout = rowMajor ? layout_t.mem_row_major : layout_t.mem_col_major;
-        var kind = FragmentInfo.FragmentKind<TUse, TShape, T>();
+        var kind = typeof(fragment<TUse, TShape, T, TLayout>);
         var result = LoadElements(in mptr, count, rows, cols, ldm, rowMajor, layout, kind);
-        a.WriteStorage(result);
+        a.WriteStorage(Unsafe.BitCast<Storage16<TMemory>, Storage16<T>>(result));
     }
 
-    private static void LoadTf32MatrixCore<TUse, TLayout>(
-        ref fragment<TUse, m16n16k8, precision_tf32, TLayout> a,
-        ref readonly float mptr,
+    // A packed sub-byte fragment holds one 32-bit storage word, which its element type wraps.
+    private static void LoadPackedCore<TUse, TShape, T, TLayout, TWord>(
+        ref fragment<TUse, TShape, T, TLayout> a,
+        ref readonly TWord mptr,
         uint ldm)
         where TUse : struct
+        where TShape : struct
+        where T : unmanaged
         where TLayout : struct
+        where TWord : unmanaged
     {
-        var count = FragmentInfo.GetNumStorageElements<TUse, m16n16k8, precision_tf32>();
-        var (rows, cols) = FragmentInfo.GetMatrixDims<TUse, m16n16k8>();
+        var elementsPerWord = FragmentInfo.GetNumElements<TUse, TShape, T>();
         var rowMajor = FragmentInfo.IsRowMajor<TLayout>();
-        ValidateLdm(ldm, FragmentInfo.GetLdmMultiple<precision_tf32>());
+        ValidateLdm(ldm, FragmentInfo.GetLdmMultiple<T>());
         var layout = rowMajor ? layout_t.mem_row_major : layout_t.mem_col_major;
-        var kind = FragmentInfo.FragmentKind<TUse, m16n16k8, precision_tf32>();
-        var raw = LoadElements(in mptr, count, rows, cols, ldm, rowMajor, layout, kind);
-        ReadOnlySpan<float> src = raw;
-        Storage16<precision_tf32> dst = default;
-        Span<precision_tf32> dstSpan = dst;
-        for (var i = 0; i < count; i++)
-        {
-            dstSpan[i] = new precision_tf32(src[i]);
-        }
-
-        a.WriteStorage(dst);
-    }
-
-    private static void LoadPackedU4Core<TUse, TLayout>(
-        ref fragment<TUse, m8n8k32, precision_u4, TLayout> a,
-        ref readonly uint mptr,
-        uint ldm,
-        int elementsPerWord)
-        where TUse : struct
-        where TLayout : struct
-    {
-        _ = FragmentInfo.GetNumStorageElements<TUse, m8n8k32, precision_u4>();
-        var rowMajor = FragmentInfo.IsRowMajor<TLayout>();
-        ValidateLdm(ldm, FragmentInfo.GetLdmMultiple<precision_u4>());
-        var layout = rowMajor ? layout_t.mem_row_major : layout_t.mem_col_major;
-        var kind = FragmentInfo.FragmentKind<TUse, m8n8k32, precision_u4>();
+        var kind = typeof(fragment<TUse, TShape, T, TLayout>);
         var word = LoadPackedWord(in mptr, ldm, elementsPerWord, layout, kind);
-        Storage16<precision_u4> dst = default;
-        Span<precision_u4> span = dst;
-        span[0] = new precision_u4(word);
-        a.WriteStorage(dst);
-    }
-
-    private static void LoadPackedB1Core<TUse, TLayout>(
-        ref fragment<TUse, m8n8k128, precision_b1, TLayout> a,
-        ref readonly uint mptr,
-        uint ldm,
-        int elementsPerWord)
-        where TUse : struct
-        where TLayout : struct
-    {
-        _ = FragmentInfo.GetNumStorageElements<TUse, m8n8k128, precision_b1>();
-        var rowMajor = FragmentInfo.IsRowMajor<TLayout>();
-        ValidateLdm(ldm, FragmentInfo.GetLdmMultiple<precision_b1>());
-        var layout = rowMajor ? layout_t.mem_row_major : layout_t.mem_col_major;
-        var kind = FragmentInfo.FragmentKind<TUse, m8n8k128, precision_b1>();
-        var word = LoadPackedWord(in mptr, ldm, elementsPerWord, layout, kind);
-        Storage16<precision_b1> dst = default;
-        Span<precision_b1> span = dst;
-        span[0] = new precision_b1(word);
-        a.WriteStorage(dst);
-    }
-
-    private static void LoadPackedIntCore<TUse, TLayout>(
-        ref fragment<TUse, m8n8k32, precision_s4, TLayout> a,
-        ref readonly int mptr,
-        uint ldm,
-        int elementsPerWord)
-        where TUse : struct
-        where TLayout : struct
-    {
-        _ = FragmentInfo.GetNumStorageElements<TUse, m8n8k32, precision_s4>();
-        var rowMajor = FragmentInfo.IsRowMajor<TLayout>();
-        ValidateLdm(ldm, FragmentInfo.GetLdmMultiple<precision_s4>());
-        var layout = rowMajor ? layout_t.mem_row_major : layout_t.mem_col_major;
-        var kind = FragmentInfo.FragmentKind<TUse, m8n8k32, precision_s4>();
-        var word = LoadPackedWord(in mptr, ldm, elementsPerWord, layout, kind);
-        Storage16<precision_s4> dst = default;
-        Span<precision_s4> span = dst;
-        span[0] = new precision_s4(word);
+        Storage16<T> dst = default;
+        Span<T> span = dst;
+        span[0] = Unsafe.BitCast<TWord, T>(word);
         a.WriteStorage(dst);
     }
 
@@ -450,7 +391,7 @@ public static partial class wmma
         uint ldm,
         bool rowMajor,
         layout_t layout,
-        int kind)
+        Type kind)
         where T : unmanaged
     {
         var thread = CudaThread.Current;
@@ -478,7 +419,7 @@ public static partial class wmma
         uint ldm,
         int elementsPerWord,
         layout_t layout,
-        int kind)
+        Type kind)
         where T : unmanaged
     {
         var thread = CudaThread.Current;
@@ -501,7 +442,7 @@ public static partial class wmma
         uint ldm,
         bool rowMajor,
         layout_t layout,
-        int kind)
+        Type kind)
         where T : unmanaged
     {
         var thread = CudaThread.Current;
@@ -532,7 +473,7 @@ public static partial class wmma
         ulong address,
         uint ldm,
         layout_t layout,
-        int kind)
+        Type kind)
     {
         var args = new WarpLoadArgs(address, ldm, (int)layout, kind);
         var exchange = thread.Block.MeetWarp(thread, call, uint.MaxValue, args);
@@ -576,11 +517,11 @@ public static partial class wmma
         };
 
     [StructLayout(LayoutKind.Auto)]
-    private readonly struct WarpLoadArgs(ulong address, uint ldm, int layout, int kind)
+    private readonly struct WarpLoadArgs(ulong address, uint ldm, int layout, Type kind)
     {
         public readonly ulong Address = address;
         public readonly uint Ldm = ldm;
         public readonly int Layout = layout;
-        public readonly int Kind = kind;
+        public readonly Type Kind = kind;
     }
 }

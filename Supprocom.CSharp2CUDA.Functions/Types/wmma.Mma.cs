@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace Supprocom.CSharp2CUDA.Functions;
 
@@ -21,7 +22,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaFloat(ref d, in a, in b, in c, satf, static v => (double)v, static v => (double)v, static v => v);
+        MmaFloating(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="Half"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -37,7 +38,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaFloat(ref d, in a, in b, in c, satf, static v => (double)v, static v => (double)v, static v => v);
+        MmaFloating(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="Half"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -53,7 +54,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaFloat(ref d, in a, in b, in c, satf, static v => (double)v, static v => (double)v, static v => v);
+        MmaFloating(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="Half"/> inputs and <see cref="Half"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -69,7 +70,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaHalf(ref d, in a, in b, in c, satf);
+        MmaFloating(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="Half"/> inputs and <see cref="Half"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -85,7 +86,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaHalf(ref d, in a, in b, in c, satf);
+        MmaFloating(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="Half"/> inputs and <see cref="Half"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -101,7 +102,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaHalf(ref d, in a, in b, in c, satf);
+        MmaFloating(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="BFloat16"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -117,7 +118,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaFloat(ref d, in a, in b, in c, satf, static v => v.ToSingle(), static v => v.ToSingle(), static v => v);
+        MmaFloating(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="BFloat16"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -133,7 +134,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaFloat(ref d, in a, in b, in c, satf, static v => v.ToSingle(), static v => v.ToSingle(), static v => v);
+        MmaFloating(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="BFloat16"/> inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -149,7 +150,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaFloat(ref d, in a, in b, in c, satf, static v => v.ToSingle(), static v => v.ToSingle(), static v => v);
+        MmaFloating(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="byte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -165,7 +166,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaInteger(ref d, in a, in b, in c, satf, static v => v, static v => v);
+        MmaInteger(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="byte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -181,7 +182,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaInteger(ref d, in a, in b, in c, satf, static v => v, static v => v);
+        MmaInteger(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="byte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -197,7 +198,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaInteger(ref d, in a, in b, in c, satf, static v => v, static v => v);
+        MmaInteger(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 16</c> <see cref="sbyte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -213,7 +214,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaInteger(ref d, in a, in b, in c, satf, static v => v, static v => v);
+        MmaInteger(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>32 x 8 x 16</c> <see cref="sbyte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -229,7 +230,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaInteger(ref d, in a, in b, in c, satf, static v => v, static v => v);
+        MmaInteger(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 32 x 16</c> <see cref="sbyte"/> inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -245,7 +246,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaInteger(ref d, in a, in b, in c, satf, static v => v, static v => v);
+        MmaInteger(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>16 x 16 x 8</c> TF32 inputs and <see cref="float"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -266,7 +267,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaFloat(ref d, in a, in b, in c, satf, static v => v._value, static v => v._value, static v => v);
+        MmaFloating(ref d, in a, in b, in c, satf, Tf32Elements.Instance);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 8 x 4</c> <see cref="double"/> inputs and <see cref="double"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -286,7 +287,7 @@ public static partial class wmma
         bool satf = false)
         where TLayoutA : struct
         where TLayoutB : struct =>
-        MmaDouble(ref d, in a, in b, in c, satf);
+        MmaFloating(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 8 x 32</c> packed unsigned 4-bit inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -300,7 +301,7 @@ public static partial class wmma
         ref readonly fragment<matrix_b, m8n8k32, precision_u4, col_major> b,
         ref readonly fragment<accumulator, m8n8k32, int, no_layout> c,
         bool satf = false) =>
-        MmaNibble(ref d, in a, in b, in c, satf, static v => v._value, static v => v._value, signed: false);
+        MmaNibble(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes <c>D = A * B + C</c> for <c>8 x 8 x 32</c> packed signed 4-bit inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -314,7 +315,7 @@ public static partial class wmma
         ref readonly fragment<matrix_b, m8n8k32, precision_s4, col_major> b,
         ref readonly fragment<accumulator, m8n8k32, int, no_layout> c,
         bool satf = false) =>
-        MmaNibble(ref d, in a, in b, in c, satf, static v => unchecked((uint)v._value), static v => unchecked((uint)v._value), signed: true);
+        MmaNibble(ref d, in a, in b, in c, satf);
 
     /// <summary>Computes binary <c>D = popc(A op B) + C</c> for <c>8 x 8 x 128</c> packed 1-bit inputs and <see cref="int"/> accumulator across all 32 lanes.</summary>
     /// <remarks>
@@ -341,7 +342,7 @@ public static partial class wmma
         }
 
         var thread = CudaThread.Current;
-        var kind = FragmentInfo.MmaKind<m8n8k128, int, row_major, col_major>();
+        var kind = typeof((m8n8k128, int, row_major, col_major));
         var exchange = MeetMma(thread, BmmaCallName, a.CopyStorage(), b.CopyStorage(), flag: false, (int)op, (int)accum, kind);
         var (_, n, _) = FragmentInfo.GetShape<m8n8k128>();
         var accCount = FragmentInfo.GetNumElements<accumulator, m8n8k128, int>();
@@ -357,8 +358,8 @@ public static partial class wmma
             var popc = 0;
             for (var p = 0; p < WordsPerSubByteLine; p++)
             {
-                var aw = ReadWord0(exchange.Values, (row * WordsPerSubByteLine) + p).A;
-                var bw = ReadWord0(exchange.Values, (col * WordsPerSubByteLine) + p).B;
+                var aw = ReadA(exchange.Values, (row * WordsPerSubByteLine) + p);
+                var bw = ReadB(exchange.Values, (col * WordsPerSubByteLine) + p);
                 var combined = op == bmmaBitOp.bmmaBitOpAND ? (aw._value & bw._value) : (aw._value ^ bw._value);
                 popc += BitOperations.PopCount(combined);
             }
@@ -369,120 +370,63 @@ public static partial class wmma
         d.WriteStorage(dst);
     }
 
-    private static void MmaFloat<TShape, TA, TB, TLayoutA, TLayoutB>(
-        ref fragment<accumulator, TShape, float, no_layout> d,
-        ref readonly fragment<matrix_a, TShape, TA, TLayoutA> a,
-        ref readonly fragment<matrix_b, TShape, TB, TLayoutB> b,
-        ref readonly fragment<accumulator, TShape, float, no_layout> c,
+    // The floating-point forms: c + the dot product of each row and column, rounded once to TAcc.
+    private static void MmaFloating<TShape, TAcc, TElement, TLayoutA, TLayoutB>(
+        ref fragment<accumulator, TShape, TAcc, no_layout> d,
+        ref readonly fragment<matrix_a, TShape, TElement, TLayoutA> a,
+        ref readonly fragment<matrix_b, TShape, TElement, TLayoutB> b,
+        ref readonly fragment<accumulator, TShape, TAcc, no_layout> c,
         bool satf,
-        Func<TA, double> toDoubleA,
-        Func<TB, double> toDoubleB,
-        Func<float, double> toDoubleC)
+        Numbers<TElement>? elements = null)
         where TShape : struct
-        where TA : unmanaged
-        where TB : unmanaged
+        where TAcc : unmanaged
+        where TElement : unmanaged
         where TLayoutA : struct
         where TLayoutB : struct
     {
+        elements ??= Numbers<TElement>.Of;
         var thread = CudaThread.Current;
-        var kind = FragmentInfo.MmaKind<TShape, float, TLayoutA, TLayoutB>();
+
+        // Called for their refusal of a layout other than row_major and col_major.
+        _ = FragmentInfo.IsRowMajor<TLayoutA>();
+        _ = FragmentInfo.IsRowMajor<TLayoutB>();
+        var kind = typeof((TShape, TAcc, TLayoutA, TLayoutB));
         var exchange = MeetMma(thread, MmaCallName, a.CopyStorage(), b.CopyStorage(), satf, 0, 0, kind);
         var (_, n, k) = FragmentInfo.GetShape<TShape>();
-        var accCount = FragmentInfo.GetNumElements<accumulator, TShape, float>();
+        var accCount = FragmentInfo.GetNumElements<accumulator, TShape, TAcc>();
         var cStorage = c.CopyStorage();
-        ReadOnlySpan<float> cSpan = cStorage;
-        Storage16<float> dst = default;
-        Span<float> dstSpan = dst;
+        ReadOnlySpan<TAcc> cSpan = cStorage;
+        Storage16<TAcc> dst = default;
+        Span<TAcc> dstSpan = dst;
         Span<double> aRow = stackalloc double[k];
         Span<double> bCol = stackalloc double[k];
         for (var t = 0; t < accCount; t++)
         {
             var idx = (t * WarpSize) + thread.Lane;
-            GatherRowAndCol(exchange.Values, idx / n, idx % n, n, k, toDoubleA, toDoubleB, aRow, bCol);
-            dstSpan[t] = ExactDot.ToSingle(toDoubleC(cSpan[t]), aRow, bCol, satf);
+            GatherRowAndCol(exchange.Values, idx / n, idx % n, n, k, elements, aRow, bCol);
+            dstSpan[t] = ExactDot.Round<TAcc>(Numbers<TAcc>.Of.ToDouble(cSpan[t]), aRow, bCol, satf);
         }
 
         d.WriteStorage(dst);
     }
 
-    private static void MmaHalf<TShape, TLayoutA, TLayoutB>(
-        ref fragment<accumulator, TShape, Half, no_layout> d,
-        ref readonly fragment<matrix_a, TShape, Half, TLayoutA> a,
-        ref readonly fragment<matrix_b, TShape, Half, TLayoutB> b,
-        ref readonly fragment<accumulator, TShape, Half, no_layout> c,
-        bool satf)
-        where TShape : struct
-        where TLayoutA : struct
-        where TLayoutB : struct
-    {
-        var thread = CudaThread.Current;
-        var kind = FragmentInfo.MmaKind<TShape, Half, TLayoutA, TLayoutB>();
-        var exchange = MeetMma(thread, MmaCallName, a.CopyStorage(), b.CopyStorage(), satf, 0, 0, kind);
-        var (_, n, k) = FragmentInfo.GetShape<TShape>();
-        var accCount = FragmentInfo.GetNumElements<accumulator, TShape, Half>();
-        var cStorage = c.CopyStorage();
-        ReadOnlySpan<Half> cSpan = cStorage;
-        Storage16<Half> dst = default;
-        Span<Half> dstSpan = dst;
-        Span<double> aRow = stackalloc double[k];
-        Span<double> bCol = stackalloc double[k];
-        for (var t = 0; t < accCount; t++)
-        {
-            var idx = (t * WarpSize) + thread.Lane;
-            GatherRowAndCol(exchange.Values, idx / n, idx % n, n, k, static v => (double)v, static v => (double)v, aRow, bCol);
-            dstSpan[t] = ExactDot.ToHalf((double)cSpan[t], aRow, bCol, satf);
-        }
-
-        d.WriteStorage(dst);
-    }
-
-    private static void MmaDouble<TShape, TLayoutA, TLayoutB>(
-        ref fragment<accumulator, TShape, double, no_layout> d,
-        ref readonly fragment<matrix_a, TShape, double, TLayoutA> a,
-        ref readonly fragment<matrix_b, TShape, double, TLayoutB> b,
-        ref readonly fragment<accumulator, TShape, double, no_layout> c,
-        bool satf)
-        where TShape : struct
-        where TLayoutA : struct
-        where TLayoutB : struct
-    {
-        var thread = CudaThread.Current;
-        var kind = FragmentInfo.MmaKind<TShape, double, TLayoutA, TLayoutB>();
-        var exchange = MeetMma(thread, MmaCallName, a.CopyStorage(), b.CopyStorage(), satf, 0, 0, kind);
-        var (_, n, k) = FragmentInfo.GetShape<TShape>();
-        var accCount = FragmentInfo.GetNumElements<accumulator, TShape, double>();
-        var cStorage = c.CopyStorage();
-        ReadOnlySpan<double> cSpan = cStorage;
-        Storage16<double> dst = default;
-        Span<double> dstSpan = dst;
-        Span<double> aRow = stackalloc double[k];
-        Span<double> bCol = stackalloc double[k];
-        for (var t = 0; t < accCount; t++)
-        {
-            var idx = (t * WarpSize) + thread.Lane;
-            GatherRowAndCol(exchange.Values, idx / n, idx % n, n, k, static v => v, static v => v, aRow, bCol);
-            dstSpan[t] = ExactDot.ToDouble(cSpan[t], aRow, bCol, satf);
-        }
-
-        d.WriteStorage(dst);
-    }
-
-    private static void MmaInteger<TShape, TA, TB, TLayoutA, TLayoutB>(
+    private static void MmaInteger<TShape, TElement, TLayoutA, TLayoutB>(
         ref fragment<accumulator, TShape, int, no_layout> d,
-        ref readonly fragment<matrix_a, TShape, TA, TLayoutA> a,
-        ref readonly fragment<matrix_b, TShape, TB, TLayoutB> b,
+        ref readonly fragment<matrix_a, TShape, TElement, TLayoutA> a,
+        ref readonly fragment<matrix_b, TShape, TElement, TLayoutB> b,
         ref readonly fragment<accumulator, TShape, int, no_layout> c,
-        bool satf,
-        Func<TA, long> toInt64A,
-        Func<TB, long> toInt64B)
+        bool satf)
         where TShape : struct
-        where TA : unmanaged
-        where TB : unmanaged
+        where TElement : unmanaged
         where TLayoutA : struct
         where TLayoutB : struct
     {
         var thread = CudaThread.Current;
-        var kind = FragmentInfo.MmaKind<TShape, int, TLayoutA, TLayoutB>();
+
+        // Called for their refusal of a layout other than row_major and col_major.
+        _ = FragmentInfo.IsRowMajor<TLayoutA>();
+        _ = FragmentInfo.IsRowMajor<TLayoutB>();
+        var kind = typeof((TShape, int, TLayoutA, TLayoutB));
         var exchange = MeetMma(thread, MmaCallName, a.CopyStorage(), b.CopyStorage(), satf, 0, 0, kind);
         var (_, n, k) = FragmentInfo.GetShape<TShape>();
         var accCount = FragmentInfo.GetNumElements<accumulator, TShape, int>();
@@ -490,6 +434,7 @@ public static partial class wmma
         ReadOnlySpan<int> cSpan = cStorage;
         Storage16<int> dst = default;
         Span<int> dstSpan = dst;
+        var elements = Numbers<TElement>.Of;
         for (var t = 0; t < accCount; t++)
         {
             var idx = (t * WarpSize) + thread.Lane;
@@ -498,8 +443,8 @@ public static partial class wmma
             var sum = (long)cSpan[t];
             for (var p = 0; p < k; p++)
             {
-                var av = toInt64A(ReadA(exchange.Values, (row * k) + p));
-                var bv = toInt64B(ReadB(exchange.Values, (p * n) + col));
+                var av = (long)elements.ToDouble(ReadA(exchange.Values, (row * k) + p));
+                var bv = (long)elements.ToDouble(ReadB(exchange.Values, (p * n) + col));
                 sum += av * bv;
             }
 
@@ -509,20 +454,17 @@ public static partial class wmma
         d.WriteStorage(dst);
     }
 
-    private static void MmaNibble<TA, TB>(
+    private static void MmaNibble<TElement>(
         ref fragment<accumulator, m8n8k32, int, no_layout> d,
-        ref readonly fragment<matrix_a, m8n8k32, TA, row_major> a,
-        ref readonly fragment<matrix_b, m8n8k32, TB, col_major> b,
+        ref readonly fragment<matrix_a, m8n8k32, TElement, row_major> a,
+        ref readonly fragment<matrix_b, m8n8k32, TElement, col_major> b,
         ref readonly fragment<accumulator, m8n8k32, int, no_layout> c,
-        bool satf,
-        Func<TA, uint> toWordA,
-        Func<TB, uint> toWordB,
-        bool signed)
-        where TA : unmanaged
-        where TB : unmanaged
+        bool satf)
+        where TElement : unmanaged
     {
+        var signed = typeof(TElement) == typeof(precision_s4);
         var thread = CudaThread.Current;
-        var kind = FragmentInfo.MmaKind<m8n8k32, int, row_major, col_major>();
+        var kind = typeof((m8n8k32, int, row_major, col_major));
         var exchange = MeetMma(thread, MmaCallName, a.CopyStorage(), b.CopyStorage(), satf, 0, 0, kind);
         var (_, n, _) = FragmentInfo.GetShape<m8n8k32>();
         var accCount = FragmentInfo.GetNumElements<accumulator, m8n8k32, int>();
@@ -538,8 +480,8 @@ public static partial class wmma
             var sum = (long)cSpan[t];
             for (var p = 0; p < WordsPerSubByteLine; p++)
             {
-                var aw = toWordA(ReadA(exchange.Values, (row * WordsPerSubByteLine) + p));
-                var bw = toWordB(ReadB(exchange.Values, (col * WordsPerSubByteLine) + p));
+                var aw = Unsafe.BitCast<TElement, uint>(ReadA(exchange.Values, (row * WordsPerSubByteLine) + p));
+                var bw = Unsafe.BitCast<TElement, uint>(ReadB(exchange.Values, (col * WordsPerSubByteLine) + p));
                 for (var nibble = 0; nibble < NibblesPerWord; nibble++)
                 {
                     var av = ExtractNibble(aw, nibble, signed);
@@ -560,23 +502,21 @@ public static partial class wmma
         return signed && (raw & 8) != 0 ? raw - 16 : raw;
     }
 
-    private static void GatherRowAndCol<TA, TB>(
-        WarpMmaArgs<TA, TB>[] values,
+    private static void GatherRowAndCol<T>(
+        WarpMmaArgs<T>[] values,
         int row,
         int col,
         int n,
         int k,
-        Func<TA, double> toDoubleA,
-        Func<TB, double> toDoubleB,
+        Numbers<T> elements,
         Span<double> aRow,
         Span<double> bCol)
-        where TA : unmanaged
-        where TB : unmanaged
+        where T : unmanaged
     {
         for (var p = 0; p < k; p++)
         {
-            aRow[p] = toDoubleA(ReadA(values, (row * k) + p));
-            bCol[p] = toDoubleB(ReadB(values, (p * n) + col));
+            aRow[p] = elements.ToDouble(ReadA(values, (row * k) + p));
+            bCol[p] = elements.ToDouble(ReadB(values, (p * n) + col));
         }
     }
 
@@ -587,29 +527,26 @@ public static partial class wmma
         return span[slot];
     }
 
-    private static TA ReadA<TA, TB>(WarpMmaArgs<TA, TB>[] values, int flatIndex)
-        where TA : unmanaged
-        where TB : unmanaged =>
+    private static T ReadA<T>(WarpMmaArgs<T>[] values, int flatIndex)
+        where T : unmanaged =>
         ReadSmallest(values[flatIndex % WarpSize].A, flatIndex / WarpSize);
 
-    private static TB ReadB<TA, TB>(WarpMmaArgs<TA, TB>[] values, int flatIndex)
-        where TA : unmanaged
-        where TB : unmanaged =>
+    private static T ReadB<T>(WarpMmaArgs<T>[] values, int flatIndex)
+        where T : unmanaged =>
         ReadSmallest(values[flatIndex % WarpSize].B, flatIndex / WarpSize);
 
-    private static WarpExchange<WarpMmaArgs<TA, TB>> MeetMma<TA, TB>(
+    private static WarpExchange<WarpMmaArgs<T>> MeetMma<T>(
         CudaThread thread,
         string call,
-        Storage16<TA> a,
-        Storage16<TB> b,
+        Storage16<T> a,
+        Storage16<T> b,
         bool flag,
         int op,
         int accum,
-        int kind)
-        where TA : unmanaged
-        where TB : unmanaged
+        Type kind)
+        where T : unmanaged
     {
-        var args = new WarpMmaArgs<TA, TB>(a, b, flag, op, accum, kind);
+        var args = new WarpMmaArgs<T>(a, b, flag, op, accum, kind);
         var exchange = thread.Block.MeetWarp(thread, call, uint.MaxValue, args);
         if (exchange.Lanes != uint.MaxValue)
         {
@@ -634,24 +571,28 @@ public static partial class wmma
         return exchange;
     }
 
-    private static (precision_b1 A, precision_b1 B) ReadWord0(WarpMmaArgs<precision_b1, precision_b1>[] values, int wordIndex) =>
-        (ReadSmallest(values[wordIndex].A, 0), ReadSmallest(values[wordIndex].B, 0));
-
-    private readonly struct WarpMmaArgs<TA, TB>(
-        Storage16<TA> a,
-        Storage16<TB> b,
+    private readonly struct WarpMmaArgs<T>(
+        Storage16<T> a,
+        Storage16<T> b,
         bool flag,
         int op,
         int accum,
-        int kind)
-        where TA : unmanaged
-        where TB : unmanaged
+        Type kind)
+        where T : unmanaged
     {
-        public readonly Storage16<TA> A = a;
-        public readonly Storage16<TB> B = b;
+        public readonly Storage16<T> A = a;
+        public readonly Storage16<T> B = b;
         public readonly bool Flag = flag;
         public readonly int Op = op;
         public readonly int Accum = accum;
-        public readonly int Kind = kind;
+        public readonly Type Kind = kind;
+    }
+
+    // Reads TF32 elements. The Numbers table has no entry for their tag, so that tiles of it stay refused.
+    private sealed class Tf32Elements : Numbers<precision_tf32>
+    {
+        internal static readonly Tf32Elements Instance = new();
+
+        internal override double ToDouble(precision_tf32 value) => value._value;
     }
 }
