@@ -37,7 +37,7 @@ public sealed class MBarrierTests
 
         Assert.False(first);
         Assert.True(second);
-        // R3 #32: __mbarrier_pending_count returns the pending count prior to the arrive-on.
+        // __mbarrier_pending_count returns the pending count prior to the arrive-on.
         Assert.Equal(new uint[] { 3, 2, 1 }, priorCounts);
     }
 

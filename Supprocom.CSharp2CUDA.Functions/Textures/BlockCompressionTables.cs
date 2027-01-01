@@ -4,7 +4,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 
 /// <summary>
 /// Lookup tables from the Khronos Data Format Specification v1.3.1 (sections 20.1 and 20.2)
-/// and the 256-entry IEC 61966-2-1 sRGB-to-linear table from texture/srgb.txt.
+/// and the 256-entry IEC 61966-2-1 sRGB-to-linear table.
 /// </summary>
 internal static class BlockCompressionTables
 {
@@ -387,10 +387,10 @@ internal static class BlockCompressionTables
         new(false, false, false, 0, 0, 0, 0, []),
     ];
 
-    // IEC 61966-2-1 sRGB-to-linear IEEE 754 binary32 bit patterns (from texture/srgb.txt).
+    // IEC 61966-2-1 sRGB-to-linear IEEE 754 binary32 bit patterns.
 
     // UGG override: UGG7001
-    // Why: 256-entry IEC 61966-2-1 sRGB-to-linear lookup table from texture/srgb.txt.
+    // Why: 256-entry IEC 61966-2-1 sRGB-to-linear lookup table.
     public static readonly uint[] SrgbTableBits =
     [
         0x00000000u, 0x399F22B4u, 0x3A1F22B4u, 0x3A6EB40Eu, 0x3A9F22B4u, 0x3AC6EB61u, 0x3AEEB40Eu, 0x3B0B3E5Du,

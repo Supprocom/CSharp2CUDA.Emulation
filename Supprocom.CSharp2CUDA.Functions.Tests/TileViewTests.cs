@@ -86,7 +86,7 @@ public sealed class TileViewTests
         Assert.Equal(12, ct.atomic_compare_exchange(p, 5, 7));
         Assert.Equal(12, w[0]);
 
-        // R2 #51: ref expected writes back read value on failure too.
+        // ref expected writes back read value on failure too.
         var cmp = 5;
         Assert.Equal(12, ct.atomic_compare_exchange(p, ref cmp, 7));
         Assert.Equal(12, cmp);

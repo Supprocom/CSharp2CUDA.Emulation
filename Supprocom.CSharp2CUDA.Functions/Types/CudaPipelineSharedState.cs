@@ -9,7 +9,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// allowing storage in <c>__shared__</c> memory via <see cref="CudaCalls.shared{T}"/>.
 /// </para>
 /// <para>Result: exact stage-count tracking and shared-state handle semantics.</para>
-/// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline_shared_state</c> (NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>, R4 #35).</para>
+/// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline_shared_state</c> (NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>).</para>
 /// </remarks>
 [CudaName("cuda::pipeline_shared_state")]
 [StructLayout(LayoutKind.Sequential, Size = 8)]

@@ -256,7 +256,8 @@ internal static unsafe class BlockCompression
 
     private static float DecodeBc4Signed(ReadOnlySpan<byte> block, int texelIndex)
     {
-        // Per work order: clamp -128 to -127 before comparing endpoints.
+        // Khronos Data Format Specification 1.3.1, section 19.2, leaves the comparison of -127 with -128 open.
+        // Here -128 is clamped to -127 before the endpoints are compared.
         var r0 = Math.Max(Bc4SignedClamp, (int)(sbyte)block[0]);
         var r1 = Math.Max(Bc4SignedClamp, (int)(sbyte)block[1]);
         var code = ReadBc4Code(block, texelIndex);

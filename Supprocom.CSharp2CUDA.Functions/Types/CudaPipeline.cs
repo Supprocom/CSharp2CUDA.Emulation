@@ -10,7 +10,7 @@ namespace Supprocom.CSharp2CUDA.Functions;
 /// For <c>thread_scope_thread</c>, <see cref="quit"/> always returns <see langword="true"/> and timed waits ignore timeout.
 /// </para>
 /// <para>Result: exact stage ordering, parity, commit/release checking, and deadlock detection.</para>
-/// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline</c> (NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>, R4 #35).</para>
+/// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline</c> (NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>).</para>
 /// </remarks>
 [CudaName("cuda::pipeline")]
 public struct CudaPipeline
@@ -37,7 +37,7 @@ public struct CudaPipeline
     /// <summary>Acquires the next producer stage, blocking while all stages are in use.</summary>
     /// <remarks>
     /// <para>Result: exact.</para>
-    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::producer_acquire</c> (R4 #35).</para>
+    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::producer_acquire</c>.</para>
     /// </remarks>
     [CudaName("producer_acquire")]
     public void producer_acquire()
@@ -79,7 +79,7 @@ public struct CudaPipeline
     /// <summary>Blocks until the oldest unconsumed stage has been committed.</summary>
     /// <remarks>
     /// <para>Result: exact.</para>
-    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::consumer_wait</c> (R4 #35).</para>
+    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::consumer_wait</c>.</para>
     /// </remarks>
     [CudaName("consumer_wait")]
     public void consumer_wait()
@@ -103,8 +103,8 @@ public struct CudaPipeline
 
     /// <summary>Waits for the oldest unconsumed stage up to <paramref name="rel_time"/>; ignores timeout at thread scope.</summary>
     /// <remarks>
-    /// <para>Result: exact up to timer granularity; at <c>thread_scope_thread</c>, timeout is ignored per R4 #35.</para>
-    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::consumer_wait_for</c> (R4 #35).</para>
+    /// <para>Result: exact up to timer granularity; at <c>thread_scope_thread</c>, timeout is ignored.</para>
+    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::consumer_wait_for</c>.</para>
     /// </remarks>
     [CudaName("consumer_wait_for")]
     public bool consumer_wait_for(TimeSpan rel_time)
@@ -127,8 +127,8 @@ public struct CudaPipeline
 
     /// <summary>Waits for the oldest unconsumed stage until <paramref name="abs_time"/>; ignores timeout at thread scope.</summary>
     /// <remarks>
-    /// <para>Result: exact up to timer granularity; at <c>thread_scope_thread</c>, timeout is ignored per R4 #35.</para>
-    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::consumer_wait_until</c> (R4 #35).</para>
+    /// <para>Result: exact up to timer granularity; at <c>thread_scope_thread</c>, timeout is ignored.</para>
+    /// <para>Source: libcu++ / CUDA C++ Standard Library, <c>cuda::pipeline::consumer_wait_until</c>.</para>
     /// </remarks>
     [CudaName("consumer_wait_until")]
     public bool consumer_wait_until(DateTimeOffset abs_time) => consumer_wait_for(abs_time - DateTimeOffset.UtcNow);
@@ -166,8 +166,8 @@ public struct CudaPipeline
     /// Decrements the shared state reference count (warp-coalesced in CUDA) and destroys stage barriers only on
     /// the last caller. It does NOT call <c>arrive_and_drop()</c> on the stage barriers.
     /// </para>
-    /// <para>Result: exact reference-count destruction semantics per R4 #35.</para>
-    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c> (R4 #35).</para>
+    /// <para>Result: exact reference-count destruction semantics.</para>
+    /// <para>Source: NVIDIA/cccl <c>c84e972e8d26758ef9917739a9d4ed78f5ac197d</c>.</para>
     /// </remarks>
     [CudaName("quit")]
     public bool quit()
