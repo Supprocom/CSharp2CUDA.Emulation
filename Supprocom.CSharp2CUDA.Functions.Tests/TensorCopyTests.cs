@@ -24,12 +24,12 @@ public sealed class TensorCopyTests
     public unsafe void EverySharedVariableStartsWhereASwizzlePatternStarts()
     {
         var starts = new nuint[3];
-        CudaCalls.launch(new dim3(1), new dim3(1), () =>
+        CudaCalls.launch(new dim3(1), new dim3(1), sharedBytes: 64, () =>
         {
             starts[0] = (nuint)Unsafe.AsPointer(ref CudaCalls.shared<byte>("one"));
             starts[1] = (nuint)Unsafe.AsPointer(ref CudaCalls.sharedArray<int>("many", 5)[0]);
             starts[2] = (nuint)Unsafe.AsPointer(ref CudaCalls.sharedDynamic<double>()[0]);
-        }, sharedBytes: 64);
+        });
 
         Assert.All(starts, start => Assert.Equal((nuint)0, start % PatternAlignment));
     }
