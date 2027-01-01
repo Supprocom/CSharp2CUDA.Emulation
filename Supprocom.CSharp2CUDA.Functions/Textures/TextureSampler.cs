@@ -712,35 +712,39 @@ internal static unsafe class TextureSampler
         return maxSq == 0.0 ? double.NegativeInfinity : HalfStep * CudaCalls.log2(maxSq);
     }
 
+    // On the face, a texel's coordinate is (s / m + 1) / 2 * width, so a step follows the quotient rule: m changes as well.
     private static double ComputeCubeGradLevel(in TexCoords coords, nuint faceWidth, float4 dx, float4 dy)
     {
-        var sel = SelectCubeFace(coords.X, coords.Y, coords.Z);
-        if (sel.M == 0.0 || double.IsInfinity(sel.M))
+        var selection = SelectCubeFace(coords.X, coords.Y, coords.Z);
+        var (face, m, s, t) = (selection.Face, selection.M, selection.S, selection.T);
+        if (m == 0.0 || double.IsInfinity(m))
         {
             return double.NegativeInfinity;
         }
 
-        var (dsx, dtx) = ProjectCubeGradient(sel.Face, dx);
-        var (dsy, dty) = ProjectCubeGradient(sel.Face, dy);
-        var denom = 2.0 * sel.M;
-        var width = (double)faceWidth;
-        var px0 = (dsx * width) / denom;
-        var px1 = (dtx * width) / denom;
-        var py0 = (dsy * width) / denom;
-        var py1 = (dty * width) / denom;
-        var maxSq = Math.Max((px0 * px0) + (px1 * px1), (py0 * py0) + (py1 * py1));
+        var scale = faceWidth / (2.0 * m * m);
+        var maxSq = Math.Max(StepSquared(dx), StepSquared(dy));
         return maxSq == 0.0 ? double.NegativeInfinity : HalfStep * CudaCalls.log2(maxSq);
+
+        double StepSquared(float4 d)
+        {
+            var (ds, dt, dm) = ProjectCubeGradient(face, d);
+            var stepS = ((ds * m) - (s * dm)) * scale;
+            var stepT = ((dt * m) - (t * dm)) * scale;
+            return (stepS * stepS) + (stepT * stepT);
+        }
     }
 
-    private static (double Ds, double Dt) ProjectCubeGradient(int face, float4 d) =>
+    // The gradient in the axes of the face, as SelectCubeFace takes s, t and m from the direction.
+    private static (double Ds, double Dt, double Dm) ProjectCubeGradient(int face, float4 d) =>
         (CubeFace)face switch
         {
-            CubeFace.PositiveX => (-(double)d.z, -(double)d.y),
-            CubeFace.NegativeX => ((double)d.z, -(double)d.y),
-            CubeFace.PositiveY => ((double)d.x, (double)d.z),
-            CubeFace.NegativeY => ((double)d.x, -(double)d.z),
-            CubeFace.PositiveZ => ((double)d.x, -(double)d.y),
-            _ => (-(double)d.x, -(double)d.y),
+            CubeFace.PositiveX => (-d.z, -d.y, d.x),
+            CubeFace.NegativeX => (d.z, -d.y, -d.x),
+            CubeFace.PositiveY => (d.x, d.z, d.y),
+            CubeFace.NegativeY => (d.x, -d.z, -d.y),
+            CubeFace.PositiveZ => (d.x, -d.y, d.z),
+            _ => (-d.x, -d.y, -d.z),
         };
 
     private static double ClampLod(double rawLevel, cudaTextureDesc texDesc, int lastLevel)

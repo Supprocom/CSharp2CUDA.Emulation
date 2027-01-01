@@ -164,8 +164,8 @@ public static partial class CudaCalls
 
     /// <summary>Fetches from a cubemap texture object with level of detail derived from the <c>x, y, z</c> components of <paramref name="dx"/> and <paramref name="dy"/>.</summary>
     /// <remarks>
-    /// <para>Result: selects the face using the same rules as <see cref="texCubemap{T}"/> (tie order <c>x</c>, then <c>y</c>, then <c>z</c>; Vulkan 1.4 <c>Vulkan-Docs@768c9c7</c> <c>textures.adoc:1425-1429</c> recommends <c>r_z &gt; r_y &gt; r_x</c>), projects the <c>s, t</c> gradient components divided by <c>2 * m</c> omitting the derivative of <c>m</c>, and computes <c>L = 0.5 * log2(max(sum((p_x * width)^2), sum((p_y * width)^2)))</c> via <see cref="log2(double)"/>. Vulkan 1.4 (<c>Vulkan-Docs@768c9c7</c>, CC-BY-4.0, <c>textures.adoc:1501-1555</c>) quotient rule includes the major-axis derivative <c>∂r_c/∂x, ∂r_c/∂y</c>; omitting it is this package's documented rule. CUDA documents the descriptor fields, not the level formula, anisotropic result, or sRGB curve; <c>maxAnisotropy</c> and <c>disableTrilinearOptimization</c> have no effect.</para>
-    /// <para>Source: CUDA Programming Guide, "Texture Fetching" and "Mipmaps" (<c>texCubemapGrad</c>); Vulkan 1.4 <c>Vulkan-Docs@768c9c7</c> <c>textures.adoc:1425-1429,1501-1555</c> (CC-BY-4.0); IEC 61966-2-1.</para>
+    /// <para>Result: selects the face using the same rules as <see cref="texCubemap{T}"/> (tie order <c>x</c>, then <c>y</c>, then <c>z</c>; Vulkan 1.4 <c>Vulkan-Docs@768c9c7</c> <c>textures.adoc:1425-1429</c> recommends <c>r_z &gt; r_y &gt; r_x</c>), takes the derivative of the projection <c>s / (2 * m), t / (2 * m)</c> by the quotient rule (Vulkan 1.4 <c>textures.adoc:1449-1555</c>), and computes <c>L = 0.5 * log2(max(sum((p_x * width)^2), sum((p_y * width)^2)))</c> via <see cref="log2(double)"/>. CUDA documents the descriptor fields, not the level formula, anisotropic result, or sRGB curve; <c>maxAnisotropy</c> and <c>disableTrilinearOptimization</c> have no effect.</para>
+    /// <para>Source: CUDA Programming Guide, "Texture Fetching" and "Mipmaps" (<c>texCubemapGrad</c>); Vulkan 1.4 <c>Vulkan-Docs@768c9c7</c> <c>textures.adoc:1425-1429,1449-1555</c> (CC-BY-4.0); IEC 61966-2-1.</para>
     /// </remarks>
     [CudaName("texCubemapGrad")]
     public static T texCubemapGrad<T>(cudaTextureObject_t texObj, float x, float y, float z, float4 dx, float4 dy)
@@ -184,8 +184,8 @@ public static partial class CudaCalls
 
     /// <summary>Fetches from cube layer <paramref name="layer"/> of a layered cubemap texture object with level of detail derived from <paramref name="dx"/> and <paramref name="dy"/>.</summary>
     /// <remarks>
-    /// <para>Result: applies the clamped cube layer rules of <see cref="texCubemapLayered{T}"/> and the gradient level formula of <see cref="texCubemapGrad{T}"/> (omitting the derivative of <c>m</c>; Vulkan 1.4 <c>Vulkan-Docs@768c9c7</c> <c>textures.adoc:1501-1555</c> quotient rule includes <c>∂r_c/∂x, ∂r_c/∂y</c>). Non-mipmapped resources ignore gradients. CUDA documents the descriptor fields, not the level formula, anisotropic result, or sRGB curve; <c>maxAnisotropy</c> and <c>disableTrilinearOptimization</c> have no effect.</para>
-    /// <para>Source: CUDA Programming Guide, "Texture Fetching" and "Mipmaps" (<c>texCubemapLayeredGrad</c>); Vulkan 1.4 <c>Vulkan-Docs@768c9c7</c> <c>textures.adoc:1425-1429,1501-1555</c> (CC-BY-4.0); IEC 61966-2-1.</para>
+    /// <para>Result: applies the clamped cube layer rules of <see cref="texCubemapLayered{T}"/> and the gradient level formula of <see cref="texCubemapGrad{T}"/>. Non-mipmapped resources ignore gradients. CUDA documents the descriptor fields, not the level formula, anisotropic result, or sRGB curve; <c>maxAnisotropy</c> and <c>disableTrilinearOptimization</c> have no effect.</para>
+    /// <para>Source: CUDA Programming Guide, "Texture Fetching" and "Mipmaps" (<c>texCubemapLayeredGrad</c>); Vulkan 1.4 <c>Vulkan-Docs@768c9c7</c> <c>textures.adoc:1425-1429,1449-1555</c> (CC-BY-4.0); IEC 61966-2-1.</para>
     /// </remarks>
     [CudaName("texCubemapLayeredGrad")]
     public static T texCubemapLayeredGrad<T>(cudaTextureObject_t texObj, float x, float y, float z, int layer, float4 dx, float4 dy)
