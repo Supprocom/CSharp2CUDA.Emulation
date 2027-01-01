@@ -39,7 +39,7 @@ internal static partial class CoreMathAtan2
         FarApartBits = 53UL << 52; // exponents 53 apart
 
     // UGG override: UGG7001
-    // Why: these are the scaling and shortcut bounds of CORE-MATH's atan2.
+    // Why: these are the scaling bounds of CORE-MATH's atan2.
     private const double
         ScaleUpBound = 9.025971879324148e-277, // 2^-917
         HalveBound = 4.49423283715579e+307; // 2^1022
