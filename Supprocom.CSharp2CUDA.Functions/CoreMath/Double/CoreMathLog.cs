@@ -76,6 +76,13 @@ internal static partial class CoreMathLog
         return left == right ? left : Undecided(x);
     }
 
+    // log x for a normal x away from 1, close to correctly rounded: the second pass's start value.
+    internal static double Estimate(double x)
+    {
+        ulong bits = B64.Bits(x);
+        return Fast((int)(bits >> 52) - 0x3ff, (0x3fful << 52) | (bits & (~0UL >> 12)), out _);
+    }
+
     // log of 2^e times the number with the bits v, in [1, 2)
     private static double Fast(int e, ulong v, out double l)
     {

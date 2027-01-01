@@ -1,3 +1,4 @@
+using Supprocom.CSharp2CUDA.Functions.CoreMath.Single;
 using static Supprocom.CSharp2CUDA.Functions.CoreMath.Double.Dint64;
 
 namespace Supprocom.CSharp2CUDA.Functions.CoreMath.Double;
@@ -39,6 +40,8 @@ internal static class SecondPass
         Pi = new(new UInt128(0xc90fdaa22168c234UL, 0xc4c6628b80dc1cd1UL), 1, 0),
         HalfPi = Pi.Scale(-1);
 
+    private static readonly double Ln2AsDouble = Ln2.ToDouble();
+
     private static readonly Dint64 One = FromDouble(1.0);
 
     // 1/n!, and 1/(2k+1).
@@ -75,7 +78,7 @@ internal static class SecondPass
         }
         else
         {
-            var start = FromDouble(Math.Log(m.ToDouble()));
+            var start = FromDouble(CoreMathLog.Estimate(m.ToDouble()));
             var power = Exp(start);
             log = Add(start, Divide(Subtract(m, power), Add(m, power)).Scale(1));
         }
@@ -134,7 +137,7 @@ internal static class SecondPass
     internal static Dint64 Atan2(in Dint64 y, in Dint64 x)
     {
         long top = Math.Max(y.Exponent, x.Exponent);
-        double start = Math.Atan2(Approximate(y.Scale(-top)), Approximate(x.Scale(-top)));
+        double start = CoreMathAtan2f.Atan2((float)Approximate(y.Scale(-top)), (float)Approximate(x.Scale(-top)));
         if (start < Math.ScaleB(1.0, SmallAngleExponent))
         {
             var ratio = Divide(y, x);
@@ -247,7 +250,7 @@ internal static class SecondPass
     private static double Approximate(in Dint64 x) => x.Mantissa == 0 || x.Exponent < -1022 ? 0.0 : x.ToDouble();
 
     private static long NearestMultipleOfLn2(in Dint64 x) =>
-        x.Exponent < -2 ? 0 : (long)Math.Round(Approximate(x) / Math.Log(2.0));
+        x.Exponent < -2 ? 0 : (long)Math.Round(Approximate(x) / Ln2AsDouble);
 
     // e^r - 1 for |r| <= ln 2 / 2: the series at r / 2^6, then six times e^(2u) - 1 = 2(e^u - 1) + (e^u - 1)^2.
     private static Dint64 Small(in Dint64 r)

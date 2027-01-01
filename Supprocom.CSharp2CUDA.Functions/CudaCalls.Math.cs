@@ -7,7 +7,7 @@ public static partial class CudaCalls
     /// <summary>e to the power x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
-    /// Source: CORE-MATH src/binary64/exp.
+    /// Source: CORE-MATH src/binary64/exp for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("exp")]
     public static double exp(double x) =>
@@ -16,7 +16,7 @@ public static partial class CudaCalls
     /// <summary>2 to the power x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
-    /// Source: CORE-MATH src/binary64/exp2.
+    /// Source: CORE-MATH src/binary64/exp2 for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("exp2")]
     public static double exp2(double x) =>
@@ -25,7 +25,7 @@ public static partial class CudaCalls
     /// <summary>10 to the power x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
-    /// Source: CORE-MATH src/binary64/exp10.
+    /// Source: CORE-MATH src/binary64/exp10 for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("exp10")]
     public static double exp10(double x) =>
@@ -34,7 +34,7 @@ public static partial class CudaCalls
     /// <summary>e to the power x, minus 1. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
-    /// Source: CORE-MATH src/binary64/expm1.
+    /// Source: CORE-MATH src/binary64/expm1 for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("expm1")]
     public static double expm1(double x) =>
@@ -43,7 +43,7 @@ public static partial class CudaCalls
     /// <summary>The natural logarithm of x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
-    /// Source: CORE-MATH src/binary64/log.
+    /// Source: CORE-MATH src/binary64/log for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("log")]
     public static double log(double x) =>
@@ -52,7 +52,7 @@ public static partial class CudaCalls
     /// <summary>The base 2 logarithm of x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
-    /// Source: CORE-MATH src/binary64/log2.
+    /// Source: CORE-MATH src/binary64/log2 for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("log2")]
     public static double log2(double x) =>
@@ -61,7 +61,7 @@ public static partial class CudaCalls
     /// <summary>The base 10 logarithm of x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
-    /// Source: CORE-MATH src/binary64/log10.
+    /// Source: CORE-MATH src/binary64/log10 for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("log10")]
     public static double log10(double x) =>
@@ -70,7 +70,7 @@ public static partial class CudaCalls
     /// <summary>The natural logarithm of 1 + x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
-    /// Source: CORE-MATH src/binary64/log1p.
+    /// Source: CORE-MATH src/binary64/log1p for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("log1p")]
     public static double log1p(double x) =>
@@ -79,7 +79,7 @@ public static partial class CudaCalls
     /// <summary>x to the power y. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/pow.
+    /// Source: CORE-MATH src/binary64/pow for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("pow")]
     public static double pow(double x, double y) =>
@@ -106,7 +106,7 @@ public static partial class CudaCalls
     /// <summary>The sine of x, x in radians. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/sin.
+    /// Source: CORE-MATH src/binary64/sin for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("sin")]
     public static double sin(double x) =>
@@ -115,7 +115,7 @@ public static partial class CudaCalls
     /// <summary>The cosine of x, x in radians. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/cos.
+    /// Source: CORE-MATH src/binary64/cos for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("cos")]
     public static double cos(double x) =>
@@ -124,7 +124,7 @@ public static partial class CudaCalls
     /// <summary>The tangent of x, x in radians. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/tan.
+    /// Source: CORE-MATH src/binary64/tan for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("tan")]
     public static double tan(double x) =>
@@ -133,7 +133,7 @@ public static partial class CudaCalls
     /// <summary>The arc sine of x, in radians. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/asin.
+    /// Source: CORE-MATH src/binary64/asin for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("asin")]
     public static double asin(double x) =>
@@ -142,7 +142,7 @@ public static partial class CudaCalls
     /// <summary>The arc cosine of x, in radians. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/acos.
+    /// Source: CORE-MATH src/binary64/acos for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("acos")]
     public static double acos(double x) =>
@@ -151,7 +151,7 @@ public static partial class CudaCalls
     /// <summary>The arc tangent of x, in radians. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/atan.
+    /// Source: CORE-MATH src/binary64/atan for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("atan")]
     public static double atan(double x) =>
@@ -160,7 +160,7 @@ public static partial class CudaCalls
     /// <summary>The angle of the point (x, y), in radians: the arc tangent of y / x in the quadrant of the point. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/atan2.
+    /// Source: CORE-MATH src/binary64/atan2 for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("atan2")]
     public static double atan2(double y, double x) =>
@@ -169,7 +169,7 @@ public static partial class CudaCalls
     /// <summary>The hyperbolic sine of x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/sinh.
+    /// Source: CORE-MATH src/binary64/sinh for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("sinh")]
     public static double sinh(double x) =>
@@ -178,7 +178,7 @@ public static partial class CudaCalls
     /// <summary>The hyperbolic cosine of x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
-    /// Source: CORE-MATH src/binary64/cosh.
+    /// Source: CORE-MATH src/binary64/cosh for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("cosh")]
     public static double cosh(double x) =>
@@ -187,7 +187,7 @@ public static partial class CudaCalls
     /// <summary>The hyperbolic tangent of x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 1 ulp.
-    /// Source: CORE-MATH src/binary64/tanh.
+    /// Source: CORE-MATH src/binary64/tanh for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("tanh")]
     public static double tanh(double x) =>
@@ -196,7 +196,7 @@ public static partial class CudaCalls
     /// <summary>The inverse hyperbolic sine of x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 3 ulp.
-    /// Source: CORE-MATH src/binary64/asinh.
+    /// Source: CORE-MATH src/binary64/asinh for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("asinh")]
     public static double asinh(double x) =>
@@ -205,7 +205,7 @@ public static partial class CudaCalls
     /// <summary>The inverse hyperbolic cosine of x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 3 ulp.
-    /// Source: CORE-MATH src/binary64/acosh.
+    /// Source: CORE-MATH src/binary64/acosh for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("acosh")]
     public static double acosh(double x) =>
@@ -214,7 +214,7 @@ public static partial class CudaCalls
     /// <summary>The inverse hyperbolic tangent of x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/atanh.
+    /// Source: CORE-MATH src/binary64/atanh for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("atanh")]
     public static double atanh(double x) =>
@@ -269,7 +269,7 @@ public static partial class CudaCalls
     /// <summary>The sine of pi times x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/sinpi.
+    /// Source: CORE-MATH src/binary64/sinpi for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("sinpi")]
     public static double sinpi(double x) =>
@@ -278,7 +278,7 @@ public static partial class CudaCalls
     /// <summary>The cosine of pi times x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/cospi.
+    /// Source: CORE-MATH src/binary64/cospi for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("cospi")]
     public static double cospi(double x) =>
@@ -287,7 +287,7 @@ public static partial class CudaCalls
     /// <summary>The sine and cosine of x, x in radians. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/sincos.
+    /// Source: CORE-MATH src/binary64/sincos for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("sincos")]
     public static void sincos(double x, out double sptr, out double cptr) =>
@@ -296,7 +296,7 @@ public static partial class CudaCalls
     /// <summary>The sine and cosine of pi times x. It isn't promised to give CUDA's bits.</summary>
     /// <remarks>
     /// Result: correctly rounded; CUDA's own result can differ from it by up to 2 ulp.
-    /// Source: CORE-MATH src/binary64/sinpi and src/binary64/cospi.
+    /// Source: CORE-MATH src/binary64/sinpi and src/binary64/cospi for the first pass; the others are this package's own.
     /// </remarks>
     [CudaName("sincospi")]
     public static void sincospi(double x, out double sptr, out double cptr)
