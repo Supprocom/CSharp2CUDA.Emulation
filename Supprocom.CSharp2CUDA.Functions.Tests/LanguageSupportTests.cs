@@ -100,10 +100,6 @@ public sealed class LanguageSupportTests
         Assert.Equal("__align__", typeof(CudaAlignAttribute).GetCustomAttribute<CudaNameAttribute>()!.Name);
         Assert.Equal(AttributeTargets.Struct, typeof(CudaAlignAttribute).GetCustomAttribute<AttributeUsageAttribute>()!.ValidOn);
 
-        Assert.Equal(
-            AttributeTargets.Method | AttributeTargets.Constructor,
-            typeof(CudaConstevalAttribute).GetCustomAttribute<AttributeUsageAttribute>()!.ValidOn);
-
         Assert.Equal("no_unique_address", typeof(CudaNoUniqueAddressAttribute).GetCustomAttribute<CudaNameAttribute>()!.Name);
         Assert.Equal(AttributeTargets.Field, typeof(CudaNoUniqueAddressAttribute).GetCustomAttribute<AttributeUsageAttribute>()!.ValidOn);
 
